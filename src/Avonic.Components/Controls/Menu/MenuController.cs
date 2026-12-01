@@ -120,9 +120,11 @@ public static class MenuController
     /// The window <paramref name="visual"/> is in, as a document: its top level, or for a desktop popup (a flyout, a context menu),
     /// the window the popup belongs to, as the overlays, the grid's breakpoints and the split pane read it.
     /// </summary>
-    internal static TopLevel? WindowOf(Visual visual)
+    internal static TopLevel? WindowOf(Visual visual) => Window(TopLevel.GetTopLevel(visual));
+
+    /// <summary>A top level as the window it belongs to: a desktop popup's parent, up to a window.</summary>
+    private static TopLevel? Window(TopLevel? topLevel)
     {
-        var topLevel = TopLevel.GetTopLevel(visual);
         while (topLevel is PopupRoot { ParentTopLevel: { } parent })
         {
             topLevel = parent;
@@ -177,8 +179,9 @@ public static class MenuController
 
     private static readonly List<AvonicMenu> s_none = [];
 
+    // A popup's top level reads its window's menus, so a menu's swipe, a nav's back and a button agree wherever they are.
     private static List<AvonicMenu> Menus(TopLevel? topLevel) =>
-        topLevel is not null && s_registries.TryGetValue(topLevel, out var registry) ? registry.Menus : s_none;
+        Window(topLevel) is { } window && s_registries.TryGetValue(window, out var registry) ? registry.Menus : s_none;
 
     /// <summary>
     /// The window a call to the controller is for, among those with a menu: an active one before one that isn't, and between
@@ -222,11 +225,7 @@ public static class MenuController
     /// <summary>Ionic <c>_register</c>: once, at the end of its window's list. Returns the window, a popup's own.</summary>
     internal static TopLevel Register(AvonicMenu menu, TopLevel topLevel)
     {
-        while (topLevel is PopupRoot { ParentTopLevel: { } parent })
-        {
-            topLevel = parent;
-        }
-
+        topLevel = Window(topLevel)!;
         var registry = s_registries.GetValue(topLevel, Watch);
         if (!registry.Menus.Contains(menu))
         {
