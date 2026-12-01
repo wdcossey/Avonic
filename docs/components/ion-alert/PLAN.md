@@ -61,7 +61,7 @@ scripts the comparison names.
 | [x] | `id` | `Id` | The control's `AutomationId`; `alert-input-<overlayIndex>-<index>` when null |
 | [x] | `handler` | `Handler` | `Action<AlertInput>`, after a radio or checkbox changes, given Ionic's processed copy |
 | [x] | `cssClass` | `CssClass` | Style classes on the input's control |
-| [x] | `attributes` | `Attributes` | Spread on a text field: `disabled`, `class`, `maxlength`, `readonly`, `aria-label`, `inputmode` and `autocapitalize` map; others are ignored |
+| [x] | `attributes` | `Attributes` | Spread on a text field: `disabled`, `class`, `maxlength`, `readonly`, `aria-label`, `inputmode`, `autocapitalize` and `id` (replacing the input's own, as the spread comes after it) map; others are ignored |
 | [ ] | `min`, `max` | none | Not applicable: a browser's step arrows and validity on a number or date `<input>`, which Chromium on a phone doesn't show, and the alert never reads; an Avalonia `TextBox` has neither |
 | [ ] | `tabindex` | none | Not applicable: `inputsChanged` overwrites it with its own (0, or -1 for a radio that isn't the focusable one) |
 

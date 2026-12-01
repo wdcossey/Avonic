@@ -61,7 +61,8 @@ public sealed class AlertInput
 
     /// <summary>
     /// Ionic <c>attributes</c>, spread on a text field: <c>disabled</c>, <c>class</c>, <c>maxlength</c>, <c>readonly</c>,
-    /// <c>aria-label</c>, <c>inputmode</c> and <c>autocapitalize</c> map; others have nothing to do in Avalonia, and are ignored.
+    /// <c>aria-label</c>, <c>inputmode</c>, <c>autocapitalize</c> and <c>id</c> (which replaces <see cref="Id"/>, as the spread
+    /// comes after it) map; others have nothing to do in Avalonia, and are ignored.
     /// </summary>
     public IReadOnlyDictionary<string, object?>? Attributes { get; set; }
 

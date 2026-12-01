@@ -427,6 +427,22 @@ public class AvonicActionSheetTests
     }
 
     [AvaloniaFact]
+    public void B8_An_Id_Of_True_On_The_Cancel_Button_Is_True_And_On_The_Host_Names_Nothing()
+    {
+        // The cancel button is a part, where the id property makes true "true"; the host writes id="" after the property.
+        using var stage = new Stage();
+        var plain = Shown(stage, new AvonicActionSheet { Buttons = [new ActionSheetButton { Text = "A" }] });
+        var plainId = ControlAutomationPeer.CreatePeerForElement(plain).GetAutomationId();
+        var sheet = Shown(stage, new AvonicActionSheet
+        {
+            HtmlAttributes = new Dictionary<string, object?> { ["id"] = true },
+            Buttons = [new ActionSheetButton { Text = "Cancel", Role = "cancel", HtmlAttributes = new Dictionary<string, object?> { ["id"] = true } }],
+        });
+        Assert.Equal("true", AutomationProperties.GetAutomationId(sheet.CancelControl!));
+        Assert.Equal(plainId, ControlAutomationPeer.CreatePeerForElement(sheet).GetAutomationId());
+    }
+
+    [AvaloniaFact]
     public void B8_HtmlAttributes_Disabled_And_Id_Reach_Only_The_Cancel_Button()
     {
         using var stage = new Stage();

@@ -10,9 +10,11 @@ namespace Avonic.Components.Overlays;
 /// <item>A key that's an attribute and not a property of the element (<c>aria-label</c>, <c>readonly</c>, <c>maxlength</c>):
 /// missing, null and <c>false</c> leave it out, <c>true</c> is an empty attribute, and anything else is its text
 /// (<see cref="Text"/>). <see cref="Read"/>.</item>
+/// <item><c>autocapitalize</c> is a property of an <c>&lt;input&gt;</c> too, so it's <see cref="Text"/>.</item>
 /// <item><c>id</c>, a property of every element, set on a part (the alert's wrapper and inputs, a toast's or an action sheet's
 /// button): its text, so <c>true</c> is <c>"true"</c> and <c>false</c> is <c>"false"</c>; null leaves it out. On the host (the
-/// toast, the loading, the action sheet), Stencil writes the attribute after the property, as for any other key.
+/// toast, the loading, the action sheet), Stencil writes the attribute after the property, as for any other key. The action
+/// sheet's other buttons and the alert's buttons take an id of their own after the spread, so theirs isn't read.
 /// <see cref="Id"/>.</item>
 /// </list>
 /// <c>disabled</c> sets the element's property, so it's read as JavaScript's truthiness, by <c>AlertClasses.IsTrue</c>.
@@ -59,7 +61,10 @@ internal static class OverlayAttributes
     /// <summary>
     /// JavaScript's <c>String(value)</c>, null for null: a boolean is <c>true</c> or <c>false</c>, a <see cref="double"/> or a
     /// <see cref="float"/> is written as JavaScript writes a number (<c>1.5</c>, <c>1e+21</c>, <c>1e-7</c>, from the shortest
-    /// digits that read back as the same value), and anything else in the invariant culture.
+    /// digits that read back as the same value), a list is its items joined by commas, each null as nothing (<c>a,b</c>, an
+    /// array's <c>toString</c>), an object with no <c>ToString</c> of its own is <c>[object Object]</c>, and anything else is
+    /// written in the invariant culture. Measured: an array <c>aria-label</c> is <c>a,b</c>, an object's
+    /// <c>[object Object]</c>.
     /// </summary>
     public static string? Text(object? value) => value switch
     {
@@ -69,8 +74,48 @@ internal static class OverlayAttributes
         double d => JsNumber(d, d.ToString("R", CultureInfo.InvariantCulture)),
         float f => JsNumber(f, f.ToString("R", CultureInfo.InvariantCulture)),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
-        _ => value.ToString(),
+        System.Collections.IEnumerable items => string.Join(",", items.Cast<object?>().Select(item => Text(item) ?? "")),
+        _ => value.ToString() is { } text && text != value.GetType().ToString() ? text : "[object Object]",
     };
+
+    /// <summary>
+    /// HTML's rules for parsing a non-negative integer, as a <c>maxlength</c> attribute is read: white space, a <c>+</c>, then
+    /// digits up to the first character that isn't one. Null when there are none, or the number is out of range. Measured:
+    /// <c>" +5abc"</c> is 5, <c>"1.5"</c> and <c>"1e+21"</c> are 1.
+    /// </summary>
+    public static int? NonNegativeInteger(string? text)
+    {
+        if (text is null)
+        {
+            return null;
+        }
+
+        var i = 0;
+        while (i < text.Length && text[i] is ' ' or '\t' or '\n' or '\f' or '\r')
+        {
+            i++;
+        }
+
+        if (i < text.Length && text[i] == '+')
+        {
+            i++;
+        }
+
+        long value = 0;
+        var start = i;
+        while (i < text.Length && text[i] is >= '0' and <= '9')
+        {
+            value = (value * 10) + (text[i] - '0');
+            if (value > int.MaxValue)
+            {
+                return null;
+            }
+
+            i++;
+        }
+
+        return i > start ? (int)value : null;
+    }
 
     private static string? AttributeText(object? value) => value switch
     {

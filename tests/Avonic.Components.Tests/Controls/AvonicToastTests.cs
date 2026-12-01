@@ -922,10 +922,10 @@ public class AvonicToastTests
     {
         // On the host, Stencil writes id="" after the property: measured, the toast's id is "".
         using var stage = new Stage();
+        var plain = Shown(stage, new AvonicToast { Message = "Plain" });
+        var plainId = ControlAutomationPeer.CreatePeerForElement(plain).GetAutomationId();
         var toast = Shown(stage, new AvonicToast { Message = "Host", HtmlAttributes = new Dictionary<string, object?> { ["id"] = true } });
-        var id = ControlAutomationPeer.CreatePeerForElement(toast).GetAutomationId();
-        Assert.NotEqual("true", id);
-        Assert.NotEqual("", id);
+        Assert.Equal(plainId, ControlAutomationPeer.CreatePeerForElement(toast).GetAutomationId());
     }
 
     [AvaloniaFact]

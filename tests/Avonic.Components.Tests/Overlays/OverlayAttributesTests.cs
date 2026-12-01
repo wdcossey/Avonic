@@ -99,6 +99,32 @@ public class OverlayAttributesTests
     }
 
     [Fact]
+    public void Text_Of_A_List_Is_Its_Items_Joined_By_Commas_And_Of_A_Plain_Object_Is_Object_Object()
+    {
+        // Measured: aria-label ['a', 'b'] is "a,b", { k: 1 } is "[object Object]".
+        Assert.Equal("a,b", OverlayAttributes.Text(new[] { "a", "b" }));
+        Assert.Equal("1.5,,true", OverlayAttributes.Text(new object?[] { 1.5, null, true }));
+        Assert.Equal("[object Object]", OverlayAttributes.Text(new object()));
+        Assert.Equal("a,b", OverlayAttributes.Read(Attributes("aria-label", new List<string> { "a", "b" }), "aria-label"));
+    }
+
+    [Theory]
+    [InlineData(" +5abc", 5)]
+    [InlineData("1.5", 1)]
+    [InlineData("1e+21", 1)]
+    [InlineData("007", 7)]
+    [InlineData("\t\n12", 12)]
+    [InlineData("abc", null)]
+    [InlineData("-1", null)]
+    [InlineData("", null)]
+    [InlineData("99999999999", null)]
+    [InlineData(null, null)]
+    public void NonNegativeInteger_Is_HTMLs_Parse(string? text, int? expected)
+    {
+        Assert.Equal(expected, OverlayAttributes.NonNegativeInteger(text));
+    }
+
+    [Fact]
     public void Has_Is_Any_Value_But_Missing_Null_Or_False_As_A_Boolean_Attribute_Is_There_Whatever_Its_Value()
     {
         // readonly="" , "0", "false" are all read-only in Chromium; false and null leave the attribute out.

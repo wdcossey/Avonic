@@ -84,9 +84,11 @@ are controllers: see [PLAN.md](PLAN.md#deferred).
 action sheet, the toast and the loading (#266). Ionic spreads the dictionary on an element, and Avonic reads each value as Stencil
 writes it there, measured in Chromium with Ionic's own alert and toast. For a key that's an attribute and not a property
 (`aria-label`, `readonly`, `maxlength`), `Read` gives the attribute: none for a missing, null or `false` value, `""` for `true`,
-and otherwise the value as JavaScript's `String()` writes it (`Text`: `1.5`, `1e+21` and `1e-7` in any culture). `Has` says the
+and otherwise the value as JavaScript's `String()` writes it (`Text`: `1.5`, `1e+21` and `1e-7` in any culture, a list
+`a,b`). An alert input's `autocapitalize` is a property, so it's `Text`, and its `maxlength` is read by HTML's integer parse
+(`NonNegativeInteger`: `" +5abc"` is 5, `"1.5"` is 1). `Has` says the
 attribute is there, which is all a boolean attribute such as an alert input's `readonly` means: `""`, `0` and `"false"` make the
-input read-only. `id` is a property: on a part (the alert's wrapper and inputs, a toast's or an action sheet's button) `true`
+input read-only. `id` is a property: on a part (the alert's wrapper and inputs, a toast's button, the action sheet's cancel button) `true`
 and `false` are `"true"` and `"false"`; on the host (the toast, the loading, the action sheet) Stencil then writes the attribute,
 so `true` is `""` and `false` none. `Id(attributes, onHost)` gives it, and `AriaLabel` gives `aria-label`, as the
 `AutomationId` and the name, or nothing when they're empty, as an empty one names nothing. `Is` compares `role` and

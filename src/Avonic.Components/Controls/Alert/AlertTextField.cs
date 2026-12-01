@@ -63,10 +63,10 @@ public abstract class AlertTextField : TemplatedControl
         string? Attribute(string name) => OverlayAttributes.Read(attributes, name);
 
         native.Text = Convert.ToString(input.Value, System.Globalization.CultureInfo.InvariantCulture) ?? "";
-        int? maxlength = int.TryParse(Attribute("maxlength"), out var max) ? max : null;
+        int? maxlength = OverlayAttributes.NonNegativeInteger(Attribute("maxlength"));
         var type = input.Type ?? AlertInputType.Text;
         NativeTextField.Apply(native, maxlength, input.Placeholder ?? "", ContentType(Attribute("inputmode"), type), null,
-            Attribute("autocapitalize"));
+            OverlayAttributes.Text(attributes.GetValueOrDefault("autocapitalize")));
         if (type == AlertInputType.Password)
         {
             native.PasswordChar = NativeTextField.PasswordMask;
