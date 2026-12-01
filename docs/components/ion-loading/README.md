@@ -102,7 +102,7 @@ changes while open, and stacking.
 
 No Ionic member is shadowed or added. `Present(TopLevel)` is the overlay's. For the theme, three public converters, as
 `AvonicAlert.HasMessage` is: `AvonicLoading.HasText` (a message with text), `NormalLineHeight` (Chromium's `line-height: normal` for a
-string message, from the font) and `SpinnerBaselineDrop` (the font's rounded descent below the spinner).
+string message, from the font) and `SpinnerBaselineDrop` (what's below the baseline: the font's rounded descent and the larger half of its line gap).
 
 ## Known gaps
 

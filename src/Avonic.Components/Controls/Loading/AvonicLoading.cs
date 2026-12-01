@@ -103,7 +103,7 @@ public class AvonicLoading : AvonicOverlay
 
     /// <summary>
     /// For the theme: the message's <c>line-height: normal</c> as Chromium works it out from the message, the font family and the
-    /// font size: the font's ascent and descent each rounded (16 at 14 px Roboto, where Avalonia's own is 16.41). NaN, Avalonia's
+    /// font size: the font's ascent, descent and line gap each rounded (16 at 14 px Roboto, where Avalonia's own is 16.41). NaN, Avalonia's
     /// own, for a message that isn't a string: content keeps its own fonts, and CSS's <c>normal</c> is worked out for each of them.
     /// </summary>
     public static readonly IMultiValueConverter NormalLineHeight = new FuncMultiValueConverter<object?, double>(values =>
@@ -120,7 +120,8 @@ public class AvonicLoading : AvonicOverlay
 
     /// <summary>
     /// For the theme: what <c>.loading-spinner</c> adds below its inline-block spinner, which sits on the baseline of a line of the
-    /// loading's font: the font's descent, as Chromium rounds it (3 at 14 px Roboto), from the font family and the font size.
+    /// loading's font: the font's descent and the larger half of its line gap, as Chromium rounds them (3 at 14 px Roboto, 5 at
+    /// 18 px Liberation Sans), from the font family and the font size.
     /// </summary>
     public static readonly IMultiValueConverter SpinnerBaselineDrop = new FuncMultiValueConverter<object?, Thickness>(values =>
     {
@@ -131,11 +132,11 @@ public class AvonicLoading : AvonicOverlay
     });
 
     /// <summary>
-    /// Chromium's ascent and descent of a font's line, each rounded, as <c>TextareaNativeInput</c> reads them too. From the family
+    /// Chromium's <c>line-height: normal</c> of a font, above and below the baseline, as <c>TextareaNativeInput</c> reads it too. From the family
     /// alone, at the regular face, as the theme binds only the family and the size.
     /// </summary>
     private static (double Ascent, double Descent) LineMetrics(FontFamily family, double size) =>
-        Css.NormalLine(new Typeface(family), size) ?? (0, 0);
+        Css.NormalLine(new Typeface(family), size);
 
     private readonly ConfigOnLoad<SpinnerName?> _spinner;
     private string[] _cssClasses = [];

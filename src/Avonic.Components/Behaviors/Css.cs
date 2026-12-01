@@ -78,22 +78,21 @@ public static class Css
     public static readonly IMultiValueConverter Negate = new NegateConverter();
 
     /// <summary>
-    /// <c>line-height: normal</c> as Chromium works it out for a font, for code: the line's part above its baseline and below it.
-    /// Chromium rounds the font's ascent, descent and line gap each, scaled to the size (Skia's <c>SkScalarRoundToScalar</c>), and
-    /// the line is their sum, the gap shared as half-leading: its smaller half above, the larger below. 13 + 3 at 14 px Roboto
-    /// (gap 0), 15 + 4 at 16 px, where Avalonia's own line heights are 16.41 and 18.75; Liberation Sans, whose gap is 67 of 2048,
-    /// is 10 + 2 at 11 px and 16 + 5 at 18 px (measured). Null for a layout with no line. The loading's message and spinner box,
+    /// <c>line-height: normal</c> as Chromium works it out for a typeface's primary font at a size, for code: the line's part above
+    /// its baseline and below it. Chromium rounds the font's ascent, descent and line gap each, scaled to the size (Skia's
+    /// <c>SkScalarRoundToScalar</c>), and the line is their sum, the gap shared as half-leading: its smaller half above, the larger
+    /// below. 13 + 3 at 14 px Roboto (gap 0), 15 + 4 at 16 px, where Avalonia's own line heights are 16.41 and 18.75; Liberation
+    /// Sans, whose gap is 67 of 2048, is 10 + 2 at 11 px and 16 + 5 at 18 px (measured). The loading's message and spinner box,
     /// and the textarea's lines, read it.
     /// </summary>
-    internal static (double Ascent, double Descent)? NormalLine(TextLayout layout) =>
-        layout.TextLines.Count == 0 ? null : NormalLine(layout.TextLines[0].TextRuns);
-
-    /// <summary><see cref="NormalLine(TextLayout)"/> for a typeface at a size.</summary>
-    internal static (double Ascent, double Descent)? NormalLine(Typeface typeface, double fontSize) =>
-        NormalLine(typeface.GlyphTypeface.Metrics, fontSize);
+    internal static (double Ascent, double Descent) NormalLine(Typeface typeface, double fontSize)
+    {
+        var metrics = typeface.GlyphTypeface.Metrics;
+        return NormalLine(metrics.Ascent, metrics.Descent, metrics.LineGap, metrics.DesignEmHeight, fontSize);
+    }
 
     /// <summary>
-    /// <see cref="NormalLine(TextLayout)"/> from a font's metrics in design units (an ascent above the baseline, negative as
+    /// <see cref="NormalLine(Typeface, double)"/> from a font's metrics in design units (an ascent above the baseline, negative as
     /// Avalonia gives it, or positive), at a size.
     /// </summary>
     internal static (double Ascent, double Descent) NormalLine(double ascent, double descent, double lineGap, double designEmHeight, double fontSize)
@@ -105,23 +104,6 @@ public static class Css
         var gap = Round(Math.Max(0, lineGap) * scale);
         var above = Math.Floor(gap / 2);
         return (a + above, d + gap - above);
-    }
-
-    private static (double Ascent, double Descent) NormalLine(FontMetrics metrics, double fontSize) =>
-        NormalLine(metrics.Ascent, metrics.Descent, metrics.LineGap, metrics.DesignEmHeight, fontSize);
-
-    private static (double Ascent, double Descent)? NormalLine(IReadOnlyList<TextRun> runs)
-    {
-        // The first run's font, as the line's own metrics come from it; a layout of no text has its default run.
-        foreach (var run in runs)
-        {
-            if (run is ShapedTextRun shaped)
-            {
-                return NormalLine(shaped.ShapedBuffer.GlyphTypeface.Metrics, shaped.Properties.FontRenderingEmSize);
-            }
-        }
-
-        return null;
     }
 
     /// <summary>Whether a value from a <c>{DynamicResource}</c> or a binding counts as set: not null, unset or <see cref="CssUnset"/>.</summary>

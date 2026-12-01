@@ -170,7 +170,6 @@ public class CssTests
         // Not Avalonia's own line, which isn't rounded.
         using var layout = new Avalonia.Media.TextFormatting.TextLayout("x", new Typeface("Roboto"), size, null);
         Assert.NotEqual(ascent + descent, layout.TextLines[0].Height);
-        Assert.Equal((ascent, descent), Css.NormalLine(layout));
     }
 
     // The embedded Roboto, not a fallback, as the theory above measures it, and its gap is 0.
@@ -184,8 +183,8 @@ public class CssTests
 
     // A font with a line gap: Liberation Sans (hhea 1854, -434, gap 67 of 2048) and Serif (1825, -443, gap 87), measured in
     // Chromium 141: the line's height, and how far below the baseline an inline-block on it sits (descent and the gap's larger
-    // half). Chromium rounds the ascent, the descent and the gap each, where rounding the descent with the gap gives 13 and 20
-    // at 11 and 18 px Sans.
+    // half). Chromium rounds the ascent, the descent and the gap each: Avalonia's line, rounded as two parts, gave a line of 13
+    // at 11 px Sans and 4 below the baseline at 18 px.
     [Theory]
     [InlineData(1854, 434, 67, 11, 12, 2)]
     [InlineData(1854, 434, 67, 12, 14, 3)]

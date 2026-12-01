@@ -180,18 +180,16 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
     private Typeface Typeface => new(FontFamily, FontStyle, FontWeight, FontStretch);
 
     /// <summary>
-    /// Chromium's <c>line-height: normal</c> (<see cref="Css.NormalLine(TextLayout)"/>), and the <c>x</c> glyph's advance, for the
-    /// columns, from one layout. Worked out when the font changes, not on each measure.
+    /// Chromium's <c>line-height: normal</c> (<see cref="Css.NormalLine(Typeface, double)"/>, the primary font's, as Chromium's is),
+    /// and the <c>x</c> glyph's advance, for the columns. Worked out when the font changes, not on each measure.
     /// </summary>
     private void UpdateFontMetrics()
     {
         // Null while the base constructors run.
         _twoCh?.Update();
+        var line = Css.NormalLine(Typeface, FontSize);
+        _normal = line.Ascent + line.Descent;
         using var layout = new TextLayout("x", Typeface, FontSize, null);
-        if (Css.NormalLine(layout) is { } line)
-        {
-            _normal = line.Ascent + line.Descent;
-        }
 
         _xAdvance = layout.WidthIncludingTrailingWhitespace;
         _normalLineHeight.Set(_normal);

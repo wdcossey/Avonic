@@ -112,7 +112,7 @@
             </Setter>
         </Style>
 
-        <!-- The message: line-height: normal, which Chromium makes 16 at 14 px Roboto (its ascent and descent each rounded), where
+        <!-- The message: line-height: normal, which Chromium makes 16 at 14 px Roboto (its ascent, descent and line gap each rounded), where
              Avalonia's is 16.41; content other than text keeps its own. It wraps within the wrapper. -->
         <Style Selector="^ /template/ ContentPresenter#PART_MessagePresenter">
             <Setter Property="TextWrapping" Value="Wrap" />
