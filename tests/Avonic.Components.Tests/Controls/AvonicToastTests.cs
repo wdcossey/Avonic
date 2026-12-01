@@ -918,6 +918,17 @@ public class AvonicToastTests
     }
 
     [AvaloniaFact]
+    public void B21_A_List_As_The_Hosts_Aria_Label_Names_Nothing_As_Stencil_Sets_It_As_A_Property()
+    {
+        // Measured: aria-label ['a', 'b'] on the toast's host writes no attribute.
+        using var stage = new Stage();
+        var plain = Shown(stage, new AvonicToast { Message = "Same" });
+        var plainName = ControlAutomationPeer.CreatePeerForElement(plain).GetName();
+        var toast = Shown(stage, new AvonicToast { Message = "Same", HtmlAttributes = new Dictionary<string, object?> { ["aria-label"] = new[] { "a", "b" } } });
+        Assert.Equal(plainName, ControlAutomationPeer.CreatePeerForElement(toast).GetName());
+    }
+
+    [AvaloniaFact]
     public void B21_An_Id_Of_True_On_The_Host_Is_Empty_And_Names_Nothing()
     {
         // On the host, Stencil writes id="" after the property: measured, the toast's id is "".

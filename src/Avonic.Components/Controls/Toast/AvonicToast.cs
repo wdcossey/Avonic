@@ -819,7 +819,7 @@ public partial class AvonicToast : AvonicOverlay
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
-        protected override string? GetNameCore() => OverlayAttributes.AriaLabel(owner.HtmlAttributes) ?? base.GetNameCore();
+        protected override string? GetNameCore() => OverlayAttributes.AriaLabel(owner.HtmlAttributes, onHost: true) ?? base.GetNameCore();
 
         protected override string? GetAutomationIdCore() => OverlayAttributes.Id(owner.HtmlAttributes, onHost: true) ?? base.GetAutomationIdCore();
 

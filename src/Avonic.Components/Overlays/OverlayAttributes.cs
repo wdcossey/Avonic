@@ -26,8 +26,10 @@ internal static class OverlayAttributes
     /// <see cref="Text"/>, which can be empty. The overlays' native buttons take an <c>aria-label</c> through it as their name, an
     /// empty one too: their peers name them by their text then, as a browser skips an empty <c>aria-label</c>.
     /// </summary>
-    public static string? Read(IReadOnlyDictionary<string, object?>? attributes, string key) =>
-        attributes is not null && attributes.TryGetValue(key, out var value) ? AttributeText(value) : null;
+    /// <paramref name="onHost"/>: on the overlay's host, a custom element, Stencil sets a list or an object as a property of
+    /// the element and writes no attribute (measured: an array <c>aria-label</c> on a toast is none, on its button <c>a,b</c>).
+    public static string? Read(IReadOnlyDictionary<string, object?>? attributes, string key, bool onHost = false) =>
+        attributes is not null && attributes.TryGetValue(key, out var value) && !(onHost && IsComplex(value)) ? AttributeText(value) : null;
 
     /// <summary>
     /// The key is there as an attribute, whatever its value: what a boolean attribute such as <c>readonly</c> means, where
@@ -49,7 +51,8 @@ internal static class OverlayAttributes
     /// <c>aria-label</c>, the element's name: null when it isn't there or is empty, as an empty <c>aria-label</c> is skipped
     /// when the browser names the element.
     /// </summary>
-    public static string? AriaLabel(IReadOnlyDictionary<string, object?>? attributes) => NonEmpty(Read(attributes, "aria-label"));
+    public static string? AriaLabel(IReadOnlyDictionary<string, object?>? attributes, bool onHost) =>
+        NonEmpty(Read(attributes, "aria-label", onHost));
 
     /// <summary>
     /// The value itself is the string given, as Ionic's <c>htmlAttributes?.role === 'radio'</c> compares it before any spread:
@@ -74,14 +77,15 @@ internal static class OverlayAttributes
         double d => JsNumber(d, d.ToString("R", CultureInfo.InvariantCulture)),
         float f => JsNumber(f, f.ToString("R", CultureInfo.InvariantCulture)),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+        System.Collections.IDictionary or IReadOnlyDictionary<string, object?> => "[object Object]",
         System.Collections.IEnumerable items => string.Join(",", items.Cast<object?>().Select(item => Text(item) ?? "")),
         _ => value.ToString() is { } text && text != value.GetType().ToString() ? text : "[object Object]",
     };
 
     /// <summary>
-    /// HTML's rules for parsing a non-negative integer, as a <c>maxlength</c> attribute is read: white space, a <c>+</c>, then
-    /// digits up to the first character that isn't one. Null when there are none, or the number is out of range. Measured:
-    /// <c>" +5abc"</c> is 5, <c>"1.5"</c> and <c>"1e+21"</c> are 1.
+    /// HTML's rules for parsing a non-negative integer, as a <c>maxlength</c> attribute is read: white space, a sign, then
+    /// digits up to the first character that isn't one. Null when there are none, the number is negative, or out of range.
+    /// Measured: <c>" +5abc"</c> is 5, <c>"1.5"</c> and <c>"1e+21"</c> are 1, <c>"-0"</c> is 0.
     /// </summary>
     public static int? NonNegativeInteger(string? text)
     {
@@ -96,7 +100,9 @@ internal static class OverlayAttributes
             i++;
         }
 
-        if (i < text.Length && text[i] == '+')
+        // HTML parses a signed integer and then refuses a negative one, so "-0" is 0.
+        var negative = i < text.Length && text[i] == '-';
+        if (i < text.Length && text[i] is '+' or '-')
         {
             i++;
         }
@@ -114,8 +120,11 @@ internal static class OverlayAttributes
             i++;
         }
 
-        return i > start ? (int)value : null;
+        return i > start && !(negative && value != 0) ? (int)value : null;
     }
+
+    /// <summary>Stencil's <c>isComplexType</c>: what JavaScript would hold as an object, not a string, a number or a boolean.</summary>
+    private static bool IsComplex(object? value) => value is not (null or string or bool or IFormattable);
 
     private static string? AttributeText(object? value) => value switch
     {

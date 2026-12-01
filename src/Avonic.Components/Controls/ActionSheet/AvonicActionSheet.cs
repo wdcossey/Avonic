@@ -205,7 +205,7 @@ public class AvonicActionSheet : AvonicOverlay
                 }
             }
 
-            if (OverlayAttributes.AriaLabel(HtmlAttributes) is { } text)
+            if (OverlayAttributes.AriaLabel(HtmlAttributes, onHost: true) is { } text)
             {
                 return text;
             }

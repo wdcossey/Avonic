@@ -85,7 +85,7 @@ action sheet, the toast and the loading (#266). Ionic spreads the dictionary on 
 writes it there, measured in Chromium with Ionic's own alert and toast. For a key that's an attribute and not a property
 (`aria-label`, `readonly`, `maxlength`), `Read` gives the attribute: none for a missing, null or `false` value, `""` for `true`,
 and otherwise the value as JavaScript's `String()` writes it (`Text`: `1.5`, `1e+21` and `1e-7` in any culture, a list
-`a,b`). An alert input's `autocapitalize` is a property, so it's `Text`, and its `maxlength` is read by HTML's integer parse
+`a,b` on a part; on the host, a custom element, a list or an object is a property and no attribute). An alert input's `autocapitalize` is a property, so it's `Text`, and its `maxlength` is read by HTML's integer parse
 (`NonNegativeInteger`: `" +5abc"` is 5, `"1.5"` is 1). `Has` says the
 attribute is there, which is all a boolean attribute such as an alert input's `readonly` means: `""`, `0` and `"false"` make the
 input read-only. `id` is a property: on a part (the alert's wrapper and inputs, a toast's button, the action sheet's cancel button) `true`

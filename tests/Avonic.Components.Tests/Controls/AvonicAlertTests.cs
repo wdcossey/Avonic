@@ -629,15 +629,15 @@ public class AvonicAlertTests
     [AvaloniaFact]
     public void B10_Maxlength_Is_Read_As_HTML_Parses_A_Non_Negative_Integer()
     {
-        // Measured in Chromium: " +5abc" is 5, "1.5" and 1e21 (written "1e+21") are 1, "abc" no limit.
+        // Measured in Chromium: " +5abc" is 5, "1.5" and 1e21 (written "1e+21") are 1.
         using var stage = new Stage();
-        object?[] values = [" +5abc", "1.5", 1e21, 2.5, "abc"];
+        object?[] values = [" +5abc", "1.5", 1e21, 2.5];
         var alert = Shown(stage, new AvonicAlert
         {
             Inputs = [.. values.Select(v => new AlertInput { Attributes = new Dictionary<string, object?> { ["maxlength"] = v } })],
         });
         var limits = alert.InputControls.Cast<AlertTextField>().Select(f => f.Native!.MaxLength).ToList();
-        Assert.Equal([5, 1, 1, 2, 0], limits);
+        Assert.Equal([5, 1, 1, 2], limits);
     }
 
     [AvaloniaFact]

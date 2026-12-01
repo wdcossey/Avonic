@@ -243,7 +243,7 @@ public class AvonicAlert : AvonicOverlay
                 return string.Join(" ", parts);
             }
 
-            if (OverlayAttributes.AriaLabel(HtmlAttributes) is { } text)
+            if (OverlayAttributes.AriaLabel(HtmlAttributes, onHost: false) is { } text)
             {
                 return text;
             }

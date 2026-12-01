@@ -251,7 +251,7 @@ public class AvonicLoading : AvonicOverlay
                 return message;
             }
 
-            return OverlayAttributes.AriaLabel(HtmlAttributes);
+            return OverlayAttributes.AriaLabel(HtmlAttributes, onHost: true);
         }
     }
 

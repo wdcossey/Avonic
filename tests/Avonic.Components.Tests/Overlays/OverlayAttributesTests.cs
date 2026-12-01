@@ -105,6 +105,7 @@ public class OverlayAttributesTests
         Assert.Equal("a,b", OverlayAttributes.Text(new[] { "a", "b" }));
         Assert.Equal("1.5,,true", OverlayAttributes.Text(new object?[] { 1.5, null, true }));
         Assert.Equal("[object Object]", OverlayAttributes.Text(new object()));
+        Assert.Equal("[object Object]", OverlayAttributes.Text(new Dictionary<string, object?> { ["k"] = 1 }));
         Assert.Equal("a,b", OverlayAttributes.Read(Attributes("aria-label", new List<string> { "a", "b" }), "aria-label"));
     }
 
@@ -116,12 +117,23 @@ public class OverlayAttributesTests
     [InlineData("\t\n12", 12)]
     [InlineData("abc", null)]
     [InlineData("-1", null)]
+    [InlineData("-0", 0)]
     [InlineData("", null)]
     [InlineData("99999999999", null)]
     [InlineData(null, null)]
     public void NonNegativeInteger_Is_HTMLs_Parse(string? text, int? expected)
     {
         Assert.Equal(expected, OverlayAttributes.NonNegativeInteger(text));
+    }
+
+    [Fact]
+    public void Read_On_The_Host_Gives_No_Attribute_For_A_List_Or_An_Object_As_Stencil_Sets_A_Property()
+    {
+        // Measured: aria-label ['a', 'b'] or { k: 1 } on a toast's host is none; 1.5 is "1.5" and true "".
+        Assert.Null(OverlayAttributes.AriaLabel(Attributes("aria-label", new[] { "a", "b" }), onHost: true));
+        Assert.Null(OverlayAttributes.AriaLabel(Attributes("aria-label", new Dictionary<string, object?> { ["k"] = 1 }), onHost: true));
+        Assert.Equal("1.5", OverlayAttributes.AriaLabel(Attributes("aria-label", 1.5), onHost: true));
+        Assert.Equal("a,b", OverlayAttributes.AriaLabel(Attributes("aria-label", new[] { "a", "b" }), onHost: false));
     }
 
     [Fact]
@@ -181,11 +193,11 @@ public class OverlayAttributesTests
     [Fact]
     public void AriaLabel_Is_The_Label_And_Nothing_When_It_Is_Empty_Or_Missing()
     {
-        Assert.Equal("Busy", OverlayAttributes.AriaLabel(Attributes("aria-label", "Busy")));
-        Assert.Null(OverlayAttributes.AriaLabel(Attributes("aria-label", "")));
-        Assert.Null(OverlayAttributes.AriaLabel(Attributes("aria-label", null)));
-        Assert.Null(OverlayAttributes.AriaLabel(Attributes("id", "busy")));
-        Assert.Null(OverlayAttributes.AriaLabel(null));
+        Assert.Equal("Busy", OverlayAttributes.AriaLabel(Attributes("aria-label", "Busy"), onHost: false));
+        Assert.Null(OverlayAttributes.AriaLabel(Attributes("aria-label", ""), onHost: false));
+        Assert.Null(OverlayAttributes.AriaLabel(Attributes("aria-label", null), onHost: false));
+        Assert.Null(OverlayAttributes.AriaLabel(Attributes("id", "busy"), onHost: false));
+        Assert.Null(OverlayAttributes.AriaLabel(null, onHost: false));
     }
 
     [Fact]
