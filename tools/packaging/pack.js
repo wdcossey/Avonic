@@ -159,15 +159,14 @@ const env = { ...process.env, NUGET_PACKAGES: path.join(temp, 'packages') };
 const smokeArgs = ['run', '--project', app, '--configuration', 'Release',
     `-p:AvonicVersion=${version}`, `-p:AvaloniaVersion=${avalonia}`];
 console.log(`> dotnet ${smokeArgs.join(' ')}`);
-// A Ctrl-C or a CI cancel stops dotnet; with these handlers node outlives it, and deletes the folder below.
-let interrupted = false;
-const onSignal = () => { interrupted = true; };
-process.on('SIGINT', onSignal);
-process.on('SIGTERM', onSignal);
+// A Ctrl-C or a CI cancel signals the whole process group: dotnet stops, and with these handlers node outlives it to delete
+// the folder below. (A handler runs only after this synchronous script, so spawnSync's own signal is what's read.)
+process.on('SIGINT', () => { });
+process.on('SIGTERM', () => { });
 const smoke = spawnSync('dotnet', smokeArgs, { cwd: app, env, stdio: 'inherit' });
 if (flag('--keep')) console.log(`Kept ${temp}`);
 else fs.rmSync(temp, { recursive: true, force: true });
-if (interrupted) { console.error('Interrupted.'); process.exit(130); }
+if (smoke.signal) { console.error(`Interrupted (${smoke.signal}); the smoke folder is deleted.`); process.exit(130); }
 if (smoke.error) throw smoke.error;
 if (smoke.status !== 0) {
     console.error(`The smoke run failed (exit ${smoke.status}): don't push these packages.`);
