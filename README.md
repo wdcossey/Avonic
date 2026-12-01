@@ -104,7 +104,7 @@ each name links to that component's docs, and its known gaps are in the [open is
 | A Material 3 theme ([ADR 0003](docs/decisions/0003-material-3-as-a-second-theme.md)) |  |  | 📋 |  |
 | iOS and macOS heads for the sample |  |  | 📋 |  |
 | The sample on desktop and Android | ✅ |  |  |  |
-| NuGet packages and a first release |  |  | 📋 |  |
+| NuGet packages and a first release ([packaging](docs/infra/packaging/README.md)) |  | 🚧 |  |  |
 | Ionic's `ios` mode as a skin ([ADR 0001](docs/decisions/0001-single-md-skin.md)) |  |  |  | ❌ |
 
 ## Packages
@@ -115,7 +115,9 @@ each name links to that component's docs, and its known gaps are in the [open is
 | `Avonic.Components` | Controls only, no visual opinion — bring your own theme |
 | `Avonic.Themes` | The md-mode theme and resource keys |
 
-Targets .NET 8, Avalonia 12. None is on NuGet yet: until the first release, reference the projects from a clone.
+Targets .NET 8, Avalonia 12. None is on NuGet yet: the first, 0.0.1-alpha, is packed and checked by
+`node tools/packaging/pack.js`, and will be pushed by hand ([packaging](docs/infra/packaging/README.md)). Until then, reference
+the projects from a clone.
 
 ## Building
 

@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Avonic.Components.Controls"
+             x:Class="Smoke.MainView">
+
+    <!-- The readme's example, and an icon from the packed ionicons. -->
+    <StackPanel>
+        <c:AvonicList>
+            <c:AvonicItem Name="Item">
+                <c:AvonicLabel Content="Notifications" />
+                <c:AvonicItem.EndContent>
+                    <c:AvonicToggle Name="Toggle" Checked="True" />
+                </c:AvonicItem.EndContent>
+            </c:AvonicItem>
+        </c:AvonicList>
+        <c:AvonicIcon Name="Icon" IconName="heart" FontSize="48" HorizontalAlignment="Left" />
+    </StackPanel>
+
+</UserControl>

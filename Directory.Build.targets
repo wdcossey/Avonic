@@ -32,4 +32,13 @@
     </ItemGroup>
   </Target>
 
+  <!-- What nuget.org shows on each package's page: one readme for the three, as they install together
+       (docs/infra/packaging/README.md). In the targets, as a project sets IsPackable after the props. -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)docs/infra/packaging/PACKAGE.md" Pack="true" PackagePath="README.md" Visible="false" />
+  </ItemGroup>
+
 </Project>
