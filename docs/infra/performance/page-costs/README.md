@@ -11,6 +11,7 @@ change, to a control, to the rendering, or to the runtime, is compared with the 
 | `2026-11-20-pixel8-release-datetime-3201219.txt` | Pixel 8 (`shiba`), Android API 37, arm64 | Release, AOT, trimmed; .NET 10.0.14; `AVONIC_PERF_ONLY=datetime` | v2 3201219 (#256): **the datetime spikes' baseline**. Checks clean. Round 1 is first use: its `ion-datetime-button` open (2609 ms) and its month changes (stopped after 10, "the calendar left the tree during a change") aren't counted; rounds 2 and 3 are. Its round-1 oddities were most likely the screen locking ([why](../README.md#keep-the-screen-on)) |
 | `2026-11-20-pixel8-release-datetime-spike-a-a119279.txt` | Pixel 8 (`shiba`), Android API 37, arm64 | Release, AOT, trimmed; .NET 10.0.14; `AVONIC_PERF_ONLY=datetime`; screen kept on | spike A, `spike/datetime-single-grid` a119279 (#258): both renderings, with `DeviceProbe`'s figures. The "page still alive" checks are from before the check collected from a clean stack (ef51444) |
 | `2026-11-21-pixel8-release-datetime-spike-b-e1f2a5b.txt` | Pixel 8 (`shiba`), Android API 37, arm64 | Release, AOT, trimmed; .NET 10.0.14; `AVONIC_PERF_ONLY=datetime-x`; screen kept on | spike B, `spike/datetime-hybrid` e1f2a5b (#259): the scrolled calendar's months either side made later (the plain pages), with its comparison pages, since removed: `-eager` (Ionic's three months at once), `-press` (only when needed), `-idle` (the plain pages' variant, named), and their first swipes (`datetime-swipe-*`). Checks clean: `/top-app` every round, every page collected ([the numbers](../README.md#the-months-either-side)) |
+| `2026-12-01-pixel8-release.txt` | Pixel 8 (`shiba`), Android API 37, arm64 | Release, AOT, trimmed; .NET 10.0.15; every page; screen kept on | main 8ffcdb0: **the baseline before Material 3 and #260** (`AvonicConfig.Schedule` at `Normal`). Checks clean: `/top-app` in all 35 samples, no `warning:`, every page left collected (six during the busy window itself, so with no verdict). Against `2026-11-20-pixel8-release.txt`, the 50 pages both have open in 0.73 of the time (4593 ms against 6317, later rounds); since then: #248's months either side made later, the runtime 10.0.14 to 10.0.15, and that run came before the screen was kept on for runs ([why](../README.md#keep-the-screen-on)). Its `datetime-x` pages and month changes are spike B's within noise, as merged |
 
 The **Pixel's run is the reference.** The desktop is several times faster on every page (5.4× over all of them), so a change that
 looks free there may not be; use it for the share of the time that is layout, which Android can't measure
@@ -24,7 +25,7 @@ node tools/page-costs/table.js 2026-11-20-pixel8-release.txt <new run>.txt      
 Name a new run `<date>-<device>-<build>.txt`, add a row above with the commit it measured, and say what changed since the run
 it's compared with. #248 holds what was found and what to try.
 
-The two runs above are from before the spike harness, and have no `datetime-x` pages and no month changes. Compared with
+The first two runs above are from before the spike harness, and have no `datetime-x` pages and no month changes. Compared with
 one, a newer run's last row sums only the pages both have.
 
 A datetime run made at v2 44824da measured nothing past its first round's month changes, which left the app with no idle time
