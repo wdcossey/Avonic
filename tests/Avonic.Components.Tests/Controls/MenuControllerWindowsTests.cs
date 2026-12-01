@@ -145,4 +145,14 @@ public class MenuControllerWindowsTests
         Assert.True(b.Menu.IsOpen());
         Assert.True(a.Menu.IsOpen());
     }
+
+    [Fact]
+    public void The_Window_Chosen_Is_An_Active_One_Then_The_One_Activated_Or_Given_A_Menu_Last()
+    {
+        // Headless, every shown window says it's active, so the choice is checked on its own.
+        Assert.Equal("b", MenuController.Pick([("a", false, 5L), ("b", true, 1L), ("c", false, 9L)]));
+        Assert.Equal("c", MenuController.Pick([("a", true, 5L), ("b", false, 7L), ("c", true, 6L)]));
+        Assert.Equal("c", MenuController.Pick([("a", false, 5L), ("b", false, 7L), ("c", false, 8L)]));
+        Assert.Null(MenuController.Pick(Array.Empty<(string, bool, long)>()));
+    }
 }

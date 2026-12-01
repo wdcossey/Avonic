@@ -101,7 +101,7 @@ The sample page, closed, with its start menu open, and with its end menu open: [
   has a test (`B16_A_Type_Changed_While_*`, `B17_Detached_While_Opening_*`, `B8_Disabled_During_A_Swipe_*`, `B16_With_No_Animation_*`,
   `B20_A_Button_Whose_Menu_Has_No_Animation_*`).
 - **A swipe while another menu is opening.** Ionic's `canStart` refuses a swipe while another menu is open, not while it's still
-  opening, so a swipe then ends with two menus open. Here it's refused while any menu animates, as the controller refuses an open
+  opening, so a swipe then ends with two menus open. Here it's refused while any menu in the window animates, as the controller refuses an open
   (`B14_Nothing_Starts_While_Another_Menu_Is_Opening`).
 - **A type changed while the menu is open** keeps the old type's animation, and so the menu where it is, until the close, which plays
   the new type's and stops both. Ionic's is left on the elements, `fill: both`, after the close too.
@@ -115,4 +115,5 @@ The sample page, closed, with its start menu open, and with its end menu open: [
   outside the page, then to the last element: a window has no such stop, and Avalonia's tab navigation wraps.
 - **A controller per window.** Ionic's `menuController` is one per document; `MenuController` keeps its menus per window (#266),
   so each window has one open at a time, and a menu animating in one doesn't refuse an open in another. A static call is for the
-  active window's menus, or the one activated last, which a document doesn't need. The animations registered are the process's.
+  active window's menus, or the one activated or given a menu last, which a document doesn't need. A desktop popup counts as
+  the window it belongs to. The animations registered are the process's.

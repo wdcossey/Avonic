@@ -461,8 +461,7 @@ public partial class AvonicMenu : ContentControl
         ShowContentShadowPart();
         TypeChanged();
         SideChanged();
-        MenuController.Register(this, _topLevel);
-        RegisteredIn = _topLevel;
+        RegisteredIn = MenuController.Register(this, _topLevel);
         MenuChanged();
         _gesture = Gesture.Create(new GestureConfig
         {
