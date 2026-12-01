@@ -54,11 +54,44 @@ The controls are in `Avonic.Components.Controls`:
 - **Dark:** merge Ionic's dark palette, `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml`, into the app's `Resources`.
 - **Typography:** Ionic's `typography.css` is opt-in, as in Ionic: `avares://Avonic.Themes/Css/Typography.axaml`, in the app's
   `Resources`.
-- **Font:** the theme asks for `Roboto, Helvetica Neue, sans-serif`, as Ionic's md mode does, and doesn't ship Roboto, as Ionic
-  doesn't. Without it installed or embedded by the app, text falls back to the system's font.
 
 Each control's docs, with what differs from Ionic and why, are on
 [GitHub](https://github.com/wdcossey/Avonic#status); the sample app shows every one.
+
+## Roboto
+
+The theme asks for `Roboto, Helvetica Neue, sans-serif`, as Ionic's md mode does, and doesn't ship Roboto, as Ionic doesn't.
+On Android, Roboto is the system font. Elsewhere, unless it's installed, text falls back to the system's font, so an app that
+wants md's look embeds it:
+
+1. Get the static Roboto files: Avalonia can't load the variable font Google Fonts serves. They are in
+   [`Roboto_v3.015.zip`](https://github.com/googlefonts/roboto-3-classic/releases/tag/v3.015), under `unhinted/static/`: Regular,
+   Medium and Bold, the three weights md uses. Roboto is under the SIL Open Font License 1.1.
+2. Embed them in the app: `<AvaloniaResource Include="Assets/Fonts/Roboto/*.ttf" />`.
+3. Map the name `Roboto` to them where the app builds its `AppBuilder` (`Program.cs` on a desktop), so the theme finds them
+   unchanged:
+
+```csharp
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Fonts;
+
+var roboto = new Uri("fonts:MyApp.Roboto", UriKind.Absolute);
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .With(new FontManagerOptions
+    {
+        // Ionic sets the font on <html>, so text outside Avonic's controls is Roboto too.
+        DefaultFamilyName = roboto + "#Roboto",
+        FontFamilyMappings = new Dictionary<string, FontFamily> { ["Roboto"] = new(roboto + "#Roboto") },
+    })
+    .ConfigureFonts(fonts => fonts.AddFontCollection(
+        new EmbeddedFontCollection(roboto, new Uri("avares://MyApp/Assets/Fonts/Roboto", UriKind.Absolute))));
+```
+
+Replace `MyApp` with the app's assembly name. A mapping is applied before the system's fonts are asked, so these files win
+over an installed Roboto. `FontManagerOptions` replaces any the app set before. A later version may offer Roboto as a package
+of its own.
 
 ## Licence and attribution
 
