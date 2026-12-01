@@ -715,6 +715,16 @@ public partial class AvonicToast : AvonicOverlay
             {
                 native.ClearValue(AutomationProperties.NameProperty);
             }
+
+            // htmlAttributes is spread on the button, and its id is the button's.
+            if (OverlayAttributes.Id(button.HtmlAttributes, onHost: false) is { } automationId)
+            {
+                AutomationProperties.SetAutomationId(native, automationId);
+            }
+            else
+            {
+                native.ClearValue(AutomationProperties.AutomationIdProperty);
+            }
         }
 
         // A group with no buttons isn't rendered.
@@ -809,9 +819,9 @@ public partial class AvonicToast : AvonicOverlay
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
-        protected override string? GetNameCore() => OverlayAttributes.AriaLabel(owner.HtmlAttributes) ?? base.GetNameCore();
+        protected override string? GetNameCore() => OverlayAttributes.AriaLabel(owner.HtmlAttributes, onHost: true) ?? base.GetNameCore();
 
-        protected override string? GetAutomationIdCore() => OverlayAttributes.Id(owner.HtmlAttributes) ?? base.GetAutomationIdCore();
+        protected override string? GetAutomationIdCore() => OverlayAttributes.Id(owner.HtmlAttributes, onHost: true) ?? base.GetAutomationIdCore();
 
         protected override bool IsControlElementCore() => true;
 

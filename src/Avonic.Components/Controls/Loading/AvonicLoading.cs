@@ -251,7 +251,7 @@ public class AvonicLoading : AvonicOverlay
                 return message;
             }
 
-            return OverlayAttributes.AriaLabel(HtmlAttributes);
+            return OverlayAttributes.AriaLabel(HtmlAttributes, onHost: true);
         }
     }
 
@@ -266,7 +266,7 @@ public class AvonicLoading : AvonicOverlay
                 .Select(t => t.Inlines is { Count: > 0 } inlines ? inlines.Text : t.Text).Where(t => !string.IsNullOrEmpty(t)));
 
     /// <summary><c>htmlAttributes.id</c>, the host's <c>AutomationId</c>.</summary>
-    internal string? HtmlId => OverlayAttributes.Id(HtmlAttributes);
+    internal string? HtmlId => OverlayAttributes.Id(HtmlAttributes, onHost: true);
 
     protected internal override bool BackdropDismissEnabled => BackdropDismiss;
 

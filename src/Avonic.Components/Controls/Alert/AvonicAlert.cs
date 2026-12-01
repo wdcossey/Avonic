@@ -243,7 +243,7 @@ public class AvonicAlert : AvonicOverlay
                 return string.Join(" ", parts);
             }
 
-            if (OverlayAttributes.AriaLabel(HtmlAttributes) is { } text)
+            if (OverlayAttributes.AriaLabel(HtmlAttributes, onHost: false) is { } text)
             {
                 return text;
             }
@@ -677,7 +677,7 @@ public class AvonicAlert : AvonicOverlay
                     field.Input = input;
                     AlertClasses.Apply(field, input.CssClass);
                     var attributes = input.Attributes;
-                    AlertClasses.Apply(field, OverlayAttributes.Read(attributes, "class"));
+                    AlertClasses.Apply(field, OverlayAttributes.Text(attributes?.GetValueOrDefault("class")));
 
                     // attributes.disabled ?? disabled
                     field.IsEnabled = !(attributes is not null && attributes.TryGetValue("disabled", out var disabled) && disabled is not null

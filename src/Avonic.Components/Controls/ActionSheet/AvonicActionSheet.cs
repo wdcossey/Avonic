@@ -205,7 +205,7 @@ public class AvonicActionSheet : AvonicOverlay
                 }
             }
 
-            if (OverlayAttributes.AriaLabel(HtmlAttributes) is { } text)
+            if (OverlayAttributes.AriaLabel(HtmlAttributes, onHost: true) is { } text)
             {
                 return text;
             }
@@ -482,7 +482,7 @@ public class AvonicActionSheet : AvonicOverlay
 
             // Its own disabled is ignored but for buttonClass: no ion-activatable or ion-focusable.
             control.IsActivatable = !cancel.Disabled;
-            if (OverlayAttributes.Id(attributes) is { } automationId)
+            if (OverlayAttributes.Id(attributes, onHost: false) is { } automationId)
             {
                 AutomationProperties.SetAutomationId(control, automationId);
             }
@@ -700,7 +700,7 @@ public class AvonicActionSheet : AvonicOverlay
 
         protected override string? GetNameCore() => _name = owner.AccessibleName;
 
-        protected override string? GetAutomationIdCore() => OverlayAttributes.Id(owner.HtmlAttributes) ?? base.GetAutomationIdCore();
+        protected override string? GetAutomationIdCore() => OverlayAttributes.Id(owner.HtmlAttributes, onHost: true) ?? base.GetAutomationIdCore();
 
         protected override bool IsControlElementCore() => true;
 

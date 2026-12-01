@@ -640,6 +640,17 @@ public class AvonicLoadingTests
     // ── B12, B13: automation and classes ────────────────────────────────────────────────────
 
     [AvaloniaFact]
+    public void An_Id_Of_True_On_The_Host_Names_Nothing_As_Stencil_Writes_It_Empty()
+    {
+        // loading.js spreads htmlAttributes on the host: id="" for true, which names nothing.
+        using var stage = new Stage();
+        var plain = Shown(stage, new AvonicLoading { Message = "Plain" });
+        var plainId = ControlAutomationPeer.CreatePeerForElement(plain).GetAutomationId();
+        var loading = Shown(stage, new AvonicLoading { Message = "Host", HtmlAttributes = new Dictionary<string, object?> { ["id"] = true } });
+        Assert.Equal(plainId, ControlAutomationPeer.CreatePeerForElement(loading).GetAutomationId());
+    }
+
+    [AvaloniaFact]
     public void B12_The_Loading_Is_A_Dialog_Named_By_Its_Message_Else_Its_Aria_Label()
     {
         using var stage = new Stage();
