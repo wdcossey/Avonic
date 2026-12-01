@@ -102,7 +102,7 @@ changes while open, and stacking.
 
 No Ionic member is shadowed or added. `Present(TopLevel)` is the overlay's. For the theme, three public converters, as
 `AvonicAlert.HasMessage` is: `AvonicLoading.HasText` (a message with text), `NormalLineHeight` (Chromium's `line-height: normal` for a
-string message, from the font) and `SpinnerBaselineDrop` (the font's rounded descent below the spinner).
+string message, from the font) and `SpinnerBaselineDrop` (what's below the baseline: the font's rounded descent and the larger half of its line gap).
 
 ## Known gaps
 
@@ -112,8 +112,8 @@ string message, from the font) and `SpinnerBaselineDrop` (the font's rounded des
   ([box-shadow](../../infra/box-shadow/README.md)).
 - **A message that's content** names the dialog by its own automation name, or its text when it's set; a later change of that
   text inside it isn't raised as a name change, as the loading doesn't watch the content (a new `Message` is).
-- **A font with a line gap**: the line height and the spinner's drop are the rounded ascent and descent, as `TextareaNativeInput`
-  works out `line-height: normal`, measured only with Roboto, whose gap is 0. Where a gap goes for another font isn't measured.
+- **A font with a line gap**: the line height is the ascent, the descent and the gap, each rounded, and the spinner's drop the
+  descent and the gap's larger half, as Chromium shares it (`Css.NormalLine`, measured with Liberation Sans and Serif, #266).
 - **Root `aria-hidden`** while it's open, the overlay system's deferral (#65).
 - **Not copied:** Ionic's second `present()` starts a second duration timer, and a `duration` past 2^31 - 1 ms (`Infinity`)
   dismisses at once, where Avonic's never comes ([ionic-issues.md](../../infra/ionic-issues.md)).

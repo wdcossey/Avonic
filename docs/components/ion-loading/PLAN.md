@@ -151,7 +151,7 @@ sentinels around it, as Ionic's `tabindex="0"` divs. `ZIndexBase` 40000.
   `AvonicLoading.SpinnerBaselineDrop`, which the theme binds, so it follows a restyled font (5 at 20 px), and an app's style can replace it.
 - **`.loading-content`**: a `Border` shown when `Message` isn't null, holding a `ContentPresenter` shown when it isn't `""`, so an
   empty message is a 0 x 0 box after the gap, as the empty `div` is, where an empty `TextBlock` is a line high. `line-height: normal`
-  is 16 at 14 px Roboto in Chromium (its ascent and descent each rounded), where Avalonia's is 16.41: the theme binds
+  is 16 at 14 px Roboto in Chromium (its ascent, descent and line gap each rounded), where Avalonia's is 16.41: the theme binds
   `AvonicLoading.NormalLineHeight`, which works it out from the font as `TextareaNativeInput` does (24 at 20 px), for a string
   message only, as content keeps its own fonts' `normal`.
 - **`AvonicConfig.LoadingSpinner`**, a new key beside `InfiniteLoadingSpinner` and `RefreshingSpinner`, read at the first attach
