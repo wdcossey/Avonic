@@ -113,6 +113,6 @@ The sample page, closed, with its start menu open, and with its end menu open: [
   focus is trapped in the menu, so a keyboard or a pointer can't reach them.
 - **Shift+Tab from the menu itself** goes to the menu's last element. In Chromium it goes first to `body`, the browser's own stop
   outside the page, then to the last element: a window has no such stop, and Avalonia's tab navigation wraps.
-- **One controller per process.** Ionic's `menuController` is one per document; `MenuController` is one per process, so menus in
-  two windows are kept to one open between them, and one animating in one window refuses an open in the other. The back button is
-  per window.
+- **A controller per window.** Ionic's `menuController` is one per document; `MenuController` keeps its menus per window (#266),
+  so each window has one open at a time, and a menu animating in one doesn't refuse an open in another. A static call is for the
+  active window's menus, or the one activated last, which a document doesn't need. The animations registered are the process's.

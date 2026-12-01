@@ -193,6 +193,9 @@ None. `MenuController` is Ionic's `menuController`, and `MenuAnimationContext` i
   opening. See [COMPARISON.md](COMPARISON.md#deliberate-differences).
 - **Two menus opened in one tick**: the second is refused, where Ionic's race opens both. See
   [COMPARISON.md](COMPARISON.md#deliberate-differences).
-- **One `MenuController` per process**, where Ionic's is one per document: menus in two windows are kept to one open between them.
+- **Several windows**: Ionic's `menuController` is one per document, and `MenuController` keeps its menus per window: one open at a
+  time in each, and a menu, a menu button or a toggle works with its own window's. A call to `MenuController` itself is for the
+  active window's menus, or with none active, those of the window activated last or with a menu attached last (#266).
+  `RegisterAnimation` is for the whole process.
 - **The Android TalkBack workaround** (`aria-hidden` on the menu while it animates) isn't here.
-- Not tried in a real window: `tools/real-window/drive.ps1` has an `ion-menu` section, not run.
+- Tried in a real window: `tools/real-window/drive.ps1`'s `ion-menu` section (which retries a search on #254's E_FAIL, #280).

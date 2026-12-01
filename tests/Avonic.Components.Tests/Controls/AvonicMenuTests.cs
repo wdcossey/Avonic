@@ -1008,7 +1008,7 @@ public class AvonicMenuTests
     /// move's frame run before the next; then lifted 16 ms after the last. Returns the container's <c>translateX</c> after each
     /// move's frame.
     /// </summary>
-    private static List<double> Swipe(Stage stage, double x, double to, double step, bool lift = true)
+    internal static List<double> Swipe(Stage stage, double x, double to, double step, bool lift = true)
     {
         stage.At(1000);
         var finger = new Gestures.GestureTests.Finger(stage.Scene, stage.Clock).Down(x, 400, 1000);

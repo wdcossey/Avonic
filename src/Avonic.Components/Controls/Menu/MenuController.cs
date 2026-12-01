@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -9,8 +10,11 @@ namespace Avonic.Components.Controls;
 
 /// <summary>
 /// Ionic's <c>menuController</c> (<c>utils/menu-controller</c>): the menus that are attached, in the order they were, one open at a
-/// time, the animation for each <see cref="MenuType"/>, and the back button for an open menu. One per process, as Ionic's is one per
-/// document. See <c>docs/components/ion-menu/README.md</c>.
+/// time, the animation for each <see cref="MenuType"/>, and the back button for an open menu. Ionic's is one per document, so its
+/// menus are kept per <see cref="TopLevel"/>, a window: one open at a time in each, and a menu, a menu button or a toggle works
+/// with the menus of its own window. A call here, by side, id or none, is for the active window's menus, or with none active,
+/// those of the window that was last active or last had a menu attached. The animations registered are the process's.
+/// See <c>docs/components/ion-menu/README.md</c>.
 /// </summary>
 /// <remarks>
 /// Ionic's methods are async because they wait for every <c>ion-menu</c> in the document to be ready; a menu here is ready once it's
@@ -19,7 +23,9 @@ namespace Avonic.Components.Controls;
 /// </remarks>
 public static class MenuController
 {
-    private static readonly List<AvonicMenu> s_menus = [];
+    // Each window's menus, in the order they were attached, and when it was last active or had one attached.
+    private static readonly ConditionalWeakTable<TopLevel, Registry> s_registries = new();
+    private static long s_clock;
     private static readonly Dictionary<MenuType, MenuAnimationBuilder> s_animations = new()
     {
         [MenuType.Reveal] = MenuAnimations.Reveal,
@@ -38,15 +44,19 @@ public static class MenuController
 
     /// <summary>Ionic <c>open(menu)</c>: opens the menu <see cref="Get"/> finds. False if there's none, or it didn't open.</summary>
     public static Task<bool> Open(string? menu = null) =>
-        Get(menu, logOnMultipleSideMenus: true) is { } found ? found.Open() : Task.FromResult(false);
+        Find(Menus(Active()), menu, logOnMultipleSideMenus: true) is { } found ? found.Open() : Task.FromResult(false);
 
     /// <summary>Ionic <c>close(menu)</c>: closes the menu <see cref="Get"/> finds, or with none given, the open one.</summary>
-    public static Task<bool> Close(string? menu = null) =>
-        (menu is not null ? Get(menu, logOnMultipleSideMenus: true) : GetOpen()) is { } found ? found.Close() : Task.FromResult(false);
+    public static Task<bool> Close(string? menu = null)
+    {
+        var menus = Menus(Active());
+        return (menu is not null ? Find(menus, menu, logOnMultipleSideMenus: true) : menus.Find(m => m.IsOpenState)) is { } found
+            ? found.Close()
+            : Task.FromResult(false);
+    }
 
     /// <summary>Ionic <c>toggle(menu)</c>: opens or closes the menu <see cref="Get"/> finds.</summary>
-    public static Task<bool> Toggle(string? menu = null) =>
-        Get(menu, logOnMultipleSideMenus: true) is { } found ? found.Toggle() : Task.FromResult(false);
+    public static Task<bool> Toggle(string? menu = null) => ToggleIn(Active(), menu);
 
     /// <summary>Ionic <c>enable(shouldEnable, menu)</c>: sets the menu's <see cref="Control.IsEnabled"/>, and returns it.</summary>
     public static AvonicMenu? Enable(bool shouldEnable, string? menu = null)
@@ -75,16 +85,16 @@ public static class MenuController
     /// Ionic <c>get(menu)</c>. <c>start</c> or <c>end</c>: the first enabled menu on that side, else the first on that side. Any other
     /// string: the menu whose <see cref="AvonicMenu.MenuId"/> it is, or none. Null: the first enabled menu, else the first.
     /// </summary>
-    public static AvonicMenu? Get(string? menu = null) => Get(menu, logOnMultipleSideMenus: false);
+    public static AvonicMenu? Get(string? menu = null) => Find(Menus(Active()), menu, logOnMultipleSideMenus: false);
 
     /// <summary>Ionic <c>getOpen()</c>: the open menu, or null.</summary>
-    public static AvonicMenu? GetOpen() => s_menus.Find(m => m.IsOpenState);
+    public static AvonicMenu? GetOpen() => GetOpenIn(Active());
 
     /// <summary>Ionic <c>getMenus()</c>: every menu that's attached and registered, in the order they were.</summary>
-    public static IReadOnlyList<AvonicMenu> GetMenus() => s_menus.ToArray();
+    public static IReadOnlyList<AvonicMenu> GetMenus() => Menus(Active()).ToArray();
 
     /// <summary>Ionic <c>isAnimating()</c>: whether any menu is opening or closing.</summary>
-    public static bool IsAnimating() => s_menus.Exists(m => m.IsMenuAnimating);
+    public static bool IsAnimating() => IsAnimatingIn(Active());
 
     /// <summary>
     /// Ionic <c>registerAnimation(name, animation)</c>: the animation a menu of <paramref name="type"/> makes from now on, when it
@@ -100,7 +110,13 @@ public static class MenuController
     /// What a menu button's or a toggle's click does: <see cref="Toggle"/>, whose failure (a type with no animation, a builder that
     /// throws) is logged, as Ionic's unhandled rejection shows in the console, rather than left in a task nobody observes.
     /// </summary>
-    internal static void ToggleFromClick(string? menu, object source) => _ = LogFailure(Toggle(menu), source);
+    internal static void ToggleFromClick(string? menu, Visual source) => _ = LogFailure(ToggleIn(TopLevel.GetTopLevel(source), menu), source);
+
+    /// <summary>Ionic <c>get(menu)</c>, among the menus of <paramref name="topLevel"/>: what a menu button and a toggle show for.</summary>
+    internal static AvonicMenu? GetIn(TopLevel? topLevel, string? menu) => Find(Menus(topLevel), menu, logOnMultipleSideMenus: false);
+
+    private static Task<bool> ToggleIn(TopLevel? topLevel, string? menu) =>
+        Find(Menus(topLevel), menu, logOnMultipleSideMenus: true) is { } found ? found.Toggle() : Task.FromResult(false);
 
     private static async Task LogFailure(Task<bool> task, object source)
     {
@@ -114,13 +130,13 @@ public static class MenuController
         }
     }
 
-    private static AvonicMenu? Get(string? menu, bool logOnMultipleSideMenus)
+    private static AvonicMenu? Find(List<AvonicMenu> menus, string? menu, bool logOnMultipleSideMenus)
     {
         if (menu is "start" or "end")
         {
             // There could be more than one menu on the same side, so first the enabled one.
             var side = menu == "start" ? MenuSide.Start : MenuSide.End;
-            var onSide = s_menus.FindAll(m => m.Side == side);
+            var onSide = menus.FindAll(m => m.Side == side);
             var enabled = onSide.FindAll(m => m.IsEnabled);
             var candidates = enabled.Count >= 1 ? enabled : onSide;
             if (candidates.Count >= 1)
@@ -137,10 +153,42 @@ public static class MenuController
         }
         else if (menu is not null)
         {
-            return s_menus.Find(m => m.MenuId == menu);
+            return menus.Find(m => m.MenuId == menu);
         }
 
-        return s_menus.Find(m => m.IsEnabled) ?? (s_menus.Count > 0 ? s_menus[0] : null);
+        return menus.Find(m => m.IsEnabled) ?? (menus.Count > 0 ? menus[0] : null);
+    }
+
+    private static readonly List<AvonicMenu> s_none = [];
+
+    private static List<AvonicMenu> Menus(TopLevel? topLevel) =>
+        topLevel is not null && s_registries.TryGetValue(topLevel, out var registry) ? registry.Menus : s_none;
+
+    /// <summary>
+    /// The window a call to the controller is for, among those with a menu: the active one, else the one that was last active or
+    /// last had a menu attached. Of several that say they're active, as while the focus moves, the one activated last. On a phone
+    /// there's one.
+    /// </summary>
+    internal static TopLevel? Active()
+    {
+        TopLevel? latest = null;
+        var stamp = long.MinValue;
+        var active = false;
+        foreach (var (topLevel, registry) in s_registries)
+        {
+            if (registry.Menus.Count == 0)
+            {
+                continue;
+            }
+
+            var isActive = topLevel is WindowBase { IsActive: true };
+            if ((isActive && !active) || (isActive == active && registry.Stamp > stamp))
+            {
+                (latest, stamp, active) = (topLevel, registry.Stamp, isActive);
+            }
+        }
+
+        return latest;
     }
 
     // ── Internal: what the menus call ─────────────────────────────────────────────────────────
@@ -148,34 +196,65 @@ public static class MenuController
     /// <summary>Ionic <c>_register</c>: once, at the end of the list.</summary>
     internal static void Register(AvonicMenu menu, TopLevel topLevel)
     {
-        if (!s_menus.Contains(menu))
+        var registry = s_registries.GetValue(topLevel, Watch);
+        if (!registry.Menus.Contains(menu))
         {
-            s_menus.Add(menu);
+            registry.Menus.Add(menu);
         }
 
+        registry.Stamp = ++s_clock;
         ListenForBack(topLevel);
     }
 
-    /// <summary>Ionic <c>_unregister</c>.</summary>
-    internal static void Unregister(AvonicMenu menu) => s_menus.Remove(menu);
+    /// <summary>Ionic <c>_unregister</c>, from the window it was registered in.</summary>
+    internal static void Unregister(AvonicMenu menu, TopLevel? topLevel)
+    {
+        if (topLevel is not null && s_registries.TryGetValue(topLevel, out var registry))
+        {
+            registry.Menus.Remove(menu);
+        }
+    }
+
+    // A window's registry, stamped each time the window is activated.
+    private static Registry Watch(TopLevel topLevel)
+    {
+        var registry = new Registry();
+        if (topLevel is WindowBase window)
+        {
+            var weak = new WeakReference<Registry>(registry);
+            window.Activated += (_, _) =>
+            {
+                if (weak.TryGetTarget(out var target))
+                {
+                    target.Stamp = ++s_clock;
+                }
+            };
+        }
+
+        return registry;
+    }
 
     /// <summary>Raises <see cref="MenuChanged"/>: Ionic's <c>ionMenuChange</c>, from <paramref name="menu"/>.</summary>
     internal static void RaiseMenuChanged(AvonicMenu menu) => MenuChanged?.Invoke(menu, EventArgs.Empty);
 
     /// <summary>Ionic <c>_getOpenSync</c>, for one top level: the open menu in it.</summary>
-    internal static AvonicMenu? GetOpenIn(TopLevel topLevel) => s_menus.Find(m => m.IsOpenState && ReferenceEquals(m.RegisteredIn, topLevel));
+    internal static AvonicMenu? GetOpenIn(TopLevel? topLevel) => Menus(topLevel).Find(m => m.IsOpenState);
+
+    /// <summary>Ionic <c>isAnimating()</c>, for one top level.</summary>
+    internal static bool IsAnimatingIn(TopLevel? topLevel) => Menus(topLevel).Exists(m => m.IsMenuAnimating);
 
     /// <summary>
-    /// Ionic <c>_setOpen</c>: nothing while any menu is animating; to open, a different open menu is closed first, at once.
+    /// Ionic <c>_setOpen</c>, among the menus of the menu's window: nothing while one of them is animating; to open, a different
+    /// open one is closed first, at once.
     /// </summary>
     internal static async Task<bool> SetOpen(AvonicMenu menu, bool shouldOpen, bool animated, string? role)
     {
-        if (IsAnimating())
+        if (IsAnimatingIn(menu.RegisteredIn))
         {
             return false;
         }
 
-        if (shouldOpen && GetOpen() is { } opened && !ReferenceEquals(opened, menu))
+        if (shouldOpen && GetOpenIn(menu.RegisteredIn) is { } opened && !ReferenceEquals(opened, menu))
         {
             await opened.SetOpen(false, false);
         }
@@ -225,5 +304,12 @@ public static class MenuController
                 _ = open.Close();
             }
         });
+    }
+
+    private sealed class Registry
+    {
+        public List<AvonicMenu> Menus { get; } = [];
+
+        public long Stamp { get; set; }
     }
 }

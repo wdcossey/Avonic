@@ -39,7 +39,7 @@ public partial class AvonicMenu
 
         // Ionic checks only for an open menu (_getOpenSync); one still opening is refused here too, as the controller refuses any
         // open while a menu animates, so that two can't end up open.
-        if (MenuController.GetOpen() is not null || MenuController.IsAnimating())
+        if (MenuController.GetOpenIn(_topLevel) is not null || MenuController.IsAnimatingIn(_topLevel))
         {
             return false;
         }

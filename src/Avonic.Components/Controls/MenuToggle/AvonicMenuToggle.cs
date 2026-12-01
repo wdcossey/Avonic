@@ -87,7 +87,7 @@ public class AvonicMenuToggle : ContentControl
     /// <summary>Ionic's <c>visibilityChanged</c>: <c>updateVisibility(menu)</c>, its menu found and active.</summary>
     private void VisibilityChanged()
     {
-        _visible = MenuController.Get(Menu) is { } menu && menu.IsActive();
+        _visible = MenuController.GetIn(TopLevel.GetTopLevel(this), Menu) is { } menu && menu.IsActive();
         UpdateHidden();
     }
 
