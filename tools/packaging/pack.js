@@ -9,6 +9,8 @@
 //   node tools/packaging/pack.js --no-smoke          pack only
 //   node tools/packaging/pack.js --keep              keep the smoke run's temporary folder, and say where it is
 //   node tools/packaging/pack.js --allow-dirty       pack a working tree with changes (never for a push: see below)
+//
+// The smoke run's package cache is about 1.5 GB in os.tmpdir(); TMPDIR moves it.
 
 'use strict';
 

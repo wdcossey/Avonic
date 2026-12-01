@@ -53,6 +53,9 @@ example and an icon in a headless Skia window, and checks:
 - `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml` and `avares://Avonic.Themes/Css/Typography.axaml` load (what an app
   merges by URI is in the package).
 
+The run restores Avalonia and Skia into its own cache, about 1.5 GB in the temporary folder, deleted after. Where that folder is
+a small RAM disk (CT 109's `/tmp` is 4 GB, shared), point it at a disk: `TMPDIR=~/.cache/avonic-smoke node tools/packaging/pack.js`.
+
 Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight fail (checked 2026-12-01). CI runs
 `pack.js` on every pull request and every push to `main`, so a package that loses one of them fails the build.
 
