@@ -199,7 +199,7 @@ function All($type) {
 # All, with a FindAll that fails with UIA's E_FAIL tried once more 300 ms later, and the retry printed. It's Avalonia's (#254,
 # docs/infra/avalonia-issues.md): a search under way when a page leaves the tree meets elements with no fragment root. Only the
 # sections that search while a page or an overlay leaves the tree meet it (ion-nav, ion-back-button: 5 and 2 retries in a run of each;
-# ion-toast, which stopped at it in 4 of 5 runs, 2026-11-24),
+# ion-toast, which stopped at it in 4 of 5 runs, 2026-11-24; ion-menu, after its touch swipe, in 5 of 5 on a Windows 10 VM, 2026-12-01),
 # and each opts in with its own All that calls this, so every other section still stops at the first failure. Any other error,
 # or a second failure, still stops the section.
 function AllRetryingOnce($type) {
@@ -1691,8 +1691,11 @@ try {
     # closed by touch swipes from the window's left edge; the end menu from its own menu button (named `End menu`) and closed by the
     # toggle in it; and the start menu's button hidden while the menu is disabled. The status line says how each opened and closed.
     # Only what's on top is aimed at: while a menu is open the backdrop covers the page, so every click then is on the menu or the
-    # backdrop. Not yet run.
+    # backdrop.
     Section 'ion-menu' {
+        # FindAll tried once more on UIA's E_FAIL (#254, AllRetryingOnce): the check after the touch swipe searches while the open
+        # menu's backdrop leaves the tree; a Windows 10 VM met it in 5 runs of 5 there, 2026-12-01.
+        function All($type) { AllRetryingOnce $type }
         Open 'ion-menu'
         $w = $win.Current.BoundingRectangle
         function MenuStatus { Texts | Where-Object { $_ -cmatch '^(Start|End)Menu ' } | Select-Object -First 1 }
