@@ -72,7 +72,7 @@ From `node tools/ionic-api.js ion-toast`; the reasons for each row are in [PLAN.
 | [x] | `swipeGesture` | `ToastSwipeGesture`: `ToastSwipeGestureDirection.Vertical` or null |
 | [ ] | `translucent` | not applicable: ios only |
 
-`ToastButton`: `Text`, `Icon`, `Side` (`ToastButtonSide.Start`, or the end), `Role`, `HtmlAttributes` (`aria-label`), `Handler`.
+`ToastButton`: `Text`, `Icon`, `Side` (`ToastButtonSide.Start`, or the end), `Role`, `HtmlAttributes` (`aria-label`, and `id`, its `AutomationId`), `Handler`.
 
 ### Events and methods
 

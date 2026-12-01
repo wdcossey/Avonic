@@ -72,12 +72,12 @@ public abstract class AlertTextField : TemplatedControl
             native.PasswordChar = NativeTextField.PasswordMask;
         }
 
-        if (attributes.TryGetValue("readonly", out var readOnly))
-        {
-            native.IsReadOnly = AlertClasses.IsTrue(readOnly);
-        }
+        // readonly is an attribute, not a property, of an <input>: there is read-only, whatever its value ("", 0, "false").
+        native.IsReadOnly = OverlayAttributes.Has(attributes, "readonly");
 
-        if (input.Id is { } id)
+        // id: the input's own, unless attributes, spread after it, has the key: then that, and none for null.
+        var id = attributes.ContainsKey("id") ? OverlayAttributes.Id(attributes, onHost: false) : input.Id;
+        if (!string.IsNullOrEmpty(id))
         {
             AutomationProperties.SetAutomationId(native, id);
         }

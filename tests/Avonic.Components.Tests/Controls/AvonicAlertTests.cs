@@ -575,6 +575,67 @@ public class AvonicAlertTests
     }
 
     [AvaloniaFact]
+    public void B10_Readonly_In_Attributes_Is_There_Whatever_Its_Value_As_A_Boolean_Attribute()
+    {
+        // Measured in Chromium (Ionic 9.0.11): readonly "", true, 0 and "false" are read-only; false and null aren't.
+        using var stage = new Stage();
+        object?[] values = ["", true, 0, "false", false, null];
+        var alert = Shown(stage, new AvonicAlert
+        {
+            Inputs = [.. values.Select(v => new AlertInput { Attributes = new Dictionary<string, object?> { ["readonly"] = v } })],
+        });
+        var fields = alert.InputControls.Cast<AlertTextField>().Select(f => f.Native!.IsReadOnly).ToList();
+        Assert.Equal([true, true, true, true, false, false], fields);
+    }
+
+    [AvaloniaFact]
+    public void B10_An_Id_In_Attributes_Replaces_The_Inputs_Own_As_The_Spread_Comes_After_It()
+    {
+        // alert.js: { id: i.id, ...i.attributes }. Measured: id "email" is the input's; true is "true"; null leaves no id.
+        using var stage = new Stage();
+        var alert = Shown(stage, new AvonicAlert
+        {
+            Inputs =
+            [
+                new AlertInput { Id = "own", Attributes = new Dictionary<string, object?> { ["id"] = "email" } },
+                new AlertInput { Id = "own", Attributes = new Dictionary<string, object?> { ["id"] = true } },
+                new AlertInput { Id = "own", Attributes = new Dictionary<string, object?> { ["id"] = null } },
+                new AlertInput { Id = "own", Attributes = new Dictionary<string, object?> { ["readonly"] = true } },
+            ],
+        });
+        var ids = alert.InputControls.Cast<AlertTextField>().Select(f => AutomationProperties.GetAutomationId(f.Native!)).ToList();
+        Assert.Equal(["email", "true", null, "own"], ids);
+    }
+
+    [AvaloniaFact]
+    public void B10_A_Class_In_Attributes_Is_Read_As_Its_ToString()
+    {
+        // alert.js: getClassMap(input.attributes.class?.toString()), so true is the class "true", as JavaScript writes it.
+        using var stage = new Stage();
+        var alert = Shown(stage, new AvonicAlert
+        {
+            Inputs =
+            [
+                new AlertInput { Attributes = new Dictionary<string, object?> { ["class"] = "wide tall" } },
+                new AlertInput { Attributes = new Dictionary<string, object?> { ["class"] = true } },
+            ],
+        });
+        var fields = alert.InputControls.Cast<AlertTextField>().ToList();
+        Assert.Contains("wide", fields[0].Classes);
+        Assert.Contains("tall", fields[0].Classes);
+        Assert.Contains("true", fields[1].Classes);
+    }
+
+    [AvaloniaFact]
+    public void B19_An_Id_Of_True_On_The_Wrapper_Is_True_As_The_Property_Sets_It()
+    {
+        // htmlAttributes is spread on .alert-wrapper, a part, so id is the property's text.
+        using var stage = new Stage();
+        var alert = Shown(stage, new AvonicAlert { Buttons = ["OK"], HtmlAttributes = new Dictionary<string, object?> { ["id"] = true } });
+        Assert.Equal("true", ControlAutomationPeer.CreatePeerForElement(alert.Wrapper!).GetAutomationId());
+    }
+
+    [AvaloniaFact]
     public void B13_Enter_In_A_Text_Field_Does_Not_Dismiss()
     {
         using var stage = new Stage();

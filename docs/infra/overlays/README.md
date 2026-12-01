@@ -81,14 +81,18 @@ are controllers: see [PLAN.md](PLAN.md#deferred).
 
 **What the overlays share** besides the base: `OverlayHandler` runs a button's handler and awaits it (`safeCall`), and reads
 `var(--backdrop-opacity)`. `OverlayAttributes` reads `htmlAttributes` (and the alert inputs' `attributes`) for the alert, the
-action sheet, the toast and the loading (#266). Ionic spreads the dictionary on an element, and Stencil writes each value as text,
-leaving out a key that's missing or null. `Read` gives that text, an empty string kept; `Id` and `AriaLabel` give `id` and
-`aria-label`, the `AutomationId` and the name, or nothing when they're empty, as an empty one names nothing; `Is` compares
-`role` and `aria-checked` as the values themselves, as `action-sheet.js` does with `===`. Two values aren't read as Stencil
-writes them, and Avonic's own callers give neither: a boolean is `True` or `False`, where Stencil writes an attribute's `true` as
-`""` and leaves out one that's `false`; a fraction is in the current culture, where JavaScript's is always `1.5`.
-`disabled` sets the button's property, so it's read as JavaScript's truthiness, by `AlertClasses.IsTrue`, and so is an alert input's
-`readonly`.
+action sheet, the toast and the loading (#266). Ionic spreads the dictionary on an element, and Avonic reads each value as Stencil
+writes it there, measured in Chromium with Ionic's own alert and toast. For a key that's an attribute and not a property
+(`aria-label`, `readonly`, `maxlength`), `Read` gives the attribute: none for a missing, null or `false` value, `""` for `true`,
+and otherwise the value as JavaScript's `String()` writes it (`Text`: `1.5`, `1e+21` and `1e-7` in any culture). `Has` says the
+attribute is there, which is all a boolean attribute such as an alert input's `readonly` means: `""`, `0` and `"false"` make the
+input read-only. `id` is a property: on a part (the alert's wrapper and inputs, a toast's or an action sheet's button) `true`
+and `false` are `"true"` and `"false"`; on the host (the toast, the loading, the action sheet) Stencil then writes the attribute,
+so `true` is `""` and `false` none. `Id(attributes, onHost)` gives it, and `AriaLabel` gives `aria-label`, as the
+`AutomationId` and the name, or nothing when they're empty, as an empty one names nothing. `Is` compares `role` and
+`aria-checked` as the values themselves, as `action-sheet.js` does with `===`. An alert input's `class` is read by
+`getClassMap(attributes.class?.toString())`, so it's `Text`. `disabled` sets the element's property, so it's read as
+JavaScript's truthiness, by `AlertClasses.IsTrue`.
 
 ## What it does, in short
 

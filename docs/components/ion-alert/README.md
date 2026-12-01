@@ -86,7 +86,8 @@ From `node tools/ionic-api.js ion-alert`; the reasons for each row are in [PLAN.
 
 `AlertButton`: `Text`, `Role`, `CssClass`, `Id` (its `AutomationId`), `HtmlAttributes` (`aria-label`, `disabled`), `Handler`.
 `AlertInput`: `Type`, `Name`, `Placeholder`, `Value`, `Label`, `Checked`, `Disabled`, `Id`, `Handler`, `CssClass`, `Attributes`
-(`disabled`, `class`, `maxlength`, `readonly`, `aria-label`, `inputmode`, `autocapitalize`); not `min`, `max` or `tabindex`.
+(`disabled`, `class`, `maxlength`, `readonly`, `aria-label`, `inputmode`, `autocapitalize`, and `id`, which replaces the
+input's own as the spread comes after it: null leaves it with none); not `min`, `max` or `tabindex`.
 
 ### Events and methods
 

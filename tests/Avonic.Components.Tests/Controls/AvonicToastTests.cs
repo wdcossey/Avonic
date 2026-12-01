@@ -892,6 +892,43 @@ public class AvonicToastTests
     }
 
     [AvaloniaFact]
+    public void B21_A_Buttons_Id_In_HtmlAttributes_Is_Its_AutomationId()
+    {
+        // toast.js spreads b.htmlAttributes on the <button>. Measured: id "undo"; true is "true", as the property sets it.
+        using var stage = new Stage();
+        var toast = Shown(stage, new AvonicToast
+        {
+            Message = "Ids",
+            Buttons =
+            [
+                new ToastButton { Text = "Undo", HtmlAttributes = new Dictionary<string, object?> { ["id"] = "undo" } },
+                new ToastButton { Text = "Yes", HtmlAttributes = new Dictionary<string, object?> { ["id"] = true } },
+                new ToastButton { Text = "No" },
+            ],
+        });
+        Assert.Equal("undo", AutomationProperties.GetAutomationId(toast.EndButtonControls[0]));
+        Assert.Equal("true", AutomationProperties.GetAutomationId(toast.EndButtonControls[1]));
+        Assert.Null(AutomationProperties.GetAutomationId(toast.EndButtonControls[2]));
+
+        // New buttons: the controls are kept by place, and the id follows the button now there.
+        toast.Buttons = [new ToastButton { Text = "No" }, new ToastButton { Text = "Undo", HtmlAttributes = new Dictionary<string, object?> { ["id"] = "undo" } }];
+        Stage.Settle();
+        Assert.Null(AutomationProperties.GetAutomationId(toast.EndButtonControls[0]));
+        Assert.Equal("undo", AutomationProperties.GetAutomationId(toast.EndButtonControls[1]));
+    }
+
+    [AvaloniaFact]
+    public void B21_An_Id_Of_True_On_The_Host_Is_Empty_And_Names_Nothing()
+    {
+        // On the host, Stencil writes id="" after the property: measured, the toast's id is "".
+        using var stage = new Stage();
+        var toast = Shown(stage, new AvonicToast { Message = "Host", HtmlAttributes = new Dictionary<string, object?> { ["id"] = true } });
+        var id = ControlAutomationPeer.CreatePeerForElement(toast).GetAutomationId();
+        Assert.NotEqual("true", id);
+        Assert.NotEqual("", id);
+    }
+
+    [AvaloniaFact]
     public void B21_Buttons_Are_Named_And_Invokable_And_Tab_Reaches_Them_After_The_Page()
     {
         using var stage = new Stage();
