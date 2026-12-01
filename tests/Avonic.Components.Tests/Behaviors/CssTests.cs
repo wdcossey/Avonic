@@ -173,13 +173,36 @@ public class CssTests
         Assert.Equal((ascent, descent), Css.NormalLine(layout));
     }
 
-    // Chromium rounds the line gap on its own, and Avalonia's line holds it with the descent: the same only while the gap is 0.
+    // The embedded Roboto, not a fallback, as the theory above measures it, and its gap is 0.
     [AvaloniaFact]
-    public void Robotos_Line_Gap_Is_0_So_NormalLine_Rounds_As_Chromium_Does()
+    public void NormalLine_Reads_The_Embedded_Roboto_Whose_Gap_Is_0()
     {
-        // The embedded Roboto, not a fallback, as the theory above measures it too.
         var glyphs = new Typeface("Roboto").GlyphTypeface;
         Assert.Equal("Roboto", glyphs.FamilyName);
         Assert.Equal(0, glyphs.Metrics.LineGap);
+    }
+
+    // A font with a line gap: Liberation Sans (hhea 1854, -434, gap 67 of 2048) and Serif (1825, -443, gap 87), measured in
+    // Chromium 141: the line's height, and how far below the baseline an inline-block on it sits (descent and the gap's larger
+    // half). Chromium rounds the ascent, the descent and the gap each, where rounding the descent with the gap gives 13 and 20
+    // at 11 and 18 px Sans.
+    [Theory]
+    [InlineData(1854, 434, 67, 11, 12, 2)]
+    [InlineData(1854, 434, 67, 12, 14, 3)]
+    [InlineData(1854, 434, 67, 16, 18, 4)]
+    [InlineData(1854, 434, 67, 18, 21, 5)]
+    [InlineData(1854, 434, 67, 24, 28, 6)]
+    [InlineData(1854, 434, 67, 48, 55, 11)]
+    [InlineData(1854, 434, 67, 96, 110, 22)]
+    [InlineData(1854, 434, 67, 120, 138, 27)]
+    [InlineData(1825, 443, 87, 12, 15, 4)]
+    [InlineData(1825, 443, 87, 40, 47, 10)]
+    [InlineData(1825, 443, 87, 72, 83, 18)]
+    [InlineData(1825, 443, 87, 120, 138, 29)]
+    public void NormalLine_Rounds_The_Ascent_Descent_And_Gap_Each_As_Chromium_Does(int ascent, int descent, int gap, double size, double height, double below)
+    {
+        var (above, under) = Css.NormalLine(-ascent, descent, gap, 2048, size);
+        Assert.Equal(height, above + under);
+        Assert.Equal(below, under);
     }
 }
