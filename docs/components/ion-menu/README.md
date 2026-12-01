@@ -130,8 +130,8 @@ list is from `utils/menu-controller`. Every row is in [PLAN.md](PLAN.md#fidelity
   container in and the content out by its width, the content with a shadow; reveal moves only the content. The end side is the far
   edge, and in right to left the start side is; the movement is physical, as Ionic's `translateX`. Up to 340 wide the container
   is 264.
-- **One at a time**: opening a menu closes an open one at once, with no role; while any menu animates, `Open`, `Close` and
-  `Toggle` return false.
+- **One at a time**, in a window: opening a menu closes the window's open one at once, with no role; while any of the window's
+  menus animates, `Open`, `Close` and `Toggle` return false.
 - **Closing**: a click outside the container (`backdrop`; not within 100 ms of a swipe's end), Escape on the menu (`backdrop`),
   the hardware back button at priority 99, under an overlay's 100 (with an `AvonicApp`; without one, `BackRequested` unless an
   overlay takes it), a swipe (`gesture`), a toggle or the button, or code with a role of the app's.
@@ -193,6 +193,11 @@ None. `MenuController` is Ionic's `menuController`, and `MenuAnimationContext` i
   opening. See [COMPARISON.md](COMPARISON.md#deliberate-differences).
 - **Two menus opened in one tick**: the second is refused, where Ionic's race opens both. See
   [COMPARISON.md](COMPARISON.md#deliberate-differences).
-- **One `MenuController` per process**, where Ionic's is one per document: menus in two windows are kept to one open between them.
+- **Several windows**: Ionic's `menuController` is one per document, and `MenuController` keeps its menus per window: one open at a
+  time in each, and a menu, a menu button or a toggle works with its own window's. A call to `MenuController` itself is for the
+  active window's menus, or with none active, those of the window activated or given a menu last (#266). A desktop popup
+  (a flyout, a context menu) counts as the window it belongs to. On Android, an activity's top level isn't a window that reports
+  activation, so a static call goes to the one that last had a menu attached.
+  `RegisterAnimation` is for the whole process.
 - **The Android TalkBack workaround** (`aria-hidden` on the menu while it animates) isn't here.
-- Not tried in a real window: `tools/real-window/drive.ps1` has an `ion-menu` section, not run.
+- Tried in a real window: `tools/real-window/drive.ps1`'s `ion-menu` section (which retries a search on #254's E_FAIL, #280).

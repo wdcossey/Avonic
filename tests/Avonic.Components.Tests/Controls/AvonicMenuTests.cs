@@ -34,12 +34,14 @@ public class AvonicMenuTests
     {
         private readonly Avalonia.Themes.Simple.SimpleTheme _simple = new();
         private readonly AvonicTheme _theme = new();
+        private readonly bool _ownsClock;
 
         public Stage(Action<AvonicMenu>? set = null, double width = 390, double height = 844, bool attach = true, TestClock? clock = null)
         {
             Application.Current!.Styles.Insert(0, _simple);
             Application.Current.Styles.Add(_theme);
             Clock = clock ?? new TestClock();
+            _ownsClock = clock is null;
             MainButton = new Button { Name = "MainButton", Content = "Main", Height = 40, VerticalAlignment = VerticalAlignment.Top };
             Main = new Border { Name = "Main", Background = Brushes.White, Child = MainButton };
             A = new Button { Name = "A", Content = "A", Height = 40 };
@@ -162,7 +164,13 @@ public class AvonicMenuTests
         public void Dispose()
         {
             Scene.Dispose();
-            Clock.Dispose();
+
+            // A clock given by another stage is that stage's to dispose, after its own window has closed.
+            if (_ownsClock)
+            {
+                Clock.Dispose();
+            }
+
             Application.Current!.Styles.Remove(_theme);
             Application.Current.Styles.Remove(_simple);
         }
@@ -1008,7 +1016,7 @@ public class AvonicMenuTests
     /// move's frame run before the next; then lifted 16 ms after the last. Returns the container's <c>translateX</c> after each
     /// move's frame.
     /// </summary>
-    private static List<double> Swipe(Stage stage, double x, double to, double step, bool lift = true)
+    internal static List<double> Swipe(Stage stage, double x, double to, double step, bool lift = true)
     {
         stage.At(1000);
         var finger = new Gestures.GestureTests.Finger(stage.Scene, stage.Clock).Down(x, 400, 1000);

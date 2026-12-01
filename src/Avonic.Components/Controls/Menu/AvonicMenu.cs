@@ -461,8 +461,7 @@ public partial class AvonicMenu : ContentControl
         ShowContentShadowPart();
         TypeChanged();
         SideChanged();
-        MenuController.Register(this, _topLevel);
-        RegisteredIn = _topLevel;
+        RegisteredIn = MenuController.Register(this, _topLevel);
         MenuChanged();
         _gesture = Gesture.Create(new GestureConfig
         {
@@ -508,7 +507,7 @@ public partial class AvonicMenu : ContentControl
         _connected = false;
         _blocker.Destroy();
         _blocker = GestureController.Instance.CreateBlocker(disableScroll: true);
-        MenuController.Unregister(this);
+        MenuController.Unregister(this, RegisteredIn);
         RegisteredIn = null;
         _animation?.Destroy();
         _gesture?.Destroy();
