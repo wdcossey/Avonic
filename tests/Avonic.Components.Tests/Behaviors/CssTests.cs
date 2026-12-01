@@ -200,7 +200,9 @@ public class CssTests
     [InlineData(1825, 443, 87, 120, 138, 29)]
     public void NormalLine_Rounds_The_Ascent_Descent_And_Gap_Each_As_Chromium_Does(int ascent, int descent, int gap, double size, double height, double below)
     {
-        var (above, under) = Css.NormalLine(-ascent, descent, gap, 2048, size);
+        // As Avalonia reads the font: its GlyphTypeface.Metrics, the ascent negative.
+        var metrics = new FontMetrics { DesignEmHeight = 2048, Ascent = -ascent, Descent = descent, LineGap = gap };
+        var (above, under) = Css.NormalLine(metrics, size);
         Assert.Equal(height, above + under);
         Assert.Equal(below, under);
     }

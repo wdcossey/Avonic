@@ -85,23 +85,20 @@ public static class Css
     /// Sans, whose gap is 67 of 2048, is 10 + 2 at 11 px and 16 + 5 at 18 px (measured). The loading's message and spinner box,
     /// and the textarea's lines, read it.
     /// </summary>
-    internal static (double Ascent, double Descent) NormalLine(Typeface typeface, double fontSize)
-    {
-        var metrics = typeface.GlyphTypeface.Metrics;
-        return NormalLine(metrics.Ascent, metrics.Descent, metrics.LineGap, metrics.DesignEmHeight, fontSize);
-    }
+    internal static (double Ascent, double Descent) NormalLine(Typeface typeface, double fontSize) =>
+        NormalLine(typeface.GlyphTypeface.Metrics, fontSize);
 
     /// <summary>
-    /// <see cref="NormalLine(Typeface, double)"/> from a font's metrics in design units (an ascent above the baseline, negative as
-    /// Avalonia gives it, or positive), at a size.
+    /// <see cref="NormalLine(Typeface, double)"/> from a font's metrics in design units (its ascent above the baseline, negative as
+    /// Avalonia gives it), at a size.
     /// </summary>
-    internal static (double Ascent, double Descent) NormalLine(double ascent, double descent, double lineGap, double designEmHeight, double fontSize)
+    internal static (double Ascent, double Descent) NormalLine(FontMetrics metrics, double fontSize)
     {
-        var scale = fontSize / designEmHeight;
+        var scale = fontSize / metrics.DesignEmHeight;
         static double Round(double value) => Math.Floor(value + 0.5);
-        var a = Round(Math.Abs(ascent) * scale);
-        var d = Round(Math.Abs(descent) * scale);
-        var gap = Round(Math.Max(0, lineGap) * scale);
+        var a = Round(Math.Abs((double)metrics.Ascent) * scale);
+        var d = Round(Math.Abs((double)metrics.Descent) * scale);
+        var gap = Round(Math.Max(0, metrics.LineGap) * scale);
         var above = Math.Floor(gap / 2);
         return (a + above, d + gap - above);
     }

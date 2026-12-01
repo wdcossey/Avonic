@@ -101,8 +101,8 @@
             </Setter>
         </Style>
 
-        <!-- .loading-spinner: the descent of a line of the loading's font, which Chromium rounds: 3 at 14 px Roboto, so 31 high
-             (measured). -->
+        <!-- .loading-spinner: what's below the baseline of a line of the loading's font, its descent and the larger half of its
+             line gap, which Chromium rounds: 3 at 14 px Roboto, so 31 high (measured). -->
         <Style Selector="^ /template/ Border#PART_SpinnerBox">
             <Setter Property="Padding">
                 <MultiBinding Converter="{x:Static c:AvonicLoading.SpinnerBaselineDrop}">

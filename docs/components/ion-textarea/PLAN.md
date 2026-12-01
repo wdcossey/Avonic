@@ -161,7 +161,7 @@ From `textarea.js` and `textarea.md.css`, each checked in Chromium. Each becomes
 The native `<textarea>` is `TextareaNativeInput`, a `TextBox` that takes Return, with its own minimal theme
 (`Avonic.Textarea.NativeInput`). It does what Chromium's `<textarea>` does to its own size: it's `Rows` lines high (more with
 `AutoGrow`, as many as its value has), and `Cols` × the rounded `x` advance + 4 wide when asked. Its lines are
-`line-height: normal` as Chromium works it out, each of the font's ascent and descent rounded (19 for 16 px Roboto, where
+`line-height: normal` as Chromium works it out, each of the font's ascent, descent and line gap rounded (19 for 16 px Roboto, where
 Avalonia's own is 18.75), set at style priority, so the rows add up as in Chromium.
 
 ```
