@@ -59,12 +59,16 @@ jobs:
           path: TestResults
 
   # The three packages, packed and installed into an app outside the repository from that folder alone, which checks that the
-  # theme, the icons and the files an app merges by URI work (docs/infra/packaging/README.md). Nothing is pushed: the packages
-  # are kept as an artifact, as what would go to nuget.org from this commit.
+  # theme, the icons and the files an app merges by URI work (docs/infra/packaging/README.md). Nothing is pushed. A pull request
+  # packs its head commit, not GitHub's merge commit, which is on no branch, so that the packages kept as an artifact name a
+  # commit that Source Link can reach. Its full history, for pack.js's check that the commit is pushed.
   packages:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
 
       - uses: actions/setup-dotnet@v6
         with:

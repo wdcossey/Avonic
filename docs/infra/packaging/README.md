@@ -37,27 +37,30 @@ node tools/packaging/pack.js --suffix alpha.2   # another suffix, without editin
 node tools/packaging/pack.js --stable           # no suffix: 0.0.1
 ```
 
-It refuses a working tree with changes to tracked files, as the packages name the commit and Source Link sends a debugger to
-it on GitHub (`--allow-dirty` packs anyway, for packages that won't be pushed), and warns when the commit isn't on any remote
-branch yet. It empties `artifacts/packages/` (ignored by git), packs the three projects in Release into it, and fails unless it finds exactly the
+It refuses a working tree with changes, untracked files included (a new file under `src/` would be compiled in), as the packages name the commit and Source Link sends a debugger to
+it on GitHub (`--allow-dirty` packs anyway, for packages that won't be pushed), and warns when the commit isn't on a branch on
+`origin`, asked of GitHub. It empties `artifacts/packages/` (ignored by git), packs the three projects in Release into it, and fails unless it finds exactly the
 three `.nupkg` and three `.snupkg` of that version. Then the **smoke run**: it copies [`tools/packaging/smoke`](../../../tools/packaging/smoke)
 to a temporary folder outside the repository, with `global.json` and a `nuget.config` that takes `Avonic*` only from
 `artifacts/packages/` and the rest from nuget.org, and an empty package cache of its own, so neither the repository's props nor
 a package of the same version from an earlier run can stand in. The app sets up the theme as `PACKAGE.md` says, shows its
 example and an icon in a headless Skia window, and checks:
 
-- the item's and the toggle's templates are applied and the item has a size (the theme's templates are in the package),
+- the item's template is applied and it has a size (the theme loaded), and the toggle's is md's, with its `PART_Focus`, which
+  Avonic.Components' functional template doesn't have (the theme's templates are in the package),
 - `Avonic.Color.Primary` resolves (its keys are),
 - the checked toggle draws in md's primary blue, which its grey unchecked track doesn't, and the `heart` icon draws something (the
   embedded, compressed ionicons are),
 - `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml` and `avares://Avonic.Themes/Css/Typography.axaml` load (what an app
   merges by URI is in the package).
 
-The run restores Avalonia and Skia into its own cache, about 1.5 GB in the temporary folder, deleted after. Where that folder is
+The run restores Avalonia and Skia into its own cache, about 1.5 GB in the temporary folder, deleted after, on a Ctrl-C too; a
+folder a killed run left is deleted by the next run once it's a day old. Where that folder is
 a small RAM disk (CT 109's `/tmp` is 4 GB, shared), point it at a disk: `TMPDIR=~/.cache/avonic-smoke node tools/packaging/pack.js`.
 
 Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight fail (checked 2026-12-01). CI runs
-`pack.js` on every pull request and every push to `main`, so a package that loses one of them fails the build.
+`pack.js` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the
+job's artifact name a commit Source Link can reach.
 
 ## Pushing, by hand
 

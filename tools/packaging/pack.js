@@ -55,22 +55,43 @@ function propsValue(file, name) {
     return match[1].trim();
 }
 
-const prefix = propsValue('Directory.Build.props', 'VersionPrefix');
+// As NuGet writes it in a file name: three parts at least (0.1 is 0.1.0), no leading zeros.
+const prefixParts = propsValue('Directory.Build.props', 'VersionPrefix').split('.').map(Number);
+const prefix = [...prefixParts, 0, 0].slice(0, Math.max(3, prefixParts.length)).join('.');
 const finalSuffix = suffix ?? propsValue('Directory.Build.props', 'VersionSuffix');
 const version = finalSuffix === '' ? prefix : `${prefix}-${finalSuffix}`;
 
 // The packages name the commit (the nuspec's repository element) and Source Link sends a debugger to it on GitHub, so what's
 // packed has to be that commit, as it is there: no changes in the working tree, and the commit pushed. A nuget.org version
 // can't be replaced, so a mismatch would stay.
-const git = gitArgs => spawnSync('git', gitArgs, { cwd: repo, encoding: 'utf8' });
-const dirty = git(['status', '--porcelain', '--untracked-files=no']).stdout.trim();
+function git(gitArgs, { allowFailure = false } = {}) {
+    const result = spawnSync('git', gitArgs, { cwd: repo, encoding: 'utf8' });
+    if (result.error || (result.status !== 0 && !allowFailure)) {
+        console.error(`git ${gitArgs.join(' ')} failed: ${result.error?.message ?? result.stderr.trim()}\n` +
+            'pack.js needs git and a clone of the repository, as the packages name its commit.');
+        process.exit(1);
+    }
+    return result;
+}
+// Untracked files too: a new .cs or .axaml under src/ is compiled in, whether git knows it or not.
+const dirty = git(['status', '--porcelain']).stdout.trim();
 if (dirty && !flag('--allow-dirty')) {
     console.error(`The working tree has changes, so the packages wouldn't match the commit they name:\n${dirty}\n` +
         'Commit them, or --allow-dirty for packages that will not be pushed.');
     process.exit(1);
 }
-if (!git(['branch', '--remotes', '--contains', 'HEAD']).stdout.trim())
-    console.warn('Warning: HEAD isn\'t on any remote branch yet. Push it before pushing these packages, or their source links won\'t resolve.');
+// Asked of GitHub, not of the local remote-tracking refs, which can still hold a branch deleted or force-pushed there.
+const head = git(['rev-parse', 'HEAD']).stdout.trim();
+const remote = git(['ls-remote', '--heads', 'origin'], { allowFailure: true });
+if (remote.status !== 0) {
+    console.warn('Warning: couldn\'t ask origin whether HEAD is pushed. Check it is before pushing these packages.');
+} else {
+    const tips = remote.stdout.split('\n').map(line => line.split('\t')[0]).filter(Boolean);
+    const pushed = tips.some(tip => tip === head ||
+        git(['merge-base', '--is-ancestor', head, tip], { allowFailure: true }).status === 0);
+    if (!pushed)
+        console.warn('Warning: HEAD isn\'t on any branch on origin. Push it before pushing these packages, or their source links won\'t resolve.');
+}
 const avalonia = propsValue('Directory.Packages.props', 'AvaloniaVersion');
 
 // A clean folder, so that nothing from an earlier version can be pushed by mistake.
@@ -101,6 +122,12 @@ if (flag('--no-smoke')) process.exit(0);
 // The smoke app, outside the repository, so that none of its Directory.Build.props, Directory.Packages.props or project
 // references reach it: only the packages, from the folder above and nuget.org, through a package cache of its own, so that a
 // package of the same version from an earlier run isn't used instead. global.json comes along, for the same SDK.
+// An earlier run that was killed before it could delete its folder (about 1.5 GB) is deleted now, if it's over a day old, so
+// that a run going on beside this one keeps its own.
+for (const name of fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('avonic-smoke-'))) {
+    const old = path.join(os.tmpdir(), name);
+    try { if (Date.now() - fs.statSync(old).mtimeMs > 24 * 3600 * 1000) fs.rmSync(old, { recursive: true, force: true }); } catch { }
+}
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'avonic-smoke-'));
 const app = path.join(temp, 'app');
 fs.cpSync(path.join(__dirname, 'smoke'), app, {
@@ -132,9 +159,15 @@ const env = { ...process.env, NUGET_PACKAGES: path.join(temp, 'packages') };
 const smokeArgs = ['run', '--project', app, '--configuration', 'Release',
     `-p:AvonicVersion=${version}`, `-p:AvaloniaVersion=${avalonia}`];
 console.log(`> dotnet ${smokeArgs.join(' ')}`);
+// A Ctrl-C or a CI cancel stops dotnet; with these handlers node outlives it, and deletes the folder below.
+let interrupted = false;
+const onSignal = () => { interrupted = true; };
+process.on('SIGINT', onSignal);
+process.on('SIGTERM', onSignal);
 const smoke = spawnSync('dotnet', smokeArgs, { cwd: app, env, stdio: 'inherit' });
 if (flag('--keep')) console.log(`Kept ${temp}`);
 else fs.rmSync(temp, { recursive: true, force: true });
+if (interrupted) { console.error('Interrupted.'); process.exit(130); }
 if (smoke.error) throw smoke.error;
 if (smoke.status !== 0) {
     console.error(`The smoke run failed (exit ${smoke.status}): don't push these packages.`);

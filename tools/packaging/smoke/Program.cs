@@ -39,9 +39,12 @@ public static class Program
         var toggle = view.FindControl<AvonicToggle>("Toggle")!;
         var icon = view.FindControl<AvonicIcon>("Icon")!;
 
-        Check("the item's template (Avonic.Themes) is applied",
+        // AvonicTheme merges Avonic.Components' functional templates too, which have the item's parts: the item's check is
+        // that the theme loaded. PART_Focus is only in the md toggle's template, in Avonic.Themes.
+        Check("the item's template is applied",
             item.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "PART_Inner"));
-        Check("the toggle's template is applied", toggle.GetVisualDescendants().Any());
+        Check("the toggle's md template (Avonic.Themes) is applied",
+            toggle.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "PART_Focus"));
         Check("the theme's colour keys resolve",
             Application.Current!.TryGetResource("Avonic.Color.Primary", null, out var primary) && primary is Avalonia.Media.Color);
         Check("the item has a size", item.Bounds is { Width: > 0, Height: > 0 });
