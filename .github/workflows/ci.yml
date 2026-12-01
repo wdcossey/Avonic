@@ -58,6 +58,30 @@ jobs:
           name: test-results
           path: TestResults
 
+  # The three packages, packed and installed into an app outside the repository from that folder alone, which checks that the
+  # theme, the icons and the files an app merges by URI work (docs/infra/packaging/README.md). Nothing is pushed: the packages
+  # are kept as an artifact, as what would go to nuget.org from this commit.
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - name: Pack, and the smoke run
+        run: node tools/packaging/pack.js
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/packages
+
   # The sample's Android head (docs/infra/android/README.md). It isn't in Avonic.sln, so that the job above and a local build don't
   # need the android workload; this job builds the debug APK beside it, so that the head can't break unnoticed. The runner has the
   # Android SDK and a JDK.

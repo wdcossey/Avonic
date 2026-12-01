@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <PackageId>Avonic.Themes</PackageId>
-    <Description>Default theme for Avonic.Components: a recreation of Ionic's Material Design mode, with every Ionic CSS variable exposed as a resource key.</Description>
+    <Description>Default theme for Avonic.Components: a recreation of Ionic's Material Design mode, with every Ionic CSS variable exposed as a resource key. Not affiliated with or endorsed by Ionic, Inc.</Description>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 

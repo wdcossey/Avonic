@@ -115,11 +115,14 @@ tools/fonts/roboto/      Roboto 400, 500 and 700 (OFL): the sample and the tests
 tools/breakage/          breaks each behaviour in a copy of the repo, and checks that a test notices
 tools/page-costs/        table.js: a page-cost run as a table, or two side by side; the kept runs are in
                          docs/infra/performance/page-costs/
+tools/packaging/         pack.js: the three packages into artifacts/packages, then smoke/, an app outside the repo that installs
+                         them from there and checks the theme, the icons and the merged files work (docs/infra/packaging/README.md)
 tools/real-window/       drives the real sample window with real input and checks it; takes over the PC, so ask first;
                          uia-findall/, the repro of a UIA search failing while the tree changes (#254)
 docs/                    PROCESS, ROADMAP, decisions, per-component plan/comparison/docs; infra/swarm-brief.md
                          for a batch of agents; infra/ionic-base/ for the Ionic version and how it's moved;
-                         infra/accessibility/ for what Avalonia offers assistive technology, and Ionic's role and aria-* in it;
+                         infra/packaging/ for the NuGet packages; infra/accessibility/ for what Avalonia offers assistive
+                         technology, and Ionic's role and aria-* in it;
                          infra/avalonia-issues.md and infra/ionic-issues.md for what to report to Avalonia and to Ionic, which
                          only the human files
 PREVIEW.md, docs/preview/   the showcase in light and dark and a frame of every sample page, from PreviewCaptureTests with
