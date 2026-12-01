@@ -255,7 +255,9 @@ Any change that lands during a search can do it:
 Every failing search was the one that spanned the moment the page left, 200 to 420 ms after the `Invoke` (a pop ends about
 210 ms after it, a push about 320 ms), and every one succeeded when tried again at once. An unanimated change, or one made inside the `Invoke`, is
 over before the next search starts, so it never fails. The nav shows it in `drive.ps1` only because its section polls for the
-status line while the transition runs; the shell's page swaps are each followed by a sleep.
+status line while the transition runs; the shell's page swaps are each followed by a sleep. The toast's section meets it as a dismissed toast
+leaves, and the menu's after its touch swipe (every run on a Windows 10 VM, never on the desktop): each tries the search
+once more (`AllRetryingOnce`).
 
 What else the provider could answer, measured with the hooked provider changed (`UiaRepro --fix`, run.ps1's `fix-*`, the same
 runs as above):
