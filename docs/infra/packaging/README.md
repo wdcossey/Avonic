@@ -99,8 +99,11 @@ under `Avonic.*`, such as a theme of their own. The page doesn't say whether a p
 ## Not yet
 
 - **An icon** (`PackageIcon`, embedded): the human is designing one. nuget.org's guidance for a reserved prefix asks for one.
-- **Roboto**: the theme asks for `Roboto, Helvetica Neue, sans-serif` and the packages don't ship it, as Ionic doesn't; the
-  sample embeds it (`Avonic.Sample.Roboto`). Whether to offer it as a package of its own is undecided.
+- **Roboto as a package**: the theme asks for `Roboto, Helvetica Neue, sans-serif` and the packages don't ship it, as Ionic
+  doesn't. The human decided (2026-12-01) to document it for now and ship it later: the package readme shows an app how to embed
+  it, as the sample does (`Avonic.Sample.Roboto`). A headless variant of that snippet (`UseSkia` and `UseHeadless` for `UsePlatformDetect`) was checked in a throwaway app on Linux with no Roboto
+  installed: the theme's family and the default family resolved to the embedded files at 400, 500 and 700. An optional
+  font package, such as `Avonic.Fonts.Roboto` with a `WithRoboto()` extension, comes later.
 - **A release workflow** that pushes from a tag, after the first versions by hand. The repository's CI rules
   ([`ci.yml`](../../../.github/workflows/ci.yml): `contents: read`, `actions/*` only) shape it: an API key in a protected
   environment, or nuget.org's trusted publishing, which needs `NuGet/login`, an action outside `actions/*`.
