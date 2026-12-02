@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    The sample's Android head: MainActivity and the Application class, and the sample itself from Avonic.Sample. It's not in
-    Avonic.sln, so that building and testing the solution don't need the android workload; CI's android job builds it. See
+    The sample's Android head: MainActivity and the Application class, and the sample itself from Avonic.Sample. It's in
+    Avonic.slnx and not in Avonic.NoAndroid.slnf, so that the gate and CI's build-test job don't need the android workload;
+    CI's android job builds it. See
     docs/infra/android/README.md for building, installing and what to check on a device.
   -->
   <PropertyGroup>

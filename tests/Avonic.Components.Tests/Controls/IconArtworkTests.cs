@@ -13,21 +13,13 @@ public partial class IconArtworkTests
 {
     private static string SvgDirectory()
     {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        var path = RepoRoot.File("node_modules", "ionicons", "dist", "svg");
+        if (!Directory.Exists(path))
         {
-            if (File.Exists(Path.Combine(dir.FullName, "Avonic.sln")))
-            {
-                var path = Path.Combine(dir.FullName, "node_modules", "ionicons", "dist", "svg");
-                if (!Directory.Exists(path))
-                {
-                    Assert.Skip($"{path} is missing: run npm install");
-                }
-
-                return path;
-            }
+            Assert.Skip($"{path} is missing: run npm install");
         }
 
-        throw new InvalidOperationException("Avonic.sln not found above " + AppContext.BaseDirectory);
+        return path;
     }
 
     private static IEnumerable<(string Name, string Svg)> SourceIcons() =>

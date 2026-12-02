@@ -135,9 +135,12 @@ the projects from a clone.
 
 ```sh
 npm install                   # Ionic reference material (not committed)
-dotnet build Avonic.sln
-dotnet test  Avonic.sln
+dotnet build Avonic.NoAndroid.slnf
+dotnet test  Avonic.NoAndroid.slnf
 ```
+
+`Avonic.slnx` is every project, the Android heads too, which need the android workload (`dotnet workload install android`).
+`Avonic.NoAndroid.slnf` leaves them out.
 
 ## Attribution
 

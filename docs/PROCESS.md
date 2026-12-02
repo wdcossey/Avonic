@@ -16,7 +16,7 @@ Every control and piece of infrastructure is a GitHub issue labelled `P0`…`P4`
 and `component` or `infra`. Issues list what blocks them; start one only when its blockers are
 closed. A fresh session needs nothing but the repo and the issue:
 
-1. Branch `feat/<ion-tag>` (or `infra/<name>`) from `main`; `npm install`; `dotnet build Avonic.sln`.
+1. Branch `feat/<ion-tag>` (or `infra/<name>`) from `main`; `npm install`; `dotnet build Avonic.NoAndroid.slnf`.
 2. Run the loop below. The plan is **not** gated on a human mid-flight: write `PLAN.md`, then
    continue straight through Build → Compare → Review → Document.
 3. Open a PR into `main` titled `feat: <ion-tag>` using the PR template. CI must be green.

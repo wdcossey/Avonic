@@ -39,13 +39,13 @@ jobs:
         run: node tools/page-costs/table.js docs/infra/performance/page-costs/2026-11-20-pixel8-release.txt > /dev/null
 
       - name: Restore
-        run: dotnet restore Avonic.sln
+        run: dotnet restore Avonic.NoAndroid.slnf
 
       - name: Build
-        run: dotnet build Avonic.sln --no-restore --configuration Release
+        run: dotnet build Avonic.NoAndroid.slnf --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test Avonic.sln --no-build --configuration Release --logger "trx" --results-directory TestResults
+        run: dotnet test Avonic.NoAndroid.slnf --no-build --configuration Release --logger "trx" --results-directory TestResults
 
       # The page-cost build (docs/infra/performance/README.md, "Page costs on a device"), whose code only compiles with
       # -p:AvonicPerf=true, so that it can't rot unnoticed. After the tests, as it builds the sample again with another symbol.
@@ -86,9 +86,9 @@ jobs:
           name: packages
           path: artifacts/packages
 
-  # The sample's and the starter's Android heads (docs/infra/android/README.md). They aren't in Avonic.sln, so that the job above
-  # and a local build don't need the android workload; this job builds their debug APKs beside it, so that neither head can break
-  # unnoticed. The runner has the Android SDK and a JDK.
+  # The sample's and the starter's Android heads (docs/infra/android/README.md). Avonic.slnx builds them, but the job above
+  # builds Avonic.NoAndroid.slnf, which leaves them out, so that it doesn't need the android workload; this job builds their
+  # debug APKs beside it, so that neither head can break unnoticed. The runner has the Android SDK and a JDK.
   android:
     runs-on: ubuntu-latest
     steps:

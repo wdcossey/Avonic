@@ -2,7 +2,8 @@
 
   <!--
     The starter's Android head: MainActivity, the Application class, and the app itself from Avonic.Starter. Like the sample's
-    head, it's not in Avonic.sln, so that building the solution doesn't need the android workload; CI's android job builds it.
+    head, it's in Avonic.slnx and not in Avonic.NoAndroid.slnf, which builds without the android workload; CI's
+    android job builds it.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

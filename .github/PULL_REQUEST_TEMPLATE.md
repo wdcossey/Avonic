@@ -28,8 +28,8 @@ Ionic beside Avonic, through URLs pinned to the commit. Say if it's headless or 
 
 ## Checks
 
-- [ ] `dotnet build Avonic.sln` — 0 warnings, 0 errors
-- [ ] `dotnet test Avonic.sln` — all passing; one test per planned behaviour
+- [ ] `dotnet build Avonic.NoAndroid.slnf` — 0 warnings, 0 errors
+- [ ] `dotnet test Avonic.NoAndroid.slnf` — all passing; one test per planned behaviour
 - [ ] No declared property without a working implementation and a test
 - [ ] No emoji / Unicode glyphs as icons; no hex colours in Themes outside `Tokens/`
 - [ ] Style budget: no limit raised, or raised on purpose, with the new total here:

@@ -147,16 +147,5 @@ public class RobotoTests
         }
     }
 
-    private static string RepoFile(params string[] parts)
-    {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "Avonic.sln")))
-            {
-                return Path.Combine([dir.FullName, .. parts]);
-            }
-        }
-
-        throw new InvalidOperationException("Avonic.sln not found above " + AppContext.BaseDirectory);
-    }
+    private static string RepoFile(params string[] parts) => RepoRoot.File(parts);
 }

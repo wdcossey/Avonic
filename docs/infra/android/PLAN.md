@@ -79,6 +79,9 @@ exist on a device.
 CI, and the main job is unchanged. **A second job, in parallel,** installs the workload on `ubuntu-latest`, which has the Android SDK and a
 JDK, and builds the debug APK, so that the head can't rot unnoticed. It doesn't add to the main job's time. It hasn't run yet: it runs on the PR.
 
+Since then (#288) the solution is `Avonic.slnx`, which has the Android heads, and `Avonic.NoAndroid.slnf` is the same without
+them: the gate and the main job build the filter, and need no workload.
+
 ## 6. Fonts and resources
 
 Roboto and the pictures are `AvaloniaResource` items in the `Avonic.Sample` assembly, which the APK carries as it is, so the same

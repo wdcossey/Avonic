@@ -16,7 +16,7 @@ The device page, headless on desktop, where there are no insets.
 |---|---|
 | `samples/Avonic.Sample` | The sample, a library: `App`, `SampleShell` (the page list, a page, Back), `MainWindow` (a `SampleShell` in a phone-sized window), the pages, Roboto and the pictures |
 | `samples/Avonic.Sample.Desktop` | `Program.cs`: the desktop app. `tools/real-window` runs this one |
-| `samples/Avonic.Sample.Android` | `MainActivity` and `SampleApplication`: the Android app. Not in `Avonic.sln` |
+| `samples/Avonic.Sample.Android` | `MainActivity` and `SampleApplication`: the Android app. In `Avonic.slnx`, and left out of `Avonic.NoAndroid.slnf`, which builds with no workload |
 
 On Android, `App` gives the activity lifetime a `MainViewFactory` that makes a `SampleShell`, as Avalonia recommends. The package id is `io.github.wdcossey.avonic.sample`,
 the app is called Avonic, and it has no icon of its own, so Android shows its default. Minimum Android 7 (API 24), target API 36.
