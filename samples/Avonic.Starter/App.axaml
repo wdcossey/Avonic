@@ -1,0 +1,22 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:Avonic.Themes"
+             x:Class="Avonic.Starter.App">
+
+    <Application.Styles>
+        <!-- A base theme for Avalonia's own controls (Window, TextBlock, ScrollViewer); Avonic's theme styles Avonic's controls. -->
+        <SimpleTheme />
+        <themes:AvonicTheme />
+        <!-- The app's own styles. -->
+        <StyleInclude Source="avares://Avonic.Starter/Styles.axaml" />
+    </Application.Styles>
+
+    <!-- The theme, the dark palette and the primary colour are set from code, by Services/ThemeService.cs, from the saved settings.
+         A fixed brand colour would go here instead:
+
+             <Application.Resources>
+                 <Color x:Key="Avonic.Color.Primary">#7C3AED</Color>
+             </Application.Resources>
+    -->
+
+</Application>

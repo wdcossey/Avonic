@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:vm="using:Avonic.Starter.ViewModels"
+             x:Class="Avonic.Starter.Views.TasksPage"
+             x:DataType="vm:TasksViewModel">
+
+    <!-- The tasks, the root of the tasks tab's nav: a searchbar and a segment under the toolbar, bound to the view model's search
+         and filter, and the list, from its ItemsSource. Tap a task's checkbox to tick it, or the rest of its row to push its page; swipe it left to delete it, with Undo in a
+         toast; pull the list down to refresh it; the fab opens a form to add one. -->
+    <Grid RowDefinitions="Auto,*">
+        <c:AvonicHeader>
+            <c:AvonicToolbar>
+                <c:AvonicTitle Content="Tasks" />
+            </c:AvonicToolbar>
+            <c:AvonicToolbar>
+                <c:AvonicSearchbar Placeholder="Search tasks" Value="{Binding Search}" />
+            </c:AvonicToolbar>
+            <c:AvonicToolbar>
+                <c:AvonicSegment Value="{Binding Filter}">
+                    <c:AvonicSegmentButton Value="all"><c:AvonicLabel Content="All" /></c:AvonicSegmentButton>
+                    <c:AvonicSegmentButton Value="active"><c:AvonicLabel Content="Active" /></c:AvonicSegmentButton>
+                    <c:AvonicSegmentButton Value="done"><c:AvonicLabel Content="Done" /></c:AvonicSegmentButton>
+                </c:AvonicSegment>
+            </c:AvonicToolbar>
+        </c:AvonicHeader>
+
+        <c:AvonicContent Grid.Row="1">
+            <c:AvonicContent.FixedContent>
+                <Panel>
+                    <c:AvonicRefresher Name="Refresher" IonRefresh="OnRefresh">
+                        <c:AvonicRefresherContent />
+                    </c:AvonicRefresher>
+                    <c:AvonicFab Horizontal="End" Vertical="Bottom">
+                        <c:AvonicFabButton Name="AddButton" Click="OnAdd" AutomationProperties.Name="Add a task">
+                            <c:AvonicIcon IconName="add" />
+                        </c:AvonicFabButton>
+                    </c:AvonicFab>
+                </Panel>
+            </c:AvonicContent.FixedContent>
+
+            <StackPanel>
+                <c:AvonicList Name="List" ItemsSource="{Binding Visible}">
+                    <c:AvonicList.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TodoViewModel">
+                            <c:AvonicItemSliding>
+                                <c:AvonicItem Button="True" Click="OnOpen">
+                                    <c:AvonicItem.StartContent>
+                                        <c:AvonicCheckbox Checked="{Binding Done}" AutomationProperties.Name="{Binding Title}"
+                                                          PointerPressed="OnCheckboxPressed" />
+                                    </c:AvonicItem.StartContent>
+                                    <c:AvonicLabel Classes="ion-text-nowrap">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="{Binding ListTitle}" Classes.done="{Binding Done}" />
+                                            <TextBlock Classes="p" Text="{Binding Notes}" IsVisible="{Binding HasNotes}" />
+                                        </StackPanel>
+                                    </c:AvonicLabel>
+                                    <c:AvonicItem.EndContent>
+                                        <c:AvonicBadge Color="{Binding PriorityColor}" Content="{Binding PriorityText}" />
+                                    </c:AvonicItem.EndContent>
+                                </c:AvonicItem>
+                                <c:AvonicItemOptions>
+                                    <c:AvonicItemOption Color="danger" Expandable="True" Content="Delete" Click="OnDelete">
+                                        <c:AvonicItemOption.TopContent>
+                                            <c:AvonicIcon IconName="trash" />
+                                        </c:AvonicItemOption.TopContent>
+                                    </c:AvonicItemOption>
+                                </c:AvonicItemOptions>
+                            </c:AvonicItemSliding>
+                        </DataTemplate>
+                    </c:AvonicList.ItemTemplate>
+                </c:AvonicList>
+                <TextBlock Classes="empty" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
+            </StackPanel>
+        </c:AvonicContent>
+    </Grid>
+
+</UserControl>

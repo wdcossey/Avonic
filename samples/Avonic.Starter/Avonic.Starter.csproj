@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The starter app: a small app to copy and make your own, shared by its heads, Avonic.Starter.Desktop and Avonic.Starter.Android.
+    See README.md. In the repository it references the libraries' projects; an app of your own references the package instead:
+
+        <PackageReference Include="Avonic" Version="0.0.1-alpha" />
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- The repository's Directory.Build.props sets these too; here so that a copy outside it builds the same. -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- The app's own version, which About shows: not the libraries'. -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <!-- Window, ScrollViewer, TextBlock and the rest need a base theme; Avonic styles only Avonic's controls. -->
+    <PackageReference Include="Avalonia.Themes.Simple" />
+  </ItemGroup>
+
+  <!-- Roboto, md's font, which Avonic doesn't ship: embedded as docs/infra/packaging/PACKAGE.md shows, and mapped in AppFonts.cs.
+       An app of your own keeps its copy in Assets/Fonts/Roboto/; here it's the repository's, linked to that path. -->
+  <ItemGroup>
+    <AvaloniaResource Include="../../tools/fonts/roboto/*.ttf" Link="Assets/Fonts/Roboto/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Avonic\Avonic.csproj" />
+  </ItemGroup>
+
+</Project>

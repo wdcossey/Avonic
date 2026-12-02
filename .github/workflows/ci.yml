@@ -86,9 +86,9 @@ jobs:
           name: packages
           path: artifacts/packages
 
-  # The sample's Android head (docs/infra/android/README.md). It isn't in Avonic.sln, so that the job above and a local build don't
-  # need the android workload; this job builds the debug APK beside it, so that the head can't break unnoticed. The runner has the
-  # Android SDK and a JDK.
+  # The sample's and the starter's Android heads (docs/infra/android/README.md). They aren't in Avonic.sln, so that the job above
+  # and a local build don't need the android workload; this job builds their debug APKs beside it, so that neither head can break
+  # unnoticed. The runner has the Android SDK and a JDK.
   android:
     runs-on: ubuntu-latest
     steps:
@@ -112,6 +112,14 @@ jobs:
         with:
           name: avonic-sample-apk
           path: samples/Avonic.Sample.Android/bin/Debug/net10.0-android/*-Signed.apk
+
+      - name: Build the starter's APK
+        run: dotnet build samples/Avonic.Starter.Android --configuration Debug -p:AndroidSdkDirectory="$ANDROID_HOME"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: avonic-starter-apk
+          path: samples/Avonic.Starter.Android/bin/Debug/net10.0-android/*-Signed.apk
 
       # The head's page-cost code (MainActivity's AVONIC_PERF_ONLY extra) compiles only with -p:AvonicPerf=true. A Debug build
       # compiles the same code as the Release one the phone runs, without its AOT time. After the upload, as it builds over the APK.

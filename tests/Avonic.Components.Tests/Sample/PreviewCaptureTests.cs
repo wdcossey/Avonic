@@ -11,6 +11,7 @@ using Avonic.Components.Controls;
 using Avonic.Sample;
 using Avonic.Sample.Pages;
 using Avonic.Sample.Pages.Showcase;
+using Avonic.Components.Tests.Starter;
 
 namespace Avonic.Components.Tests.Sample;
 
@@ -152,6 +153,85 @@ public class PreviewCaptureTests
         Assert.True(page.Bounds.Height > 600, $"{title} is {page.Bounds.Height} high");
         Assert.Equal(new PixelSize((int)Width * Scale, (int)Height * Scale), frame.PixelSize);
         Save(frame, Path.Combine("pages", $"{title}.png"));
+    });
+
+    public static TheoryData<string, bool> StarterScreens()
+    {
+        var data = new TheoryData<string, bool>();
+        foreach (var screen in new[] { "home", "tasks", "task", "new", "settings", "colour" })
+        {
+            data.Add(screen, false);
+            data.Add(screen, true);
+        }
+
+        return data;
+    }
+
+    /// <summary>
+    /// The starter app's screens, light and dark, as <c>starter-&lt;screen&gt;-&lt;light|dark&gt;.png</c>: its three tabs, a task pushed
+    /// from the list, the new task form's modal, and <c>colour</c>, the tasks with purple chosen as the primary colour. The dark palette is the starter's own, from its theme service, as the app
+    /// turns it on; the tasks are the first run's, dated so that every run draws the same.
+    /// </summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(StarterScreens))]
+    public void Starter_Screen(string screen, bool dark) => StarterStage.Run(theme =>
+    {
+        using var data = new StarterTestData();
+        var created = new DateTimeOffset(2026, 12, 2, 9, 30, 0, TimeSpan.Zero);
+        data.Store.SaveTasks(global::Avonic.Starter.ViewModels.TasksViewModel.SampleTasks().Select((t, i) => { t.Created = created.AddMinutes(-5 * i); return t; }));
+        using var clock = new TestClock();
+        var model = new global::Avonic.Starter.ViewModels.MainViewModel(data.Store, theme);
+        model.Settings.Theme = dark ? "dark" : "light";
+        if (screen == "colour")
+        {
+            model.Settings.PrimaryColor = "purple";
+        }
+
+        var view = new global::Avonic.Starter.Views.MainView { DataContext = model };
+        var pictures = new Pictures(view);
+        using var scene = new Scene(view, Width, Height);
+        Settle(scene, clock, pictures);
+        switch (screen)
+        {
+            case "colour":
+                view.AppTabs.Select("tasks");
+                break;
+            case "tasks":
+            case "settings":
+                view.AppTabs.Select(screen);
+                break;
+            case "task":
+                view.AppTabs.Select("tasks");
+                Settle(scene, clock, pictures);
+                _ = view.Tasks.Push(model.Tasks.Visible[0]);
+                break;
+            case "new":
+                view.AppTabs.Select("tasks");
+                Settle(scene, clock, pictures);
+                _ = global::Avonic.Starter.Views.TaskActions.Add(view, model.Tasks);
+                break;
+        }
+
+        var frame = Capture(scene, clock, pictures);
+
+        Assert.Equal(screen is "home" ? "home" : screen is "settings" ? "settings" : "tasks", view.AppTabs.GetSelected());
+        if (screen == "colour")
+        {
+            Assert.Equal(global::Avonic.Starter.Services.AccentPalette.Find("purple").Dark == ((ISolidColorBrush)Application.Current!.FindResource("Avonic.Color.PrimaryBrush")!).Color, dark);
+        }
+
+        if (screen == "task")
+        {
+            Assert.IsType<global::Avonic.Starter.Views.TaskPage>(view.Tasks.GetActive()?.Element);
+        }
+
+        if (screen == "new")
+        {
+            Assert.Single(scene.Window.GetVisualDescendants().OfType<global::Avonic.Starter.Views.NewTaskForm>(), f => f.IsEffectivelyVisible);
+        }
+
+        AssertBackground(frame, dark);
+        Save(frame, $"starter-{screen}-{(dark ? "dark" : "light")}.png");
     });
 
     /// <summary>

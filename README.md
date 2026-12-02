@@ -15,6 +15,18 @@ A faithful recreation of [Ionic Framework](https://ionicframework.com/)'s compon
 Built only from Avonic controls, rendered by Avalonia, in light and Ionic's dark palette. More in **[PREVIEW.md](PREVIEW.md)**:
 every screen in both, and a page for each control.
 
+**Starting an app?** [`samples/Avonic.Starter`](samples/Avonic.Starter/README.md) is a small one to copy: three tabs, a task
+list and a settings page with light, dark or the system's theme and a choice of primary colour, in plain MVVM, on desktop and
+Android.
+
+<table>
+  <tr>
+    <td><img src="docs/preview/starter-home-light.png" width="150" alt="The starter's home: a welcome card and the tasks' progress" /></td>
+    <td><img src="docs/preview/starter-colour-dark.png" width="150" alt="The starter's tasks in dark, with purple as the primary colour" /></td>
+    <td><img src="docs/preview/starter-settings-light.png" width="150" alt="The starter's settings: the theme, colour swatches and toggles" /></td>
+  </tr>
+</table>
+
 > **Status: in development, with no release yet.** Every in-scope component of Ionic 9 is done: 90 elements. The router family
 > is out of scope, as an Avalonia app routes with its own. Each component's state is in [Status](#status) below; what comes next is
 > in [`docs/ROADMAP.md`](docs/ROADMAP.md). v1 was reviewed and discarded; see [`docs/LESSONS_LEARNED.md`](docs/LESSONS_LEARNED.md).

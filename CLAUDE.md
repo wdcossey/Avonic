@@ -101,6 +101,10 @@ samples/Avonic.Sample/   the sample, a library its heads share: SampleShell (the
 samples/Avonic.Sample.Desktop/   the desktop head: Program.cs, opening MainWindow, a phone-sized window
 samples/Avonic.Sample.Android/   the Android head, not in Avonic.sln, as it needs the android workload; CI's android job
                          builds the APK. Run on a Pixel 8 (docs/infra/android/README.md)
+samples/Avonic.Starter/  the starter app, an app to copy (README.md): Home, Tasks and Settings in tabs, plain MVVM, JSON saving, the
+                         theme (light, dark or the system's, through Avalonia's variant and the dark palette) and a primary colour
+                         from a list (Services/AccentPalette.cs, Ionic's color generator); Avonic.Starter.Desktop is in Avonic.sln,
+                         Avonic.Starter.Android isn't (CI's android job builds it); tests in tests/…/Starter/
 Directory.Build.targets  generates XamlManifest.Paths from a project's AvonicDiscoveredXaml globs
 tools/ionic-api.js       core.json → fidelity checklist (the spec for every control)
 tools/ionic-diff.js      diffs two versions of Ionic as Avonic reads them, normalised, for moving the base version
