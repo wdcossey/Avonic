@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:vm="using:Avonic.Starter.ViewModels"
+             x:Class="Avonic.Starter.Views.AboutPage"
+             x:DataType="vm:SettingsViewModel">
+
+    <!-- About, pushed by the settings page on its nav: the app, and the credits an app built with Avonic owes. -->
+    <Grid RowDefinitions="Auto,*">
+        <c:AvonicHeader>
+            <c:AvonicToolbar>
+                <c:AvonicToolbar.StartContent>
+                    <c:AvonicButtons>
+                        <c:AvonicBackButton />
+                    </c:AvonicButtons>
+                </c:AvonicToolbar.StartContent>
+                <c:AvonicTitle Content="About" />
+            </c:AvonicToolbar>
+        </c:AvonicHeader>
+
+        <c:AvonicContent Grid.Row="1">
+            <StackPanel>
+                <c:AvonicCard>
+                    <StackPanel>
+                        <c:AvonicCardHeader>
+                            <StackPanel>
+                                <c:AvonicCardSubtitle Content="{Binding Version, StringFormat='Version {0}'}" />
+                                <c:AvonicCardTitle Content="Avonic Starter" />
+                            </StackPanel>
+                        </c:AvonicCardHeader>
+                        <c:AvonicCardContent Content="A starting point for an app made with Avonic. Replace this page with your own." />
+                    </StackPanel>
+                </c:AvonicCard>
+
+                <c:AvonicList>
+                    <c:AvonicListHeader>
+                        <c:AvonicLabel Content="Made with" />
+                    </c:AvonicListHeader>
+                    <c:AvonicItem>
+                        <c:AvonicLabel Classes="ion-text-wrap">
+                            <StackPanel>
+                                <TextBlock Classes="h3" Text="Avonic" />
+                                <TextBlock Classes="p" Text="Apache-2.0. Recreates the API, behaviour and Material Design look of Ionic Framework (© Ionic, Inc., MIT); not affiliated with or endorsed by Ionic, Inc. or the AvaloniaUI team." />
+                            </StackPanel>
+                        </c:AvonicLabel>
+                    </c:AvonicItem>
+                    <c:AvonicItem>
+                        <c:AvonicLabel Classes="ion-text-wrap">
+                            <StackPanel>
+                                <TextBlock Classes="h3" Text="Ionicons" />
+                                <TextBlock Classes="p" Text="MIT. Every icon in the app." />
+                            </StackPanel>
+                        </c:AvonicLabel>
+                    </c:AvonicItem>
+                    <c:AvonicItem>
+                        <c:AvonicLabel Classes="ion-text-wrap">
+                            <StackPanel>
+                                <TextBlock Classes="h3" Text="Avalonia" />
+                                <TextBlock Classes="p" Text="MIT. The UI framework underneath." />
+                            </StackPanel>
+                        </c:AvonicLabel>
+                    </c:AvonicItem>
+                    <c:AvonicItem Lines="None">
+                        <c:AvonicLabel Classes="ion-text-wrap">
+                            <StackPanel>
+                                <TextBlock Classes="h3" Text="Roboto" />
+                                <TextBlock Classes="p" Text="SIL Open Font License 1.1. The font." />
+                            </StackPanel>
+                        </c:AvonicLabel>
+                    </c:AvonicItem>
+                </c:AvonicList>
+            </StackPanel>
+        </c:AvonicContent>
+    </Grid>
+
+</UserControl>

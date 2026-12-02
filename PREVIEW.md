@@ -70,6 +70,39 @@ What's in them:
 - **Settings:** items with icons at the start, `ion-toggle`s, an `ion-range` between two icons, an `ion-select` for the language
   (a popover), `ion-note`s for current values, an `ion-progress-bar`, and items with the detail chevron.
 
+## Starter app
+
+[`samples/Avonic.Starter`](samples/Avonic.Starter/README.md), an app to copy and make your own: Home, Tasks and Settings in tabs,
+with view models bound to the controls. Dark is the app's own setting, which merges the same dark palette; **Colour** is the task
+list with purple chosen as the primary colour on the settings page.
+
+<table>
+  <tr>
+    <th>Home</th>
+    <th>Tasks</th>
+    <th>A task</th>
+    <th>New task</th>
+    <th>Settings</th>
+    <th>Colour</th>
+  </tr>
+  <tr>
+    <td><img src="docs/preview/starter-home-light.png" width="160" alt="Home, light: a welcome card, the tasks' progress in a card, and a list of where to start" /></td>
+    <td><img src="docs/preview/starter-tasks-light.png" width="160" alt="Tasks, light: a searchbar and a segment in the header, tasks with checkboxes and badges, a fab" /></td>
+    <td><img src="docs/preview/starter-task-light.png" width="160" alt="A task, light: pushed with a back button, an input, a textarea, a toggle and a select" /></td>
+    <td><img src="docs/preview/starter-new-light.png" width="160" alt="New task, light: a modal with Cancel and Save, an input with a counter, a textarea and a select" /></td>
+    <td><img src="docs/preview/starter-settings-light.png" width="160" alt="Settings, light: the theme in a segment, eight colour swatches, toggles and items" /></td>
+    <td><img src="docs/preview/starter-colour-light.png" width="160" alt="Tasks, light, with purple as the primary colour" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/preview/starter-home-dark.png" width="160" alt="Home, dark" /></td>
+    <td><img src="docs/preview/starter-tasks-dark.png" width="160" alt="Tasks, dark" /></td>
+    <td><img src="docs/preview/starter-task-dark.png" width="160" alt="A task, dark" /></td>
+    <td><img src="docs/preview/starter-new-dark.png" width="160" alt="New task, dark" /></td>
+    <td><img src="docs/preview/starter-settings-dark.png" width="160" alt="Settings, dark" /></td>
+    <td><img src="docs/preview/starter-colour-dark.png" width="160" alt="Tasks, dark, with purple as the primary colour" /></td>
+  </tr>
+</table>
+
 ## Every sample page
 
 The sample has a page for each control, as its tests and the compare step use it: they show states, colours and edge cases

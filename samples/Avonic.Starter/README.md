@@ -1,0 +1,141 @@
+# Avonic Starter
+
+A small app to start from: three tabs (Home, Tasks and Settings), built from Avonic's controls with plain MVVM. Copy it, rename it,
+and replace its pages with your own. The settings page shows how to theme an Avonic app: light, dark or the system's, and a primary
+colour chosen from a list.
+
+<table>
+  <tr>
+    <th>Home</th>
+    <th>Tasks</th>
+    <th>A task</th>
+    <th>New task</th>
+    <th>Settings</th>
+  </tr>
+  <tr>
+    <td><img src="../../docs/preview/starter-home-light.png" width="160" alt="Home: a welcome card, a card with the tasks' progress, and where to start in the code" /></td>
+    <td><img src="../../docs/preview/starter-tasks-light.png" width="160" alt="Tasks: a searchbar, a segment and a list of tasks with checkboxes and badges, and a fab" /></td>
+    <td><img src="../../docs/preview/starter-task-light.png" width="160" alt="A task pushed from the list: its title and notes, a toggle, a select and its date" /></td>
+    <td><img src="../../docs/preview/starter-new-light.png" width="160" alt="The new task form in a modal: an input with a counter, a textarea and a select" /></td>
+    <td><img src="../../docs/preview/starter-settings-light.png" width="160" alt="Settings: the theme in a segment, eight colour swatches, toggles and more" /></td>
+  </tr>
+  <tr>
+    <td><img src="../../docs/preview/starter-home-dark.png" width="160" alt="Home, dark" /></td>
+    <td><img src="../../docs/preview/starter-colour-dark.png" width="160" alt="Tasks, dark, with purple as the primary colour" /></td>
+    <td><img src="../../docs/preview/starter-task-dark.png" width="160" alt="A task, dark" /></td>
+    <td><img src="../../docs/preview/starter-new-dark.png" width="160" alt="New task, dark" /></td>
+    <td><img src="../../docs/preview/starter-settings-dark.png" width="160" alt="Settings, dark" /></td>
+  </tr>
+</table>
+
+These are headless frames rendered by the tests (`PreviewCaptureTests.Starter_Screen`), at 390 × 844 and a scale of 2.
+
+## Running it
+
+```sh
+dotnet run --project samples/Avonic.Starter.Desktop
+```
+
+The window is phone-sized and can be resized. The Android head, `samples/Avonic.Starter.Android`, needs the android workload
+(`dotnet workload install android`), and builds an APK to install with `adb install`:
+
+```sh
+dotnet build samples/Avonic.Starter.Android -c Release
+```
+
+## What it shows
+
+- **Home:** an `ion-card` welcome with clear `ion-button`s, a second card with an `ion-progress-bar` bound to the tasks, and a
+  list of items under an `ion-list-header`.
+- **Tasks:** the root of an `ion-nav`. An `ion-searchbar` and an `ion-segment` (All, Active, Done) in the header, both bound to
+  the view model. An `ion-list` from an `ItemsSource`, each task an `ion-item-sliding` with an `ion-checkbox` and an `ion-badge`.
+  A tap on a task pushes its page; a swipe to the left deletes it, after an `ion-alert` if the setting asks for one, with an
+  `ion-toast` whose Undo puts it back. Pull the list down for the `ion-refresher`. The `ion-fab` opens the new task form in an
+  `ion-modal`.
+- **A task:** pushed as its view model, which the nav turns into a `TaskPage` by a data template, with an `ion-back-button`. An
+  `ion-input`, an `ion-textarea` that grows, an `ion-toggle` and an `ion-select` as an action sheet, all bound both ways, so an
+  edit shows in the list at once.
+- **New task:** an `ion-input` with a counter and an error text, which shows when you save with no title; an `ion-textarea`; an
+  `ion-select` in a popover.
+- **Settings:** the theme in an `ion-segment`, the primary colour as round `ion-button`s each in a colour of its own, `ion-toggle`s
+  for animations, the ripple and the delete's alert, and items that open About, start the tasks again or reset the settings.
+- `ion-app` around it all, and `ion-tabs` with a badge on a tab button. Android's back button pops a page, closes an overlay, and
+  otherwise leaves the app (`AvonicConfig.HandleUnclaimedBack = false`).
+
+## How it's put together
+
+```
+Avonic.Starter/            the app, shared by its heads
+  App.axaml(.cs)           the themes, and the view models made once for every window or activity
+  AppFonts.cs              Roboto, mapped for the theme (docs/infra/packaging/PACKAGE.md)
+  Styles.axaml             the app's own styles: restyle Avonic's controls here
+  MainWindow.axaml         the desktop's window
+  Models/                  AppSettings and TodoItem, as they're saved
+  Services/                JsonStore (saving), ThemeService (theme and colour), AccentPalette (the colours)
+  ViewModels/              one per page, and a small ObservableObject and RelayCommand
+  Views/                   MainView (the tabs) and one page per screen; TaskActions, the overlays made in code
+Avonic.Starter.Desktop/    Program.cs
+Avonic.Starter.Android/    MainActivity and the Application class
+```
+
+- **Pages** are an `AvonicHeader` and an `AvonicContent` in a `Grid`, as an Ionic page is a header and a content. A tab that pushes
+  pages holds an `AvonicNav`, whose `Root` is the first page.
+- **View models** are plain `INotifyPropertyChanged`, with compiled bindings. Avonic's controls take two-way bindings by default
+  where the user changes a value (`Checked`, `Value`). For a bigger app, use CommunityToolkit.Mvvm or ReactiveUI.
+- **Overlays** (the modal, the alerts, the toasts) are made in code and presented, as Ionic's controllers make them, and their
+  results are awaited: `await modal.OnDidDismiss()`.
+- **Saving:** `JsonStore` writes `settings.json` and `tasks.json` to `Avonic.Starter` under the local application data folder: on
+  Windows `%LOCALAPPDATA%`, on Linux `~/.local/share`, on macOS `~/Library/Application Support`, and on Android the app's private
+  files. The serialiser is generated at build, so trimming on Android keeps it.
+
+## Theming
+
+`Services/ThemeService.cs` puts the settings on the application:
+
+- **Light, dark or system.** The theme sets Avalonia's `RequestedThemeVariant`, `Default` for the system's. Whenever the actual
+  variant is dark, Ionic's dark palette, `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml`, is merged into the application's
+  resources ([colour system](../../docs/infra/color-system/README.md#dark-palette)). So the app turns dark with the system while it
+  runs, too.
+- **The primary colour.** `Services/AccentPalette.cs` sets `Avonic.Color.Primary`, `PrimaryContrast`, `PrimaryShade` and
+  `PrimaryTint` in a dictionary that `ThemeService` merges into the application's resources after the dark palette, so its keys
+  win, and swaps whole: one change of resources, not one for each key. They're worked out as Ionic's color generator works them out: the shade is 12%
+  towards black, the tint 10% towards white, the contrast black or white, whichever reads better (the tests check this against
+  Ionic's own palettes). Each colour has a base for light and a lighter one for dark, as Ionic's primary has. Every control that is
+  primary by default follows: the selected tab, the segment, the checkboxes, toggles, badges and the fab.
+- **A fixed brand colour** needs none of this. Set the key in `App.axaml`:
+
+  ```xml
+  <Application.Resources>
+      <Color x:Key="Avonic.Color.Primary">#7C3AED</Color>
+  </Application.Resources>
+  ```
+
+- **Animations and the ripple** are Avonic's global config, `AvonicConfig.Animated` and `AvonicConfig.RippleEffect`.
+
+## Making it your own
+
+1. Copy `Avonic.Starter`, `Avonic.Starter.Desktop` and `Avonic.Starter.Android` out of the repository, and rename the projects
+   and the `Avonic.Starter` namespace.
+   The projects set `Nullable` and `ImplicitUsings` themselves, as the repository's `Directory.Build.props` does, so a copy
+   builds the same outside it.
+2. Replace the project reference to `src/Avonic/Avonic.csproj` with the package:
+
+   ```xml
+   <PackageReference Include="Avonic" Version="0.0.1-alpha" />
+   ```
+
+   The starter's other packages, `Avalonia`, `Avalonia.Themes.Simple`, `Avalonia.Desktop` and `Avalonia.Android`, come from the
+   repository's `Directory.Packages.props`: give them a version (12.1.4) or a props file of your own.
+3. Copy Roboto's static Regular, Medium and Bold files into `Assets/Fonts/Roboto/` (where to get them:
+   [PACKAGE.md](../../docs/infra/packaging/PACKAGE.md#roboto)), and change the `AvaloniaResource` in the project to
+   `<AvaloniaResource Include="Assets/**" />`. Update the `avares://Avonic.Starter/` paths in `AppFonts.cs` and `App.axaml` to
+   your assembly's name, and `JsonStore.AppFolderName`, the folder the settings and tasks are saved in.
+4. In the Android head, give it your own `ApplicationId` and `ApplicationTitle`, the activity's `Label`, `android:label` in
+   `Properties/AndroidManifest.xml`, and the style's name in `Resources/values/styles.xml` (and in the activity's `Theme`).
+5. Replace the tasks with what your app does: a model, a view model, and a page in `Views/`.
+
+## Tests
+
+`tests/Avonic.Components.Tests/Starter/` checks the colours against Ionic's palettes, the theme service, saving and reading back,
+the task list's filter, search, delete and Undo, and the pages as a user meets them: a task pushed and edited, a tap on its
+checkbox, the fab's form, a delete's alert and toast, a swatch and the theme's segment.

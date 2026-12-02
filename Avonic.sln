@@ -21,6 +21,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Avonic.Sample", "samples\Av
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Avonic.Sample.Desktop", "samples\Avonic.Sample.Desktop\Avonic.Sample.Desktop.csproj", "{2B27B19E-E3BA-424F-AB52-CB6553C5E45A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Avonic.Starter", "samples\Avonic.Starter\Avonic.Starter.csproj", "{5B4568F9-31A3-4C8A-B21F-F43DF0C9216B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Avonic.Starter.Desktop", "samples\Avonic.Starter.Desktop\Avonic.Starter.Desktop.csproj", "{D8077535-D318-4159-84B0-553321DC56D8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +55,14 @@ Global
 		{2B27B19E-E3BA-424F-AB52-CB6553C5E45A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2B27B19E-E3BA-424F-AB52-CB6553C5E45A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2B27B19E-E3BA-424F-AB52-CB6553C5E45A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5B4568F9-31A3-4C8A-B21F-F43DF0C9216B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5B4568F9-31A3-4C8A-B21F-F43DF0C9216B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5B4568F9-31A3-4C8A-B21F-F43DF0C9216B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5B4568F9-31A3-4C8A-B21F-F43DF0C9216B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D8077535-D318-4159-84B0-553321DC56D8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8077535-D318-4159-84B0-553321DC56D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8077535-D318-4159-84B0-553321DC56D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D8077535-D318-4159-84B0-553321DC56D8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -62,5 +74,7 @@ Global
 		{41CAF6EA-EC3D-4C6B-847B-BA60197D783D} = {B5BA07F5-5D25-450D-9E84-CEE7E67BD1C4}
 		{D671D334-A649-4DBC-B719-1308744851E0} = {5D20AA90-6969-D8BD-9DCD-8634F4692FDA}
 		{2B27B19E-E3BA-424F-AB52-CB6553C5E45A} = {5D20AA90-6969-D8BD-9DCD-8634F4692FDA}
+		{5B4568F9-31A3-4C8A-B21F-F43DF0C9216B} = {5D20AA90-6969-D8BD-9DCD-8634F4692FDA}
+		{D8077535-D318-4159-84B0-553321DC56D8} = {5D20AA90-6969-D8BD-9DCD-8634F4692FDA}
 	EndGlobalSection
 EndGlobal

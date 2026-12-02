@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:v="using:Avonic.Starter.Views"
+             xmlns:vm="using:Avonic.Starter.ViewModels"
+             x:Class="Avonic.Starter.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+    <!-- The app: ion-app around three tabs, as Ionic's tabs starter has them. The tasks and the settings each have a nav, for the
+         pages they push (a task, About) with a back button; the home page has none. -->
+    <c:AvonicApp>
+        <c:AvonicTabs Name="Tabs">
+            <Panel>
+                <c:AvonicTab Tab="home">
+                    <v:HomePage />
+                </c:AvonicTab>
+                <c:AvonicTab Tab="tasks">
+                    <c:AvonicNav Name="TasksNav" DataContext="{Binding Tasks}" Root="{x:Type v:TasksPage}">
+                        <!-- A task pushed as its view model is shown by its page, with the task as its DataContext. -->
+                        <c:AvonicNav.DataTemplates>
+                            <DataTemplate DataType="vm:TodoViewModel">
+                                <v:TaskPage />
+                            </DataTemplate>
+                        </c:AvonicNav.DataTemplates>
+                    </c:AvonicNav>
+                </c:AvonicTab>
+                <c:AvonicTab Tab="settings">
+                    <c:AvonicNav Name="SettingsNav" DataContext="{Binding Settings}" Root="{x:Type v:SettingsPage}" />
+                </c:AvonicTab>
+            </Panel>
+            <c:AvonicTabs.BottomContent>
+                <c:AvonicTabBar Name="TabBar">
+                    <c:AvonicTabButton Tab="home">
+                        <c:AvonicIcon IconName="home" />
+                        <c:AvonicLabel Content="Home" />
+                    </c:AvonicTabButton>
+                    <c:AvonicTabButton Tab="tasks">
+                        <c:AvonicIcon IconName="checkmark-done" />
+                        <c:AvonicLabel Content="Tasks" />
+                        <c:AvonicBadge Content="{Binding Tasks.Remaining}" IsVisible="{Binding Tasks.HasRemaining}" />
+                    </c:AvonicTabButton>
+                    <c:AvonicTabButton Tab="settings">
+                        <c:AvonicIcon IconName="settings" />
+                        <c:AvonicLabel Content="Settings" />
+                    </c:AvonicTabButton>
+                </c:AvonicTabBar>
+            </c:AvonicTabs.BottomContent>
+        </c:AvonicTabs>
+    </c:AvonicApp>
+
+</UserControl>

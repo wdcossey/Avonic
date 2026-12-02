@@ -1,0 +1,29 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Avonic.Components.Controls">
+
+    <!-- The app's own styles: what Avonic's theme leaves to the app. Restyle Avonic's controls here too, by their resource keys
+         (docs/infra/color-system/README.md) or with a style of your own: a plain style like these wins over the theme's. -->
+
+    <!-- The empty list's message. -->
+    <Style Selector="TextBlock.empty">
+        <Setter Property="Margin" Value="32,48" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource Avonic.Color.MediumBrush}" />
+    </Style>
+
+    <!-- A task that's done, struck through in the list. -->
+    <Style Selector="TextBlock.done">
+        <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
+
+    <!-- A primary colour's swatch: a round, solid button with a tick when it's the one in use. Eight in a row on a phone. -->
+    <Style Selector="c|AvonicButton.swatch">
+        <Setter Property="Shape" Value="Round" />
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+    </Style>
+
+</Styles>
