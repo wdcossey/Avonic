@@ -14,7 +14,7 @@ Your worked examples are `docs/components/ion-label/` (a child that depends on i
 ## Setup
 
 1. You're in a worktree. `git switch -c feat/<ion-tag> origin/main`.
-2. `npm ci`, then `dotnet build Avonic.sln`.
+2. `npm ci`, then `dotnet build Avonic.NoAndroid.slnf`.
 3. `node tools/ionic-api.js <ion-tag>` is your spec. The implementation is in `node_modules/@ionic/core/dist/collection/components/<name>/`.
 
 ## Rules because others are working at the same time
@@ -178,7 +178,7 @@ These are mistakes this project has already made, so don't repeat them.
 
 - **`/code-review` twice, at the levels in `docs/PROCESS.md` §4:** pass 1 `high origin/main...<branch> --max-findings all` (`medium` for a small bug fix; always `high` on code many controls share, as listed there), pass 2 on the fixed code `medium origin/main...<branch> --max-findings all` (a docs or chore PR: one pass at `medium`). Always write the level and name the branch, never `HEAD`. Findings are fixed or waived with a reason; the PR records each pass's level and tokens ("not measured" if you can't see them). Don't run extra passes: the level trial (#232) is the coordinator's.
 - **No conflict markers:** after merging or rebasing on `origin/main`, and before your last push, `git grep -n -I -E '^(<<<<<<<|>>>>>>>)'` prints nothing. CI doesn't catch them in a doc.
-- **The gate before every commit:** `dotnet build Avonic.sln && dotnet test Avonic.sln`.
+- **The gate before every commit:** `dotnet build Avonic.NoAndroid.slnf && dotnet test Avonic.NoAndroid.slnf`.
 - **A clean clone:** before the PR, clone your branch to your temp folder, `npm ci`, and run a Release build and test. Nothing may be skipped.
 - **Commits** end with exactly this line: `Co-Authored-By: <the model's name> <noreply@anthropic.com>`, as the session's instructions give it.
 - **Push, and open the PR into `main`,** titled `feat: <ion-tag>`, using `.github/PULL_REQUEST_TEMPLATE.md`, with `Closes #<issue>`, and **a screenshot:** Ionic's frame beside Avonic's, through URLs pinned to your commit.

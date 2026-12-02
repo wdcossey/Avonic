@@ -548,15 +548,8 @@ public partial class PageCostTests
 
     private static string Node(params string[] runs)
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Avonic.sln")))
-        {
-            dir = dir.Parent;
-        }
-
-        Assert.NotNull(dir);
         var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, RedirectStandardError = true };
-        start.ArgumentList.Add(Path.Combine(dir.FullName, "tools", "page-costs", "table.js"));
+        start.ArgumentList.Add(RepoRoot.File("tools", "page-costs", "table.js"));
         foreach (var run in runs)
         {
             start.ArgumentList.Add(run);

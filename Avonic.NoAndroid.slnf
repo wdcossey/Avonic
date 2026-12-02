@@ -1,0 +1,15 @@
+{
+  "solution": {
+    "path": "Avonic.slnx",
+    "projects": [
+      "samples\\Avonic.Sample.Desktop\\Avonic.Sample.Desktop.csproj",
+      "samples\\Avonic.Sample\\Avonic.Sample.csproj",
+      "samples\\Avonic.Starter.Desktop\\Avonic.Starter.Desktop.csproj",
+      "samples\\Avonic.Starter\\Avonic.Starter.csproj",
+      "src\\Avonic.Components\\Avonic.Components.csproj",
+      "src\\Avonic.Themes\\Avonic.Themes.csproj",
+      "src\\Avonic\\Avonic.csproj",
+      "tests\\Avonic.Components.Tests\\Avonic.Components.Tests.csproj"
+    ]
+  }
+}

@@ -344,22 +344,9 @@ public class PreviewCaptureTests
     {
         if (Environment.GetEnvironmentVariable("AVONIC_PREVIEW_DIR") is { Length: > 0 } dir)
         {
-            var path = Path.Combine(Path.IsPathRooted(dir) ? dir : Path.Combine(RepoRoot(), dir), name);
+            var path = Path.Combine(Path.IsPathRooted(dir) ? dir : Path.Combine(RepoRoot.Path, dir), name);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             frame.Save(path, PngBitmapEncoderOptions.Default);
         }
-    }
-
-    private static string RepoRoot()
-    {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "Avonic.sln")))
-            {
-                return dir.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("Avonic.sln not found above " + AppContext.BaseDirectory);
     }
 }

@@ -2,7 +2,7 @@
 // Compares every ion-icon against real Ionic, pixel by pixel. This is how a bug in StreamGeometry.Parse
 // was found, so re-run it after upgrading ionicons or changing how icons paint.
 //
-//   $env:AVONIC_CAPTURE_DIR = "<dir>"; dotnet test Avonic.sln --filter Every_Icon_Paints
+//   $env:AVONIC_CAPTURE_DIR = "<dir>"; dotnet test Avonic.NoAndroid.slnf --filter Every_Icon_Paints
 //   node tools/ionic-ref/compare-icons.js <dir>
 //
 // The test writes <dir>/icons-avonic.png. This renders the same grid in Chromium and writes

@@ -21,18 +21,7 @@ public partial class ColorTokensTests
 
     private static string Pascal(string name) => char.ToUpperInvariant(name[0]) + name[1..];
 
-    private static string RepoFile(string relative)
-    {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "Avonic.sln")))
-            {
-                return Path.Combine(dir.FullName, relative);
-            }
-        }
-
-        throw new InvalidOperationException("Avonic.sln not found above " + AppContext.BaseDirectory);
-    }
+    private static string RepoFile(string relative) => RepoRoot.File(relative);
 
     private static string IonicFile(string relative)
     {

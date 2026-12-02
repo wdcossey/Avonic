@@ -99,12 +99,12 @@ samples/Avonic.Sample/   the sample, a library its heads share: SampleShell (the
                          each page cost to open (Diagnostics/), and -p:AvonicPerf=true a Release build that opens every page
                          by itself and logs it, for a device (docs/infra/performance/README.md)
 samples/Avonic.Sample.Desktop/   the desktop head: Program.cs, opening MainWindow, a phone-sized window
-samples/Avonic.Sample.Android/   the Android head, not in Avonic.sln, as it needs the android workload; CI's android job
-                         builds the APK. Run on a Pixel 8 (docs/infra/android/README.md)
+samples/Avonic.Sample.Android/   the Android head, in Avonic.slnx and left out of Avonic.NoAndroid.slnf, as it needs the
+                         android workload; CI's android job builds the APK. Run on a Pixel 8 (docs/infra/android/README.md)
 samples/Avonic.Starter/  the starter app, an app to copy (README.md): Home, Tasks and Settings in tabs, plain MVVM, JSON saving, the
                          theme (light, dark or the system's, through Avalonia's variant and the dark palette) and a primary colour
-                         from a list (Services/AccentPalette.cs, Ionic's color generator); Avonic.Starter.Desktop is in Avonic.sln,
-                         Avonic.Starter.Android isn't (CI's android job builds it); tests in tests/…/Starter/
+                         from a list (Services/AccentPalette.cs, Ionic's color generator); its Android head, like the sample's, is in
+                         Avonic.slnx and not in Avonic.NoAndroid.slnf (CI's android job builds it); tests in tests/…/Starter/
 Directory.Build.targets  generates XamlManifest.Paths from a project's AvonicDiscoveredXaml globs
 tools/ionic-api.js       core.json → fidelity checklist (the spec for every control)
 tools/ionic-diff.js      diffs two versions of Ionic as Avonic reads them, normalised, for moving the base version
@@ -140,8 +140,9 @@ A control adds only its own files; templates, tokens and sample pages are auto-d
 Stack: libraries target **net8.0**; tests and the sample target **net10.0** (xunit v3 needs the SDK's apphost, and Avalonia 12
 on Android needs net10.0), the Android head **net10.0-android**;
 built with the **.NET 10 SDK** (`global.json`). **Avalonia 12.1.4**, **xunit v3** — versions are
-central in `Directory.Packages.props`; warnings are errors. Solution file is `Avonic.sln`
-(classic format — `.slnx` needs SDK 9.0.200+).
+central in `Directory.Packages.props`; warnings are errors. The solution is `Avonic.slnx`, every
+project; `Avonic.NoAndroid.slnf` is every project but the Android heads, so it builds without the android workload: the gate
+and CI's build-test job use it.
 
 ## Components
 
@@ -450,7 +451,7 @@ Avonic-only additions (touch-target enforcement, extra events) are allowed but l
 
 ## Rules
 
-1. **Build gate.** `dotnet build Avonic.sln && dotnet test Avonic.sln` green before every commit.
+1. **Build gate.** `dotnet build Avonic.NoAndroid.slnf && dotnet test Avonic.NoAndroid.slnf` green before every commit.
 2. **One control or family per PR**, through every step of `docs/PROCESS.md`. Plan is written before code and reviewed at the PR.
 3. **No dead props.** Declared ⇒ works ⇒ has a test that fails without it.
 4. **Tests assert Ionic behaviour** (from reading `<name>.js`), not the implementation's own pseudoclasses.

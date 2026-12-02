@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Avonic.Sample.Android/Avonic.Sample.Android.csproj" />
+    <Project Path="samples/Avonic.Sample.Desktop/Avonic.Sample.Desktop.csproj" />
+    <Project Path="samples/Avonic.Sample/Avonic.Sample.csproj" />
+    <Project Path="samples/Avonic.Starter.Android/Avonic.Starter.Android.csproj" />
+    <Project Path="samples/Avonic.Starter.Desktop/Avonic.Starter.Desktop.csproj" />
+    <Project Path="samples/Avonic.Starter/Avonic.Starter.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Avonic.Components/Avonic.Components.csproj" />
+    <Project Path="src/Avonic.Themes/Avonic.Themes.csproj" />
+    <Project Path="src/Avonic/Avonic.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Avonic.Components.Tests/Avonic.Components.Tests.csproj" />
+  </Folder>
+</Solution>
