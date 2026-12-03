@@ -47,7 +47,7 @@ behaviour, and Material 3 is a second look for it.
 | Look that Components holds in code | A resource key the code reads, with Ionic's value as the fallback, added only when a Material 3 control needs it. Not a styled property per constant. Where the drawing itself differs, the Material 3 package brings its own part, behind an internal interface |
 | Light and dark | Avalonia's `ThemeVariant`, in the Material 3 theme. The Ionic theme keeps its dark palette as a file the app merges, as Ionic's is |
 | Is Material 3 part of a control's "done"? | No. It has a status of its own, rolled up as its own tier |
-| M3 Expressive | Not planned. Looked at again once ten controls have the baseline theme |
+| M3 Expressive | Surveyed in the first step, as the guide is measured again (decided 2026-12-03, before: "looked at again once ten controls have the baseline theme"): what it changes in the existing controls (shapes, spring motion, sizes) and what it adds, and whether the theme aims at it from the start. Its reference is Jetpack Compose's Material 3, as `@material/web` is in maintenance mode with none of it |
 
 ## Controls with no Material 3 counterpart
 

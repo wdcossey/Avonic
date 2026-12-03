@@ -25,6 +25,22 @@ closed. A fresh session needs nothing but the repo and the issue:
    A control's PR doesn't edit the `CLAUDE.md` or `docs/ROADMAP.md` tables; see
    [Rolling up the tables](#rolling-up-the-tables).
 
+An issue also says what it's about, when it's filed, with one label or more:
+
+| Label | For |
+|---|---|
+| `theme: md` | How Ionic's md theme (`Avonic.Themes`) looks |
+| `theme: md3` | How the Material 3 theme (`Avonic.Themes.Material3`, once it exists) looks; both theme labels when it's in both |
+| `behaviour` | How a control acts or lays out: `Avonic.Components`, which has no visual opinion |
+| `accessibility` | What assistive technology gets: peers, names, roles, landmarks, live regions |
+| `performance` | Time to open, layout, style or render cost |
+| `tools` | `tools/`: the reference renderers, packaging, the real-window driver |
+| `sample` | The sample, the starter app and their pages |
+| `documentation` | The docs alone |
+
+The test for a theme label: would the fix change a theme's files, or how a theme's control looks? An issue can have both a theme
+label and `behaviour`, as a floating label's eased width does (#218).
+
 Shared files are auto-discovered, so a control adds its own files and never edits another
 control's. Keep it that way. Templates and tokens are found by the globs in each project file
 (`Controls/**/*.axaml` in Components; `Tokens/**/*.axaml`, `Controls/**/*.axaml` and `Styles/**/*.axaml` in Themes).
