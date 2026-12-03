@@ -1,2 +1,116 @@
 <!-- The kitchen sink's "Buttons and chips" section, in Ionic: the same content as
-     samples/Avonic.Sample/Pages/KitchenSink/Sections/ButtonsSection.axaml. -->
+     samples/Avonic.Sample/Pages/KitchenSink/Sections/ButtonsSection.axaml. The picture is the kitchen sink's 120 × 80 drawing,
+     as the XAML's DrawingImage. -->
+<!-- A column, as the XAML's StackPanel: its children's margins add up, and don't collapse. -->
+<div style="display: flex; flex-direction: column">
+  <div style="margin: 8px 12px; display: flex; flex-direction: column">
+    <!-- Fills -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center">
+      <ion-button>Solid</ion-button>
+      <ion-button fill="outline">Outline</ion-button>
+      <ion-button fill="clear">Clear</ion-button>
+    </div>
+    <!-- Sizes -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center">
+      <ion-button size="small">Small</ion-button>
+      <ion-button size="default">Default</ion-button>
+      <ion-button size="large">Large</ion-button>
+    </div>
+    <!-- Shape, strong, disabled -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center">
+      <ion-button shape="round">Round</ion-button>
+      <ion-button strong="true">Strong</ion-button>
+      <ion-button disabled="true">Disabled</ion-button>
+    </div>
+    <!-- Icons -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center">
+      <ion-button><ion-icon slot="start" name="heart"></ion-icon>Start</ion-button>
+      <ion-button fill="outline">End<ion-icon slot="end" name="star"></ion-icon></ion-button>
+      <ion-button><ion-icon slot="icon-only" name="heart"></ion-icon></ion-button>
+      <ion-button fill="clear"><ion-icon slot="icon-only" name="share-social"></ion-icon></ion-button>
+    </div>
+    <!-- Colours -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center">
+      <ion-button color="secondary">Secondary</ion-button>
+      <ion-button color="danger">Danger</ion-button>
+      <ion-button color="success" fill="outline">Success</ion-button>
+      <ion-button color="tertiary" fill="clear">Tertiary</ion-button>
+      <ion-button color="dark">Dark</ion-button>
+    </div>
+    <!-- Block -->
+    <ion-button expand="block">Block</ion-button>
+    <ion-button expand="block" fill="outline">Block outline</ion-button>
+  </div>
+
+  <!-- ion-buttons in toolbars, with a back button (shown by its default href) and a menu button (shown with no menu by auto-hide
+       off) -->
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button default-href="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Back button</ion-title>
+    <ion-buttons slot="end">
+      <ion-button><ion-icon slot="icon-only" name="search"></ion-icon></ion-button>
+      <ion-button>Edit</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button auto-hide="false"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Menu button</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="solid">Save</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button default-href="/" text="Back"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Primary toolbar</ion-title>
+    <ion-buttons slot="end">
+      <ion-button><ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon></ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <!-- ion-fab-button, inline -->
+  <div style="margin: 8px 16px; display: flex; gap: 16px; align-items: center">
+    <ion-fab-button><ion-icon name="add"></ion-icon></ion-fab-button>
+    <ion-fab-button size="small"><ion-icon name="add"></ion-icon></ion-fab-button>
+    <ion-fab-button color="secondary"><ion-icon name="pencil"></ion-icon></ion-fab-button>
+    <ion-fab-button color="danger"><ion-icon name="trash"></ion-icon></ion-fab-button>
+    <ion-fab-button disabled="true"><ion-icon name="heart"></ion-icon></ion-fab-button>
+  </div>
+  <!-- ion-fab with its list closed, in a box as tall as its button, as a fab is absolutely placed and takes no room -->
+  <div style="position: relative; height: 56px; margin: 8px 16px">
+    <ion-fab>
+      <ion-fab-button><ion-icon name="share-social"></ion-icon></ion-fab-button>
+      <ion-fab-list side="end">
+        <ion-fab-button><ion-icon name="logo-github"></ion-icon></ion-fab-button>
+        <ion-fab-button><ion-icon name="mail"></ion-icon></ion-fab-button>
+      </ion-fab-list>
+    </ion-fab>
+  </div>
+
+  <!-- ion-chip -->
+  <div style="margin: 8px 12px; display: flex; flex-direction: column">
+    <div style="display: flex; flex-wrap: wrap; align-items: center">
+      <ion-chip><ion-label>Default</ion-label></ion-chip>
+      <ion-chip outline="true"><ion-label>Outline</ion-label></ion-chip>
+      <ion-chip disabled="true"><ion-label>Disabled</ion-label></ion-chip>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center">
+      <ion-chip><ion-icon name="pin"></ion-icon><ion-label>Icon</ion-label></ion-chip>
+      <ion-chip>
+        <ion-avatar><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect width='120' height='80' fill='%230054E9'/%3E%3Ccircle cx='30' cy='40' r='24' fill='%23FFC409'/%3E%3Crect x='70' y='10' width='40' height='60' fill='%232DD55B'/%3E%3C/svg%3E"></ion-avatar>
+        <ion-label>Avatar</ion-label>
+      </ion-chip>
+      <ion-chip><ion-label>Close</ion-label><ion-icon name="close-circle"></ion-icon></ion-chip>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center">
+      <ion-chip color="primary"><ion-label>Primary</ion-label></ion-chip>
+      <ion-chip color="success" outline="true"><ion-icon name="checkmark-circle"></ion-icon><ion-label>Success</ion-label></ion-chip>
+      <ion-chip color="danger"><ion-icon name="heart"></ion-icon><ion-label>Danger</ion-label></ion-chip>
+    </div>
+  </div>
+</div>

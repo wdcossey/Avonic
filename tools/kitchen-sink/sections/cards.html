@@ -1,2 +1,90 @@
 <!-- The kitchen sink's "Cards and media" section, in Ionic: the same content as
-     samples/Avonic.Sample/Pages/KitchenSink/Sections/CardsSection.axaml. -->
+     samples/Avonic.Sample/Pages/KitchenSink/Sections/CardsSection.axaml. An <img> shows the kitchen sink's 120 × 80 picture as an
+     SVG, the XAML's DrawingImage; ion-img shows it as a PNG, the same data: URI as the XAML's AvonicImg, whose loader decodes
+     bitmaps and not SVG. -->
+<!-- A column, as the XAML's StackPanel: its children's margins add up, and don't collapse. -->
+<div style="display: flex; flex-direction: column">
+  <!-- A card with a header and content -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Card title</ion-card-title>
+      <ion-card-subtitle>Card subtitle</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>A short description in the card's content, long enough to wrap onto a second line.</ion-card-content>
+  </ion-card>
+
+  <!-- A picture on top -->
+  <ion-card>
+    <img alt="" style="display: block; width: 100%" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect width='120' height='80' fill='%230054E9'/%3E%3Ccircle cx='30' cy='40' r='24' fill='%23FFC409'/%3E%3Crect x='70' y='10' width='40' height='60' fill='%232DD55B'/%3E%3C/svg%3E">
+    <ion-card-header>
+      <ion-card-title>A picture on top</ion-card-title>
+      <ion-card-subtitle>As wide as the card</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>The content under it.</ion-card-content>
+  </ion-card>
+
+  <!-- A button card -->
+  <ion-card button="true">
+    <ion-card-content>A button card: tap it for the ripple.</ion-card-content>
+  </ion-card>
+
+  <!-- A coloured card -->
+  <ion-card color="primary">
+    <ion-card-header>
+      <ion-card-title>A primary card</ion-card-title>
+      <ion-card-subtitle>Its text takes the contrast</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>And so does the content.</ion-card-content>
+  </ion-card>
+
+  <!-- ion-avatar and ion-thumbnail, each with an image and with an ion-img -->
+  <div style="margin: 8px 16px; display: flex; gap: 16px; align-items: flex-start">
+    <ion-avatar><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect width='120' height='80' fill='%230054E9'/%3E%3Ccircle cx='30' cy='40' r='24' fill='%23FFC409'/%3E%3Crect x='70' y='10' width='40' height='60' fill='%232DD55B'/%3E%3C/svg%3E"></ion-avatar>
+    <ion-thumbnail><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect width='120' height='80' fill='%230054E9'/%3E%3Ccircle cx='30' cy='40' r='24' fill='%23FFC409'/%3E%3Crect x='70' y='10' width='40' height='60' fill='%232DD55B'/%3E%3C/svg%3E"></ion-thumbnail>
+    <ion-avatar><ion-img alt="A picture" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAEv0lEQVR4nOzde0xTVxzA8d+gL7AtbBRpSwkasoduLFYBu5FZNrI1mZNHxhLcw2joBtsfuuiyjRgnLjEzcUBGDMPFzWXRTdkWUdEFl821c1Mea2fI/MOtGqSFQqckfdDSgnr+MkZPS0vbc29Ozyc3JLzuPf1yudx7e28RQN0EMMknAIYIFpoQFpoQFpoQFpoQFpoQFpoQFpoQFpoQCkMX79oKXBje2Rbhs2yNJoSFJoSFJoSFJoSFJiQxoSXpAb2mv1w9VCh35C9yamRO9BZ93O5VObx5Dp9yxJ3/x1iJyb46MCeBlBRX6ALp2CuPnDYUmtaoByTCmfu/4LGHbGi6824gJDY5VveN6Lv/fdHhVUEqWWBoRcb1HWX7mp48JEoPRf9d6IdhWGJG0+7yvR3Wja0Wo8uvgNSQBjGSCn27dG1XNz2zWXswpsp3yxAEPijtsm3St+jaZUIvpIDYQj/6oG1wfdVHug6paBriJhP5duo+u1Bfs1R+DWgXQ+jKgnMD9dV3b3MTYnnOfwPrq8vVg0C1aEM3Fh/uq90gFyfl11yRMfXry6++sexHoFdUoZuKD3VVbk9PuwlJgzb33xi2oQUBpeYP/bRqqKOiBYhAC6J1GzJPaI10rGfdW8L0WSACLejYS41ooUCdSKFlIs/JamNu5g0gCC3uRJURHWoCXSKF3rbywIrcS0CcdvGlD0s/B7qEDZ2X6XpX+xVwZIv2YJbYDRQJG7q5tDNL7AGOZIvdzSWdQBF8aLQ6NxZ/C5xCh/jKzEmgBT50bVGfRDADnMoQzNQUnQFa4EPz5BFSHhrt1T1bcB54AA1DmBYEKmBCr116dsHnPxMLDaOy4E+gAib0CgUH+87h6FRWoALmGRblIhfwxhK5HaiACc2rx0ZzaF6t0bwaTDxwoTP5FJpPg4kHu4CGEMxeh3M6F3iDV4OJBy60j0+h+TSYeGA2HSx0MuBCs01HEmA2HRecWuANXg0mHpjQp69WBOeEwANoGL1XngMqYEK7g/Kzo08BD6BheENSoAL+fHSP7QXgAZ4MIyHwoY9fef7WLeAWGsAxmwFogQ897sv7uH8LcAoNYIKWXQ6I8Cx4m6VhwsfZVeKT0zmtFiNQJGxo9Cdxz9DbwJFPBt/xBGVAkUhXKu27uMFsLwPizjlK0KKBLpFCz94U1p3qvOZWA0GjHlVt7360aKDLPFeTuvyKmpNfhOYInU31z4qrThz4358D1Jn/+mir64nNv7UAERvPfPq363GgUVRX/HcNv970y+6kHpejmRt/3tN9eR1QKtp7WPYPv1bxw5Hr/mxIgnFf7prvu7/8px7oFcNdWefHV636rtc6uRwS6qJr2crDp/ppOUsXTmz3GY64NbqjPe+Zt0/5syBuaCbv/95cduS4c3ox0C7mO2eDc6JWy5tFX5vaLQ0L3mr7ZyXokATNZO9fjWiGkAIWuN82NZO91bwDta57+CdDoUmf34+96f4egZDYPFbWN6I/enktu+k+BqNedbu1AU33vIxEvnRCIx1HX+DwKe0eJXsZCUjUdR0oH1pP0QRMGOwCGkJYaEJYaEJYaEJYaEIeYP+1ggy2RhPCQhPCQhPCQhPCQhPCQhPCQhPCQhPCQhNyGwAA//+3v1g2AAAABklEQVQDAIbygsvNE8TGAAAAAElFTkSuQmCC"></ion-img></ion-avatar>
+    <ion-thumbnail><ion-img alt="A picture" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAEv0lEQVR4nOzde0xTVxzA8d+gL7AtbBRpSwkasoduLFYBu5FZNrI1mZNHxhLcw2joBtsfuuiyjRgnLjEzcUBGDMPFzWXRTdkWUdEFl821c1Mea2fI/MOtGqSFQqckfdDSgnr+MkZPS0vbc29Ozyc3JLzuPf1yudx7e28RQN0EMMknAIYIFpoQFpoQFpoQFpoQFpoQFpoQFpoQFpoQCkMX79oKXBje2Rbhs2yNJoSFJoSFJoSFJoSFJiQxoSXpAb2mv1w9VCh35C9yamRO9BZ93O5VObx5Dp9yxJ3/x1iJyb46MCeBlBRX6ALp2CuPnDYUmtaoByTCmfu/4LGHbGi6824gJDY5VveN6Lv/fdHhVUEqWWBoRcb1HWX7mp48JEoPRf9d6IdhWGJG0+7yvR3Wja0Wo8uvgNSQBjGSCn27dG1XNz2zWXswpsp3yxAEPijtsm3St+jaZUIvpIDYQj/6oG1wfdVHug6paBriJhP5duo+u1Bfs1R+DWgXQ+jKgnMD9dV3b3MTYnnOfwPrq8vVg0C1aEM3Fh/uq90gFyfl11yRMfXry6++sexHoFdUoZuKD3VVbk9PuwlJgzb33xi2oQUBpeYP/bRqqKOiBYhAC6J1GzJPaI10rGfdW8L0WSACLejYS41ooUCdSKFlIs/JamNu5g0gCC3uRJURHWoCXSKF3rbywIrcS0CcdvGlD0s/B7qEDZ2X6XpX+xVwZIv2YJbYDRQJG7q5tDNL7AGOZIvdzSWdQBF8aLQ6NxZ/C5xCh/jKzEmgBT50bVGfRDADnMoQzNQUnQFa4EPz5BFSHhrt1T1bcB54AA1DmBYEKmBCr116dsHnPxMLDaOy4E+gAib0CgUH+87h6FRWoALmGRblIhfwxhK5HaiACc2rx0ZzaF6t0bwaTDxwoTP5FJpPg4kHu4CGEMxeh3M6F3iDV4OJBy60j0+h+TSYeGA2HSx0MuBCs01HEmA2HRecWuANXg0mHpjQp69WBOeEwANoGL1XngMqYEK7g/Kzo08BD6BheENSoAL+fHSP7QXgAZ4MIyHwoY9fef7WLeAWGsAxmwFogQ897sv7uH8LcAoNYIKWXQ6I8Cx4m6VhwsfZVeKT0zmtFiNQJGxo9Cdxz9DbwJFPBt/xBGVAkUhXKu27uMFsLwPizjlK0KKBLpFCz94U1p3qvOZWA0GjHlVt7360aKDLPFeTuvyKmpNfhOYInU31z4qrThz4358D1Jn/+mir64nNv7UAERvPfPq363GgUVRX/HcNv970y+6kHpejmRt/3tN9eR1QKtp7WPYPv1bxw5Hr/mxIgnFf7prvu7/8px7oFcNdWefHV636rtc6uRwS6qJr2crDp/ppOUsXTmz3GY64NbqjPe+Zt0/5syBuaCbv/95cduS4c3ox0C7mO2eDc6JWy5tFX5vaLQ0L3mr7ZyXokATNZO9fjWiGkAIWuN82NZO91bwDta57+CdDoUmf34+96f4egZDYPFbWN6I/enktu+k+BqNedbu1AU33vIxEvnRCIx1HX+DwKe0eJXsZCUjUdR0oH1pP0QRMGOwCGkJYaEJYaEJYaEJYaEIeYP+1ggy2RhPCQhPCQhPCQhPCQhPCQhPCQhPCQhPCQhNyGwAA//+3v1g2AAAABklEQVQDAIbygsvNE8TGAAAAAElFTkSuQmCC"></ion-img></ion-thumbnail>
+  </div>
+
+  <!-- In items -->
+  <ion-list>
+    <ion-item>
+      <ion-avatar slot="start"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect width='120' height='80' fill='%230054E9'/%3E%3Ccircle cx='30' cy='40' r='24' fill='%23FFC409'/%3E%3Crect x='70' y='10' width='40' height='60' fill='%232DD55B'/%3E%3C/svg%3E"></ion-avatar>
+      <ion-label>An avatar at the start</ion-label>
+    </ion-item>
+    <ion-item>
+      <ion-thumbnail slot="start"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect width='120' height='80' fill='%230054E9'/%3E%3Ccircle cx='30' cy='40' r='24' fill='%23FFC409'/%3E%3Crect x='70' y='10' width='40' height='60' fill='%232DD55B'/%3E%3C/svg%3E"></ion-thumbnail>
+      <ion-label>A thumbnail at the start</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- ion-img alone, 120 × 80, so that the section is as tall before it loads as after -->
+  <ion-img alt="A picture" style="width: 120px; height: 80px; margin: 8px 16px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAEv0lEQVR4nOzde0xTVxzA8d+gL7AtbBRpSwkasoduLFYBu5FZNrI1mZNHxhLcw2joBtsfuuiyjRgnLjEzcUBGDMPFzWXRTdkWUdEFl821c1Mea2fI/MOtGqSFQqckfdDSgnr+MkZPS0vbc29Ozyc3JLzuPf1yudx7e28RQN0EMMknAIYIFpoQFpoQFpoQFpoQFpoQFpoQFpoQFpoQCkMX79oKXBje2Rbhs2yNJoSFJoSFJoSFJoSFJiQxoSXpAb2mv1w9VCh35C9yamRO9BZ93O5VObx5Dp9yxJ3/x1iJyb46MCeBlBRX6ALp2CuPnDYUmtaoByTCmfu/4LGHbGi6824gJDY5VveN6Lv/fdHhVUEqWWBoRcb1HWX7mp48JEoPRf9d6IdhWGJG0+7yvR3Wja0Wo8uvgNSQBjGSCn27dG1XNz2zWXswpsp3yxAEPijtsm3St+jaZUIvpIDYQj/6oG1wfdVHug6paBriJhP5duo+u1Bfs1R+DWgXQ+jKgnMD9dV3b3MTYnnOfwPrq8vVg0C1aEM3Fh/uq90gFyfl11yRMfXry6++sexHoFdUoZuKD3VVbk9PuwlJgzb33xi2oQUBpeYP/bRqqKOiBYhAC6J1GzJPaI10rGfdW8L0WSACLejYS41ooUCdSKFlIs/JamNu5g0gCC3uRJURHWoCXSKF3rbywIrcS0CcdvGlD0s/B7qEDZ2X6XpX+xVwZIv2YJbYDRQJG7q5tDNL7AGOZIvdzSWdQBF8aLQ6NxZ/C5xCh/jKzEmgBT50bVGfRDADnMoQzNQUnQFa4EPz5BFSHhrt1T1bcB54AA1DmBYEKmBCr116dsHnPxMLDaOy4E+gAib0CgUH+87h6FRWoALmGRblIhfwxhK5HaiACc2rx0ZzaF6t0bwaTDxwoTP5FJpPg4kHu4CGEMxeh3M6F3iDV4OJBy60j0+h+TSYeGA2HSx0MuBCs01HEmA2HRecWuANXg0mHpjQp69WBOeEwANoGL1XngMqYEK7g/Kzo08BD6BheENSoAL+fHSP7QXgAZ4MIyHwoY9fef7WLeAWGsAxmwFogQ897sv7uH8LcAoNYIKWXQ6I8Cx4m6VhwsfZVeKT0zmtFiNQJGxo9Cdxz9DbwJFPBt/xBGVAkUhXKu27uMFsLwPizjlK0KKBLpFCz94U1p3qvOZWA0GjHlVt7360aKDLPFeTuvyKmpNfhOYInU31z4qrThz4358D1Jn/+mir64nNv7UAERvPfPq363GgUVRX/HcNv970y+6kHpejmRt/3tN9eR1QKtp7WPYPv1bxw5Hr/mxIgnFf7prvu7/8px7oFcNdWefHV636rtc6uRwS6qJr2crDp/ppOUsXTmz3GY64NbqjPe+Zt0/5syBuaCbv/95cduS4c3ox0C7mO2eDc6JWy5tFX5vaLQ0L3mr7ZyXokATNZO9fjWiGkAIWuN82NZO91bwDta57+CdDoUmf34+96f4egZDYPFbWN6I/enktu+k+BqNedbu1AU33vIxEvnRCIx1HX+DwKe0eJXsZCUjUdR0oH1pP0QRMGOwCGkJYaEJYaEJYaEJYaEIeYP+1ggy2RhPCQhPCQhPCQhPCQhPCQhPCQhPCQhPCQhNyGwAA//+3v1g2AAAABklEQVQDAIbygsvNE8TGAAAAAElFTkSuQmCC"></ion-img>
+
+  <!-- ion-icon: names, sizes and colours -->
+  <div style="margin: 8px 16px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; gap: 16px; align-items: center">
+      <ion-icon name="heart"></ion-icon>
+      <ion-icon name="heart-outline"></ion-icon>
+      <ion-icon name="heart-sharp"></ion-icon>
+      <ion-icon name="home"></ion-icon>
+      <ion-icon name="settings-outline"></ion-icon>
+      <ion-icon name="logo-github"></ion-icon>
+      <ion-icon name="arrow-forward"></ion-icon>
+    </div>
+    <div style="display: flex; gap: 16px; align-items: center">
+      <ion-icon name="star" size="small"></ion-icon>
+      <ion-icon name="star"></ion-icon>
+      <ion-icon name="star" size="large"></ion-icon>
+      <ion-icon name="star" style="font-size: 48px"></ion-icon>
+    </div>
+    <div style="display: flex; gap: 16px; align-items: center">
+      <ion-icon name="ellipse" color="primary" size="large"></ion-icon>
+      <ion-icon name="ellipse" color="secondary" size="large"></ion-icon>
+      <ion-icon name="ellipse" color="tertiary" size="large"></ion-icon>
+      <ion-icon name="ellipse" color="success" size="large"></ion-icon>
+      <ion-icon name="ellipse" color="warning" size="large"></ion-icon>
+      <ion-icon name="ellipse" color="danger" size="large"></ion-icon>
+      <ion-icon name="ellipse" color="dark" size="large"></ion-icon>
+    </div>
+  </div>
+</div>

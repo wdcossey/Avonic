@@ -1,2 +1,131 @@
 <!-- The kitchen sink's "Lists and items" section, in Ionic: the same content as
      samples/Avonic.Sample/Pages/KitchenSink/Sections/ListsSection.axaml. -->
+<!-- A column, as the XAML's StackPanel: its children's margins add up, and don't collapse. -->
+<div style="display: flex; flex-direction: column">
+  <!-- A plain list: items with icons and notes, a button with detail, disabled, coloured, and each kind of lines -->
+  <ion-list>
+    <ion-list-header>
+      <ion-label>A plain list</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-icon slot="start" name="mail"></ion-icon>
+      <ion-label>Inbox</ion-label>
+      <ion-note slot="end">12</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-icon slot="start" name="paper-plane"></ion-icon>
+      <ion-label>Sent</ion-label>
+      <ion-note slot="end">3</ion-note>
+    </ion-item>
+    <ion-item button="true" detail="true">
+      <ion-label>A button with detail</ion-label>
+    </ion-item>
+    <ion-item button="true" disabled="true">
+      <ion-label>A disabled button</ion-label>
+    </ion-item>
+    <ion-item color="tertiary">
+      <ion-label>A tertiary item</ion-label>
+    </ion-item>
+    <ion-item lines="full">
+      <ion-label>Lines full</ion-label>
+    </ion-item>
+    <ion-item lines="inset">
+      <ion-label>Lines inset</ion-label>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-label>Lines none</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- An inset list, with full lines -->
+  <ion-list inset="true" lines="full">
+    <ion-list-header>
+      <ion-label>An inset list</ion-label>
+    </ion-list-header>
+    <ion-item button="true" detail="true">
+      <ion-icon slot="start" name="person"></ion-icon>
+      <ion-label>Account</ion-label>
+    </ion-item>
+    <ion-item button="true" detail="true">
+      <ion-icon slot="start" name="settings"></ion-icon>
+      <ion-label>Settings</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- Groups, each with a divider -->
+  <ion-list>
+    <ion-item-group>
+      <ion-item-divider>
+        <ion-label>A</ion-label>
+      </ion-item-divider>
+      <ion-item>
+        <ion-label>Alice</ion-label>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-label>Andrew</ion-label>
+      </ion-item>
+    </ion-item-group>
+    <ion-item-group>
+      <ion-item-divider color="secondary">
+        <ion-label>B, a coloured divider</ion-label>
+        <ion-note slot="end">2</ion-note>
+      </ion-item-divider>
+      <ion-item>
+        <ion-label>Bea</ion-label>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-label>Bob</ion-label>
+      </ion-item>
+    </ion-item-group>
+  </ion-list>
+
+  <!-- Sliding items, closed -->
+  <ion-list>
+    <ion-list-header>
+      <ion-label>Sliding items</ion-label>
+    </ion-list-header>
+    <ion-item-sliding>
+      <ion-item-options side="start">
+        <ion-item-option color="success">Archive</ion-item-option>
+      </ion-item-options>
+      <ion-item>
+        <ion-label>Options on both sides</ion-label>
+      </ion-item>
+      <ion-item-options>
+        <ion-item-option>Favorite</ion-item-option>
+        <ion-item-option color="danger">Delete</ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+    <ion-item-sliding>
+      <ion-item>
+        <ion-label>Icon options at the end</ion-label>
+      </ion-item>
+      <ion-item-options>
+        <ion-item-option color="tertiary">
+          <ion-icon slot="icon-only" name="pin"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <!-- A reorder group, enabled, with a handle at the end of each item -->
+  <ion-list>
+    <ion-list-header>
+      <ion-label>Reorder</ion-label>
+    </ion-list-header>
+    <ion-reorder-group disabled="false">
+      <ion-item>
+        <ion-label>First</ion-label>
+        <ion-reorder slot="end"></ion-reorder>
+      </ion-item>
+      <ion-item>
+        <ion-label>Second</ion-label>
+        <ion-reorder slot="end"></ion-reorder>
+      </ion-item>
+      <ion-item>
+        <ion-label>Third</ion-label>
+        <ion-reorder slot="end"></ion-reorder>
+      </ion-item>
+    </ion-reorder-group>
+  </ion-list>
+</div>
