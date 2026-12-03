@@ -100,7 +100,7 @@ public partial class AvonicModal
     /// The breakpoints to use when creating a sheet modal. Each value in the array must be a decimal between 0 and 1 where 0
     /// indicates the modal is fully closed and 1 indicates the modal is fully open. Values are relative to the height of the
     /// modal, not the height of the screen. One of the values in this array must be the value of the
-    /// <see cref="InitialBreakpoint"/> property. For example: [0, .25, .5, 1]
+    /// <see cref="InitialBreakpoint"/> property. For example: [0, .25, .5, 1].
     /// </summary>
     /// <remarks>
     /// XAML reads <c>"0, 0.25, 0.5, 1"</c>. The sheet reads them sorted, as Ionic sorts its array when it's set, and follows a

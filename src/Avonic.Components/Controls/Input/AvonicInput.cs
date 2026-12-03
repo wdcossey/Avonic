@@ -288,7 +288,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// left of the input in LTR and to the right in RTL. <see cref="InputLabelPlacement.End"/>: The label will appear to the
     /// right of the input in LTR and to the left in RTL. <see cref="InputLabelPlacement.Floating"/>: The label will appear
     /// smaller and above the input when the input is focused or it has a value. Otherwise it will appear on top of the input.
-    /// <see cref="InputLabelPlacement.Stacked"/>: The label will appear smaller and above the input regardless even when the
+    /// <see cref="InputLabelPlacement.Stacked"/>: The label will appear smaller and above the input even when the
     /// input is blurred or has no value. <see cref="InputLabelPlacement.Fixed"/>: The label has the same behavior as
     /// <see cref="InputLabelPlacement.Start"/> except it also has a fixed width. Long text will be truncated with ellipses
     /// ("...").

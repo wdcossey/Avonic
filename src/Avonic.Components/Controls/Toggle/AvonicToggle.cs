@@ -224,7 +224,7 @@ public class AvonicToggle : ContentControl, IItemControl
     /// The value of the toggle does not mean if it's checked or not, use the <see cref="Checked"/> property for that.
     /// </para>
     /// <para>
-    /// The value of a toggle is analogous to the value of a <c>&lt;input type="checkbox"&gt;</c>, it's only used when the
+    /// The value of a toggle is analogous to the value of an <c>&lt;input type="checkbox"&gt;</c>, it's only used when the
     /// toggle participates in a native <c>&lt;form&gt;</c>.
     /// </para>
     /// </summary>
@@ -248,7 +248,7 @@ public class AvonicToggle : ContentControl, IItemControl
     }
 
     /// <summary>
-    /// Where to place the label relative to the input. <see cref="ToggleLabelPlacement.Start"/>: The label will appear to the
+    /// Where to place the label relative to the toggle. <see cref="ToggleLabelPlacement.Start"/>: The label will appear to the
     /// left of the toggle in LTR and to the right in RTL. <see cref="ToggleLabelPlacement.End"/>: The label will appear to the
     /// right of the toggle in LTR and to the left in RTL. <see cref="ToggleLabelPlacement.Fixed"/>: The label has the same
     /// behavior as <see cref="ToggleLabelPlacement.Start"/> except it also has a fixed width. Long text will be truncated with

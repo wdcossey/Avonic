@@ -386,7 +386,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     /// left of the select in LTR and to the right in RTL. <see cref="SelectLabelPlacement.End"/>: The label will appear to the
     /// right of the select in LTR and to the left in RTL. <see cref="SelectLabelPlacement.Floating"/>: The label will appear
     /// smaller and above the select when the select is focused or it has a value. Otherwise it will appear on top of the
-    /// select. <see cref="SelectLabelPlacement.Stacked"/>: The label will appear smaller and above the select regardless even
+    /// select. <see cref="SelectLabelPlacement.Stacked"/>: The label will appear smaller and above the select even
     /// when the select is blurred or has no value. <see cref="SelectLabelPlacement.Fixed"/>: The label has the same behavior as
     /// <see cref="SelectLabelPlacement.Start"/> except it also has a fixed width. Long text will be truncated with ellipses
     /// ("..."). When using <see cref="SelectLabelPlacement.Floating"/> or <see cref="SelectLabelPlacement.Stacked"/> we

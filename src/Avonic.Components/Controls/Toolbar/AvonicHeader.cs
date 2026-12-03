@@ -49,7 +49,7 @@ public class AvonicHeader : ItemsControl
     /// </para>
     /// <para>
     /// Typically used for <see href="https://ionicframework.com/docs/api/title#collapsible-large-titles">Collapsible Large
-    /// Titles</see>
+    /// Titles</see>.
     /// </para>
     /// </summary>
     /// <remarks>
