@@ -1,0 +1,88 @@
+<ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
+                       x:Class="Avonic.Sample.Pages.KitchenSink.ProgressSection"
+                       Title="Progress and loading">
+
+    <!-- ion-spinner, ion-progress-bar, ion-skeleton-text. Ionic's markup for the same: tools/kitchen-sink/sections/progress.html.
+         Ionic's percentage widths on the skeleton bars are fixed widths here, as docs/components/ion-skeleton-text says. -->
+    <StackPanel>
+        <StackPanel Margin="16" Spacing="16">
+            <TextBlock Text="Spinners" />
+            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                <c:AvonicSpinner SpinnerName="Bubbles" />
+                <c:AvonicSpinner SpinnerName="Circles" />
+                <c:AvonicSpinner SpinnerName="Circular" />
+                <c:AvonicSpinner SpinnerName="Crescent" />
+                <c:AvonicSpinner SpinnerName="Dots" />
+                <c:AvonicSpinner SpinnerName="Lines" />
+                <c:AvonicSpinner SpinnerName="LinesSmall" />
+                <c:AvonicSpinner SpinnerName="LinesSharp" />
+                <c:AvonicSpinner SpinnerName="LinesSharpSmall" />
+            </WrapPanel>
+            <WrapPanel ItemSpacing="12" LineSpacing="12">
+                <c:AvonicSpinner Color="primary" />
+                <c:AvonicSpinner Color="secondary" SpinnerName="Crescent" />
+                <c:AvonicSpinner Color="success" SpinnerName="Dots" />
+                <c:AvonicSpinner Color="danger" SpinnerName="Lines" />
+            </WrapPanel>
+
+            <TextBlock Text="Progress bars" />
+            <c:AvonicProgressBar Value="0.25" />
+            <c:AvonicProgressBar Value="0.3" Buffer="0.6" />
+            <c:AvonicProgressBar Type="Indeterminate" />
+            <c:AvonicProgressBar Value="0.5" Color="success" />
+            <c:AvonicProgressBar Value="0.5" Buffer="0.75" Color="danger" />
+            <c:AvonicProgressBar Type="Indeterminate" Color="warning" />
+
+            <TextBlock Text="Skeleton text" />
+            <StackPanel>
+                <c:AvonicSkeletonText />
+                <c:AvonicSkeletonText Width="200" HorizontalAlignment="Left" />
+                <c:AvonicSkeletonText Animated="True" Width="120" HorizontalAlignment="Left" />
+            </StackPanel>
+        </StackPanel>
+
+        <c:AvonicList>
+            <c:AvonicListHeader>
+                <c:AvonicSkeletonText Animated="True" Width="80" HorizontalAlignment="Left" />
+            </c:AvonicListHeader>
+            <c:AvonicItem>
+                <c:AvonicItem.StartContent>
+                    <c:AvonicThumbnail>
+                        <c:AvonicSkeletonText Animated="True" />
+                    </c:AvonicThumbnail>
+                </c:AvonicItem.StartContent>
+                <c:AvonicLabel>
+                    <StackPanel>
+                        <c:AvonicSkeletonText Animated="True" Width="200" HorizontalAlignment="Left" />
+                        <c:AvonicSkeletonText Animated="True" Width="150" HorizontalAlignment="Left" />
+                        <c:AvonicSkeletonText Animated="True" Width="80" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </c:AvonicLabel>
+            </c:AvonicItem>
+            <c:AvonicItem>
+                <c:AvonicItem.StartContent>
+                    <c:AvonicAvatar>
+                        <c:AvonicSkeletonText Animated="True" />
+                    </c:AvonicAvatar>
+                </c:AvonicItem.StartContent>
+                <c:AvonicLabel>
+                    <c:AvonicSkeletonText Animated="True" />
+                </c:AvonicLabel>
+            </c:AvonicItem>
+            <c:AvonicItem>
+                <c:AvonicItem.StartContent>
+                    <c:AvonicAvatar>
+                        <c:AvonicSkeletonText />
+                    </c:AvonicAvatar>
+                </c:AvonicItem.StartContent>
+                <c:AvonicLabel>
+                    <c:AvonicSkeletonText Width="150" HorizontalAlignment="Left" />
+                </c:AvonicLabel>
+            </c:AvonicItem>
+        </c:AvonicList>
+    </StackPanel>
+
+</ks:KitchenSinkSection>

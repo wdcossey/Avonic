@@ -1,0 +1,161 @@
+<ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
+                       x:Class="Avonic.Sample.Pages.KitchenSink.ListsSection"
+                       Title="Lists and items">
+
+    <!-- ion-list, ion-list-header, ion-item, ion-item-divider, ion-item-group, ion-item-sliding, ion-reorder. Ionic's markup for
+         the same: tools/kitchen-sink/sections/lists.html. -->
+    <StackPanel>
+        <!-- A plain list: items with icons and notes, a button with detail, disabled, coloured, and each kind of lines -->
+        <c:AvonicList>
+            <c:AvonicListHeader>
+                <c:AvonicLabel Content="A plain list" />
+            </c:AvonicListHeader>
+            <c:AvonicItem>
+                <c:AvonicItem.StartContent>
+                    <c:AvonicIcon IconName="mail" />
+                </c:AvonicItem.StartContent>
+                <c:AvonicLabel Content="Inbox" />
+                <c:AvonicItem.EndContent>
+                    <c:AvonicNote Content="12" />
+                </c:AvonicItem.EndContent>
+            </c:AvonicItem>
+            <c:AvonicItem>
+                <c:AvonicItem.StartContent>
+                    <c:AvonicIcon IconName="paper-plane" />
+                </c:AvonicItem.StartContent>
+                <c:AvonicLabel Content="Sent" />
+                <c:AvonicItem.EndContent>
+                    <c:AvonicNote Content="3" />
+                </c:AvonicItem.EndContent>
+            </c:AvonicItem>
+            <c:AvonicItem Button="True" Detail="True">
+                <c:AvonicLabel Content="A button with detail" />
+            </c:AvonicItem>
+            <c:AvonicItem Button="True" IsEnabled="False">
+                <c:AvonicLabel Content="A disabled button" />
+            </c:AvonicItem>
+            <c:AvonicItem Color="tertiary">
+                <c:AvonicLabel Content="A tertiary item" />
+            </c:AvonicItem>
+            <c:AvonicItem Lines="Full">
+                <c:AvonicLabel Content="Lines full" />
+            </c:AvonicItem>
+            <c:AvonicItem Lines="Inset">
+                <c:AvonicLabel Content="Lines inset" />
+            </c:AvonicItem>
+            <c:AvonicItem Lines="None">
+                <c:AvonicLabel Content="Lines none" />
+            </c:AvonicItem>
+        </c:AvonicList>
+
+        <!-- An inset list, with full lines -->
+        <c:AvonicList Inset="True" Lines="Full">
+            <c:AvonicListHeader>
+                <c:AvonicLabel Content="An inset list" />
+            </c:AvonicListHeader>
+            <c:AvonicItem Button="True" Detail="True">
+                <c:AvonicItem.StartContent>
+                    <c:AvonicIcon IconName="person" />
+                </c:AvonicItem.StartContent>
+                <c:AvonicLabel Content="Account" />
+            </c:AvonicItem>
+            <c:AvonicItem Button="True" Detail="True">
+                <c:AvonicItem.StartContent>
+                    <c:AvonicIcon IconName="settings" />
+                </c:AvonicItem.StartContent>
+                <c:AvonicLabel Content="Settings" />
+            </c:AvonicItem>
+        </c:AvonicList>
+
+        <!-- Groups, each with a divider -->
+        <c:AvonicList>
+            <c:AvonicItemGroup>
+                <c:AvonicItemDivider>
+                    <c:AvonicLabel Content="A" />
+                </c:AvonicItemDivider>
+                <c:AvonicItem>
+                    <c:AvonicLabel Content="Alice" />
+                </c:AvonicItem>
+                <c:AvonicItem Lines="None">
+                    <c:AvonicLabel Content="Andrew" />
+                </c:AvonicItem>
+            </c:AvonicItemGroup>
+            <c:AvonicItemGroup>
+                <c:AvonicItemDivider Color="secondary">
+                    <c:AvonicLabel Content="B, a coloured divider" />
+                    <c:AvonicItemDivider.EndContent>
+                        <c:AvonicNote Content="2" />
+                    </c:AvonicItemDivider.EndContent>
+                </c:AvonicItemDivider>
+                <c:AvonicItem>
+                    <c:AvonicLabel Content="Bea" />
+                </c:AvonicItem>
+                <c:AvonicItem Lines="None">
+                    <c:AvonicLabel Content="Bob" />
+                </c:AvonicItem>
+            </c:AvonicItemGroup>
+        </c:AvonicList>
+
+        <!-- Sliding items, closed -->
+        <c:AvonicList>
+            <c:AvonicListHeader>
+                <c:AvonicLabel Content="Sliding items" />
+            </c:AvonicListHeader>
+            <c:AvonicItemSliding>
+                <c:AvonicItemOptions Side="Start">
+                    <c:AvonicItemOption Color="success" Content="Archive" />
+                </c:AvonicItemOptions>
+                <c:AvonicItem>
+                    <c:AvonicLabel Content="Options on both sides" />
+                </c:AvonicItem>
+                <c:AvonicItemOptions>
+                    <c:AvonicItemOption Content="Favorite" />
+                    <c:AvonicItemOption Color="danger" Content="Delete" />
+                </c:AvonicItemOptions>
+            </c:AvonicItemSliding>
+            <c:AvonicItemSliding>
+                <c:AvonicItem>
+                    <c:AvonicLabel Content="Icon options at the end" />
+                </c:AvonicItem>
+                <c:AvonicItemOptions>
+                    <c:AvonicItemOption Color="tertiary">
+                        <c:AvonicItemOption.IconOnlyContent>
+                            <c:AvonicIcon IconName="pin" />
+                        </c:AvonicItemOption.IconOnlyContent>
+                    </c:AvonicItemOption>
+                </c:AvonicItemOptions>
+            </c:AvonicItemSliding>
+        </c:AvonicList>
+
+        <!-- A reorder group, enabled, with a handle at the end of each item -->
+        <c:AvonicList>
+            <c:AvonicListHeader>
+                <c:AvonicLabel Content="Reorder" />
+            </c:AvonicListHeader>
+            <c:AvonicReorderGroup Disabled="False">
+                <c:AvonicItem>
+                    <c:AvonicLabel Content="First" />
+                    <c:AvonicItem.EndContent>
+                        <c:AvonicReorder />
+                    </c:AvonicItem.EndContent>
+                </c:AvonicItem>
+                <c:AvonicItem>
+                    <c:AvonicLabel Content="Second" />
+                    <c:AvonicItem.EndContent>
+                        <c:AvonicReorder />
+                    </c:AvonicItem.EndContent>
+                </c:AvonicItem>
+                <c:AvonicItem>
+                    <c:AvonicLabel Content="Third" />
+                    <c:AvonicItem.EndContent>
+                        <c:AvonicReorder />
+                    </c:AvonicItem.EndContent>
+                </c:AvonicItem>
+            </c:AvonicReorderGroup>
+        </c:AvonicList>
+    </StackPanel>
+
+</ks:KitchenSinkSection>

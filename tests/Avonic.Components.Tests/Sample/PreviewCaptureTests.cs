@@ -238,7 +238,7 @@ public class PreviewCaptureTests
     /// Runs <paramref name="test"/> with the sample's two themes, the dark palette if asked, and a test clock, so that what runs
     /// on Avonic's clock is at a known time in every frame.
     /// </summary>
-    private static void Staged(bool dark, Action<TestClock> test)
+    internal static void Staged(bool dark, Action<TestClock> test)
     {
         var app = Application.Current!;
         var simple = new Avalonia.Themes.Simple.SimpleTheme();
@@ -269,7 +269,7 @@ public class PreviewCaptureTests
     }
 
     /// <summary>The window at the phone's size and scale, on the theme's background, with its pictures loaded and a second gone by.</summary>
-    private static WriteableBitmap Capture(Scene scene, TestClock clock, Pictures pictures)
+    internal static WriteableBitmap Capture(Scene scene, TestClock clock, Pictures pictures)
     {
         scene.Window.SetRenderScaling(Scale);
         Settle(scene, clock, pictures);
@@ -311,7 +311,7 @@ public class PreviewCaptureTests
     /// Counts the pictures under a root that have started to load and those that have finished, from before it's shown, as each
     /// starts when it's laid out in view and decodes on the thread pool.
     /// </summary>
-    private sealed class Pictures
+    internal sealed class Pictures
     {
         private int _started;
         private int _ended;

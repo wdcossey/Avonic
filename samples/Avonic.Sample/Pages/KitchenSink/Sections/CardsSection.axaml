@@ -1,0 +1,141 @@
+<ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
+                       x:Class="Avonic.Sample.Pages.KitchenSink.CardsSection"
+                       Title="Cards and media">
+
+    <ks:KitchenSinkSection.Resources>
+        <!-- The kitchen sink's picture, 120 × 80: the same drawing as the data: URI of an SVG in cards.html. -->
+        <DrawingImage x:Key="Picture">
+            <DrawingGroup>
+                <GeometryDrawing Brush="#0054E9" Geometry="M0,0 H120 V80 H0 Z" />
+                <GeometryDrawing Brush="#FFC409">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="30,40" RadiusX="24" RadiusY="24" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#2DD55B" Geometry="M70,10 H110 V70 H70 Z" />
+            </DrawingGroup>
+        </DrawingImage>
+        <!-- The same picture as a PNG, for AvonicImg, whose loader decodes bitmaps and not SVG: the same data: URI as cards.html's
+             ion-img. -->
+        <x:String x:Key="PictureUri">data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAIAAABd+SbeAAAEv0lEQVR4nOzde0xTVxzA8d+gL7AtbBRpSwkasoduLFYBu5FZNrI1mZNHxhLcw2joBtsfuuiyjRgnLjEzcUBGDMPFzWXRTdkWUdEFl821c1Mea2fI/MOtGqSFQqckfdDSgnr+MkZPS0vbc29Ozyc3JLzuPf1yudx7e28RQN0EMMknAIYIFpoQFpoQFpoQFpoQFpoQFpoQFpoQFpoQCkMX79oKXBje2Rbhs2yNJoSFJoSFJoSFJoSFJiQxoSXpAb2mv1w9VCh35C9yamRO9BZ93O5VObx5Dp9yxJ3/x1iJyb46MCeBlBRX6ALp2CuPnDYUmtaoByTCmfu/4LGHbGi6824gJDY5VveN6Lv/fdHhVUEqWWBoRcb1HWX7mp48JEoPRf9d6IdhWGJG0+7yvR3Wja0Wo8uvgNSQBjGSCn27dG1XNz2zWXswpsp3yxAEPijtsm3St+jaZUIvpIDYQj/6oG1wfdVHug6paBriJhP5duo+u1Bfs1R+DWgXQ+jKgnMD9dV3b3MTYnnOfwPrq8vVg0C1aEM3Fh/uq90gFyfl11yRMfXry6++sexHoFdUoZuKD3VVbk9PuwlJgzb33xi2oQUBpeYP/bRqqKOiBYhAC6J1GzJPaI10rGfdW8L0WSACLejYS41ooUCdSKFlIs/JamNu5g0gCC3uRJURHWoCXSKF3rbywIrcS0CcdvGlD0s/B7qEDZ2X6XpX+xVwZIv2YJbYDRQJG7q5tDNL7AGOZIvdzSWdQBF8aLQ6NxZ/C5xCh/jKzEmgBT50bVGfRDADnMoQzNQUnQFa4EPz5BFSHhrt1T1bcB54AA1DmBYEKmBCr116dsHnPxMLDaOy4E+gAib0CgUH+87h6FRWoALmGRblIhfwxhK5HaiACc2rx0ZzaF6t0bwaTDxwoTP5FJpPg4kHu4CGEMxeh3M6F3iDV4OJBy60j0+h+TSYeGA2HSx0MuBCs01HEmA2HRecWuANXg0mHpjQp69WBOeEwANoGL1XngMqYEK7g/Kzo08BD6BheENSoAL+fHSP7QXgAZ4MIyHwoY9fef7WLeAWGsAxmwFogQ897sv7uH8LcAoNYIKWXQ6I8Cx4m6VhwsfZVeKT0zmtFiNQJGxo9Cdxz9DbwJFPBt/xBGVAkUhXKu27uMFsLwPizjlK0KKBLpFCz94U1p3qvOZWA0GjHlVt7360aKDLPFeTuvyKmpNfhOYInU31z4qrThz4358D1Jn/+mir64nNv7UAERvPfPq363GgUVRX/HcNv970y+6kHpejmRt/3tN9eR1QKtp7WPYPv1bxw5Hr/mxIgnFf7prvu7/8px7oFcNdWefHV636rtc6uRwS6qJr2crDp/ppOUsXTmz3GY64NbqjPe+Zt0/5syBuaCbv/95cduS4c3ox0C7mO2eDc6JWy5tFX5vaLQ0L3mr7ZyXokATNZO9fjWiGkAIWuN82NZO91bwDta57+CdDoUmf34+96f4egZDYPFbWN6I/enktu+k+BqNedbu1AU33vIxEvnRCIx1HX+DwKe0eJXsZCUjUdR0oH1pP0QRMGOwCGkJYaEJYaEJYaEJYaEIeYP+1ggy2RhPCQhPCQhPCQhPCQhPCQhPCQhPCQhPCQhNyGwAA//+3v1g2AAAABklEQVQDAIbygsvNE8TGAAAAAElFTkSuQmCC</x:String>
+    </ks:KitchenSinkSection.Resources>
+
+    <!-- ion-card, ion-avatar, ion-thumbnail, ion-img, ion-icon. Ionic's markup for the same: tools/kitchen-sink/sections/cards.html. -->
+    <StackPanel>
+        <!-- A card with a header and content -->
+        <c:AvonicCard>
+            <StackPanel>
+                <c:AvonicCardHeader>
+                    <StackPanel>
+                        <c:AvonicCardTitle Content="Card title" />
+                        <c:AvonicCardSubtitle Content="Card subtitle" />
+                    </StackPanel>
+                </c:AvonicCardHeader>
+                <c:AvonicCardContent Content="A short description in the card's content, long enough to wrap onto a second line." />
+            </StackPanel>
+        </c:AvonicCard>
+
+        <!-- A picture on top -->
+        <c:AvonicCard>
+            <StackPanel>
+                <Image Source="{StaticResource Picture}" Stretch="Uniform" />
+                <c:AvonicCardHeader>
+                    <StackPanel>
+                        <c:AvonicCardTitle Content="A picture on top" />
+                        <c:AvonicCardSubtitle Content="As wide as the card" />
+                    </StackPanel>
+                </c:AvonicCardHeader>
+                <c:AvonicCardContent Content="The content under it." />
+            </StackPanel>
+        </c:AvonicCard>
+
+        <!-- A button card -->
+        <c:AvonicCard Button="True">
+            <c:AvonicCardContent Content="A button card: tap it for the ripple." />
+        </c:AvonicCard>
+
+        <!-- A coloured card -->
+        <c:AvonicCard Color="primary">
+            <StackPanel>
+                <c:AvonicCardHeader>
+                    <StackPanel>
+                        <c:AvonicCardTitle Content="A primary card" />
+                        <c:AvonicCardSubtitle Content="Its text takes the contrast" />
+                    </StackPanel>
+                </c:AvonicCardHeader>
+                <c:AvonicCardContent Content="And so does the content." />
+            </StackPanel>
+        </c:AvonicCard>
+
+        <!-- ion-avatar and ion-thumbnail, each with an image and with an ion-img -->
+        <StackPanel Orientation="Horizontal" Margin="16,8" Spacing="16">
+            <c:AvonicAvatar VerticalAlignment="Top">
+                <Image Source="{StaticResource Picture}" />
+            </c:AvonicAvatar>
+            <c:AvonicThumbnail VerticalAlignment="Top">
+                <Image Source="{StaticResource Picture}" />
+            </c:AvonicThumbnail>
+            <c:AvonicAvatar VerticalAlignment="Top">
+                <c:AvonicImg Src="{StaticResource PictureUri}" Alt="A picture" />
+            </c:AvonicAvatar>
+            <c:AvonicThumbnail VerticalAlignment="Top">
+                <c:AvonicImg Src="{StaticResource PictureUri}" Alt="A picture" />
+            </c:AvonicThumbnail>
+        </StackPanel>
+
+        <!-- In items -->
+        <c:AvonicList>
+            <c:AvonicItem>
+                <c:AvonicItem.StartContent>
+                    <c:AvonicAvatar>
+                        <Image Source="{StaticResource Picture}" />
+                    </c:AvonicAvatar>
+                </c:AvonicItem.StartContent>
+                <c:AvonicLabel Content="An avatar at the start" />
+            </c:AvonicItem>
+            <c:AvonicItem>
+                <c:AvonicItem.StartContent>
+                    <c:AvonicThumbnail>
+                        <Image Source="{StaticResource Picture}" />
+                    </c:AvonicThumbnail>
+                </c:AvonicItem.StartContent>
+                <c:AvonicLabel Content="A thumbnail at the start" />
+            </c:AvonicItem>
+        </c:AvonicList>
+
+        <!-- ion-img alone, 120 × 80, so that the section is as tall before it loads as after -->
+        <c:AvonicImg Src="{StaticResource PictureUri}" Alt="A picture" Width="120" Height="80" HorizontalAlignment="Left" Margin="16,8" />
+
+        <!-- ion-icon: names, sizes and colours -->
+        <StackPanel Margin="16,8" Spacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <c:AvonicIcon IconName="heart" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="heart-outline" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="heart-sharp" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="home" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="settings-outline" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="logo-github" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="arrow-forward" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <c:AvonicIcon IconName="star" Size="Small" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="star" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="star" Size="Large" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="star" FontSize="48" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <c:AvonicIcon IconName="ellipse" Color="primary" Size="Large" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="ellipse" Color="secondary" Size="Large" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="ellipse" Color="tertiary" Size="Large" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="ellipse" Color="success" Size="Large" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="ellipse" Color="warning" Size="Large" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="ellipse" Color="danger" Size="Large" VerticalAlignment="Center" />
+                <c:AvonicIcon IconName="ellipse" Color="dark" Size="Large" VerticalAlignment="Center" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+
+</ks:KitchenSinkSection>
