@@ -202,8 +202,9 @@ public class AvonicRange : TemplatedControl, IItemControl
     }
 
     /// <summary>
-    /// The start position of the range active bar. This feature is only available with a single knob (dualKnobs="false"). Valid
-    /// values are greater than or equal to the min value and less than or equal to the max value.
+    /// The start position of the range active bar. This feature is only available with a single knob
+    /// (<see cref="DualKnobs"/> is <see langword="false"/>). Valid values are greater than or equal to the min value and less than
+    /// or equal to the max value.
     /// </summary>
     /// <remarks>
     /// Clamped into <see cref="Min"/> to <see cref="Max"/>.
@@ -239,6 +240,10 @@ public class AvonicRange : TemplatedControl, IItemControl
     /// If <see langword="true"/>, the range shows two knobs and <see cref="Value"/> is an object with <c>lower</c> and
     /// <c>upper</c> properties. If <see langword="false"/>, the range shows one knob and <see cref="Value"/> is a number.
     /// </summary>
+    /// <remarks>
+    /// A <see cref="RangeValue"/> holds either: a pair, <see cref="RangeValue.Lower"/> and <see cref="RangeValue.Upper"/>, or
+    /// <see cref="RangeValue.Number"/>.
+    /// </remarks>
     public bool DualKnobs
     {
         get => GetValue(DualKnobsProperty);
@@ -300,13 +305,9 @@ public class AvonicRange : TemplatedControl, IItemControl
     /// <para>
     /// A callback used to format the pin text. By default the pin text is set to <c>Math.round(value)</c>.
     /// </para>
-    /// <para>
-    /// See https://ionicframework.com/docs/troubleshooting/runtime#accessing-this if you need to access <c>this</c> from within
-    /// the callback.
-    /// </para>
     /// </summary>
     /// <remarks>
-    /// By default JavaScript's <c>Math.round</c>.
+    /// The default rounds as JavaScript's <c>Math.round</c> does, halves up, not .NET's to even.
     /// </remarks>
     public Func<double, string> PinFormatter
     {
@@ -343,7 +344,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         set => SetValue(TicksProperty, value);
     }
 
-    /// <summary>the value of the range.</summary>
+    /// <summary>The value of the range.</summary>
     /// <remarks>
     /// Two-way by default, as the range sets it itself.
     /// </remarks>
@@ -360,6 +361,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
@@ -373,6 +375,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
@@ -380,15 +383,19 @@ public class AvonicRange : TemplatedControl, IItemControl
     }
 
     /// <summary>
-    /// The label text to associate with the range. Use the "labelPlacement" property to control where the label is placed
-    /// relative to the range.
+    /// The label text to associate with the range. Use the <see cref="LabelPlacement"/> property to control where the label is
+    /// placed relative to the range.
     /// </summary>
+    /// <remarks>
+    /// Shown while <see cref="Label"/> is null.
+    /// </remarks>
     public object? LabelContent
     {
         get => GetValue(LabelContentProperty);
         set => SetValue(LabelContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="LabelContent"/>.</summary>
     public IDataTemplate? LabelContentTemplate
     {
         get => GetValue(LabelContentTemplateProperty);

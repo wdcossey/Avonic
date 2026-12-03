@@ -117,6 +117,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
@@ -130,6 +131,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(TopContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="TopContent"/>.</summary>
     public IDataTemplate? TopContentTemplate
     {
         get => GetValue(TopContentTemplateProperty);
@@ -143,6 +145,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(BottomContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="BottomContent"/>.</summary>
     public IDataTemplate? BottomContentTemplate
     {
         get => GetValue(BottomContentTemplateProperty);
@@ -156,6 +159,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
@@ -169,6 +173,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
@@ -182,6 +187,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(IconOnlyContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="IconOnlyContent"/>.</summary>
     public IDataTemplate? IconOnlyContentTemplate
     {
         get => GetValue(IconOnlyContentTemplateProperty);
@@ -215,24 +221,37 @@ public class AvonicItemOption : TemplatedControl
     public static readonly StyledProperty<ButtonTextTransform> TextTransformProperty =
         AvonicButton.TextTransformProperty.AddOwner<AvonicItemOption>();
 
+    /// <summary>
+    /// Avonic extension: the option was clicked, by a tap, Enter or Space, as its native <c>&lt;button&gt;</c> is in Ionic, whose
+    /// <c>click</c> an app listens to.
+    /// </summary>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => AddHandler(ClickEvent, value);
         remove => RemoveHandler(ClickEvent, value);
     }
 
+    /// <summary>
+    /// Avonic extension: run after <see cref="Click"/>, unless a handler set <c>Handled</c>. While it can't execute, the option is
+    /// disabled. As on <see cref="AvonicButton"/>.
+    /// </summary>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <summary>Avonic extension: the parameter for <see cref="Command"/>.</summary>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);
         set => SetValue(CommandParameterProperty, value);
     }
 
+    /// <summary>
+    /// Avonic extension: CSS's <c>text-transform</c>, for text given as a string, as on <see cref="AvonicButton"/>. The md theme
+    /// sets <see cref="ButtonTextTransform.Uppercase"/>.
+    /// </summary>
     public ButtonTextTransform TextTransform
     {
         get => GetValue(TextTransformProperty);

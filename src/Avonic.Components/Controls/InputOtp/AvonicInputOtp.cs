@@ -202,11 +202,12 @@ public class AvonicInputOtp : ContentControl
     /// A regex pattern string for allowed characters. Defaults based on type.
     /// </para>
     /// <para>
-    /// For numbers (<c>type="number"</c>): <c>"[\p{N}]"</c> For text (<c>type="text"</c>): <c>"[\p{L}\p{N}]"</c>
+    /// For numbers (<see cref="InputOtpType.Number"/>): <c>"[\p{N}]"</c>. For text (<see cref="InputOtpType.Text"/>):
+    /// <c>"[\p{L}\p{N}]"</c>.
     /// </para>
     /// </summary>
     /// <remarks>
-    /// Null is the type's.
+    /// A .NET regular expression, matched against one character. Null is the type's.
     /// </remarks>
     public string? Pattern
     {
@@ -223,6 +224,9 @@ public class AvonicInputOtp : ContentControl
     /// and 4th input boxes. <c>"all"</c> will show a separator between every input box.
     /// </para>
     /// </summary>
+    /// <remarks>
+    /// A string only, in Avonic: Ionic's array of numbers is the same numbers with commas, <c>"1,4"</c>.
+    /// </remarks>
     public string? Separators
     {
         get => GetValue(SeparatorsProperty);
@@ -288,18 +292,19 @@ public class AvonicInputOtp : ContentControl
 
     /// <summary>
     /// <para>
-    /// A hint to the browser for which keyboard to display. Possible values: <c>"none"</c>,
-    /// <see cref="InputOtpInputmode.Text"/>, <see cref="InputOtpInputmode.Tel"/>, <see cref="InputOtpInputmode.Url"/>,
-    /// <see cref="InputOtpInputmode.Email"/>, <see cref="InputOtpInputmode.Numeric"/>, <see cref="InputOtpInputmode.Decimal"/>,
-    /// and <see cref="InputOtpInputmode.Search"/>.
+    /// A hint to the soft keyboard for which keyboard to display. Possible values: <see cref="InputOtpInputmode.Text"/>,
+    /// <see cref="InputOtpInputmode.Tel"/>, <see cref="InputOtpInputmode.Url"/>, <see cref="InputOtpInputmode.Email"/>,
+    /// <see cref="InputOtpInputmode.Numeric"/>, <see cref="InputOtpInputmode.Decimal"/>, and
+    /// <see cref="InputOtpInputmode.Search"/>.
     /// </para>
     /// <para>
-    /// For numbers (type="number"): <see cref="InputOtpInputmode.Numeric"/> For text (type="text"):
-    /// <see cref="InputOtpInputmode.Text"/>
+    /// For numbers (<see cref="InputOtpType.Number"/>): <see cref="InputOtpInputmode.Numeric"/>. For text
+    /// (<see cref="InputOtpType.Text"/>): <see cref="InputOtpInputmode.Text"/>.
     /// </para>
     /// </summary>
     /// <remarks>
-    /// Null is the type's: numeric for numbers, text for text.
+    /// Each box's <see cref="Avalonia.Input.TextInput.TextInputOptions.ContentTypeProperty"/>. Null is the type's. Avonic has no
+    /// <c>"none"</c>.
     /// </remarks>
     public InputOtpInputmode? Inputmode
     {
@@ -307,6 +312,10 @@ public class AvonicInputOtp : ContentControl
         set => SetValue(InputmodeProperty, value);
     }
 
+    /// <summary>
+    /// Ionic's internal <c>--highlight-color</c>: the focused, valid or invalid colour, which the theme works out per state, so
+    /// that each box reads one value. An extension, for the theme.
+    /// </summary>
     public IBrush? HighlightBrush
     {
         get => GetValue(HighlightBrushProperty);
@@ -319,13 +328,11 @@ public class AvonicInputOtp : ContentControl
     /// <see cref="IonChange"/> event, the <see cref="IonInput"/> event is fired for each alteration to the input's value. This
     /// typically happens for each keystroke as the user types.
     /// </para>
-    /// <para>
-    /// For elements that accept text input (<c>type=text</c>, <c>type=tel</c>, etc.), the interface is
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/InputEvent">`InputEvent`</see>; for others, the interface is
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Event">`Event`</see>. If the input is cleared on edit, the
-    /// type is <see langword="null"/>.
-    /// </para>
     /// </summary>
+    /// <remarks>
+    /// <see cref="InputOtpInputEventArgs.Value"/> is the new value; Avonic carries no native event, where Ionic's detail has the
+    /// DOM's <c>InputEvent</c> or <c>Event</c>.
+    /// </remarks>
     public event EventHandler<InputOtpInputEventArgs>? IonInput
     {
         add => AddHandler(IonInputEvent, value);

@@ -277,9 +277,6 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// The <see cref="Label"/> property will take priority over the <see cref="LabelContent"/> slot if both are used.
     /// </para>
     /// </summary>
-    /// <remarks>
-    /// Beats <see cref="LabelContent"/>.
-    /// </remarks>
     public string? Label
     {
         get => GetValue(LabelProperty);
@@ -339,9 +336,13 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>
     /// Instructional text that shows before the input has a value. This property applies only when the <see cref="Type"/>
-    /// property is set to <c>"email"</c>, <c>"number"</c>, <c>"password"</c>, <c>"search"</c>, <c>"tel"</c>, <c>"text"</c>, or
-    /// <c>"url"</c>, otherwise it is ignored.
+    /// property is set to <see cref="InputType.Email"/>, <see cref="InputType.Number"/>, <see cref="InputType.Password"/>,
+    /// <see cref="InputType.Search"/>, <see cref="InputType.Tel"/>, <see cref="InputType.Text"/>, or <see cref="InputType.Url"/>,
+    /// otherwise it is ignored.
     /// </summary>
+    /// <remarks>
+    /// Those are all of Avonic's types, so it always applies.
+    /// </remarks>
     public string? Placeholder
     {
         get => GetValue(PlaceholderProperty);
@@ -356,6 +357,10 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>If <see langword="true"/>, the user must fill in a value before submitting a form.</summary>
+    /// <remarks>
+    /// Avonic has no forms: the native text box is marked required to automation
+    /// (<see cref="AutomationProperties.IsRequiredForFormProperty"/>), for a screen reader.
+    /// </remarks>
     public bool Required
     {
         get => GetValue(RequiredProperty);
@@ -363,9 +368,13 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// If the value of the type attribute is <c>text</c>, <c>email</c>, <c>search</c>, <c>password</c>, <c>tel</c>, or
-    /// <c>url</c>, this attribute specifies the maximum number of characters that the user can enter.
+    /// If the value of the type attribute is <see cref="InputType.Text"/>, <see cref="InputType.Email"/>,
+    /// <see cref="InputType.Search"/>, <see cref="InputType.Password"/>, <see cref="InputType.Tel"/>, or
+    /// <see cref="InputType.Url"/>, this attribute specifies the maximum number of characters that the user can enter.
     /// </summary>
+    /// <remarks>
+    /// Avonic applies it to <see cref="InputType.Number"/> too. 0 allows nothing to be typed; a negative value is no limit.
+    /// </remarks>
     public int? Maxlength
     {
         get => GetValue(MaxlengthProperty);
@@ -385,7 +394,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// The icon to use for the clear button. Only applies when <see cref="ClearInput"/> is set to <see langword="true"/>.
     /// </summary>
     /// <remarks>
-    /// Null is the theme's.
+    /// An <see cref="AvonicIcon.Icon"/>. Null is the theme's.
     /// </remarks>
     public string? ClearInputIcon
     {
@@ -398,7 +407,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// <see cref="Type"/> is <c>"password"</c>, <see langword="false"/> for all other types.
     /// </summary>
     /// <remarks>
-    /// Null is <c>Type == Password</c>.
+    /// Null is that default.
     /// </remarks>
     public bool? ClearOnEdit
     {
@@ -420,11 +429,10 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// <para>
     /// A callback used to format the counter text. By default the counter text is set to "itemLength / maxLength".
     /// </para>
-    /// <para>
-    /// See https://ionicframework.com/docs/troubleshooting/runtime#accessing-this if you need to access <c>this</c> from within
-    /// the callback.
-    /// </para>
     /// </summary>
+    /// <remarks>
+    /// Called with the value's length and <see cref="Maxlength"/>.
+    /// </remarks>
     public Func<int, int, string>? CounterFormatter
     {
         get => GetValue(CounterFormatterProperty);
@@ -455,15 +463,12 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// <para>
-    /// Sets the <see href="https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/autofocus">`autofocus`
+    /// Sets the <see href="https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/autofocus"><c>autofocus</c>
     /// attribute</see> on the native input element.
-    /// </para>
-    /// <para>
-    /// This may not be sufficient for the element to be focused on page load. See
-    /// <see href="https://ionicframework.com/docs/developing/managing-focus">managing focus</see> for more information.
-    /// </para>
     /// </summary>
+    /// <remarks>
+    /// In Avonic, the native text box takes focus when the input is first loaded, if nothing in the window has focus yet.
+    /// </remarks>
     public bool Autofocus
     {
         get => GetValue(AutofocusProperty);
@@ -482,7 +487,8 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>Whether auto correction should be enabled when the user is entering/editing the text value.</summary>
     /// <remarks>
-    /// A <c>boolean</c> since Ionic 9.0, which renders <c>autoCorrect: this.autocorrect ? 'on' : 'off'</c>.
+    /// The soft keyboard's suggestions (<see cref="TextInputOptions.ShowSuggestionsProperty"/>). A <c>boolean</c> since Ionic
+    /// 9.0, which renders <c>autoCorrect: this.autocorrect ? 'on' : 'off'</c>.
     /// </remarks>
     public bool Autocorrect
     {
@@ -491,11 +497,14 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// A hint to the browser for which enter key to display. Possible values: <see cref="InputEnterkeyhint.Enter"/>,
+    /// A hint to the soft keyboard for which enter key to display. Possible values: <see cref="InputEnterkeyhint.Enter"/>,
     /// <see cref="InputEnterkeyhint.Done"/>, <see cref="InputEnterkeyhint.Go"/>, <see cref="InputEnterkeyhint.Next"/>,
     /// <see cref="InputEnterkeyhint.Previous"/>, <see cref="InputEnterkeyhint.Search"/>, and
     /// <see cref="InputEnterkeyhint.Send"/>.
     /// </summary>
+    /// <remarks>
+    /// The native text box's <see cref="TextInputOptions.ReturnKeyTypeProperty"/>. Null is the platform's.
+    /// </remarks>
     public InputEnterkeyhint? Enterkeyhint
     {
         get => GetValue(EnterkeyhintProperty);
@@ -503,10 +512,14 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// A hint to the browser for which keyboard to display. Possible values: <c>"none"</c>, <see cref="InputInputmode.Text"/>,
+    /// A hint to the soft keyboard for which keyboard to display. Possible values: <see cref="InputInputmode.Text"/>,
     /// <see cref="InputInputmode.Tel"/>, <see cref="InputInputmode.Url"/>, <see cref="InputInputmode.Email"/>,
     /// <see cref="InputInputmode.Numeric"/>, <see cref="InputInputmode.Decimal"/>, and <see cref="InputInputmode.Search"/>.
     /// </summary>
+    /// <remarks>
+    /// The native text box's <see cref="TextInputOptions.ContentTypeProperty"/>, beating <see cref="Type"/>'s; null leaves it to
+    /// the type. Avonic has no <c>"none"</c>.
+    /// </remarks>
     public InputInputmode? Inputmode
     {
         get => GetValue(InputmodeProperty);
@@ -515,14 +528,18 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>
     /// The label text to associate with the input. Use the <see cref="LabelPlacement"/> property to control where the label is
-    /// placed relative to the input. Use this if you need to render a label with custom HTML. (EXPERIMENTAL)
+    /// placed relative to the input. Use this if you need to render a label with custom content. (EXPERIMENTAL)
     /// </summary>
+    /// <remarks>
+    /// Shown only when <see cref="Label"/> is null.
+    /// </remarks>
     public object? LabelContent
     {
         get => GetValue(LabelContentProperty);
         set => SetValue(LabelContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="LabelContent"/>.</summary>
     public IDataTemplate? LabelContentTemplate
     {
         get => GetValue(LabelContentTemplateProperty);
@@ -536,6 +553,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
@@ -543,24 +561,35 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>Content to display at the trailing edge of the input. (EXPERIMENTAL)</summary>
+    /// <remarks>
+    /// Where an <see cref="AvonicInputPasswordToggle"/> goes.
+    /// </remarks>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <summary>
+    /// Ionic's internal <c>--highlight-color</c>: the focused, valid or invalid colour, which the theme works out per state, so
+    /// that the highlight, the caret, the label and the borders read one value. An extension, for the theme.
+    /// </summary>
     public IBrush? HighlightBrush
     {
         get => GetValue(HighlightBrushProperty);
         set => SetValue(HighlightBrushProperty, value);
     }
 
+    /// <summary>
+    /// The counter's text (<c>renderCounter</c>'s), or null when there's no counter. An extension, for the template.
+    /// </summary>
     public string? CounterText
     {
         get => _counterText;
@@ -573,13 +602,11 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// <see cref="IonChange"/> event, the <see cref="IonInput"/> event is fired for each alteration to the input's value. This
     /// typically happens for each keystroke as the user types.
     /// </para>
-    /// <para>
-    /// For elements that accept text input (<c>type=text</c>, <c>type=tel</c>, etc.), the interface is
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/InputEvent">`InputEvent`</see>; for others, the interface is
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Event">`Event`</see>. If the input is cleared on edit, the
-    /// type is <see langword="null"/>.
-    /// </para>
     /// </summary>
+    /// <remarks>
+    /// Raised after <see cref="Debounce"/>. <see cref="InputInputEventArgs.Value"/> is the new value; Avonic carries no native
+    /// event, where Ionic's detail has the DOM's <c>InputEvent</c> or <c>Event</c>.
+    /// </remarks>
     public event EventHandler<InputInputEventArgs>? IonInput
     {
         add => AddHandler(IonInputEvent, value);
@@ -591,17 +618,15 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// The <see cref="IonChange"/> event is fired when the user modifies the input's value. Unlike the <see cref="IonInput"/>
     /// event, the <see cref="IonChange"/> event is only fired when changes are committed, not as the user types.
     /// </para>
-    /// <list type="bullet">
-    /// <item><description>When the user commits the change explicitly (e.g. by selecting a date</description></item>
-    /// </list>
-    /// <list type="bullet">
-    /// <item><description>When the element loses focus after its value has changed: for elements</description></item>
-    /// </list>
     /// <para>
     /// Depending on the way the users interacts with the element, the <see cref="IonChange"/> event fires at a different
-    /// moment: from a date picker for <c>&lt;ion-input type="date"&gt;</c>, pressing the "Enter" key, etc.). where the user's
-    /// interaction is typing.
+    /// moment:
     /// </para>
+    /// <list type="bullet">
+    /// <item><description>When the user commits the change explicitly (e.g. by pressing the "Enter" key).</description></item>
+    /// <item><description>When the element loses focus after its value has changed: for elements where the user's interaction is
+    /// typing.</description></item>
+    /// </list>
     /// <para>
     /// This event will not emit when programmatically setting the <see cref="Value"/> property.
     /// </para>

@@ -229,7 +229,7 @@ public class AvonicToggle : ContentControl, IItemControl
     /// </para>
     /// </summary>
     /// <remarks>
-    /// <c>"on"</c> by default.
+    /// Avonic has no forms: <see cref="ToggleChangeEventArgs.Value"/> carries it. <c>"on"</c> by default.
     /// </remarks>
     public string? Value
     {

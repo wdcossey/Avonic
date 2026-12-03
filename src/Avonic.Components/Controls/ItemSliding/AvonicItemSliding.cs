@@ -62,8 +62,8 @@ public class AvonicItemSliding : ItemsControl
 
     /// <summary>If <see langword="true"/>, the user cannot interact with the sliding item.</summary>
     /// <remarks>
-    /// Not <c>IsEnabled</c>, which would disable and fade the item and the options too, where Ionic's item stays enabled and
-    /// clickable.
+    /// It turns the swipe off. Not <see cref="Avalonia.Input.InputElement.IsEnabled"/>, which would disable and fade the item and
+    /// the options too, where Ionic's item stays enabled and clickable.
     /// </remarks>
     public bool Disabled
     {

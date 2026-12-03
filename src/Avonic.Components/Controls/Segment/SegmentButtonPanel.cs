@@ -23,6 +23,7 @@ public sealed class SegmentButtonPanel : Panel
         AffectsMeasure<SegmentButtonPanel>(LayoutProperty);
     }
 
+    /// <summary>The button's <see cref="AvonicSegmentButton.Layout"/>, which sets the direction.</summary>
     public SegmentButtonLayout Layout
     {
         get => GetValue(LayoutProperty);
@@ -43,6 +44,7 @@ public sealed class SegmentButtonPanel : Panel
         return ordered;
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         _ordered = Ordered();
@@ -83,6 +85,7 @@ public sealed class SegmentButtonPanel : Panel
         return new Size(_widths.Sum(), _ordered.Count == 0 ? 0 : _ordered.Max(child => child.DesiredSize.Height));
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (!IsRow)

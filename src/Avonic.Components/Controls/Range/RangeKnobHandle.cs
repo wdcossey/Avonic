@@ -45,18 +45,21 @@ public sealed class RangeKnobHandle : Panel
         SetValue(Activatable.IsEnabledProperty, true, BindingPriority.Style);
     }
 
+    /// <summary>Which knob this is: A, or B, which only two knobs have.</summary>
     public RangeKnob Knob
     {
         get => GetValue(KnobProperty);
         set => SetValue(KnobProperty, value);
     }
 
+    /// <summary>The knob's value: <c>valA</c> or <c>valB</c>, its <c>aria-valuenow</c>.</summary>
     public double Value
     {
         get => _value;
         internal set => SetAndRaise(ValueProperty, ref _value, value);
     }
 
+    /// <summary>What the pin shows: <c>pinFormatter(value)</c>.</summary>
     public string? PinText
     {
         get => _pinText;
@@ -67,6 +70,7 @@ public sealed class RangeKnobHandle : Panel
 
     private AvonicRange? Range => TemplatedParent as AvonicRange;
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new KnobPeer(this);
 
     /// <summary><c>role="slider"</c>, with <c>aria-valuemin</c>, <c>aria-valuemax</c>, <c>aria-valuenow</c> and <c>aria-disabled</c>.</summary>

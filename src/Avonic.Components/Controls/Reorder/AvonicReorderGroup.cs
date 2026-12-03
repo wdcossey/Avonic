@@ -105,7 +105,8 @@ public class AvonicReorderGroup : ItemsControl
 
     /// <summary>If <see langword="true"/>, the reorder will be hidden.</summary>
     /// <remarks>
-    /// Not <c>IsEnabled</c>, which would disable the items.
+    /// <see langword="true"/> by default, as Ionic's, and it turns the drag off too. Not
+    /// <see cref="Avalonia.Input.InputElement.IsEnabled"/>, which would disable the items.
     /// </remarks>
     public bool Disabled
     {
@@ -114,6 +115,10 @@ public class AvonicReorderGroup : ItemsControl
     }
 
     /// <summary>Event that needs to be listened to in order to complete the reorder action.</summary>
+    /// <remarks>
+    /// Deprecated in Ionic: use <see cref="IonReorderEnd"/> instead, whose <see cref="ReorderEndEventArgs.From"/> and
+    /// <see cref="ReorderEndEventArgs.To"/> are always there, even when they're the same. This one comes only when the item moved.
+    /// </remarks>
     public event EventHandler<ItemReorderEventArgs>? IonItemReorder
     {
         add => AddHandler(IonItemReorderEvent, value);
@@ -135,10 +140,10 @@ public class AvonicReorderGroup : ItemsControl
     }
 
     /// <summary>
-    /// Event that is emitted when the reorder gesture ends. The from and to properties are always available, regardless of if
-    /// the reorder gesture moved the item. If the item did not change from its start position, the from and to properties will
-    /// be the same. Once the event has been emitted, the <c>complete()</c> method then needs to be called in order to finalize
-    /// the reorder action.
+    /// Event that is emitted when the reorder gesture ends. The <see cref="ReorderEndEventArgs.From"/> and
+    /// <see cref="ReorderEndEventArgs.To"/> properties are always available, regardless of if the reorder gesture moved the item.
+    /// If the item did not change from its start position, the from and to properties will be the same. Once the event has been
+    /// emitted, the <see cref="Complete()"/> method then needs to be called in order to finalize the reorder action.
     /// </summary>
     public event EventHandler<ReorderEndEventArgs>? IonReorderEnd
     {

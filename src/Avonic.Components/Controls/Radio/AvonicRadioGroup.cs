@@ -18,6 +18,7 @@ namespace Avonic.Components.Controls;
 /// <summary>Ionic <c>RadioGroupChangeEventDetail</c>: the group's new value.</summary>
 public class RadioGroupChangeEventArgs(RoutedEvent routedEvent, object? value) : RoutedEventArgs(routedEvent)
 {
+    /// <summary>Ionic <c>value</c>: the group's new value. Null is <c>undefined</c>: nothing is checked.</summary>
     public object? Value { get; } = value;
 }
 
@@ -122,8 +123,8 @@ public class AvonicRadioGroup : ItemsControl
 
     /// <summary>
     /// This property allows developers to specify a custom function or property name for comparing objects when determining the
-    /// selected option in the ion-radio-group. When not specified, the default behavior will use strict equality (===) for
-    /// comparison.
+    /// selected option in the <see cref="AvonicRadioGroup"/>. When not specified, the default behavior will use strict equality
+    /// (===) for comparison.
     /// </summary>
     /// <remarks>
     /// A <c>Func&lt;object?, object?, bool&gt;</c> given the group's value then the radio's, or the name of a property to
@@ -149,7 +150,7 @@ public class AvonicRadioGroup : ItemsControl
         set => SetValue(HelperTextProperty, value);
     }
 
-    /// <summary>the value of the radio group.</summary>
+    /// <summary>The value of the radio group.</summary>
     /// <remarks>
     /// Null is <c>undefined</c>: nothing is checked. Two-way by default, as the user changes it.
     /// </remarks>

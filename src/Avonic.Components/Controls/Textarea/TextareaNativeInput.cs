@@ -99,24 +99,28 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
     /// <summary>The look of a <see cref="TextBox"/>, as an app's own <c>TextBox</c> styles reach the input's field too.</summary>
     protected override Type StyleKeyOverride => typeof(TextBox);
 
+    /// <summary>The textarea's <c>rows</c>: how many lines high. Null is 2.</summary>
     public int? Rows
     {
         get => GetValue(RowsProperty);
         set => SetValue(RowsProperty, value);
     }
 
+    /// <summary>The textarea's <c>cols</c>: how many average characters wide, when the host is as wide as its content.</summary>
     public int? Cols
     {
         get => GetValue(ColsProperty);
         set => SetValue(ColsProperty, value);
     }
 
+    /// <summary>Ionic's <c>autoGrow</c>: as many lines as the text has.</summary>
     public bool AutoGrow
     {
         get => GetValue(AutoGrowProperty);
         set => SetValue(AutoGrowProperty, value);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -128,6 +132,7 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -149,6 +154,7 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = base.MeasureOverride(availableSize);

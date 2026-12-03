@@ -26,6 +26,7 @@ public sealed class RangePanel : Panel
         AffectsMeasure<RangePanel>(LabelPlacementProperty);
     }
 
+    /// <summary>The range's <see cref="AvonicRange.LabelPlacement"/>.</summary>
     public RangeLabelPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
@@ -42,6 +43,7 @@ public sealed class RangePanel : Panel
         return (label is { IsVisible: true } ? label : null, native is { IsVisible: true } ? native : null);
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var (label, native) = Parts();
@@ -76,6 +78,7 @@ public sealed class RangePanel : Panel
         return new Size(labelWidth + (native?.DesiredSize.Width ?? 0), height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var (label, native) = Parts();

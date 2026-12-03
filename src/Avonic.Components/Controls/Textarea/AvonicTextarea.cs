@@ -261,9 +261,6 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     /// The <see cref="Label"/> property will take priority over the <see cref="LabelContent"/> slot if both are used.
     /// </para>
     /// </summary>
-    /// <remarks>
-    /// Beats <see cref="LabelContent"/>.
-    /// </remarks>
     public string? Label
     {
         get => GetValue(LabelProperty);
@@ -338,6 +335,10 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>If <see langword="true"/>, the user must fill in a value before submitting a form.</summary>
+    /// <remarks>
+    /// Avonic has no forms: the native text box is marked required to automation
+    /// (<see cref="Avalonia.Automation.AutomationProperties.IsRequiredForFormProperty"/>), for a screen reader.
+    /// </remarks>
     public bool Required
     {
         get => GetValue(RequiredProperty);
@@ -345,6 +346,9 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>This attribute specifies the maximum number of characters that the user can enter.</summary>
+    /// <remarks>
+    /// 0 allows nothing to be typed; a negative value is no limit.
+    /// </remarks>
     public int? Maxlength
     {
         get => GetValue(MaxlengthProperty);
@@ -352,6 +356,9 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>If <see langword="true"/>, the value will be cleared after focus upon edit.</summary>
+    /// <remarks>
+    /// The first key after focus that edits, Enter included, clears it, once per focus.
+    /// </remarks>
     public bool ClearOnEdit
     {
         get => GetValue(ClearOnEditProperty);
@@ -372,11 +379,10 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     /// <para>
     /// A callback used to format the counter text. By default the counter text is set to "itemLength / maxLength".
     /// </para>
-    /// <para>
-    /// See https://ionicframework.com/docs/troubleshooting/runtime#accessing-this if you need to access <c>this</c> from within
-    /// the callback.
-    /// </para>
     /// </summary>
+    /// <remarks>
+    /// Called with the value's length and <see cref="Maxlength"/>.
+    /// </remarks>
     public Func<int, int, string>? CounterFormatter
     {
         get => GetValue(CounterFormatterProperty);
@@ -407,15 +413,12 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// <para>
-    /// Sets the <see href="https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/autofocus">`autofocus`
+    /// Sets the <see href="https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/autofocus"><c>autofocus</c>
     /// attribute</see> on the native input element.
-    /// </para>
-    /// <para>
-    /// This may not be sufficient for the element to be focused on page load. See
-    /// <see href="https://ionicframework.com/docs/developing/managing-focus">managing focus</see> for more information.
-    /// </para>
     /// </summary>
+    /// <remarks>
+    /// In Avonic, the native text box takes focus when the textarea is first loaded, if nothing in the window has focus yet.
+    /// </remarks>
     public bool Autofocus
     {
         get => GetValue(AutofocusProperty);
@@ -433,11 +436,14 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// A hint to the browser for which enter key to display. Possible values: <see cref="TextareaEnterkeyhint.Enter"/>,
+    /// A hint to the soft keyboard for which enter key to display. Possible values: <see cref="TextareaEnterkeyhint.Enter"/>,
     /// <see cref="TextareaEnterkeyhint.Done"/>, <see cref="TextareaEnterkeyhint.Go"/>, <see cref="TextareaEnterkeyhint.Next"/>,
     /// <see cref="TextareaEnterkeyhint.Previous"/>, <see cref="TextareaEnterkeyhint.Search"/>, and
     /// <see cref="TextareaEnterkeyhint.Send"/>.
     /// </summary>
+    /// <remarks>
+    /// The native text box's <see cref="TextInputOptions.ReturnKeyTypeProperty"/>. Null is the platform's.
+    /// </remarks>
     public TextareaEnterkeyhint? Enterkeyhint
     {
         get => GetValue(EnterkeyhintProperty);
@@ -445,11 +451,14 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// A hint to the browser for which keyboard to display. Possible values: <c>"none"</c>,
-    /// <see cref="TextareaInputmode.Text"/>, <see cref="TextareaInputmode.Tel"/>, <see cref="TextareaInputmode.Url"/>,
-    /// <see cref="TextareaInputmode.Email"/>, <see cref="TextareaInputmode.Numeric"/>, <see cref="TextareaInputmode.Decimal"/>,
-    /// and <see cref="TextareaInputmode.Search"/>.
+    /// A hint to the soft keyboard for which keyboard to display. Possible values: <see cref="TextareaInputmode.Text"/>,
+    /// <see cref="TextareaInputmode.Tel"/>, <see cref="TextareaInputmode.Url"/>, <see cref="TextareaInputmode.Email"/>,
+    /// <see cref="TextareaInputmode.Numeric"/>, <see cref="TextareaInputmode.Decimal"/>, and
+    /// <see cref="TextareaInputmode.Search"/>.
     /// </summary>
+    /// <remarks>
+    /// The native text box's <see cref="TextInputOptions.ContentTypeProperty"/>. Avonic has no <c>"none"</c>.
+    /// </remarks>
     public TextareaInputmode? Inputmode
     {
         get => GetValue(InputmodeProperty);
@@ -496,14 +505,18 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>
     /// The label text to associate with the textarea. Use the <see cref="LabelPlacement"/> property to control where the label
-    /// is placed relative to the textarea. Use this if you need to render a label with custom HTML. (EXPERIMENTAL)
+    /// is placed relative to the textarea. Use this if you need to render a label with custom content. (EXPERIMENTAL)
     /// </summary>
+    /// <remarks>
+    /// Shown only when <see cref="Label"/> is null.
+    /// </remarks>
     public object? LabelContent
     {
         get => GetValue(LabelContentProperty);
         set => SetValue(LabelContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="LabelContent"/>.</summary>
     public IDataTemplate? LabelContentTemplate
     {
         get => GetValue(LabelContentTemplateProperty);
@@ -517,6 +530,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
@@ -530,18 +544,26 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <summary>
+    /// Ionic's internal <c>--highlight-color</c>: the focused, valid or invalid colour, which the theme works out per state, so
+    /// that the highlight, the caret, the label and the borders read one value. An extension, for the theme.
+    /// </summary>
     public IBrush? HighlightBrush
     {
         get => GetValue(HighlightBrushProperty);
         set => SetValue(HighlightBrushProperty, value);
     }
 
+    /// <summary>
+    /// The counter's text (<c>renderCounter</c>'s), or null when there's no counter. An extension, for the template.
+    /// </summary>
     public string? CounterText
     {
         get => _counterText;
@@ -556,7 +578,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     /// </para>
     /// <para>
     /// When <see cref="ClearOnEdit"/> is enabled, the <see cref="IonInput"/> event will be fired when the user clears the
-    /// textarea by performing a keydown event.
+    /// textarea by pressing a key.
     /// </para>
     /// </summary>
     public event EventHandler<TextareaInputEventArgs>? IonInput

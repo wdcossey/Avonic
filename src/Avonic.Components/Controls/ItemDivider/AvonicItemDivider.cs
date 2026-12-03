@@ -94,10 +94,11 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
     /// When it's set to <see langword="true"/>, the item-divider will stay visible when it reaches the top of the viewport
     /// until the next <see cref="AvonicItemDivider"/> replaces it.
     /// </para>
-    /// <para>
-    /// This feature relies in <c>position:sticky</c>: https://caniuse.com/#feat=css-sticky
-    /// </para>
     /// </summary>
+    /// <remarks>
+    /// Ionic relies on CSS's <c>position: sticky</c>; Avonic moves the divider with a render transform, in the nearest
+    /// <see cref="ScrollViewer"/>. In a virtualising list, the items need to be data with an item template, not controls.
+    /// </remarks>
     public bool Sticky
     {
         get => GetValue(StickyProperty);
@@ -112,6 +113,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
@@ -125,6 +127,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
@@ -138,6 +141,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);

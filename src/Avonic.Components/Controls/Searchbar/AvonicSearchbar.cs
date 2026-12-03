@@ -190,7 +190,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         UpdateClasses();
     }
 
-    /// <summary>the value of the searchbar.</summary>
+    /// <summary>The value of the searchbar.</summary>
     /// <remarks>
     /// Two-way by default, as the input sets it.
     /// </remarks>
@@ -222,7 +222,8 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
 
     /// <summary>Set the input's autocorrect property.</summary>
     /// <remarks>
-    /// A <c>boolean</c> since Ionic 9.0, which renders <c>autoCorrect: this.autocorrect ? 'on' : 'off'</c>.
+    /// The soft keyboard's suggestions (<see cref="TextInputOptions.ShowSuggestionsProperty"/>). A <c>boolean</c> since Ionic
+    /// 9.0, which renders <c>autoCorrect: this.autocorrect ? 'on' : 'off'</c>.
     /// </remarks>
     public bool Autocorrect
     {
@@ -242,17 +243,18 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     }
 
     /// <summary>Set the cancel button text. Only applies to <c>ios</c> mode.</summary>
+    /// <remarks>
+    /// Avonic is md only, where the cancel button is an icon: this is its automation name.
+    /// </remarks>
     public string? CancelButtonText
     {
         get => GetValue(CancelButtonTextProperty);
         set => SetValue(CancelButtonTextProperty, value);
     }
 
-    /// <summary>
-    /// Set the clear icon. Defaults to <c>close-circle</c> for <c>ios</c> and <c>close-sharp</c> for <c>md</c>.
-    /// </summary>
+    /// <summary>Set the clear icon. Defaults to <c>close-sharp</c>.</summary>
     /// <remarks>
-    /// Null is md's <c>close-sharp</c>.
+    /// An <see cref="AvonicIcon.Icon"/>. Ionic's <c>ios</c> default, <c>close-circle</c>, isn't in Avonic, which is md only.
     /// </remarks>
     public string? ClearIcon
     {
@@ -282,11 +284,14 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     }
 
     /// <summary>
-    /// A hint to the browser for which enter key to display. Possible values: <see cref="SearchbarEnterkeyhint.Enter"/>,
+    /// A hint to the soft keyboard for which enter key to display. Possible values: <see cref="SearchbarEnterkeyhint.Enter"/>,
     /// <see cref="SearchbarEnterkeyhint.Done"/>, <see cref="SearchbarEnterkeyhint.Go"/>,
     /// <see cref="SearchbarEnterkeyhint.Next"/>, <see cref="SearchbarEnterkeyhint.Previous"/>,
     /// <see cref="SearchbarEnterkeyhint.Search"/>, and <see cref="SearchbarEnterkeyhint.Send"/>.
     /// </summary>
+    /// <remarks>
+    /// The native text box's <see cref="TextInputOptions.ReturnKeyTypeProperty"/>. Null is the platform's.
+    /// </remarks>
     public SearchbarEnterkeyhint? Enterkeyhint
     {
         get => GetValue(EnterkeyhintProperty);
@@ -294,11 +299,15 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     }
 
     /// <summary>
-    /// A hint to the browser for which keyboard to display. Possible values: <c>"none"</c>,
-    /// <see cref="SearchbarInputmode.Text"/>, <see cref="SearchbarInputmode.Tel"/>, <see cref="SearchbarInputmode.Url"/>,
-    /// <see cref="SearchbarInputmode.Email"/>, <see cref="SearchbarInputmode.Numeric"/>,
-    /// <see cref="SearchbarInputmode.Decimal"/>, and <see cref="SearchbarInputmode.Search"/>.
+    /// A hint to the soft keyboard for which keyboard to display. Possible values: <see cref="SearchbarInputmode.Text"/>,
+    /// <see cref="SearchbarInputmode.Tel"/>, <see cref="SearchbarInputmode.Url"/>, <see cref="SearchbarInputmode.Email"/>,
+    /// <see cref="SearchbarInputmode.Numeric"/>, <see cref="SearchbarInputmode.Decimal"/>, and
+    /// <see cref="SearchbarInputmode.Search"/>.
     /// </summary>
+    /// <remarks>
+    /// The native text box's <see cref="TextInputOptions.ContentTypeProperty"/>, beating <see cref="Type"/>'s; null leaves it to
+    /// the type. Avonic has no <c>"none"</c>: Avalonia can't keep the keyboard away from a focused text box.
+    /// </remarks>
     public SearchbarInputmode? Inputmode
     {
         get => GetValue(InputmodeProperty);
@@ -312,28 +321,19 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         set => SetValue(MaxlengthProperty, value);
     }
 
-    /// <summary>
-    /// <para>
-    /// Set the input's placeholder. <see cref="Placeholder"/> can accept either plaintext or HTML as a string. To display
-    /// characters normally reserved for HTML, they must be escaped. For example <c>&lt;Ionic&gt;</c> would become
-    /// <c>&amp;lt;Ionic&amp;gt;</c>
-    /// </para>
-    /// <para>
-    /// For more information: <see href="https://ionicframework.com/docs/faq/security">Security Documentation</see>
-    /// </para>
-    /// </summary>
+    /// <summary>Set the input's placeholder.</summary>
+    /// <remarks>
+    /// Plain text: where Ionic's can hold HTML, Avonic shows the string as it is, so nothing needs escaping.
+    /// </remarks>
     public string? Placeholder
     {
         get => GetValue(PlaceholderProperty);
         set => SetValue(PlaceholderProperty, value);
     }
 
-    /// <summary>
-    /// The icon to use as the search icon. Defaults to <c>search-outline</c> in <c>ios</c> mode and <c>search-sharp</c> in
-    /// <c>md</c> mode.
-    /// </summary>
+    /// <summary>The icon to use as the search icon. Defaults to <c>search-sharp</c>.</summary>
     /// <remarks>
-    /// Null is md's <c>search-sharp</c>.
+    /// An <see cref="AvonicIcon.Icon"/>. Ionic's <c>ios</c> default, <c>search-outline</c>, isn't in Avonic, which is md only.
     /// </remarks>
     public string? SearchIcon
     {
@@ -360,6 +360,9 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     /// <see cref="SearchbarShowClearButton.Always"/> shows the clear button regardless of focus state, but only if the input is
     /// not empty.
     /// </summary>
+    /// <remarks>
+    /// The default is <see cref="SearchbarShowClearButton.Always"/>, as in Ionic's code, whose docs say focus.
+    /// </remarks>
     public SearchbarShowClearButton ShowClearButton
     {
         get => GetValue(ShowClearButtonProperty);

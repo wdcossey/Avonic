@@ -41,24 +41,28 @@ public sealed class RangeTicks : Control
         IsHitTestVisibleProperty.OverrideDefaultValue<RangeTicks>(false);
     }
 
+    /// <summary><c>.range-tick { background }</c>.</summary>
     public IBrush? Background
     {
         get => GetValue(BackgroundProperty);
         set => SetValue(BackgroundProperty, value);
     }
 
+    /// <summary><c>.range-tick-active { background }</c>.</summary>
     public IBrush? ActiveBackground
     {
         get => GetValue(ActiveBackgroundProperty);
         set => SetValue(ActiveBackgroundProperty, value);
     }
 
+    /// <summary>A tick's width and height: <c>var(--bar-height)</c>.</summary>
     public double TickSize
     {
         get => GetValue(TickSizeProperty);
         set => SetValue(TickSizeProperty, value);
     }
 
+    /// <summary>The ticks, from the range.</summary>
     public IReadOnlyList<RangeTick> Items
     {
         get => _items;

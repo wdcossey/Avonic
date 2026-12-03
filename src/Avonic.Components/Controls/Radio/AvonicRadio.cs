@@ -196,7 +196,7 @@ public class AvonicRadio : ContentControl, IItemControl
         set => SetValue(LabelPlacementProperty, value);
     }
 
-    /// <summary>the value of the radio.</summary>
+    /// <summary>The value of the radio.</summary>
     /// <remarks>
     /// Null gets a unique one when the radio is attached, as <c>connectedCallback</c> gives it.
     /// </remarks>

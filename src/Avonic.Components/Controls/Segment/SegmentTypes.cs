@@ -22,6 +22,7 @@ public enum SegmentButtonLayout
 /// <summary>Ionic <c>SegmentChangeEventDetail</c>: the segment's new value.</summary>
 public class SegmentChangeEventArgs(RoutedEvent routedEvent, object? value) : RoutedEventArgs(routedEvent)
 {
+    /// <summary>Ionic <c>value</c>: the segment's new value.</summary>
     public object? Value { get; } = value;
 }
 

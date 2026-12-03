@@ -39,6 +39,7 @@ public readonly struct RangeValue : IEquatable<RangeValue>
     /// <summary>A pair's upper, or the number, as <c>getValue</c> reads a number for two knobs.</summary>
     public double Upper => _upper;
 
+    /// <summary>A number, for one knob.</summary>
     public static implicit operator RangeValue(double value) => new(value);
 
     /// <summary>The number, or a pair's upper.</summary>
@@ -54,8 +55,10 @@ public readonly struct RangeValue : IEquatable<RangeValue>
     /// <inheritdoc/>
     public override int GetHashCode() => IsPair ? HashCode.Combine(_lower, _upper) : _upper.GetHashCode();
 
+    /// <summary>Whether the two are equal, as <see cref="Equals(RangeValue)"/>.</summary>
     public static bool operator ==(RangeValue left, RangeValue right) => left.Equals(right);
 
+    /// <summary>Whether the two differ, as <see cref="Equals(RangeValue)"/>.</summary>
     public static bool operator !=(RangeValue left, RangeValue right) => !left.Equals(right);
 
     /// <summary><c>"40"</c> or <c>"20, 80"</c>, which <see cref="Parse"/> reads back.</summary>

@@ -7,8 +7,9 @@ namespace Avonic.Components.Controls;
 /// <c>.range-slider</c> in <c>ion-range</c>'s shadow root: <c>position: relative</c>, with its parts placed by percentages. A child
 /// with <see cref="StartProperty"/> set has its start edge, margin included, at that fraction of the width, as <c>left: n%</c> does;
 /// one with <see cref="EndProperty"/> too reaches to that fraction from the end, as <c>right: n%</c> does. Any other child fills the
-/// width. Each is as tall as the slider, and aligned in it by its own <see cref="Avalonia.Layout.Layoutable.VerticalAlignment"/>. It asks for no width
-/// of its own, as <c>contain: size</c> doesn't, and Avalonia mirrors it in RTL, as it does any panel.
+/// width. Each is as tall as the slider, and aligned in it by its own
+/// <see cref="Avalonia.Layout.Layoutable.VerticalAlignment"/>. It asks for no width of its own, as <c>contain: size</c> doesn't, and
+/// Avalonia mirrors it in RTL, as it does any panel.
 /// </summary>
 public sealed class RangeSlider : Panel
 {
@@ -45,6 +46,7 @@ public sealed class RangeSlider : Panel
     /// <param name="value">The value.</param>
     public static void SetEnd(Control control, double value) => control.SetValue(EndProperty, value);
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var height = 0.0;
@@ -58,6 +60,7 @@ public sealed class RangeSlider : Panel
         return new Size(0, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var width = finalSize.Width;

@@ -63,6 +63,7 @@ public sealed class InputNativeInput : TextBox, INativeFieldAutomation
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -75,6 +76,7 @@ public sealed class InputNativeInput : TextBox, INativeFieldAutomation
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = base.MeasureOverride(availableSize);

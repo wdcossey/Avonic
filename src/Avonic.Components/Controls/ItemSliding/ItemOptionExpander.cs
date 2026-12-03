@@ -12,6 +12,7 @@ public sealed class ItemOptionExpander : Decorator
 {
     private AvonicItemOption? Option => TemplatedParent as AvonicItemOption;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var expansion = Option?.Expansion ?? 0;
@@ -24,6 +25,7 @@ public sealed class ItemOptionExpander : Decorator
         return new Size(child.DesiredSize.Width + expansion, child.DesiredSize.Height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var expansion = Math.Min(Option?.Expansion ?? 0, finalSize.Width);

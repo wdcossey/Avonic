@@ -74,7 +74,7 @@ public class AvonicInputPasswordToggle : TemplatedControl
     /// The icon that can be used to represent showing a password. If not set, the "eye" Ionicon will be used.
     /// </summary>
     /// <remarks>
-    /// Null is <c>eye</c>.
+    /// An <see cref="AvonicIcon.Icon"/>.
     /// </remarks>
     public string? ShowIcon
     {
@@ -83,10 +83,10 @@ public class AvonicInputPasswordToggle : TemplatedControl
     }
 
     /// <summary>
-    /// The icon that can be used to represent hiding a password. If not set, the "eyeOff" Ionicon will be used.
+    /// The icon that can be used to represent hiding a password. If not set, the "eye-off" Ionicon will be used.
     /// </summary>
     /// <remarks>
-    /// Null is <c>eye-off</c>.
+    /// An <see cref="AvonicIcon.Icon"/>.
     /// </remarks>
     public string? HideIcon
     {
@@ -94,12 +94,19 @@ public class AvonicInputPasswordToggle : TemplatedControl
         set => SetValue(HideIconProperty, value);
     }
 
+    /// <summary>
+    /// The icon the button shows now: <see cref="HideIcon"/> while the password is visible, else <see cref="ShowIcon"/>. For the
+    /// template.
+    /// </summary>
     public string Icon
     {
         get => _icon;
         private set => SetAndRaise(IconProperty, ref _icon, value);
     }
 
+    /// <summary>
+    /// The button's automation name, Ionic's <c>aria-label</c>: "Show password" or "Hide password". For the template.
+    /// </summary>
     public string ButtonLabel
     {
         get => _buttonLabel;

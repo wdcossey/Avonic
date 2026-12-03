@@ -97,7 +97,7 @@ public class AvonicSegmentButton : ItemsControl
 
     /// <summary>The <c>id</c> of the segment content.</summary>
     /// <remarks>
-    /// A button with one can't be disabled.
+    /// In Avonic, the <c>Name</c> of the <see cref="AvonicSegmentContent"/>. A button with one can't be disabled.
     /// </remarks>
     public string? ContentId
     {

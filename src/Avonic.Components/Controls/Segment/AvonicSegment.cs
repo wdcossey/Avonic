@@ -62,7 +62,8 @@ public class AvonicSegment : ItemsControl, IItemControl
 
     /// <summary>
     /// <para>
-    /// Emitted when the value property has changed and any dragging pointer has been released from <see cref="AvonicSegment"/>.
+    /// Emitted when the <see cref="Value"/> property has changed and any dragging pointer has been released from
+    /// <see cref="AvonicSegment"/>.
     /// </para>
     /// <para>
     /// This event will not emit when programmatically setting the <see cref="Value"/> property.
@@ -158,7 +159,7 @@ public class AvonicSegment : ItemsControl, IItemControl
         set => SetValue(SegmentSwipeGestureProperty, value);
     }
 
-    /// <summary>the value of the segment.</summary>
+    /// <summary>The value of the segment.</summary>
     /// <remarks>
     /// Null is <c>undefined</c>. Two-way by default, as the user changes it.
     /// </remarks>

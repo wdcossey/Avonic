@@ -67,42 +67,54 @@ public sealed class InputWrapperPanel : Panel
             LabelSpansSlotsProperty);
     }
 
+    /// <summary>Which of the five layouts. <see cref="AvonicInput"/> binds it to its own.</summary>
     public InputLabelPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <summary>The scale in the label's <c>max-width: calc(100% / scale)</c>, in a column. 1 when it isn't scaled.</summary>
     public double LabelScale
     {
         get => GetValue(LabelScaleProperty);
         set => SetValue(LabelScaleProperty, value);
     }
 
+    /// <summary>What's taken from the width before the scale, in a column: the outline's 8 px.</summary>
     public double LabelInset
     {
         get => GetValue(LabelInsetProperty);
         set => SetValue(LabelInsetProperty, value);
     }
 
+    /// <summary>The label is <c>position: absolute</c>: it takes no room, at the top start.</summary>
     public bool IsLabelOutOfFlow
     {
         get => GetValue(IsLabelOutOfFlowProperty);
         set => SetValue(IsLabelOutOfFlowProperty, value);
     }
 
+    /// <summary>
+    /// The outline's floating label: its room adds the start and end containers' widths back, as the notch spans the whole
+    /// outline (<c>--internal-start-end-container-width</c>).
+    /// </summary>
     public bool LabelSpansSlots
     {
         get => GetValue(LabelSpansSlotsProperty);
         set => SetValue(LabelSpansSlotsProperty, value);
     }
 
+    /// <summary>
+    /// The width of <c>.input-start</c>, which the template binds. <c>createStartEndContainerController</c> measures it.
+    /// </summary>
     public double StartWidth
     {
         get => GetValue(StartWidthProperty);
         set => SetValue(StartWidthProperty, value);
     }
 
+    /// <summary>The width of <c>.input-end</c>, which the template binds.</summary>
     public double EndWidth
     {
         get => GetValue(EndWidthProperty);
@@ -128,6 +140,7 @@ public sealed class InputWrapperPanel : Panel
 
     private Control? Field => Children.Count > 1 ? Children[1] : null;
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -146,6 +159,7 @@ public sealed class InputWrapperPanel : Panel
     private static double FieldMinimum(Control? field) =>
         field is null || !field.IsVisible ? 0 : field.MinWidth + field.Margin.Left + field.Margin.Right;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var label = Label;
@@ -182,6 +196,7 @@ public sealed class InputWrapperPanel : Panel
         return new Size(labelSize.Width + fieldDesired.Width, Math.Max(labelSize.Height, fieldDesired.Height));
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var label = Label;

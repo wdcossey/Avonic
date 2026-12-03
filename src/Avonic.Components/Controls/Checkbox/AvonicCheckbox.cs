@@ -206,7 +206,8 @@ public class AvonicCheckbox : ContentControl, IItemControl
     /// <c>display</c> to <c>block</c>.
     /// </summary>
     /// <remarks>
-    /// Unset, the label and the box are at either end, or packed at the start with the label at the end.
+    /// Set, the checkbox fills its width, as a block does. Unset, the label and the box are at either end, or packed at the start
+    /// with the label at the end.
     /// </remarks>
     public CheckboxJustify? Justify
     {
@@ -221,7 +222,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
     /// and RTL. Setting this property will change the checkbox <c>display</c> to <c>block</c>.
     /// </summary>
     /// <remarks>
-    /// Unset, they're centred.
+    /// Set, the checkbox fills its width, as a block does. Unset, they're centred.
     /// </remarks>
     public CheckboxAlignment? Alignment
     {
@@ -247,6 +248,9 @@ public class AvonicCheckbox : ContentControl, IItemControl
     /// If true, screen readers will announce it as a required field. This property works only for accessibility purposes, it
     /// will not prevent the form from submitting if the value is invalid.
     /// </summary>
+    /// <remarks>
+    /// <see cref="Avalonia.Automation.AutomationProperties.IsRequiredForFormProperty"/>, at style priority.
+    /// </remarks>
     public bool Required
     {
         get => GetValue(RequiredProperty);
@@ -263,7 +267,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
     /// </para>
     /// </summary>
     /// <remarks>
-    /// It isn't whether it's checked.
+    /// Avonic has no forms: <see cref="CheckboxChangeEventArgs.Value"/> carries it. <c>"on"</c> by default.
     /// </remarks>
     public object? Value
     {
@@ -273,7 +277,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
 
     /// <summary>
     /// <para>
-    /// Emitted when the checked property has changed as a result of a user action such as a click.
+    /// Emitted when the <see cref="Checked"/> property has changed as a result of a user action such as a click.
     /// </para>
     /// <para>
     /// This event will not emit when programmatically setting the <see cref="Checked"/> property.

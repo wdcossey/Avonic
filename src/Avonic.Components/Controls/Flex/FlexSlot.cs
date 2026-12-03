@@ -16,8 +16,10 @@ public sealed class FlexSlot : ContentPresenter
 {
     private Control? _watched;
 
+    /// <inheritdoc/>
     protected override Type StyleKeyOverride => typeof(ContentPresenter);
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -46,6 +48,7 @@ public sealed class FlexSlot : ContentPresenter
         }
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (Child is not { } child)

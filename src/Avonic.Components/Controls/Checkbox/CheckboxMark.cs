@@ -63,24 +63,28 @@ public sealed class CheckboxMark : Control
         AffectsRender<CheckboxMark>(IndeterminateProperty, StrokeProperty, StrokeThicknessProperty);
     }
 
+    /// <summary>The checkbox's <c>checked</c>.</summary>
     public bool Checked
     {
         get => GetValue(CheckedProperty);
         set => SetValue(CheckedProperty, value);
     }
 
+    /// <summary>The checkbox's <c>indeterminate</c>: the bar, and shown.</summary>
     public bool Indeterminate
     {
         get => GetValue(IndeterminateProperty);
         set => SetValue(IndeterminateProperty, value);
     }
 
+    /// <summary><c>stroke</c>: <c>--checkmark-color</c>.</summary>
     public IBrush? Stroke
     {
         get => GetValue(StrokeProperty);
         set => SetValue(StrokeProperty, value);
     }
 
+    /// <summary><c>stroke-width</c>: <c>--checkmark-width</c>, in view box units. SVG's own default is 1.</summary>
     public double StrokeThickness
     {
         get => GetValue(StrokeThicknessProperty);
@@ -90,6 +94,7 @@ public sealed class CheckboxMark : Control
     /// <summary>What <c>stroke-dashoffset</c> is now: 30 hidden, 0 drawn.</summary>
     internal double DashOffset { get; private set; } = DashLength;
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -101,6 +106,7 @@ public sealed class CheckboxMark : Control
         Snap();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -110,6 +116,7 @@ public sealed class CheckboxMark : Control
         Snap();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
