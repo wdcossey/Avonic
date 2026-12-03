@@ -1,0 +1,12 @@
+<ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
+                       x:Class="Avonic.Sample.Pages.KitchenSink.ButtonsSection"
+                       Title="Buttons and chips">
+
+    <!-- ion-button, ion-buttons, ion-fab, ion-chip, ion-back-button, ion-menu-button, ion-ripple-effect. Ionic's markup for the same: tools/kitchen-sink/sections/buttons.html. -->
+    <StackPanel>
+    </StackPanel>
+
+</ks:KitchenSinkSection>

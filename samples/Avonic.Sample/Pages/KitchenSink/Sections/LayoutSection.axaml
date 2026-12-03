@@ -1,0 +1,12 @@
+<ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
+                       x:Class="Avonic.Sample.Pages.KitchenSink.LayoutSection"
+                       Title="Layout and navigation">
+
+    <!-- ion-grid, ion-accordion, ion-breadcrumbs, ion-header, ion-toolbar, ion-title, ion-footer, ion-tabs. Ionic's markup for the same: tools/kitchen-sink/sections/layout.html. -->
+    <StackPanel>
+    </StackPanel>
+
+</ks:KitchenSinkSection>

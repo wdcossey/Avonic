@@ -1,0 +1,12 @@
+<ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
+                       x:Class="Avonic.Sample.Pages.KitchenSink.ListsSection"
+                       Title="Lists and items">
+
+    <!-- ion-list, ion-list-header, ion-item, ion-item-divider, ion-item-group, ion-item-sliding, ion-reorder. Ionic's markup for the same: tools/kitchen-sink/sections/lists.html. -->
+    <StackPanel>
+    </StackPanel>
+
+</ks:KitchenSinkSection>
