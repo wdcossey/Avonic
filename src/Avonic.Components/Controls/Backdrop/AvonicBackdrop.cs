@@ -72,7 +72,7 @@ public class AvonicBackdrop : TemplatedControl
     }
 
     /// <summary>
-    /// If <see langword="true"/>, the backdrop will can be clicked and will emit the <see cref="IonBackdropTap"/> event.
+    /// If <see langword="true"/>, the backdrop can be clicked and will emit the <see cref="IonBackdropTap"/> event.
     /// </summary>
     public bool Tappable
     {

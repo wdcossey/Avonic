@@ -333,3 +333,38 @@ a value of `display`, so the declaration is dropped, `!important` and all. Nothi
 `display: none` in a visible pane all the same (S20), so the rule is dead rather than wrong to the eye; `none` is most likely what was
 meant. **Avonic** shows the menu's backdrop only while the menu is open, which a side in a visible pane never is (its `IsActive()`
 is false there, as Ionic's `isActive()`), so it has nothing to copy. Sure: read, and measured.
+
+## Docs: typos in `core.json`'s component docs (Ionic 9.0.11)
+
+**Read in `@ionic/docs/core.json`, Ionic 9.0.11 (#291).** Found while carrying Ionic's docs into Avonic's XML docs: the props',
+events', methods' and slots' text of every component Avonic has. **Avonic's** comments have them fixed, and keep Ionic's wording
+otherwise; the ones marked \* are in text Avonic adapted, so it doesn't carry them. Besides these, 18 sentences end with no full stop
+(`ion-img`'s three events, `ion-nav`'s `root`, `rootParams`, `ionNavWillChange` and `ionNavDidChange`, `ion-tab-bar`'s
+`selectedTab`, ...) and 42 slots read just `The default slot`, and five `value` props start with a small letter (`the value of the
+radio.`, and the radio group's, range's, searchbar's and segment's); Avonic's comments fix those too, where they carry them. Sure:
+read.
+
+| Component | Member | Ionic's text | Fix |
+|---|---|---|---|
+| `ion-backdrop` | `tappable` | the backdrop will can be clicked | the backdrop can be clicked |
+| `ion-fab-button` | `activated` | the fab button will be show a close icon | will show |
+| `ion-alert` | `inputs` | Array of input to show in the alert. | Array of inputs |
+| `ion-menu-toggle` | `autoHide` | regardless the state of the menu | regardless of the state |
+| `ion-nav` | `animation` | animates transition between pages based in the mode | based on the mode |
+| `ion-nav` | `animation` | this property allows to create custom transition | allows creating a custom transition |
+| `ion-input`, `ion-select`, `ion-textarea` | `labelPlacement` | will appear smaller and above the input regardless even when the input is blurred | even when, without regardless |
+| `ion-datetime` | `yearValues` | or string of comma separated numbers | or a string |
+| `ion-datetime` | `max` | following the ISO 8601 datetime format standard, `1996-12-19` | standard, such as `1996-12-19`, as `min` has |
+| `ion-toggle` | `value` | analogous to the value of a `<input type="checkbox">` | an, as `ion-checkbox` has |
+| `ion-toggle` | `labelPlacement` | Where to place the label relative to the input. | relative to the toggle |
+| `ion-input`, `ion-select`, `ion-textarea` | `fill` | The fill for the item. If "solid" the item will have a background. | the input, the select, the textarea (copied from the item) |
+| `ion-menu` | `side` | Which side of the view the menu should be placed. | placed on |
+| `ion-datetime` | `yearValues` | to show upcoming and recent leap years, then this input's value would be | without then |
+| `ion-action-sheet`, `ion-alert`, `ion-loading`, `ion-popover`, `ion-toast` | `didPresent` \* | Shorthand for ionAlertWillDismiss. (each its own) | ionAlertDidPresent, as `ion-modal` has |
+| `ion-menu` | `isOpen()` \* | Returns `true` is the menu is open. | if the menu |
+| `ion-menu` | `isActive()` \* | it's not part of a `ion-split-pane` | an |
+| `ion-item-divider` | `sticky` \* | This feature relies in `position:sticky` | relies on |
+| `ion-refresher` | `pullMax` \* | Does not apply when&nbsp;&nbsp;the refresher (two spaces) | one space |
+| `ion-refresher` | `pullFactor` \* | For example, If the value passed is `1.2` | if |
+| `ion-refresher` | `getProgress()` \* | the content will return to it's original position | its |
+| `ion-tabs` | `getTab()`'s `tab` \* | The tab instance to select. | to get |

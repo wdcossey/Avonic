@@ -230,7 +230,7 @@ public partial class AvonicMenu : ContentControl
         set => SetValue(TypeProperty, value);
     }
 
-    /// <summary>Which side of the view the menu should be placed.</summary>
+    /// <summary>Which side of the view the menu should be placed on.</summary>
     public MenuSide Side
     {
         get => GetValue(SideProperty);

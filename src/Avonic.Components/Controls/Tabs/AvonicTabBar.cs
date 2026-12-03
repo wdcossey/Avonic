@@ -52,7 +52,7 @@ public class AvonicTabBar : ItemsControl
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>The selected tab component</summary>
+    /// <summary>The selected tab component.</summary>
     /// <remarks>
     /// The <see cref="AvonicTabButton.Tab"/> of the selected button. An <see cref="AvonicTabs"/> writes it.
     /// </remarks>

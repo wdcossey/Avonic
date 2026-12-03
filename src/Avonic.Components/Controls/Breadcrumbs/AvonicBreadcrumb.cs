@@ -139,7 +139,7 @@ public class AvonicBreadcrumb : TemplatedControl
         set => SetValue(SeparatorProperty, value);
     }
 
-    /// <summary>The default slot</summary>
+    /// <summary>The default slot.</summary>
     [Content]
     public object? Content
     {

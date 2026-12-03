@@ -288,7 +288,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// left of the input in LTR and to the right in RTL. <see cref="InputLabelPlacement.End"/>: The label will appear to the
     /// right of the input in LTR and to the left in RTL. <see cref="InputLabelPlacement.Floating"/>: The label will appear
     /// smaller and above the input when the input is focused or it has a value. Otherwise it will appear on top of the input.
-    /// <see cref="InputLabelPlacement.Stacked"/>: The label will appear smaller and above the input regardless even when the
+    /// <see cref="InputLabelPlacement.Stacked"/>: The label will appear smaller and above the input even when the
     /// input is blurred or has no value. <see cref="InputLabelPlacement.Fixed"/>: The label has the same behavior as
     /// <see cref="InputLabelPlacement.Start"/> except it also has a fixed width. Long text will be truncated with ellipses
     /// ("...").
@@ -300,8 +300,8 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// The fill for the item. If <see cref="InputFill.Solid"/> the item will have a background. If
-    /// <see cref="InputFill.Outline"/> the item will be transparent with a border. Only available in <c>md</c> mode.
+    /// The fill for the input. If <see cref="InputFill.Solid"/> the input will have a background. If
+    /// <see cref="InputFill.Outline"/> the input will be transparent with a border. Only available in <c>md</c> mode.
     /// </summary>
     /// <remarks>
     /// Null is none.

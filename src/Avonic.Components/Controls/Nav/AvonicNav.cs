@@ -99,8 +99,8 @@ public partial class AvonicNav : TemplatedControl
     }
 
     /// <summary>
-    /// By default <see cref="AvonicNav"/> animates transition between pages based in the mode (ios or material design).
-    /// However, this property allows to create custom transition using <see cref="AnimationBuilder"/> functions.
+    /// By default <see cref="AvonicNav"/> animates transition between pages based on the mode (ios or material design).
+    /// However, this property allows creating a custom transition using <see cref="AnimationBuilder"/> functions.
     /// </summary>
     /// <remarks>
     /// Avonic is md only. Null takes <see cref="AvonicConfig.NavAnimation"/>, then md's; a call's own

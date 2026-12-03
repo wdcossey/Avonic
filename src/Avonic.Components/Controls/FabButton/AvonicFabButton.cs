@@ -50,7 +50,7 @@ public class AvonicFabButton : ContentControl
     public static readonly StyledProperty<FabButtonSize?> SizeProperty =
         AvaloniaProperty.Register<AvonicFabButton, FabButtonSize?>(nameof(Size));
 
-    /// <summary>If <see langword="true"/>, the fab button will be show a close icon.</summary>
+    /// <summary>If <see langword="true"/>, the fab button will show a close icon.</summary>
     /// <remarks>
     /// The fab sets it on its first button.
     /// </remarks>

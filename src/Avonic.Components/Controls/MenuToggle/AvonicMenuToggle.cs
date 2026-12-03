@@ -44,7 +44,7 @@ public class AvonicMenuToggle : ContentControl
     /// </para>
     /// <para>
     /// By default, it's <see langword="true"/>. Change it to <see langword="false"/> in order to keep
-    /// <see cref="AvonicMenuToggle"/> always visible regardless the state of the menu.
+    /// <see cref="AvonicMenuToggle"/> always visible regardless of the state of the menu.
     /// </para>
     /// </summary>
     public bool AutoHide

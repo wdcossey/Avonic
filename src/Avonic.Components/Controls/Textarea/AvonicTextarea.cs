@@ -273,7 +273,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     /// to the right of the textarea in LTR and to the left in RTL. <see cref="TextareaLabelPlacement.Floating"/>: The label
     /// will appear smaller and above the textarea when the textarea is focused or it has a value. Otherwise it will appear on
     /// top of the textarea. <see cref="TextareaLabelPlacement.Stacked"/>: The label will appear smaller and above the textarea
-    /// regardless even when the textarea is blurred or has no value. <see cref="TextareaLabelPlacement.Fixed"/>: The label has
+    /// even when the textarea is blurred or has no value. <see cref="TextareaLabelPlacement.Fixed"/>: The label has
     /// the same behavior as <see cref="TextareaLabelPlacement.Start"/> except it also has a fixed width. Long text will be
     /// truncated with ellipses ("...").
     /// </summary>
@@ -284,8 +284,8 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// The fill for the item. If <see cref="TextareaFill.Solid"/> the item will have a background. If
-    /// <see cref="TextareaFill.Outline"/> the item will be transparent with a border. Only available in <c>md</c> mode.
+    /// The fill for the textarea. If <see cref="TextareaFill.Solid"/> the textarea will have a background. If
+    /// <see cref="TextareaFill.Outline"/> the textarea will be transparent with a border. Only available in <c>md</c> mode.
     /// </summary>
     /// <remarks>
     /// Null is none.

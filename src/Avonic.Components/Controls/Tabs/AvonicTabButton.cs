@@ -115,7 +115,7 @@ public class AvonicTabButton : ItemsControl
         set => SetValue(LayoutProperty, value);
     }
 
-    /// <summary>The selected tab component</summary>
+    /// <summary>The selected tab component.</summary>
     /// <remarks>
     /// The bar writes it.
     /// </remarks>

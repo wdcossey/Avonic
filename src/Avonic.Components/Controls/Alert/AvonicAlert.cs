@@ -182,7 +182,7 @@ public class AvonicAlert : AvonicOverlay
         set => SetValue(ButtonsProperty, value);
     }
 
-    /// <summary>Array of input to show in the alert.</summary>
+    /// <summary>Array of inputs to show in the alert.</summary>
     public IList<AlertInput>? Inputs
     {
         get => GetValue(InputsProperty);

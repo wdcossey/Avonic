@@ -73,7 +73,7 @@ public class AvonicImg : TemplatedControl
     public static readonly RoutedEvent<RoutedEventArgs> IonErrorEvent =
         RoutedEvent.Register<AvonicImg, RoutedEventArgs>(nameof(IonError), RoutingStrategies.Bubble);
 
-    /// <summary>Emitted when the img src has been set</summary>
+    /// <summary>Emitted when the img src has been set.</summary>
     /// <remarks>
     /// When the control has come into the viewport, and starts to load <see cref="Src"/>.
     /// </remarks>
@@ -83,14 +83,14 @@ public class AvonicImg : TemplatedControl
         remove => RemoveHandler(IonImgWillLoadEvent, value);
     }
 
-    /// <summary>Emitted when the image has finished loading</summary>
+    /// <summary>Emitted when the image has finished loading.</summary>
     public event EventHandler<RoutedEventArgs>? IonImgDidLoad
     {
         add => AddHandler(IonImgDidLoadEvent, value);
         remove => RemoveHandler(IonImgDidLoadEvent, value);
     }
 
-    /// <summary>Emitted when the img fails to load</summary>
+    /// <summary>Emitted when the img fails to load.</summary>
     public event EventHandler<RoutedEventArgs>? IonError
     {
         add => AddHandler(IonErrorEvent, value);
