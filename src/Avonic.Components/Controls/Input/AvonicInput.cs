@@ -528,7 +528,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>
     /// The label text to associate with the input. Use the <see cref="LabelPlacement"/> property to control where the label is
-    /// placed relative to the input. Use this if you need to render a label with custom content. (EXPERIMENTAL)
+    /// placed relative to the input. Use this if you need to render a label with custom content.
     /// </summary>
     /// <remarks>
     /// Shown only when <see cref="Label"/> is null.
@@ -546,7 +546,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         set => SetValue(LabelContentTemplateProperty, value);
     }
 
-    /// <summary>Content to display at the leading edge of the input. (EXPERIMENTAL)</summary>
+    /// <summary>Content to display at the leading edge of the input.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
@@ -560,7 +560,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         set => SetValue(StartContentTemplateProperty, value);
     }
 
-    /// <summary>Content to display at the trailing edge of the input. (EXPERIMENTAL)</summary>
+    /// <summary>Content to display at the trailing edge of the input.</summary>
     /// <remarks>
     /// Where an <see cref="AvonicInputPasswordToggle"/> goes.
     /// </remarks>

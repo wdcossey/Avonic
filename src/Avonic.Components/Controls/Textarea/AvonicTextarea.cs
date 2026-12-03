@@ -505,7 +505,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>
     /// The label text to associate with the textarea. Use the <see cref="LabelPlacement"/> property to control where the label
-    /// is placed relative to the textarea. Use this if you need to render a label with custom content. (EXPERIMENTAL)
+    /// is placed relative to the textarea. Use this if you need to render a label with custom content.
     /// </summary>
     /// <remarks>
     /// Shown only when <see cref="Label"/> is null.
@@ -523,7 +523,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         set => SetValue(LabelContentTemplateProperty, value);
     }
 
-    /// <summary>Content to display at the leading edge of the textarea. (EXPERIMENTAL)</summary>
+    /// <summary>Content to display at the leading edge of the textarea.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
@@ -537,7 +537,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         set => SetValue(StartContentTemplateProperty, value);
     }
 
-    /// <summary>Content to display at the trailing edge of the textarea. (EXPERIMENTAL)</summary>
+    /// <summary>Content to display at the trailing edge of the textarea.</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
