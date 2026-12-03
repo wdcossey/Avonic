@@ -169,6 +169,7 @@ public class AvonicContent : TemplatedControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicContent>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicContent"/> class.</summary>
     public AvonicContent()
     {
         // ScrollBars' default, read once here, as a prop's default from the config is. At style priority, and before any style, so

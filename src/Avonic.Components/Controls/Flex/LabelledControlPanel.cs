@@ -26,15 +26,23 @@ public enum LabelledControlPlacement
 /// <summary>A form control's <c>justify</c>: <c>justify-content</c> along the line.</summary>
 public enum LabelledControlJustify
 {
+    /// <summary><c>start</c>: packed at the start of the line.</summary>
     Start,
+
+    /// <summary><c>end</c>: packed at the end of the line.</summary>
     End,
+
+    /// <summary><c>space-between</c>: the label and the control at either end.</summary>
     SpaceBetween,
 }
 
 /// <summary>A form control's <c>alignment</c>: <c>align-items</c> across the line.</summary>
 public enum LabelledControlAlignment
 {
+    /// <summary><c>start</c>: at the start of the cross axis.</summary>
     Start,
+
+    /// <summary><c>center</c>: centred across the line.</summary>
     Center,
 }
 
@@ -55,14 +63,18 @@ public enum LabelledControlAlignment
 /// </remarks>
 public sealed class LabelledControlPanel : Panel
 {
+    /// <summary>Defines the <see cref="LabelPlacement"/> property.</summary>
     public static readonly StyledProperty<LabelledControlPlacement> LabelPlacementProperty =
         AvaloniaProperty.Register<LabelledControlPanel, LabelledControlPlacement>(nameof(LabelPlacement));
 
-    /// <summary>Unset, it's <c>space-between</c>, or <see cref="EndJustify"/> with the label at the end.</summary>
+    /// <summary>
+    /// The control's <c>justify</c>, <c>justify-content</c> along the line. Unset, it's <c>space-between</c>, or
+    /// <see cref="EndJustify"/> with the label at the end.
+    /// </summary>
     public static readonly StyledProperty<LabelledControlJustify?> JustifyProperty =
         AvaloniaProperty.Register<LabelledControlPanel, LabelledControlJustify?>(nameof(Justify));
 
-    /// <summary>Unset, it's <c>center</c>.</summary>
+    /// <summary>The control's <c>alignment</c>, <c>align-items</c> across the line. Unset, it's <c>center</c>.</summary>
     public static readonly StyledProperty<LabelledControlAlignment?> AlignmentProperty =
         AvaloniaProperty.Register<LabelledControlPanel, LabelledControlAlignment?>(nameof(Alignment));
 
@@ -86,24 +98,34 @@ public sealed class LabelledControlPanel : Panel
             (control.GetVisualParent() as LabelledControlPanel)?.InvalidateMeasure());
     }
 
+    /// <summary>Where the label goes: the control's <c>labelPlacement</c>, through <see cref="FromControl"/>.</summary>
     public LabelledControlPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <summary>
+    /// The control's <c>justify</c>, <c>justify-content</c> along the line. Unset, it's <c>space-between</c>, or
+    /// <see cref="EndJustify"/> with the label at the end.
+    /// </summary>
     public LabelledControlJustify? Justify
     {
         get => GetValue(JustifyProperty);
         set => SetValue(JustifyProperty, value);
     }
 
+    /// <summary>The control's <c>alignment</c>, <c>align-items</c> across the line. Unset, it's <c>center</c>.</summary>
     public LabelledControlAlignment? Alignment
     {
         get => GetValue(AlignmentProperty);
         set => SetValue(AlignmentProperty, value);
     }
 
+    /// <summary>
+    /// <c>justify-content</c> with the label at the end and no <see cref="Justify"/>: <c>start</c> for a checkbox and a toggle, whose
+    /// end rule sets it, and <c>space-between</c> for a radio, whose end rule only reverses the row.
+    /// </summary>
     public LabelledControlJustify EndJustify
     {
         get => GetValue(EndJustifyProperty);
@@ -125,6 +147,7 @@ public sealed class LabelledControlPanel : Panel
     /// <summary><c>calc(100% / 0.75)</c>'s divisor: the label's <see cref="Css.ScaleProperty"/>, 1 for a label that isn't scaled.</summary>
     private static double ScaleOf(Control label) => label.GetValue(Css.ScaleProperty) is > 0 and var scale ? scale : 1;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var (label, native) = Parts();
@@ -176,6 +199,7 @@ public sealed class LabelledControlPanel : Panel
     private double LabelSpace(double width, double box) =>
         LabelPlacement == LabelledControlPlacement.Fixed ? double.PositiveInfinity : Math.Max(0, width - box);
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var (label, native) = Parts();

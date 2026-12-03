@@ -100,32 +100,51 @@ public class AvonicReorderGroup : ItemsControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicReorderGroup>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicReorderGroup"/> class.</summary>
     public AvonicReorderGroup() => PseudoClasses.Set(":reorder-enabled", !Disabled);
 
+    /// <summary>If <see langword="true"/>, the reorder will be hidden.</summary>
+    /// <remarks>
+    /// <see langword="true"/> by default, as Ionic's, and it turns the drag off too. Not
+    /// <see cref="Avalonia.Input.InputElement.IsEnabled"/>, which would disable the items.
+    /// </remarks>
     public bool Disabled
     {
         get => GetValue(DisabledProperty);
         set => SetValue(DisabledProperty, value);
     }
 
+    /// <summary>Event that needs to be listened to in order to complete the reorder action.</summary>
+    /// <remarks>
+    /// Deprecated in Ionic: use <see cref="IonReorderEnd"/> instead, whose <see cref="ReorderEndEventArgs.From"/> and
+    /// <see cref="ReorderEndEventArgs.To"/> are always there, even when they're the same. This one comes only when the item moved.
+    /// </remarks>
     public event EventHandler<ItemReorderEventArgs>? IonItemReorder
     {
         add => AddHandler(IonItemReorderEvent, value);
         remove => RemoveHandler(IonItemReorderEvent, value);
     }
 
+    /// <summary>Event that is emitted when the reorder gesture starts.</summary>
     public event EventHandler<RoutedEventArgs>? IonReorderStart
     {
         add => AddHandler(IonReorderStartEvent, value);
         remove => RemoveHandler(IonReorderStartEvent, value);
     }
 
+    /// <summary>Event that is emitted as the reorder gesture moves.</summary>
     public event EventHandler<ReorderMoveEventArgs>? IonReorderMove
     {
         add => AddHandler(IonReorderMoveEvent, value);
         remove => RemoveHandler(IonReorderMoveEvent, value);
     }
 
+    /// <summary>
+    /// Event that is emitted when the reorder gesture ends. The <see cref="ReorderEndEventArgs.From"/> and
+    /// <see cref="ReorderEndEventArgs.To"/> properties are always available, regardless of if the reorder gesture moved the item.
+    /// If the item did not change from its start position, the from and to properties will be the same. Once the event has been
+    /// emitted, the <see cref="Complete()"/> method then needs to be called in order to finalize the reorder action.
+    /// </summary>
     public event EventHandler<ReorderEndEventArgs>? IonReorderEnd
     {
         add => AddHandler(IonReorderEndEvent, value);
@@ -161,6 +180,7 @@ public class AvonicReorderGroup : ItemsControl
         return CompleteReorder(false) ? ReorderList(list, from, to) : list;
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -173,6 +193,7 @@ public class AvonicReorderGroup : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);

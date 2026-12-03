@@ -14,12 +14,16 @@ public readonly struct ModalCanDismiss : IEquatable<ModalCanDismiss>
     // Stored as "blocked", so that default(ModalCanDismiss) is Ionic's default, true.
     private readonly bool _blocked;
 
+    /// <summary>Initializes a new instance of the <see cref="ModalCanDismiss"/> struct, as a boolean.</summary>
     public ModalCanDismiss(bool value)
     {
         _blocked = !value;
         Handler = null;
     }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ModalCanDismiss"/> struct, as a function of the dismiss's data and role.
+    /// </summary>
     public ModalCanDismiss(Func<object?, string?, Task<bool>> handler)
     {
         _blocked = false;
@@ -38,32 +42,42 @@ public readonly struct ModalCanDismiss : IEquatable<ModalCanDismiss>
     /// <summary>Ionic's <c>canDismiss === true</c>: neither false nor a function.</summary>
     public bool IsTrue => Handler is null && !_blocked;
 
+    /// <summary>A boolean, as Ionic's <c>canDismiss</c> takes one.</summary>
     public static implicit operator ModalCanDismiss(bool value) => new(value);
 
+    /// <summary>A function of the dismiss's data and role, as Ionic's <c>canDismiss</c> takes one.</summary>
     public static implicit operator ModalCanDismiss(Func<object?, string?, Task<bool>> handler) => new(handler);
 
     /// <summary>Ionic's <c>checkCanDismiss</c>: the boolean, or the handler's answer.</summary>
     public Task<bool> Check(object? data, string? role) => Handler is { } handler ? handler(data, role) : Task.FromResult(!_blocked);
 
+    /// <summary>Whether both are the same boolean, or the same function.</summary>
     public bool Equals(ModalCanDismiss other) => _blocked == other._blocked && Equals(Handler, other.Handler);
 
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is ModalCanDismiss other && Equals(other);
 
+    /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(_blocked, Handler);
 
+    /// <summary>Whether both are the same boolean, or the same function.</summary>
     public static bool operator ==(ModalCanDismiss left, ModalCanDismiss right) => left.Equals(right);
 
+    /// <summary>Whether they differ: another boolean, or another function.</summary>
     public static bool operator !=(ModalCanDismiss left, ModalCanDismiss right) => !left.Equals(right);
 
+    /// <inheritdoc/>
     public override string ToString() => Handler is not null ? "handler" : IsTrue ? "true" : "false";
 }
 
 /// <summary>Reads <c>true</c> and <c>false</c>, in any case, as XAML gives them.</summary>
 public sealed class ModalCanDismissConverter : TypeConverter
 {
+    /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
         sourceType == typeof(string) || sourceType == typeof(bool) || base.CanConvertFrom(context, sourceType);
 
+    /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => value switch
     {
         bool b => new ModalCanDismiss(b),

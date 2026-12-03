@@ -3,8 +3,17 @@
   <PropertyGroup>
     <PackageId>Avonic.Themes</PackageId>
     <Description>Default theme for Avonic.Components: a recreation of Ionic's Material Design mode, with every Ionic CSS variable exposed as a resource key. Not affiliated with or endorsed by Ionic, Inc.</Description>
+    <!-- Avonic's code, with Ionic Framework's md values (MIT, its notice at licenses/ionic-framework/LICENSE). -->
+    <PackageLicenseExpression>Apache-2.0 AND MIT</PackageLicenseExpression>
     <IsPackable>true</IsPackable>
+    <!-- The XML doc file, for IntelliSense in an app: Ionic's docs on its members, filled by tools/xmldocs/fill.cs, and a
+         comment on every other public member, as a missing one is a warning and warnings are errors. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../licenses/ionic-framework/LICENSE" Pack="true" PackagePath="licenses/ionic-framework" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />

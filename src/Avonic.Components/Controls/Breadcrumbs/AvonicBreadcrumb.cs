@@ -58,6 +58,7 @@ public class AvonicBreadcrumb : TemplatedControl
     public static readonly StyledProperty<object?> ContentProperty =
         AvaloniaProperty.Register<AvonicBreadcrumb, object?>(nameof(Content));
 
+    /// <summary>Defines the <see cref="ContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> ContentTemplateProperty =
         AvaloniaProperty.Register<AvonicBreadcrumb, IDataTemplate?>(nameof(ContentTemplate));
 
@@ -65,6 +66,7 @@ public class AvonicBreadcrumb : TemplatedControl
     public static readonly StyledProperty<object?> StartContentProperty =
         AvaloniaProperty.Register<AvonicBreadcrumb, object?>(nameof(StartContent));
 
+    /// <summary>Defines the <see cref="StartContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> StartContentTemplateProperty =
         AvaloniaProperty.Register<AvonicBreadcrumb, IDataTemplate?>(nameof(StartContentTemplate));
 
@@ -72,6 +74,7 @@ public class AvonicBreadcrumb : TemplatedControl
     public static readonly StyledProperty<object?> EndContentProperty =
         AvaloniaProperty.Register<AvonicBreadcrumb, object?>(nameof(EndContent));
 
+    /// <summary>Defines the <see cref="EndContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> EndContentTemplateProperty =
         AvaloniaProperty.Register<AvonicBreadcrumb, IDataTemplate?>(nameof(EndContentTemplate));
 
@@ -79,33 +82,64 @@ public class AvonicBreadcrumb : TemplatedControl
     public static readonly StyledProperty<object?> SeparatorContentProperty =
         AvaloniaProperty.Register<AvonicBreadcrumb, object?>(nameof(SeparatorContent));
 
+    /// <summary>Defines the <see cref="SeparatorContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> SeparatorContentTemplateProperty =
         AvaloniaProperty.Register<AvonicBreadcrumb, IDataTemplate?>(nameof(SeparatorContentTemplate));
 
+    /// <summary>
+    /// If <see langword="true"/>, the breadcrumb will take on a different look to show that it is the currently active
+    /// breadcrumb. Defaults to <see langword="true"/> for the last breadcrumb if it is not set on any.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="AvonicBreadcrumbs"/> makes the last one active if none is, as Ionic assigns the prop, so it reads true here
+    /// too.
+    /// </remarks>
     public bool Active
     {
         get => GetValue(ActiveProperty);
         set => SetValue(ActiveProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// Contains a URL or a URL fragment that the hyperlink points to. If this property is set, the breadcrumb is a link.
+    /// </summary>
+    /// <remarks>
+    /// A link takes focus, clicks on Enter, and shows hover and focus. Avonic doesn't navigate, as there's no router: follow it
+    /// from <see cref="Click"/> or <see cref="Command"/>.
+    /// </remarks>
     public string? Href
     {
         get => GetValue(HrefProperty);
         set => SetValue(HrefProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, show a separator between this breadcrumb and the next. Defaults to <see langword="true"/> for all
+    /// breadcrumbs except the last.
+    /// </summary>
+    /// <remarks>
+    /// Null leaves it to <see cref="AvonicBreadcrumbs"/>, which sets it true on every breadcrumb but the last, as Ionic assigns
+    /// the prop. The last never shows one.
+    /// </remarks>
     public bool? Separator
     {
         get => GetValue(SeparatorProperty);
         set => SetValue(SeparatorProperty, value);
     }
 
+    /// <summary>The default slot</summary>
     [Content]
     public object? Content
     {
@@ -113,42 +147,49 @@ public class AvonicBreadcrumb : TemplatedControl
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed before the breadcrumb's text: to the left in LTR, and to the right in RTL.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed after the breadcrumb's text: to the right in LTR, and to the left in RTL.</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <summary>Content shown as the separator after the breadcrumb, in place of md's <c>/</c>.</summary>
     public object? SeparatorContent
     {
         get => GetValue(SeparatorContentProperty);
         set => SetValue(SeparatorContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="SeparatorContent"/>.</summary>
     public IDataTemplate? SeparatorContentTemplate
     {
         get => GetValue(SeparatorContentTemplateProperty);
@@ -165,12 +206,14 @@ public class AvonicBreadcrumb : TemplatedControl
     public static readonly RoutedEvent<RoutedEventArgs> IonBlurEvent =
         RoutedEvent.Register<AvonicBreadcrumb, RoutedEventArgs>(nameof(IonBlur), RoutingStrategies.Bubble);
 
+    /// <summary>Emitted when the breadcrumb has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the breadcrumb loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -195,6 +238,7 @@ public class AvonicBreadcrumb : TemplatedControl
     public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
         RoutedEvent.Register<AvonicBreadcrumb, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
 
+    /// <inheritdoc cref="ClickEvent"/>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => _native.AddClickHandler(ClickEvent, value);
@@ -212,12 +256,14 @@ public class AvonicBreadcrumb : TemplatedControl
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvonicButton.CommandParameterProperty.AddOwner<AvonicBreadcrumb>();
 
+    /// <inheritdoc cref="CommandProperty"/>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <inheritdoc cref="CommandParameterProperty"/>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);
@@ -245,6 +291,7 @@ public class AvonicBreadcrumb : TemplatedControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicBreadcrumb>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicBreadcrumb"/> class.</summary>
     public AvonicBreadcrumb()
     {
         // ion-activatable and ion-focusable while it's a link that shows, and a tab stop, as the <a href> is. Style priority, bound
@@ -321,6 +368,7 @@ public class AvonicBreadcrumb : TemplatedControl
     /// <summary>A command that can't execute disables the breadcrumb. The base class's constructor reads this before there's a <see cref="NativeButton"/>.</summary>
     protected override bool IsEnabledCore => base.IsEnabledCore && _native?.CanExecute != false;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -330,6 +378,7 @@ public class AvonicBreadcrumb : TemplatedControl
         Update();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -342,6 +391,7 @@ public class AvonicBreadcrumb : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -350,6 +400,7 @@ public class AvonicBreadcrumb : TemplatedControl
         _breadcrumbs?.SlotChanged();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -420,6 +471,7 @@ public class AvonicBreadcrumb : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
@@ -431,6 +483,7 @@ public class AvonicBreadcrumb : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
@@ -440,6 +493,7 @@ public class AvonicBreadcrumb : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new BreadcrumbAutomationPeer(this);
 
     /// <summary>

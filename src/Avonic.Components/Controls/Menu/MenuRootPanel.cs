@@ -10,6 +10,7 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public class MenuRootPanel : Panel
 {
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var menu = TemplatedParent as AvonicMenu;

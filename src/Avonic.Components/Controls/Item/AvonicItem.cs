@@ -64,6 +64,7 @@ public class AvonicItem : TemplatedControl, IItemHost
     public static readonly StyledProperty<object?> ContentProperty =
         AvaloniaProperty.Register<AvonicItem, object?>(nameof(Content));
 
+    /// <summary>Defines the <see cref="ContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> ContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItem, IDataTemplate?>(nameof(ContentTemplate));
 
@@ -71,6 +72,7 @@ public class AvonicItem : TemplatedControl, IItemHost
     public static readonly StyledProperty<object?> StartContentProperty =
         AvaloniaProperty.Register<AvonicItem, object?>(nameof(StartContent));
 
+    /// <summary>Defines the <see cref="StartContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> StartContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItem, IDataTemplate?>(nameof(StartContentTemplate));
 
@@ -78,39 +80,64 @@ public class AvonicItem : TemplatedControl, IItemHost
     public static readonly StyledProperty<object?> EndContentProperty =
         AvaloniaProperty.Register<AvonicItem, object?>(nameof(EndContent));
 
+    /// <summary>Defines the <see cref="EndContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> EndContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItem, IDataTemplate?>(nameof(EndContentTemplate));
 
+    /// <summary>If <see langword="true"/>, a button tag will be rendered and the item will be tappable.</summary>
+    /// <remarks>
+    /// In Avonic, the item acts as a native button: it takes focus, ripples, and raises <see cref="Click"/> and runs
+    /// <see cref="Command"/> on a tap, Enter or Space.
+    /// </remarks>
     public bool Button
     {
         get => GetValue(ButtonProperty);
         set => SetValue(ButtonProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, a detail arrow will appear on the item. Defaults to <see langword="false"/> unless the
+    /// <c>mode</c> is <c>ios</c> and an <c>href</c> or <see cref="Button"/> property is present.
+    /// </summary>
+    /// <remarks>
+    /// Avonic is md only, so only <see langword="true"/> shows the arrow; null, unset, is <see langword="false"/>.
+    /// </remarks>
     public bool? Detail
     {
         get => GetValue(DetailProperty);
         set => SetValue(DetailProperty, value);
     }
 
+    /// <summary>The icon to use when <see cref="Detail"/> is set to <see langword="true"/>.</summary>
     public string DetailIcon
     {
         get => GetValue(DetailIconProperty);
         set => SetValue(DetailIconProperty, value);
     }
 
+    /// <summary>How the bottom border should be displayed on the item.</summary>
+    /// <remarks>
+    /// Null leaves it to the item's default, or an <see cref="AvonicList"/>'s.
+    /// </remarks>
     public ItemLines? Lines
     {
         get => GetValue(LinesProperty);
         set => SetValue(LinesProperty, value);
     }
 
+    /// <summary>Content is placed between the named slots if provided without a slot.</summary>
     [Content]
     public object? Content
     {
@@ -118,30 +145,35 @@ public class AvonicItem : TemplatedControl, IItemHost
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the left of the item text in LTR, and to the right in RTL.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the right of the item text in LTR, and to the left in RTL.</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
@@ -157,6 +189,10 @@ public class AvonicItem : TemplatedControl, IItemHost
     public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
         RoutedEvent.Register<AvonicItem, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
 
+    /// <summary>
+    /// Avonic extension: a <see cref="Button"/> item was tapped or activated by keyboard. Ionic gets this from its native
+    /// <c>&lt;button&gt;</c>.
+    /// </summary>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => AddHandler(ClickEvent, value);
@@ -171,12 +207,16 @@ public class AvonicItem : TemplatedControl, IItemHost
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvonicButton.CommandParameterProperty.AddOwner<AvonicItem>();
 
+    /// <summary>
+    /// Avonic extension: runs when a <see cref="Button"/> item clicks. It does nothing on a plain item, which has no native button.
+    /// </summary>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <summary>Avonic extension: the parameter for <see cref="Command"/>.</summary>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);
@@ -252,6 +292,7 @@ public class AvonicItem : TemplatedControl, IItemHost
     private readonly StyleValue<bool> _activatable = new();
     private readonly StyleValue<bool> _focusVisible = new();
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicItem"/> class.</summary>
     public AvonicItem()
     {
         // stopImmediatePropagation, for what's left of a tap that was forwarded. Tapped comes after the release, if it comes at all,
@@ -273,6 +314,7 @@ public class AvonicItem : TemplatedControl, IItemHost
     /// <summary>A command only disables a button item. The base class's constructor reads this before there's a <see cref="NativeButton"/>.</summary>
     protected override bool IsEnabledCore => base.IsEnabledCore && (!Button || _native?.CanExecute != false);
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -298,6 +340,7 @@ public class AvonicItem : TemplatedControl, IItemHost
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -543,6 +586,7 @@ public class AvonicItem : TemplatedControl, IItemHost
 
     private ItemAutomationPeer? _peer;
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => _peer = new ItemAutomationPeer(this);
 
     /// <summary>The accordion whose header this item is: <c>getSlottedHeaderIonItem</c>, the other way round.</summary>

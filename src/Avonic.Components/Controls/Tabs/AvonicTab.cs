@@ -46,6 +46,7 @@ public class AvonicTab : ContentControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicTab>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicTab"/> class.</summary>
     public AvonicTab()
     {
         // !important: above an app's plain style, whenever the tab is hidden, as a trigger's priority is above a plain style's.
@@ -56,18 +57,32 @@ public class AvonicTab : ContentControl
         UpdatePageClass();
     }
 
+    /// <summary>
+    /// A tab id must be provided for each <see cref="AvonicTab"/>. It's used internally to reference the selected tab or by the
+    /// router to switch between them.
+    /// </summary>
+    /// <remarks>
+    /// Avonic has no router: <see cref="AvonicTabs.Select(string)"/>, an <see cref="AvonicTabButton"/> and a bar's
+    /// <see cref="AvonicTabBar.SelectedTab"/> name the tab by it.
+    /// </remarks>
     public string? Tab
     {
         get => GetValue(TabProperty);
         set => SetValue(TabProperty, value);
     }
 
+    /// <summary>The component to display inside of the tab.</summary>
+    /// <remarks>
+    /// A <see cref="Control"/>, or a <see cref="System.Type"/> of one with a parameterless constructor, built the first time the
+    /// tab is shown, which is Ionic's lazy loading.
+    /// </remarks>
     public object? Component
     {
         get => GetValue(ComponentProperty);
         set => SetValue(ComponentProperty, value);
     }
 
+    /// <summary>Whether the tab is the one shown: Ionic's internal <c>active</c>, which <see cref="AvonicTabs"/> sets.</summary>
     public bool IsActive
     {
         get => _isActive;
@@ -93,6 +108,7 @@ public class AvonicTab : ContentControl
         IsActive = true;
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -165,6 +181,7 @@ public class AvonicTab : ContentControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new TabPeer(this);
 
     /// <summary>

@@ -35,12 +35,14 @@ public sealed class PickerColumnPanel : Panel, IScrollSnapPointsInfo
         AffectsMeasure<PickerColumnPanel>(PaddingProperty, EmptyRowHeightProperty);
     }
 
+    /// <summary><c>.picker-opts</c>' padding. Its top and bottom are added to the empty rows.</summary>
     public Thickness Padding
     {
         get => GetValue(PaddingProperty);
         set => SetValue(PaddingProperty, value);
     }
 
+    /// <summary>The height of each of the six <c>.picker-item-empty</c> rows, three above the options and three below.</summary>
     public double EmptyRowHeight
     {
         get => GetValue(EmptyRowHeightProperty);
@@ -50,6 +52,7 @@ public sealed class PickerColumnPanel : Panel, IScrollSnapPointsInfo
     /// <summary>Where the options start: the padding and the three empty rows.</summary>
     internal double Top => Padding.Top + EmptyRows * EmptyRowHeight;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = 0.0;
@@ -65,6 +68,7 @@ public sealed class PickerColumnPanel : Panel, IScrollSnapPointsInfo
         return new Size(width + Padding.Left + Padding.Right, height + Top + Padding.Bottom + EmptyRows * EmptyRowHeight);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var y = Top;
@@ -111,10 +115,13 @@ public sealed class PickerColumnPanel : Panel, IScrollSnapPointsInfo
     /// <summary>The centres that snap, in the panel's own coordinates, which are the scroller's content's.</summary>
     internal IReadOnlyList<double> SnapCentres => _snapPoints;
 
+    /// <inheritdoc/>
     public bool AreHorizontalSnapPointsRegular { get; set; }
 
+    /// <inheritdoc/>
     public bool AreVerticalSnapPointsRegular { get; set; }
 
+    /// <inheritdoc/>
     public IReadOnlyList<double> GetIrregularSnapPoints(Orientation orientation, SnapPointsAlignment snapPointsAlignment)
     {
         if (orientation == Orientation.Horizontal)
@@ -130,17 +137,20 @@ public sealed class PickerColumnPanel : Panel, IScrollSnapPointsInfo
         };
     }
 
+    /// <inheritdoc/>
     public double GetRegularSnapPoints(Orientation orientation, SnapPointsAlignment snapPointsAlignment, out double offset)
     {
         offset = 0;
         return 0;
     }
 
+    /// <inheritdoc/>
     public event EventHandler<RoutedEventArgs>? HorizontalSnapPointsChanged
     {
         add { }
         remove { }
     }
 
+    /// <inheritdoc/>
     public event EventHandler<RoutedEventArgs>? VerticalSnapPointsChanged;
 }

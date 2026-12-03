@@ -40,6 +40,7 @@ public abstract class AlertOptionButton : TemplatedControl
         SetValue(FocusVisible.IsEnabledProperty, true, BindingPriority.Style);
     }
 
+    /// <summary>The option's text, from <see cref="AlertInput.Label"/>.</summary>
     public string? Label
     {
         get => GetValue(LabelProperty);
@@ -71,6 +72,7 @@ public abstract class AlertOptionButton : TemplatedControl
 
     private protected abstract AutomationControlType ControlType { get; }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => _peer = new OptionPeer(this);
 
     /// <summary><c>role="radio"</c> or <c>checkbox</c> with <c>aria-checked</c>, named by its label; toggling it is a click.</summary>
@@ -109,6 +111,7 @@ public class AlertRadioButton : AlertOptionButton
 /// <summary>An <see cref="AvonicAlert"/>'s <c>.alert-checkbox-button</c>, with md's ripple. Enter doesn't toggle it, only Space does.</summary>
 public class AlertCheckboxButton : AlertOptionButton
 {
+    /// <summary>Initializes a new instance of the <see cref="AlertCheckboxButton"/> class.</summary>
     public AlertCheckboxButton()
     {
         // onCheckboxKeydown: Enter's default is prevented, so the native button doesn't click.

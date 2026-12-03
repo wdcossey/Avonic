@@ -177,6 +177,7 @@ public class AvonicToggle : ContentControl, IItemControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicToggle>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicToggle"/> class.</summary>
     public AvonicToggle()
     {
         // The host's onClick: the plain DOM click on release of every press, with no keys, as it's a <div>.
@@ -196,72 +197,137 @@ public class AvonicToggle : ContentControl, IItemControl
         UpdateClasses();
     }
 
+    /// <summary>If <see langword="true"/>, the toggle is selected.</summary>
+    /// <remarks>
+    /// Two-way by default, as the toggle sets it itself.
+    /// </remarks>
     public bool Checked
     {
         get => GetValue(CheckedProperty);
         set => SetValue(CheckedProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The value of the toggle does not mean if it's checked or not, use the <see cref="Checked"/> property for that.
+    /// </para>
+    /// <para>
+    /// The value of a toggle is analogous to the value of a <c>&lt;input type="checkbox"&gt;</c>, it's only used when the
+    /// toggle participates in a native <c>&lt;form&gt;</c>.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Avonic has no forms: <see cref="ToggleChangeEventArgs.Value"/> carries it. <c>"on"</c> by default.
+    /// </remarks>
     public string? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>Enables the on/off accessibility switch labels within the toggle.</summary>
+    /// <remarks>
+    /// Unset, it's <see cref="AvonicConfig.ToggleOnOffLabels"/> when the toggle is made.
+    /// </remarks>
     public bool EnableOnOffLabels
     {
         get => GetValue(EnableOnOffLabelsProperty);
         set => SetValue(EnableOnOffLabelsProperty, value);
     }
 
+    /// <summary>
+    /// Where to place the label relative to the input. <see cref="ToggleLabelPlacement.Start"/>: The label will appear to the
+    /// left of the toggle in LTR and to the right in RTL. <see cref="ToggleLabelPlacement.End"/>: The label will appear to the
+    /// right of the toggle in LTR and to the left in RTL. <see cref="ToggleLabelPlacement.Fixed"/>: The label has the same
+    /// behavior as <see cref="ToggleLabelPlacement.Start"/> except it also has a fixed width. Long text will be truncated with
+    /// ellipses ("..."). <see cref="ToggleLabelPlacement.Stacked"/>: The label will appear above the toggle regardless of the
+    /// direction. The alignment of the label can be controlled with the <see cref="Alignment"/> property.
+    /// </summary>
     public ToggleLabelPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <summary>
+    /// How to pack the label and toggle within a line. <see cref="ToggleJustify.Start"/>: The label and toggle will appear on
+    /// the left in LTR and on the right in RTL. <see cref="ToggleJustify.End"/>: The label and toggle will appear on the right
+    /// in LTR and on the left in RTL. <see cref="ToggleJustify.SpaceBetween"/>: The label and toggle will appear on opposite
+    /// ends of the line with space between the two elements. Setting this property will change the toggle <c>display</c> to
+    /// <c>block</c>.
+    /// </summary>
+    /// <remarks>
+    /// Set, the toggle fills the width, as <c>display: block</c> does.
+    /// </remarks>
     public ToggleJustify? Justify
     {
         get => GetValue(JustifyProperty);
         set => SetValue(JustifyProperty, value);
     }
 
+    /// <summary>
+    /// How to control the alignment of the toggle and label on the cross axis. <see cref="ToggleAlignment.Start"/>: The label
+    /// and control will appear on the left of the cross axis in LTR, and on the right side in RTL.
+    /// <see cref="ToggleAlignment.Center"/>: The label and control will appear at the center of the cross axis in both LTR and
+    /// RTL. Setting this property will change the toggle <c>display</c> to <c>block</c>.
+    /// </summary>
+    /// <remarks>
+    /// Set, the toggle fills the width, as <c>display: block</c> does.
+    /// </remarks>
     public ToggleAlignment? Alignment
     {
         get => GetValue(AlignmentProperty);
         set => SetValue(AlignmentProperty, value);
     }
 
+    /// <summary>Text that is placed under the toggle label and displayed when no error is detected.</summary>
     public string? HelperText
     {
         get => GetValue(HelperTextProperty);
         set => SetValue(HelperTextProperty, value);
     }
 
+    /// <summary>Text that is placed under the toggle label and displayed when an error is detected.</summary>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Emitted when the user switches the toggle on or off.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Checked"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<ToggleChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
         remove => RemoveHandler(IonChangeEvent, value);
     }
 
+    /// <summary>Emitted when the toggle has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the toggle loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -279,6 +345,7 @@ public class AvonicToggle : ContentControl, IItemControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -316,6 +383,7 @@ public class AvonicToggle : ContentControl, IItemControl
         return base.MeasureOverride(availableSize);
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -328,6 +396,7 @@ public class AvonicToggle : ContentControl, IItemControl
         SetupGesture();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         // disconnectedCallback
@@ -361,6 +430,7 @@ public class AvonicToggle : ContentControl, IItemControl
         _gesture.Enable(IsEffectivelyEnabled);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -496,6 +566,7 @@ public class AvonicToggle : ContentControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
@@ -507,6 +578,7 @@ public class AvonicToggle : ContentControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
@@ -550,6 +622,7 @@ public class AvonicToggle : ContentControl, IItemControl
         : string.IsNullOrEmpty(HelperText) ? null
         : HelperText;
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new TogglePeer(this);
 
     /// <summary><c>role="switch"</c>: a button with the toggle pattern, as Avalonia's own <c>ToggleSwitch</c> is.</summary>

@@ -60,6 +60,15 @@ public class AvonicSegment : ItemsControl, IItemControl
     public static readonly RoutedEvent<SegmentChangeEventArgs> IonChangeEvent =
         RoutedEvent.Register<AvonicSegment, SegmentChangeEventArgs>(nameof(IonChange), RoutingStrategies.Bubble);
 
+    /// <summary>
+    /// <para>
+    /// Emitted when the <see cref="Value"/> property has changed and any dragging pointer has been released from
+    /// <see cref="AvonicSegment"/>.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Value"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<SegmentChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
@@ -97,36 +106,63 @@ public class AvonicSegment : ItemsControl, IItemControl
         IsEnabledProperty.Changed.AddClassHandler<AvonicSegment>((segment, _) => segment.DisabledChanged());
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSegment"/> class.</summary>
     public AvonicSegment()
     {
         Loaded += (_, _) => OnLoaded();
         Unloaded += (_, _) => OnUnloaded();
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
+    /// <remarks>
+    /// Its buttons show it, through <c>:in-segment-color</c>.
+    /// </remarks>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the segment buttons will overflow and the user can swipe to see them. In addition, this will
+    /// disable the gesture to drag the indicator between the buttons in order to swipe to see hidden buttons.
+    /// </summary>
     public bool Scrollable
     {
         get => GetValue(ScrollableProperty);
         set => SetValue(ScrollableProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, navigating to an <see cref="AvonicSegmentButton"/> with the keyboard will focus and select
+    /// the element. If <see langword="false"/>, keyboard navigation will only focus the <see cref="AvonicSegmentButton"/>
+    /// element.
+    /// </summary>
     public bool SelectOnFocus
     {
         get => GetValue(SelectOnFocusProperty);
         set => SetValue(SelectOnFocusProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, users will be able to swipe between segment buttons to activate them.</summary>
+    /// <remarks>
+    /// True by default.
+    /// </remarks>
     public bool SegmentSwipeGesture
     {
         get => GetValue(SegmentSwipeGestureProperty);
         set => SetValue(SegmentSwipeGestureProperty, value);
     }
 
+    /// <summary>The value of the segment.</summary>
+    /// <remarks>
+    /// Null is <c>undefined</c>. Two-way by default, as the user changes it.
+    /// </remarks>
     public object? Value
     {
         get => GetValue(ValueProperty);
@@ -170,6 +206,7 @@ public class AvonicSegment : ItemsControl, IItemControl
 
     // ── Life ─────────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -178,6 +215,7 @@ public class AvonicSegment : ItemsControl, IItemControl
         _smooth = _scroll is null ? null : new SmoothScroll(_scroll);
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -190,6 +228,7 @@ public class AvonicSegment : ItemsControl, IItemControl
         _topLevel?.AddHandler(AvonicSegmentView.IonSegmentViewScrollEvent, HandleSegmentViewScroll);
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _topLevel?.RemoveHandler(AvonicSegmentView.IonSegmentViewScrollEvent, HandleSegmentViewScroll);
@@ -254,6 +293,7 @@ public class AvonicSegment : ItemsControl, IItemControl
     /// <summary>The width the segment was given, which its grid's fr columns share, as the scroller inside doesn't pass it on.</summary>
     internal double RowWidth { get; private set; } = double.PositiveInfinity;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         // The scroller measures the grid with an infinite width whatever the segment's, so it has to be told.
@@ -738,6 +778,7 @@ public class AvonicSegment : ItemsControl, IItemControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new SegmentPeer(this);
 
     /// <summary><c>role="tablist"</c>.</summary>

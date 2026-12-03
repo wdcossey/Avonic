@@ -8,7 +8,7 @@ namespace Avonic.Components.Controls;
 /// <summary>
 /// <c>#content</c> in <c>ion-accordion</c>'s shadow root: a block with <c>overflow: hidden</c> whose <c>max-height</c> the
 /// accordion animates. Its child keeps its own height, as a block's does, and what doesn't fit is clipped, so the content slides
-/// rather than squeezes. <see cref="Layoutable.MaxHeight"/> is the <c>max-height</c>.
+/// rather than squeezes. <see cref="Avalonia.Layout.Layoutable.MaxHeight"/> is the <c>max-height</c>.
 /// </summary>
 public class AccordionContentClip : Decorator
 {
@@ -36,6 +36,7 @@ public class AccordionContentClip : Decorator
     /// <summary>Its height with no <c>max-height</c>: the child's own, which is <c>#content-wrapper</c>'s <c>offsetHeight</c>, and the padding.</summary>
     internal double NaturalHeight => (Child?.DesiredSize.Height ?? 0) + Padding.Top + Padding.Bottom;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         if (Child is not { } child)
@@ -48,6 +49,7 @@ public class AccordionContentClip : Decorator
         return new Size(child.DesiredSize.Width + padding.Left + padding.Right, child.DesiredSize.Height + padding.Top + padding.Bottom);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (Child is { } child)

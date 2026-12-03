@@ -71,6 +71,7 @@ public class ContentScrollIndicator : TemplatedControl
         }
     }
 
+    /// <summary>Initializes a new instance of the <see cref="ContentScrollIndicator"/> class.</summary>
     public ContentScrollIndicator() => UpdatePseudoClasses();
 
     /// <inheritdoc cref="OrientationProperty"/>

@@ -161,6 +161,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         AutomationProperties.LandmarkTypeProperty.OverrideDefaultValue<AvonicSearchbar>(AutomationLandmarkType.Search);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSearchbar"/> class.</summary>
     public AvonicSearchbar()
     {
         // Enter's change and Escape's clear are default actions, after the key's listeners, and not if one handled it, as
@@ -189,138 +190,242 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         UpdateClasses();
     }
 
+    /// <summary>The value of the searchbar.</summary>
+    /// <remarks>
+    /// Two-way by default, as the input sets it.
+    /// </remarks>
     public string? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, enable searchbar animation.</summary>
+    /// <remarks>
+    /// Md has no rule on what it changes; see <c>:animated</c>.
+    /// </remarks>
     public bool Animated
     {
         get => GetValue(AnimatedProperty);
         set => SetValue(AnimatedProperty, value);
     }
 
+    /// <summary>
+    /// Indicates whether and how the text value should be automatically capitalized as it is entered/edited by the user.
+    /// Available options: <c>"off"</c>, <c>"none"</c>, <c>"on"</c>, <c>"sentences"</c>, <c>"words"</c>, <c>"characters"</c>.
+    /// </summary>
     public string Autocapitalize
     {
         get => GetValue(AutocapitalizeProperty);
         set => SetValue(AutocapitalizeProperty, value);
     }
 
+    /// <summary>Set the input's autocorrect property.</summary>
+    /// <remarks>
+    /// The soft keyboard's suggestions (<see cref="TextInputOptions.ShowSuggestionsProperty"/>). A <c>boolean</c> since Ionic
+    /// 9.0, which renders <c>autoCorrect: this.autocorrect ? 'on' : 'off'</c>.
+    /// </remarks>
     public bool Autocorrect
     {
         get => GetValue(AutocorrectProperty);
         set => SetValue(AutocorrectProperty, value);
     }
 
+    /// <summary>Set the cancel button icon. Only applies to <c>md</c> mode. Defaults to <c>arrow-back-sharp</c>.</summary>
+    /// <remarks>
+    /// Unset, it's <see cref="AvonicConfig.BackButtonIcon"/> when the searchbar is made. Null is md's <c>arrow-back-sharp</c>,
+    /// which Ionic gives as the icon's SVG, not its name, so it isn't mirrored in RTL; a name given here is, as an arrow's is.
+    /// </remarks>
     public string? CancelButtonIcon
     {
         get => GetValue(CancelButtonIconProperty);
         set => SetValue(CancelButtonIconProperty, value);
     }
 
+    /// <summary>Set the cancel button text. Only applies to <c>ios</c> mode.</summary>
+    /// <remarks>
+    /// Avonic is md only, where the cancel button is an icon: this is its automation name.
+    /// </remarks>
     public string? CancelButtonText
     {
         get => GetValue(CancelButtonTextProperty);
         set => SetValue(CancelButtonTextProperty, value);
     }
 
+    /// <summary>Set the clear icon. Defaults to <c>close-sharp</c>.</summary>
+    /// <remarks>
+    /// An <see cref="AvonicIcon.Icon"/>. Ionic's <c>ios</c> default, <c>close-circle</c>, isn't in Avonic, which is md only.
+    /// </remarks>
     public string? ClearIcon
     {
         get => GetValue(ClearIconProperty);
         set => SetValue(ClearIconProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// Set the amount of time, in milliseconds, to wait to trigger the <see cref="IonInput"/> event after each keystroke.
+    /// </summary>
     public int? Debounce
     {
         get => GetValue(DebounceProperty);
         set => SetValue(DebounceProperty, value);
     }
 
+    /// <summary>
+    /// A hint to the soft keyboard for which enter key to display. Possible values: <see cref="SearchbarEnterkeyhint.Enter"/>,
+    /// <see cref="SearchbarEnterkeyhint.Done"/>, <see cref="SearchbarEnterkeyhint.Go"/>,
+    /// <see cref="SearchbarEnterkeyhint.Next"/>, <see cref="SearchbarEnterkeyhint.Previous"/>,
+    /// <see cref="SearchbarEnterkeyhint.Search"/>, and <see cref="SearchbarEnterkeyhint.Send"/>.
+    /// </summary>
+    /// <remarks>
+    /// The native text box's <see cref="TextInputOptions.ReturnKeyTypeProperty"/>. Null is the platform's.
+    /// </remarks>
     public SearchbarEnterkeyhint? Enterkeyhint
     {
         get => GetValue(EnterkeyhintProperty);
         set => SetValue(EnterkeyhintProperty, value);
     }
 
+    /// <summary>
+    /// A hint to the soft keyboard for which keyboard to display. Possible values: <see cref="SearchbarInputmode.Text"/>,
+    /// <see cref="SearchbarInputmode.Tel"/>, <see cref="SearchbarInputmode.Url"/>, <see cref="SearchbarInputmode.Email"/>,
+    /// <see cref="SearchbarInputmode.Numeric"/>, <see cref="SearchbarInputmode.Decimal"/>, and
+    /// <see cref="SearchbarInputmode.Search"/>.
+    /// </summary>
+    /// <remarks>
+    /// The native text box's <see cref="TextInputOptions.ContentTypeProperty"/>, beating <see cref="Type"/>'s; null leaves it to
+    /// the type. Avonic has no <c>"none"</c>: Avalonia can't keep the keyboard away from a focused text box.
+    /// </remarks>
     public SearchbarInputmode? Inputmode
     {
         get => GetValue(InputmodeProperty);
         set => SetValue(InputmodeProperty, value);
     }
 
+    /// <summary>This attribute specifies the maximum number of characters that the user can enter.</summary>
     public int? Maxlength
     {
         get => GetValue(MaxlengthProperty);
         set => SetValue(MaxlengthProperty, value);
     }
 
+    /// <summary>Set the input's placeholder.</summary>
+    /// <remarks>
+    /// Plain text: where Ionic's can hold HTML, Avonic shows the string as it is, so nothing needs escaping.
+    /// </remarks>
     public string? Placeholder
     {
         get => GetValue(PlaceholderProperty);
         set => SetValue(PlaceholderProperty, value);
     }
 
+    /// <summary>The icon to use as the search icon. Defaults to <c>search-sharp</c>.</summary>
+    /// <remarks>
+    /// An <see cref="AvonicIcon.Icon"/>. Ionic's <c>ios</c> default, <c>search-outline</c>, isn't in Avonic, which is md only.
+    /// </remarks>
     public string? SearchIcon
     {
         get => GetValue(SearchIconProperty);
         set => SetValue(SearchIconProperty, value);
     }
 
+    /// <summary>
+    /// Sets the behavior for the cancel button. Defaults to <see cref="SearchbarShowCancelButton.Never"/>. Setting to
+    /// <see cref="SearchbarShowCancelButton.Focus"/> shows the cancel button on focus. Setting to
+    /// <see cref="SearchbarShowCancelButton.Never"/> hides the cancel button. Setting to
+    /// <see cref="SearchbarShowCancelButton.Always"/> shows the cancel button regardless of focus state.
+    /// </summary>
     public SearchbarShowCancelButton ShowCancelButton
     {
         get => GetValue(ShowCancelButtonProperty);
         set => SetValue(ShowCancelButtonProperty, value);
     }
 
+    /// <summary>
+    /// Sets the behavior for the clear button. Defaults to <see cref="SearchbarShowClearButton.Focus"/>. Setting to
+    /// <see cref="SearchbarShowClearButton.Focus"/> shows the clear button on focus if the input is not empty. Setting to
+    /// <see cref="SearchbarShowClearButton.Never"/> hides the clear button. Setting to
+    /// <see cref="SearchbarShowClearButton.Always"/> shows the clear button regardless of focus state, but only if the input is
+    /// not empty.
+    /// </summary>
+    /// <remarks>
+    /// The default is <see cref="SearchbarShowClearButton.Always"/>, as in Ionic's code, whose docs say focus.
+    /// </remarks>
     public SearchbarShowClearButton ShowClearButton
     {
         get => GetValue(ShowClearButtonProperty);
         set => SetValue(ShowClearButtonProperty, value);
     }
 
+    /// <summary>Set the type of the input.</summary>
     public SearchbarType Type
     {
         get => GetValue(TypeProperty);
         set => SetValue(TypeProperty, value);
     }
 
+    /// <summary>Emitted when the <see cref="Value"/> of the <see cref="AvonicSearchbar"/> element has changed.</summary>
     public event EventHandler<SearchbarInputEventArgs>? IonInput
     {
         add => AddHandler(IonInputEvent, value);
         remove => RemoveHandler(IonInputEvent, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The <see cref="IonChange"/> event is fired for <see cref="AvonicSearchbar"/> elements when the user modifies the
+    /// element's value. Unlike the <see cref="IonInput"/> event, the <see cref="IonChange"/> event is not necessarily fired for
+    /// each alteration to an element's value.
+    /// </para>
+    /// <para>
+    /// The <see cref="IonChange"/> event is fired when the value has been committed by the user. This can happen when the
+    /// element loses focus or when the "Enter" key is pressed. <see cref="IonChange"/> can also fire when clicking the clear or
+    /// cancel buttons.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Value"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<SearchbarChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
         remove => RemoveHandler(IonChangeEvent, value);
     }
 
+    /// <summary>Emitted when the input has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the input loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
         remove => RemoveHandler(IonBlurEvent, value);
     }
 
+    /// <summary>Emitted when the clear input button is clicked.</summary>
     public event EventHandler<RoutedEventArgs>? IonClear
     {
         add => AddHandler(IonClearEvent, value);
         remove => RemoveHandler(IonClearEvent, value);
     }
 
+    /// <summary>Emitted when the cancel button is clicked.</summary>
     public event EventHandler<RoutedEventArgs>? IonCancel
     {
         add => AddHandler(IonCancelEvent, value);
@@ -361,6 +466,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -382,6 +488,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -391,6 +498,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         UpdateClasses();
     }
 
+    /// <inheritdoc/>
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
@@ -411,6 +519,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         }, NoAnimateTime);
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         // disconnectedCallback: the timeouts are cleared. A pending clear never happens, and a cancel waiting on it never ends.
@@ -422,6 +531,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         base.OnDetachedFromVisualTree(e);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

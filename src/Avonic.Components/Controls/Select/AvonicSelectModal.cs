@@ -38,29 +38,36 @@ public class AvonicSelectModal : TemplatedControl
     private ItemsControl? _list;
     private Control? _cancel;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSelectModal"/> class.</summary>
     public AvonicSelectModal()
     {
         _options = new SelectOptionList(this, CloseModal, linesNone: true);
     }
 
+    /// <summary>The text to display on the cancel button.</summary>
     public string CancelText
     {
         get => GetValue(CancelTextProperty);
         set => SetValue(CancelTextProperty, value);
     }
 
+    /// <summary>The title in the modal's toolbar; none when <see langword="null"/>.</summary>
     public string? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the options are checkboxes and the select accepts multiple values; radios otherwise.
+    /// </summary>
     public bool? Multiple
     {
         get => GetValue(MultipleProperty);
         set => SetValue(MultipleProperty, value);
     }
 
+    /// <summary>An array of options for the modal: an item for each.</summary>
     public IList<SelectOverlayOption>? Options
     {
         get => GetValue(OptionsProperty);
@@ -69,6 +76,7 @@ public class AvonicSelectModal : TemplatedControl
 
     internal SelectOptionList OptionList => _options;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -81,6 +89,7 @@ public class AvonicSelectModal : TemplatedControl
         Render();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

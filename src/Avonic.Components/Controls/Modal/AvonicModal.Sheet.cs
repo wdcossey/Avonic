@@ -96,60 +96,125 @@ public partial class AvonicModal
     private TopLevel? _keyboardTopLevel;
     private bool _focusEnteredFromOutside;
 
+    /// <summary>
+    /// The breakpoints to use when creating a sheet modal. Each value in the array must be a decimal between 0 and 1 where 0
+    /// indicates the modal is fully closed and 1 indicates the modal is fully open. Values are relative to the height of the
+    /// modal, not the height of the screen. One of the values in this array must be the value of the
+    /// <see cref="InitialBreakpoint"/> property. For example: [0, .25, .5, 1]
+    /// </summary>
+    /// <remarks>
+    /// XAML reads <c>"0, 0.25, 0.5, 1"</c>. The sheet reads them sorted, as Ionic sorts its array when it's set, and follows a
+    /// change made to the list in place, as Ionic's code reads the array it was given.
+    /// </remarks>
     public AvaloniaList<double>? Breakpoints
     {
         get => GetValue(BreakpointsProperty);
         set => SetValue(BreakpointsProperty, value);
     }
 
+    /// <summary>
+    /// A decimal value between 0 and 1 that indicates the initial point the modal will open at when creating a sheet modal.
+    /// This value must also be listed in the <see cref="Breakpoints"/> array.
+    /// </summary>
     public double? InitialBreakpoint
     {
         get => GetValue(InitialBreakpointProperty);
         set => SetValue(InitialBreakpointProperty, value);
     }
 
+    /// <summary>
+    /// A decimal value between 0 and 1 that indicates the point after which the backdrop will begin to fade in when using a
+    /// sheet modal. Prior to this point, the backdrop will be hidden and the content underneath the sheet can be interacted
+    /// with. This value is exclusive meaning the backdrop will become active after the value specified.
+    /// </summary>
     public double BackdropBreakpoint
     {
         get => GetValue(BackdropBreakpointProperty);
         set => SetValue(BackdropBreakpointProperty, value);
     }
 
+    /// <summary>
+    /// The horizontal line that displays at the top of a sheet modal. It is <see langword="true"/> by default when setting the
+    /// <see cref="Breakpoints"/> and <see cref="InitialBreakpoint"/> properties.
+    /// </summary>
+    /// <remarks>
+    /// Null, Ionic's <c>undefined</c>, shows it on a sheet, as true does.
+    /// </remarks>
     public bool? Handle
     {
         get => GetValue(HandleProperty);
         set => SetValue(HandleProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The interaction behavior for the sheet modal when the handle is pressed.
+    /// </para>
+    /// <para>
+    /// Handle behavior is unavailable when the <see cref="Handle"/> property is set to <see langword="false"/> or when the
+    /// <see cref="Breakpoints"/> property is not set (using a fullscreen modal).
+    /// </para>
+    /// <para>
+    /// Set to <see cref="ModalHandleBehavior.Cycle"/> to make the handle focusable and let the sheet modal cycle between
+    /// available breakpoints when pressed. This keeps the sheet operable with assistive technology.
+    /// </para>
+    /// <para>
+    /// Set to <see cref="ModalHandleBehavior.None"/> to make the handle purely decorative when pressed and removed from the tab
+    /// order.
+    /// </para>
+    /// <para>
+    /// Defaults to <see cref="ModalHandleBehavior.Cycle"/>.
+    /// </para>
+    /// </summary>
     public ModalHandleBehavior HandleBehavior
     {
         get => GetValue(HandleBehaviorProperty);
         set => SetValue(HandleBehaviorProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Controls whether scrolling or dragging within the sheet modal expands it to a larger breakpoint. This only takes effect
+    /// when <see cref="Breakpoints"/> and <see cref="InitialBreakpoint"/> are set.
+    /// </para>
+    /// <para>
+    /// If <see langword="true"/>, scrolling or dragging anywhere in the modal will first expand it to the next breakpoint. Once
+    /// fully expanded, scrolling will affect the content. If <see langword="false"/>, scrolling will always affect the content.
+    /// The modal will only expand when dragging the header or handle. The modal will close when dragging the header or handle.
+    /// It can also be closed when dragging the content, but only if the content is scrolled to the top.
+    /// </para>
+    /// </summary>
     public bool ExpandToScroll
     {
         get => GetValue(ExpandToScrollProperty);
         set => SetValue(ExpandToScrollProperty, value);
     }
 
+    /// <summary>Emitted after the modal breakpoint has changed.</summary>
     public event EventHandler<ModalBreakpointChangeEventArgs>? IonBreakpointDidChange
     {
         add => AddHandler(IonBreakpointDidChangeEvent, value);
         remove => RemoveHandler(IonBreakpointDidChangeEvent, value);
     }
 
+    /// <summary>Event that is emitted when the sheet modal gesture starts.</summary>
+    /// <remarks>Ionic's card modal is ios only, so in Avonic only a sheet has the gesture.</remarks>
     public event EventHandler<RoutedEventArgs>? IonDragStart
     {
         add => AddHandler(IonDragStartEvent, value);
         remove => RemoveHandler(IonDragStartEvent, value);
     }
 
+    /// <summary>Event that is emitted when the sheet modal gesture moves.</summary>
+    /// <remarks>Ionic's card modal is ios only, so in Avonic only a sheet has the gesture.</remarks>
     public event EventHandler<ModalDragEventArgs>? IonDragMove
     {
         add => AddHandler(IonDragMoveEvent, value);
         remove => RemoveHandler(IonDragMoveEvent, value);
     }
 
+    /// <summary>Event that is emitted when the sheet modal gesture ends.</summary>
+    /// <remarks>Ionic's card modal is ios only, so in Avonic only a sheet has the gesture.</remarks>
     public event EventHandler<ModalDragEventArgs>? IonDragEnd
     {
         add => AddHandler(IonDragEndEvent, value);

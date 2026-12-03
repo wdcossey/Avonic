@@ -39,35 +39,41 @@ public class AvonicSelectPopover : TemplatedControl
     private readonly SelectOptionList _options;
     private ItemsControl? _list;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSelectPopover"/> class.</summary>
     public AvonicSelectPopover()
     {
         _options = new SelectOptionList(this, DismissParentPopover, linesNone: false);
     }
 
+    /// <summary>The header text of the popover.</summary>
     public string? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
 
+    /// <summary>The subheader text of the popover.</summary>
     public string? SubHeader
     {
         get => GetValue(SubHeaderProperty);
         set => SetValue(SubHeaderProperty, value);
     }
 
+    /// <summary>The text content of the popover body.</summary>
     public string? Message
     {
         get => GetValue(MessageProperty);
         set => SetValue(MessageProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the select accepts multiple values.</summary>
     public bool? Multiple
     {
         get => GetValue(MultipleProperty);
         set => SetValue(MultipleProperty, value);
     }
 
+    /// <summary>An array of options for the popover.</summary>
     public IList<SelectOverlayOption>? Options
     {
         get => GetValue(OptionsProperty);
@@ -76,6 +82,7 @@ public class AvonicSelectPopover : TemplatedControl
 
     internal SelectOptionList OptionList => _options;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -83,6 +90,7 @@ public class AvonicSelectPopover : TemplatedControl
         Render();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

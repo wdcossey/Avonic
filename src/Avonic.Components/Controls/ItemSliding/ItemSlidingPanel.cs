@@ -13,6 +13,7 @@ public class ItemSlidingPanel : Panel
     /// <summary>The height of what's in the flow, from the last measure: what the options are as tall as.</summary>
     internal double FlowHeight { get; private set; }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         double width = 0, height = 0;
@@ -40,6 +41,7 @@ public class ItemSlidingPanel : Panel
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         double y = 0;

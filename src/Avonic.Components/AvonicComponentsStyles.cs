@@ -14,6 +14,7 @@ public class AvonicComponentsStyles : Styles
 {
     private static readonly Uri BaseUri = new("avares://Avonic.Components/");
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicComponentsStyles"/> class.</summary>
     public AvonicComponentsStyles(IServiceProvider? _ = null)
     {
         foreach (var path in OrderForMerge(XamlManifest.Paths))

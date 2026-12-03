@@ -64,6 +64,7 @@ public class AvonicButton : TemplatedControl, IItemControl
     public static readonly StyledProperty<object?> ContentProperty =
         AvaloniaProperty.Register<AvonicButton, object?>(nameof(Content));
 
+    /// <summary>Defines the <see cref="ContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> ContentTemplateProperty =
         AvaloniaProperty.Register<AvonicButton, IDataTemplate?>(nameof(ContentTemplate));
 
@@ -71,6 +72,7 @@ public class AvonicButton : TemplatedControl, IItemControl
     public static readonly StyledProperty<object?> StartContentProperty =
         AvaloniaProperty.Register<AvonicButton, object?>(nameof(StartContent));
 
+    /// <summary>Defines the <see cref="StartContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> StartContentTemplateProperty =
         AvaloniaProperty.Register<AvonicButton, IDataTemplate?>(nameof(StartContentTemplate));
 
@@ -78,6 +80,7 @@ public class AvonicButton : TemplatedControl, IItemControl
     public static readonly StyledProperty<object?> EndContentProperty =
         AvaloniaProperty.Register<AvonicButton, object?>(nameof(EndContent));
 
+    /// <summary>Defines the <see cref="EndContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> EndContentTemplateProperty =
         AvaloniaProperty.Register<AvonicButton, IDataTemplate?>(nameof(EndContentTemplate));
 
@@ -85,45 +88,82 @@ public class AvonicButton : TemplatedControl, IItemControl
     public static readonly StyledProperty<object?> IconOnlyContentProperty =
         AvaloniaProperty.Register<AvonicButton, object?>(nameof(IconOnlyContent));
 
+    /// <summary>Defines the <see cref="IconOnlyContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> IconOnlyContentTemplateProperty =
         AvaloniaProperty.Register<AvonicButton, IDataTemplate?>(nameof(IconOnlyContentTemplate));
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// Set to <see cref="ButtonExpand.Block"/> for a full-width button or to <see cref="ButtonExpand.Full"/> for a full-width
+    /// button with square corners and no left or right borders.
+    /// </summary>
+    /// <remarks>
+    /// Null keeps the button as wide as its content.
+    /// </remarks>
     public ButtonExpand? Expand
     {
         get => GetValue(ExpandProperty);
         set => SetValue(ExpandProperty, value);
     }
 
+    /// <summary>
+    /// Set to <see cref="ButtonFill.Clear"/> for a transparent button that resembles a flat button, to
+    /// <see cref="ButtonFill.Outline"/> for a transparent button with a border, or to <see cref="ButtonFill.Solid"/> for a
+    /// button with a filled background. The default fill is <see cref="ButtonFill.Solid"/> except inside of a toolbar, where
+    /// the default is <see cref="ButtonFill.Clear"/>.
+    /// </summary>
+    /// <remarks>
+    /// Null is <see cref="ButtonFill.Solid"/>, or <see cref="ButtonFill.Clear"/> inside an <see cref="AvonicButtons"/> or an
+    /// <see cref="AvonicListHeader"/>, as Ionic's code has it: its toolbar is <c>ion-buttons</c>.
+    /// </remarks>
     public ButtonFill? Fill
     {
         get => GetValue(FillProperty);
         set => SetValue(FillProperty, value);
     }
 
+    /// <summary>Set to <see cref="ButtonShape.Round"/> for a button with more rounded corners.</summary>
     public ButtonShape? Shape
     {
         get => GetValue(ShapeProperty);
         set => SetValue(ShapeProperty, value);
     }
 
+    /// <summary>
+    /// Set to <see cref="ButtonSize.Small"/> for a button with less height and padding, to <see cref="ButtonSize.Default"/> for
+    /// a button with the default height and padding, or to <see cref="ButtonSize.Large"/> for a button with more height and
+    /// padding. By default the size is unset, unless the button is inside of an item, where the size is
+    /// <see cref="ButtonSize.Small"/> by default. Set the size to <see cref="ButtonSize.Default"/> inside of an item to make it
+    /// a standard size button.
+    /// </summary>
+    /// <remarks>
+    /// Null is <see cref="ButtonSize.Small"/> inside an item, and the standard size otherwise.
+    /// </remarks>
     public ButtonSize? Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, activates a button with a heavier font weight.</summary>
     public bool Strong
     {
         get => GetValue(StrongProperty);
         set => SetValue(StrongProperty, value);
     }
 
+    /// <summary>Content is placed between the named slots if provided without a slot.</summary>
     [Content]
     public object? Content
     {
@@ -131,42 +171,49 @@ public class AvonicButton : TemplatedControl, IItemControl
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the left of the button text in LTR, and to the right in RTL.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the right of the button text in LTR, and to the left in RTL.</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <summary>Should be used on an icon in a button that has no text.</summary>
     public object? IconOnlyContent
     {
         get => GetValue(IconOnlyContentProperty);
         set => SetValue(IconOnlyContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="IconOnlyContent"/>.</summary>
     public IDataTemplate? IconOnlyContentTemplate
     {
         get => GetValue(IconOnlyContentTemplateProperty);
@@ -183,12 +230,14 @@ public class AvonicButton : TemplatedControl, IItemControl
     public static readonly RoutedEvent<RoutedEventArgs> IonBlurEvent =
         RoutedEvent.Register<AvonicButton, RoutedEventArgs>(nameof(IonBlur), RoutingStrategies.Bubble);
 
+    /// <summary>Emitted when the button has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the button loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -223,24 +272,28 @@ public class AvonicButton : TemplatedControl, IItemControl
     public static readonly StyledProperty<ButtonTextTransform> TextTransformProperty =
         AvaloniaProperty.Register<AvonicButton, ButtonTextTransform>(nameof(TextTransform));
 
+    /// <inheritdoc cref="ClickEvent"/>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => AddHandler(ClickEvent, value);
         remove => RemoveHandler(ClickEvent, value);
     }
 
+    /// <inheritdoc cref="CommandProperty"/>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <inheritdoc cref="CommandParameterProperty"/>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);
         set => SetValue(CommandParameterProperty, value);
     }
 
+    /// <inheritdoc cref="TextTransformProperty"/>
     public ButtonTextTransform TextTransform
     {
         get => GetValue(TextTransformProperty);
@@ -291,6 +344,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         VerticalAlignmentProperty.OverrideDefaultValue<AvonicButton>(Avalonia.Layout.VerticalAlignment.Center);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicButton"/> class.</summary>
     public AvonicButton()
     {
         _native = new NativeButton(this, _ => RaiseClick(), () => true, UpdateIsEffectivelyEnabled);
@@ -314,6 +368,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -327,6 +382,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -339,6 +395,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         ];
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -385,6 +442,7 @@ public class AvonicButton : TemplatedControl, IItemControl
     /// <summary>As Avalonia's own <c>Button</c> does: a handler that sets <c>Handled</c> stops the command.</summary>
     private void RaiseClick() => _native?.Click(ClickEvent);
 
+    /// <inheritdoc/>
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
@@ -396,6 +454,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
@@ -408,6 +467,7 @@ public class AvonicButton : TemplatedControl, IItemControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new ButtonPeer(this);
 
     /// <summary>

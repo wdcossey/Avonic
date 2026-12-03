@@ -116,6 +116,7 @@ public partial class AvonicBackButton : TemplatedControl
         VerticalAlignmentProperty.OverrideDefaultValue<AvonicBackButton>(VerticalAlignment.Center);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicBackButton"/> class.</summary>
     public AvonicBackButton()
     {
         // ion-activatable and ion-focusable, always, at style priority, before any style, so that an app's style wins. Hidden
@@ -130,42 +131,70 @@ public partial class AvonicBackButton : TemplatedControl
         _ = new NativeButton(this, _ => OnClick(), static () => true, static () => { });
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>The url to navigate back to by default when there is no history.</summary>
+    /// <remarks>
+    /// Avonic has no router: not null (the empty string too) shows the button, and a click with nothing to pop raises
+    /// <see cref="DefaultHrefRequested"/> with it, for the app to route, unless <see cref="DefaultPage"/> is set. Null when the
+    /// button is first attached takes <see cref="AvonicConfig.BackButtonDefaultHref"/>.
+    /// </remarks>
     public string? DefaultHref
     {
         get => GetValue(DefaultHrefProperty);
         set => SetValue(DefaultHrefProperty, value);
     }
 
+    /// <summary>The built-in named SVG icon name or the exact <c>src</c> of an SVG file to use for the back button.</summary>
+    /// <remarks>
+    /// Anything <see cref="AvonicIcon.Icon"/> takes. Null takes <see cref="AvonicConfig.BackButtonIcon"/>, then md's
+    /// <c>arrow-back-sharp</c>, both mirrored in right-to-left; empty shows none.
+    /// </remarks>
     public string? Icon
     {
         get => GetValue(IconProperty);
         set => SetValue(IconProperty, value);
     }
 
+    /// <summary>The text to display in the back button.</summary>
+    /// <remarks>
+    /// Null takes <see cref="AvonicConfig.BackButtonText"/>, then md's none; empty shows none.
+    /// </remarks>
     public string? Text
     {
         get => GetValue(TextProperty);
         set => SetValue(TextProperty, value);
     }
 
+    /// <inheritdoc cref="DefaultPageProperty"/>
     public object? DefaultPage
     {
         get => GetValue(DefaultPageProperty);
         set => SetValue(DefaultPageProperty, value);
     }
 
+    /// <summary>When using a router, it specifies the transition animation when navigating to another page.</summary>
+    /// <remarks>
+    /// In Avonic, the transition of the closest <see cref="AvonicNav"/>'s pop, over the nav's own, and of a
+    /// <see cref="DefaultPage"/> set as its root; <see cref="DefaultHrefRequested"/> carries it for the app's own routing.
+    /// </remarks>
     public AnimationBuilder? RouterAnimation
     {
         get => GetValue(RouterAnimationProperty);
         set => SetValue(RouterAnimationProperty, value);
     }
 
+    /// <inheritdoc cref="TextTransformProperty"/>
     public ButtonTextTransform TextTransform
     {
         get => GetValue(TextTransformProperty);
@@ -218,6 +247,7 @@ public partial class AvonicBackButton : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -227,6 +257,7 @@ public partial class AvonicBackButton : TemplatedControl
         Render();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -237,12 +268,14 @@ public partial class AvonicBackButton : TemplatedControl
         Render();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         UnwatchPages();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -395,6 +428,7 @@ public partial class AvonicBackButton : TemplatedControl
         return new Size(size.Width, Math.Max(size.Height, width));
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         // The width the layout gave it: its content's unless it's stretched. A new one is its height in the next measure, which
@@ -410,6 +444,7 @@ public partial class AvonicBackButton : TemplatedControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new BackButtonPeer(this);
 
     /// <summary>

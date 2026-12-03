@@ -33,6 +33,7 @@ public class ModalWrapper : Border
         KeyboardNavigation.IsTabStopProperty.OverrideDefaultValue<ModalWrapper>(false);
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new ModalWrapperAutomationPeer(this);
 
     private sealed class ModalWrapperAutomationPeer(ModalWrapper owner) : ControlAutomationPeer(owner)

@@ -15,6 +15,7 @@ public sealed class SegmentViewPanel : Panel, IScrollSnapPointsInfo
 {
     private double _pageWidth;
 
+    /// <summary>Initializes a new instance of the <see cref="SegmentViewPanel"/> class.</summary>
     public SegmentViewPanel()
     {
         // overflow-x: hidden with swiping off: a wheel that a content didn't take doesn't page the view either. Here, below the
@@ -27,6 +28,7 @@ public sealed class SegmentViewPanel : Panel, IScrollSnapPointsInfo
         this.FindAncestorOfType<AvonicSegmentView>()?.PageWidth is { } page && double.IsFinite(page) ? page
         : double.IsFinite(available.Width) ? available.Width : 0;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var page = Page(availableSize);
@@ -40,6 +42,7 @@ public sealed class SegmentViewPanel : Panel, IScrollSnapPointsInfo
         return new Size(page * Children.Count, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var page = Children.Count == 0 ? 0 : finalSize.Width / Children.Count;
@@ -57,15 +60,19 @@ public sealed class SegmentViewPanel : Panel, IScrollSnapPointsInfo
         return finalSize;
     }
 
+    /// <summary>Whether the horizontal snap points are a page apart. <see langword="true"/> by default.</summary>
     public bool AreHorizontalSnapPointsRegular { get; set; } = true;
 
+    /// <summary>Whether the vertical snap points are regular. There are none.</summary>
     public bool AreVerticalSnapPointsRegular { get; set; }
 
+    /// <summary>A snap point in each page, horizontally; none vertically.</summary>
     public IReadOnlyList<double> GetIrregularSnapPoints(Orientation orientation, SnapPointsAlignment snapPointsAlignment) =>
         orientation == Orientation.Horizontal
             ? Enumerable.Range(0, Children.Count).Select(i => i * _pageWidth + Within(snapPointsAlignment)).ToList()
             : [];
 
+    /// <summary>The page's width between snap points, horizontally, with the offset of one in its page; 0 vertically.</summary>
     public double GetRegularSnapPoints(Orientation orientation, SnapPointsAlignment snapPointsAlignment, out double offset)
     {
         offset = orientation == Orientation.Horizontal ? Within(snapPointsAlignment) : 0;
@@ -80,8 +87,10 @@ public sealed class SegmentViewPanel : Panel, IScrollSnapPointsInfo
         _ => 0,
     };
 
+    /// <summary>Raised when the page's width changes, which moves the snap points.</summary>
     public event EventHandler<RoutedEventArgs>? HorizontalSnapPointsChanged;
 
+    /// <summary>Never raised: there are no vertical snap points.</summary>
     public event EventHandler<RoutedEventArgs>? VerticalSnapPointsChanged
     {
         add { }

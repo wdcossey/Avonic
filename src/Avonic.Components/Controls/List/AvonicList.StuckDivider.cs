@@ -388,6 +388,7 @@ public partial class AvonicList
         }
     }
 
+    /// <inheritdoc/>
     // As a templated control lays out its template, but with the copy beside it at its own size, which leaves the
     // list's size alone. Arranged at a place that doesn't move as the list scrolls: its transform puts it where it sticks.
     protected override Size MeasureOverride(Size availableSize)
@@ -415,6 +416,7 @@ public partial class AvonicList
         return size;
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (_stuckDivider is null)

@@ -17,21 +17,27 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public class ModalPanel : Panel
 {
+    /// <summary>Defines the <see cref="ContentWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentWidthProperty =
         AvaloniaProperty.Register<ModalPanel, object?>(nameof(ContentWidth));
 
+    /// <summary>Defines the <see cref="ContentMinWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinWidthProperty =
         AvaloniaProperty.Register<ModalPanel, object?>(nameof(ContentMinWidth));
 
+    /// <summary>Defines the <see cref="ContentMaxWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxWidthProperty =
         AvaloniaProperty.Register<ModalPanel, object?>(nameof(ContentMaxWidth));
 
+    /// <summary>Defines the <see cref="ContentHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentHeightProperty =
         AvaloniaProperty.Register<ModalPanel, object?>(nameof(ContentHeight));
 
+    /// <summary>Defines the <see cref="ContentMinHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinHeightProperty =
         AvaloniaProperty.Register<ModalPanel, object?>(nameof(ContentMinHeight));
 
+    /// <summary>Defines the <see cref="ContentMaxHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxHeightProperty =
         AvaloniaProperty.Register<ModalPanel, object?>(nameof(ContentMaxHeight));
 
@@ -81,12 +87,14 @@ public class ModalPanel : Panel
 
     private IDisposable? _viewport;
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         _viewport = CssLength.MeasureOnViewportChange(this);
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -94,6 +102,7 @@ public class ModalPanel : Panel
         _viewport = null;
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = availableSize.Width;
@@ -122,6 +131,7 @@ public class ModalPanel : Panel
         return new Size(double.IsInfinity(width) ? desired.Width : width, double.IsInfinity(height) ? desired.Height : height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var top = VerticalContentAlignment switch

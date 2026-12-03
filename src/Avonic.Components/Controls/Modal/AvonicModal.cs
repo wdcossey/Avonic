@@ -120,42 +120,93 @@ public partial class AvonicModal : AvonicOverlay
     /// <summary>Which edges the wrapper doesn't reach, top, bottom, left, right: their safe area is 0.</summary>
     private (bool Top, bool Bottom, bool Left, bool Right) _zeroEdges;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicModal"/> class.</summary>
     public AvonicModal()
     {
         Resources.MergedDictionaries.Add(_safeArea);
         InitSheet();
     }
 
+    /// <summary>If <see langword="true"/>, the modal will be dismissed when the backdrop is clicked.</summary>
     public bool BackdropDismiss
     {
         get => GetValue(BackdropDismissProperty);
         set => SetValue(BackdropDismissProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, a backdrop will be displayed behind the modal. This property controls whether or not the
+    /// backdrop darkens the screen when the modal is presented. It does not control whether or not the backdrop is active or
+    /// present.
+    /// </summary>
     public bool ShowBackdrop
     {
         get => GetValue(ShowBackdropProperty);
         set => SetValue(ShowBackdropProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// If <see langword="true"/>, focus will not be allowed to move outside of this overlay. If <see langword="false"/>, focus
+    /// will be allowed to move outside of the overlay.
+    /// </para>
+    /// <para>
+    /// In most scenarios this property should remain set to <see langword="true"/>. Setting this property to
+    /// <see langword="false"/> can cause severe accessibility issues as users relying on assistive technologies may be able to
+    /// move focus into a confusing state. We recommend only setting this to <see langword="false"/> when absolutely necessary.
+    /// </para>
+    /// <para>
+    /// Developers may want to consider disabling focus trapping if this overlay presents a non-Avonic overlay from a 3rd party
+    /// library. Developers would disable focus trapping on the Avonic overlay when presenting the 3rd party overlay and then
+    /// re-enable focus trapping when dismissing the 3rd party overlay and moving focus back to the Avonic overlay.
+    /// </para>
+    /// </summary>
     public bool FocusTrap
     {
         get => GetValue(FocusTrapProperty);
         set => SetValue(FocusTrapProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Determines whether or not a modal can dismiss when calling the <see cref="AvonicOverlay.Dismiss"/> method.
+    /// </para>
+    /// <para>
+    /// If the value is <see langword="true"/> or the value's function returns <see langword="true"/>, the modal will close when
+    /// trying to dismiss. If the value is <see langword="false"/> or the value's function returns <see langword="false"/>, the
+    /// modal will not close when trying to dismiss.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="bool"/>, or a <c>Func&lt;object?, string?, Task&lt;bool&gt;&gt;</c> of the dismiss's data and role; XAML takes
+    /// <c>True</c> and <c>False</c>. A dismiss with the role <c>handler</c> skips it, as Ionic's does.
+    /// </remarks>
     public ModalCanDismiss CanDismiss
     {
         get => GetValue(CanDismissProperty);
         set => SetValue(CanDismissProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// If <see langword="true"/>, the <see cref="Content"/> passed into <see cref="AvonicModal"/> will automatically be mounted
+    /// when the modal is created. The component will remain mounted even when the modal is dismissed. However, the component
+    /// will be destroyed when the modal is destroyed. This property is not reactive and should only be used when initially
+    /// creating a modal.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Mounted is in the visual tree: from when the modal is attached, and after a dismiss. Otherwise the content is there only
+    /// while the modal is presented, as a framework mounts an inline modal's content. It applies to every modal, where Ionic's
+    /// applies only to inline modals in JavaScript frameworks.
+    /// </remarks>
     public bool KeepContentsMounted
     {
         get => GetValue(KeepContentsMountedProperty);
         set => SetValue(KeepContentsMountedProperty, value);
     }
 
+    /// <summary>Content is placed inside of the modal's <c>content</c> part, <see cref="ModalWrapper"/>.</summary>
     [Content]
     [DependsOn(nameof(ContentTemplate))]
     public object? Content
@@ -164,30 +215,35 @@ public partial class AvonicModal : AvonicOverlay
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/> when it isn't a control.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Emitted before the modal has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonModalWillPresent
     {
         add => AddHandler(IonModalWillPresentEvent, value);
         remove => RemoveHandler(IonModalWillPresentEvent, value);
     }
 
+    /// <summary>Emitted after the modal has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonModalDidPresent
     {
         add => AddHandler(IonModalDidPresentEvent, value);
         remove => RemoveHandler(IonModalDidPresentEvent, value);
     }
 
+    /// <summary>Emitted before the modal has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonModalWillDismiss
     {
         add => AddHandler(IonModalWillDismissEvent, value);
         remove => RemoveHandler(IonModalWillDismissEvent, value);
     }
 
+    /// <summary>Emitted after the modal has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonModalDidDismiss
     {
         add => AddHandler(IonModalDidDismissEvent, value);
@@ -203,17 +259,22 @@ public partial class AvonicModal : AvonicOverlay
     /// <summary>The backdrop part.</summary>
     internal AvonicBackdrop? Backdrop => _backdrop;
 
+    /// <inheritdoc/>
     protected internal override bool BackdropDismissEnabled => BackdropDismiss;
 
     /// <summary><c>focusTrap</c>, and not a sheet's <c>ion-disable-focus-trap</c> at or below its <c>backdropBreakpoint</c>.</summary>
     protected internal override bool FocusTrapEnabled => FocusTrap && !SheetBackdropOff;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlWillPresentEvent => IonModalWillPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlDidPresentEvent => IonModalDidPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlWillDismissEvent => IonModalWillDismissEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlDidDismissEvent => IonModalDidDismissEvent;
 
     /// <summary>The wrapper, which has <c>role="dialog"</c> and <c>tabindex="-1"</c>, as Ionic's present focuses it.</summary>
@@ -349,6 +410,7 @@ public partial class AvonicModal : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -374,6 +436,7 @@ public partial class AvonicModal : AvonicOverlay
         SetHandle(e.NameScope.Find<ModalHandle>("PART_Handle"));
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -417,6 +480,7 @@ public partial class AvonicModal : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -446,6 +510,7 @@ public partial class AvonicModal : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);

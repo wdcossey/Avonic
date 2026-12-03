@@ -129,14 +129,21 @@ public class AvonicIcon : Control
         FlipRtlProperty.Changed.AddClassHandler<AvonicIcon>((icon, _) => icon.UpdatePseudoClasses());
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicIcon"/> class.</summary>
     public AvonicIcon()
     {
         // Before any style: see OnPropertyChanged.
         _slotFontSizeBinding = Bind(FontSizeProperty, _slotFontSize, BindingPriority.Style);
     }
 
+    /// <summary>Gets the value of the <see cref="SlotFontSizeProperty"/> attached property on an element.</summary>
+    /// <param name="host">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetSlotFontSize(Control host) => host.GetValue(SlotFontSizeProperty);
 
+    /// <summary>Sets the value of the <see cref="SlotFontSizeProperty"/> attached property on an element.</summary>
+    /// <param name="host">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetSlotFontSize(Control host, double value) => host.SetValue(SlotFontSizeProperty, value);
 
     /// <inheritdoc cref="IconNameProperty"/>
@@ -402,6 +409,7 @@ public class AvonicIcon : Control
         UpdateSlotState();
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         // .icon-inner is a flex box with the slot's content as its item: as wide and tall as its content, overflowing the box.
@@ -421,6 +429,7 @@ public class AvonicIcon : Control
         return finalSize;
     }
 
+    /// <inheritdoc/>
     public override void Render(DrawingContext context)
     {
         var bounds = Bounds.Size;

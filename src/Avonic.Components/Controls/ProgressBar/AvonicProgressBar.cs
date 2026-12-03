@@ -63,6 +63,12 @@ public class AvonicProgressBar : TemplatedControl
     public static readonly StyledProperty<double> BufferProperty =
         AvaloniaProperty.Register<AvonicProgressBar, double>(nameof(Buffer), 1);
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
@@ -100,6 +106,7 @@ public class AvonicProgressBar : TemplatedControl
         set => SetValue(BufferProperty, value);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicProgressBar"/> class.</summary>
     public AvonicProgressBar()
     {
         _hiddenChain = new HiddenChainWatcher(Restart);
@@ -171,6 +178,7 @@ public class AvonicProgressBar : TemplatedControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -209,6 +217,7 @@ public class AvonicProgressBar : TemplatedControl
         Update();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -237,6 +246,7 @@ public class AvonicProgressBar : TemplatedControl
         _frame = null;
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -249,6 +259,7 @@ public class AvonicProgressBar : TemplatedControl
 
     private void OnRootSizeChanged(object? sender, SizeChangedEventArgs e) => Update();
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

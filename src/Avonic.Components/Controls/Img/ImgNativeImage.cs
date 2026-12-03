@@ -14,6 +14,7 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public sealed class ImgNativeImage : Image
 {
+    /// <summary>Initializes a new instance of the <see cref="ImgNativeImage"/> class.</summary>
     public ImgNativeImage() => Bind(StretchProperty, Fit, BindingPriority.Style);
 
     /// <summary><c>object-fit</c>: cover in an avatar or a thumbnail, and otherwise the <c>contain</c> an image has by default.</summary>

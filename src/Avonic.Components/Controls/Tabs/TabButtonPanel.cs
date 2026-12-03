@@ -21,6 +21,7 @@ namespace Avonic.Components.Controls;
 /// </remarks>
 public sealed class TabButtonPanel : Panel
 {
+    /// <summary>Defines the <see cref="Layout"/> property.</summary>
     public static readonly StyledProperty<TabButtonLayout> LayoutProperty =
         AvaloniaProperty.Register<TabButtonPanel, TabButtonLayout>(nameof(Layout));
 
@@ -84,29 +85,84 @@ public sealed class TabButtonPanel : Panel
         AffectsArrange<TabButtonPanel>(BadgeTopProperty, BadgeStartProperty, BadgeStartOffsetProperty);
     }
 
+    /// <summary>The button's <see cref="AvonicTabButton.Layout"/>, which sets the direction of the box.</summary>
     public TabButtonLayout Layout
     {
         get => GetValue(LayoutProperty);
         set => SetValue(LayoutProperty, value);
     }
 
+    /// <summary>Gets the value of the <see cref="IconMarginProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static Thickness GetIconMargin(Control control) => control.GetValue(IconMarginProperty);
+    /// <summary>Sets the value of the <see cref="IconMarginProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetIconMargin(Control control, Thickness value) => control.SetValue(IconMarginProperty, value);
+    /// <summary>Gets the value of the <see cref="IconSizeProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetIconSize(Control control) => control.GetValue(IconSizeProperty);
+    /// <summary>Sets the value of the <see cref="IconSizeProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetIconSize(Control control, double value) => control.SetValue(IconSizeProperty, value);
+    /// <summary>Gets the value of the <see cref="IconVisibleProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static bool GetIconVisible(Control control) => control.GetValue(IconVisibleProperty);
+    /// <summary>Sets the value of the <see cref="IconVisibleProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetIconVisible(Control control, bool value) => control.SetValue(IconVisibleProperty, value);
+    /// <summary>Gets the value of the <see cref="LabelMarginProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static Thickness GetLabelMargin(Control control) => control.GetValue(LabelMarginProperty);
+    /// <summary>Sets the value of the <see cref="LabelMarginProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetLabelMargin(Control control, Thickness value) => control.SetValue(LabelMarginProperty, value);
+    /// <summary>Gets the value of the <see cref="LabelVisibleProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static bool GetLabelVisible(Control control) => control.GetValue(LabelVisibleProperty);
+    /// <summary>Sets the value of the <see cref="LabelVisibleProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetLabelVisible(Control control, bool value) => control.SetValue(LabelVisibleProperty, value);
+    /// <summary>Gets the value of the <see cref="LabelWrappingProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static TextWrapping GetLabelWrapping(Control control) => control.GetValue(LabelWrappingProperty);
+    /// <summary>Sets the value of the <see cref="LabelWrappingProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetLabelWrapping(Control control, TextWrapping value) => control.SetValue(LabelWrappingProperty, value);
+    /// <summary>Gets the value of the <see cref="BadgeTopProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetBadgeTop(Control control) => control.GetValue(BadgeTopProperty);
+    /// <summary>Sets the value of the <see cref="BadgeTopProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetBadgeTop(Control control, double value) => control.SetValue(BadgeTopProperty, value);
+    /// <summary>Gets the value of the <see cref="BadgeStartProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetBadgeStart(Control control) => control.GetValue(BadgeStartProperty);
+    /// <summary>Sets the value of the <see cref="BadgeStartProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetBadgeStart(Control control, double value) => control.SetValue(BadgeStartProperty, value);
+    /// <summary>Gets the value of the <see cref="BadgeStartOffsetProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetBadgeStartOffset(Control control) => control.GetValue(BadgeStartOffsetProperty);
+    /// <summary>Sets the value of the <see cref="BadgeStartOffsetProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetBadgeStartOffset(Control control, double value) => control.SetValue(BadgeStartOffsetProperty, value);
 
     private bool IsRow => Layout is TabButtonLayout.IconStart or TabButtonLayout.IconEnd;
@@ -126,6 +182,7 @@ public sealed class TabButtonPanel : Panel
         return ordered;
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         foreach (var child in Children.Where(child => child.IsVisible && IsAbsolute(child)))
@@ -170,6 +227,7 @@ public sealed class TabButtonPanel : Panel
         return new Size(_widths.Sum(), _flow.Count == 0 ? 0 : _flow.Max(child => child.DesiredSize.Height));
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (!IsRow)

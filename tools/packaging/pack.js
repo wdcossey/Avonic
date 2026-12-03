@@ -117,6 +117,40 @@ if (missing.length || extra.length) {
 }
 console.log(`\nPacked ${version}:\n${found.map(f => `  ${path.join(out, f)}`).join('\n')}`);
 
+// What each package must hold besides its assembly: the XML doc file, for an app's IntelliSense, and the licences of what it
+// carries from Ionic Framework and ionicons, which their MIT licences ask to go with it.
+const required = {
+    'Avonic.Components': ['lib/net8.0/Avonic.Components.xml', 'licenses/ionic-framework/LICENSE', 'licenses/ionicons/LICENSE'],
+    'Avonic.Themes': ['lib/net8.0/Avonic.Themes.xml', 'licenses/ionic-framework/LICENSE'],
+};
+let short = false;
+for (const [id, entries] of Object.entries(required)) {
+    const names = zipEntries(path.join(out, `${id}.${version}.nupkg`));
+    for (const entry of entries.filter(e => !names.includes(e))) {
+        console.error(`${id}.${version}.nupkg has no ${entry}.`);
+        short = true;
+    }
+}
+if (short) process.exit(1);
+console.log('Each package holds its XML docs and its licences.');
+
+// The names in a zip's central directory: its end record is in the last 64 KiB, and each entry's header is 46 bytes and its
+// name, extra field and comment.
+function zipEntries(file) {
+    const data = fs.readFileSync(file);
+    let end = data.length - 22;
+    while (end >= Math.max(0, data.length - 65557) && data.readUInt32LE(end) !== 0x06054b50) end--;
+    if (end < 0 || data.readUInt32LE(end) !== 0x06054b50) throw new Error(`${file} isn't a zip.`);
+    const count = data.readUInt16LE(end + 10);
+    const names = [];
+    for (let i = 0, at = data.readUInt32LE(end + 16); i < count; i++) {
+        const nameLength = data.readUInt16LE(at + 28), extraLength = data.readUInt16LE(at + 30), commentLength = data.readUInt16LE(at + 32);
+        names.push(data.toString('utf8', at + 46, at + 46 + nameLength));
+        at += 46 + nameLength + extraLength + commentLength;
+    }
+    return names;
+}
+
 if (flag('--no-smoke')) process.exit(0);
 
 // The smoke app, outside the repository, so that none of its Directory.Build.props, Directory.Packages.props or project

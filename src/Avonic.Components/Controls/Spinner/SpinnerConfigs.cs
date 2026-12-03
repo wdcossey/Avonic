@@ -89,7 +89,7 @@ internal sealed class SpinnerConfig
         Dash is { } dash ? _fixedArcs ??= SpinnerFrame.Dashes(2 * Math.PI * Radius, dash.Dash, dash.Gap, dash.Offset) : null;
 
     /// <summary>
-    /// The config's <c>fn(dur, index, total)</c>: where <c>svg</c> <paramref name="index"/> sits and when it starts.
+    /// The config's <c>fn(dur, index, total)</c>: where <c>svg</c> number <c>index</c> sits and when it starts.
     /// </summary>
     public required Func<double, int, int, SpinnerElement> Element { get; init; }
 }

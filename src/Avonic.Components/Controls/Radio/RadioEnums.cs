@@ -19,14 +19,19 @@ public enum RadioLabelPlacement
 /// <summary>Ionic <c>ion-radio</c> <c>justify</c>: how the label and the radio share their line.</summary>
 public enum RadioJustify
 {
+    /// <summary>Ionic's <c>"start"</c>.</summary>
     Start,
+    /// <summary>Ionic's <c>"end"</c>.</summary>
     End,
+    /// <summary>Ionic's <c>"space-between"</c>.</summary>
     SpaceBetween,
 }
 
 /// <summary>Ionic <c>ion-radio</c> <c>alignment</c>: where the label and the radio sit across their line.</summary>
 public enum RadioAlignment
 {
+    /// <summary>Ionic's <c>"start"</c>.</summary>
     Start,
+    /// <summary>Ionic's <c>"center"</c>.</summary>
     Center,
 }

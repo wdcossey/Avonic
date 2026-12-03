@@ -23,10 +23,17 @@ public class AlertColumn : Panel
         AffectsParentMeasure<AlertColumn>(ShrinksProperty);
     }
 
+    /// <summary>Gets the value of the <see cref="ShrinksProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static bool GetShrinks(Control control) => control.GetValue(ShrinksProperty);
 
+    /// <summary>Sets the value of the <see cref="ShrinksProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetShrinks(Control control, bool value) => control.SetValue(ShrinksProperty, value);
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var children = Children;
@@ -66,6 +73,7 @@ public class AlertColumn : Panel
         return new Size(width, total);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var y = 0.0;

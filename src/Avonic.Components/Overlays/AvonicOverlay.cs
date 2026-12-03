@@ -90,6 +90,7 @@ public abstract class AvonicOverlay : TemplatedControl
         KeyboardNavigation.IsTabStopProperty.OverrideDefaultValue<AvonicOverlay>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicOverlay"/> class.</summary>
     protected AvonicOverlay()
     {
         // overlay-hidden is display: none !important, so it beats any value.
@@ -98,12 +99,24 @@ public abstract class AvonicOverlay : TemplatedControl
         AddHandler(AvonicBackdrop.IonBackdropTapEvent, (_, _) => OnBackdropTap());
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the overlay will open. If <see langword="false"/>, the overlay will close. Use this if you need
+    /// finer grained control over presentation, otherwise just use <see cref="Present()"/> or the <see cref="Trigger"/> property.
+    /// Note: <see cref="IsOpen"/> will not automatically be set back to <see langword="false"/> when the overlay dismisses. You
+    /// will need to do that in your code.
+    /// </summary>
+    /// <remarks>
+    /// Ionic's on each overlay (<c>alertController</c> and the like are <see cref="Present()"/> here). <see langword="true"/> when
+    /// the overlay is first attached presents it at the next frame.
+    /// </remarks>
     public bool IsOpen
     {
         get => GetValue(IsOpenProperty);
         set => SetValue(IsOpenProperty, value);
     }
 
+    /// <summary>An ID corresponding to the trigger element that causes the overlay to open when clicked.</summary>
+    /// <remarks>In Avonic, the <c>Name</c> of a control in the overlay's name scope.</remarks>
     public string? Trigger
     {
         get => GetValue(TriggerProperty);
@@ -116,48 +129,75 @@ public abstract class AvonicOverlay : TemplatedControl
     /// </summary>
     internal Control? Placeholder => _placement?.Placeholder;
 
+    /// <summary>If <see langword="true"/>, the overlay will animate.</summary>
     public bool Animated
     {
         get => GetValue(AnimatedProperty);
         set => SetValue(AnimatedProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the keyboard will be automatically dismissed when the overlay is presented.</summary>
+    /// <remarks>True by default, as on every overlay but the toast.</remarks>
     public bool KeyboardClose
     {
         get => GetValue(KeyboardCloseProperty);
         set => SetValue(KeyboardCloseProperty, value);
     }
 
+    /// <summary>Animation to use when the overlay is presented.</summary>
+    /// <remarks>Null is md's.</remarks>
     public AnimationBuilder? EnterAnimation
     {
         get => GetValue(EnterAnimationProperty);
         set => SetValue(EnterAnimationProperty, value);
     }
 
+    /// <summary>Animation to use when the overlay is dismissed.</summary>
+    /// <remarks>Null is md's.</remarks>
     public AnimationBuilder? LeaveAnimation
     {
         get => GetValue(LeaveAnimationProperty);
         set => SetValue(LeaveAnimationProperty, value);
     }
 
+    /// <summary>
+    /// Emitted before the overlay has presented. Shorthand for each overlay's own event, such as
+    /// <see cref="AvonicAlert.IonAlertWillPresent"/>.
+    /// </summary>
+    /// <remarks>Raised after the overlay's own event.</remarks>
     public event EventHandler<RoutedEventArgs>? WillPresent
     {
         add => AddHandler(WillPresentEvent, value);
         remove => RemoveHandler(WillPresentEvent, value);
     }
 
+    /// <summary>
+    /// Emitted after the overlay has presented. Shorthand for each overlay's own event, such as
+    /// <see cref="AvonicAlert.IonAlertDidPresent"/>.
+    /// </summary>
+    /// <remarks>Raised after the overlay's own event.</remarks>
     public event EventHandler<RoutedEventArgs>? DidPresent
     {
         add => AddHandler(DidPresentEvent, value);
         remove => RemoveHandler(DidPresentEvent, value);
     }
 
+    /// <summary>
+    /// Emitted before the overlay has dismissed. Shorthand for each overlay's own event, such as
+    /// <see cref="AvonicAlert.IonAlertWillDismiss"/>.
+    /// </summary>
+    /// <remarks>Raised after the overlay's own event.</remarks>
     public event EventHandler<OverlayEventArgs>? WillDismiss
     {
         add => AddHandler(WillDismissEvent, value);
         remove => RemoveHandler(WillDismissEvent, value);
     }
 
+    /// <summary>
+    /// Emitted after the overlay has dismissed. Shorthand for each overlay's own event, such as
+    /// <see cref="AvonicAlert.IonAlertDidDismiss"/>.
+    /// </summary>
+    /// <remarks>Raised after the overlay's own event.</remarks>
     public event EventHandler<OverlayEventArgs>? DidDismiss
     {
         add => AddHandler(DidDismissEvent, value);
@@ -376,6 +416,7 @@ public abstract class AvonicOverlay : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -418,6 +459,7 @@ public abstract class AvonicOverlay : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);

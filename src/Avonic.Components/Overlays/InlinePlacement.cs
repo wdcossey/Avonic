@@ -39,6 +39,7 @@ internal sealed class InlinePlacement
     public Control Placeholder { get; }
 
     /// <summary>Moves <paramref name="overlay"/> out of its parent, leaving a placeholder.</summary>
+    /// <param name="overlay">The overlay to move.</param>
     /// <param name="onParentRemoved">
     /// Called when the placeholder leaves the visual tree while the overlay is out: its page has gone, as the modal's
     /// <c>MutationObserver</c> sees.

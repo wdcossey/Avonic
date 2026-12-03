@@ -60,6 +60,11 @@ public class AvonicItemSliding : ItemsControl
     public static readonly StyledProperty<bool> DisabledProperty =
         AvaloniaProperty.Register<AvonicItemSliding, bool>(nameof(Disabled));
 
+    /// <summary>If <see langword="true"/>, the user cannot interact with the sliding item.</summary>
+    /// <remarks>
+    /// It turns the swipe off. Not <see cref="Avalonia.Input.InputElement.IsEnabled"/>, which would disable and fade the item and
+    /// the options too, where Ionic's item stays enabled and clickable.
+    /// </remarks>
     public bool Disabled
     {
         get => GetValue(DisabledProperty);
@@ -72,6 +77,7 @@ public class AvonicItemSliding : ItemsControl
     public static readonly RoutedEvent<ItemSlidingDragEventArgs> IonDragEvent =
         RoutedEvent.Register<AvonicItemSliding, ItemSlidingDragEventArgs>(nameof(IonDrag), RoutingStrategies.Bubble);
 
+    /// <summary>Emitted when the sliding position changes.</summary>
     public event EventHandler<ItemSlidingDragEventArgs>? IonDrag
     {
         add => AddHandler(IonDragEvent, value);
@@ -140,6 +146,7 @@ public class AvonicItemSliding : ItemsControl
         public IDisposable[] Bindings = [];
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicItemSliding"/> class.</summary>
     public AvonicItemSliding()
     {
         // Bound as the children arrive, before an app's styles reach them at attach, so that an app's style wins over these
@@ -253,6 +260,7 @@ public class AvonicItemSliding : ItemsControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -274,6 +282,7 @@ public class AvonicItemSliding : ItemsControl
         _gesture.Enable(GestureEnabled);
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -291,6 +300,7 @@ public class AvonicItemSliding : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -711,6 +721,7 @@ public class AvonicItemSliding : ItemsControl
 
     // ── Containers and automation ────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
         NeedsContainer<Control>(item, out recycleKey);
 

@@ -39,6 +39,7 @@ public class AvonicInfiniteScrollContent : TemplatedControl
     private readonly ConfigOnLoad<SpinnerName?> _loadingSpinner;
     private AvonicInfiniteScroll? _infiniteScroll;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicInfiniteScrollContent"/> class.</summary>
     public AvonicInfiniteScrollContent()
     {
         // Left unset, the config's spinner as the current value, so that clearing it later gives no spinner, Ionic's undefined.

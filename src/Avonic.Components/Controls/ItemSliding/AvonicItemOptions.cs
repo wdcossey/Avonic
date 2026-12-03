@@ -35,12 +35,18 @@ public class AvonicItemOptions : ItemsControl
     public static readonly RoutedEvent<ItemOptionsSwipeEventArgs> IonSwipeEvent =
         RoutedEvent.Register<AvonicItemOptions, ItemOptionsSwipeEventArgs>(nameof(IonSwipe), RoutingStrategies.Bubble);
 
+    /// <summary>
+    /// The side the option button should be on. Possible values: <see cref="ItemOptionsSide.Start"/> and
+    /// <see cref="ItemOptionsSide.End"/>. If you have multiple <see cref="AvonicItemOptions"/>, a side must be provided for
+    /// each.
+    /// </summary>
     public ItemOptionsSide Side
     {
         get => GetValue(SideProperty);
         set => SetValue(SideProperty, value);
     }
 
+    /// <summary>Emitted when the item has been fully swiped.</summary>
     public event EventHandler<ItemOptionsSwipeEventArgs>? IonSwipe
     {
         add => AddHandler(IonSwipeEvent, value);
@@ -58,6 +64,7 @@ public class AvonicItemOptions : ItemsControl
         ZIndexProperty.OverrideDefaultValue<AvonicItemOptions>(1);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicItemOptions"/> class.</summary>
     public AvonicItemOptions()
     {
         UpdateSide();
@@ -131,6 +138,7 @@ public class AvonicItemOptions : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
@@ -140,6 +148,7 @@ public class AvonicItemOptions : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -174,6 +183,7 @@ public class AvonicItemOptions : ItemsControl
         PseudoClasses.Set(":options-end", IsRight);
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -183,6 +193,7 @@ public class AvonicItemOptions : ItemsControl
         FindSliding()?.OptionsChanged();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -202,6 +213,7 @@ public class AvonicItemOptions : ItemsControl
 
     private AvonicItemSliding? FindSliding() => this.FindAncestorOfType<AvonicItemSliding>() ?? Parent as AvonicItemSliding;
 
+    /// <inheritdoc/>
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
         NeedsContainer<Control>(item, out recycleKey);
 

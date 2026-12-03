@@ -110,18 +110,23 @@ public class AvonicInputOtp : ContentControl
 
     // ── Events ───────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>Defines the <see cref="IonInput"/> event.</summary>
     public static readonly RoutedEvent<InputOtpInputEventArgs> IonInputEvent =
         RoutedEvent.Register<AvonicInputOtp, InputOtpInputEventArgs>(nameof(IonInput), RoutingStrategies.Bubble);
 
+    /// <summary>Defines the <see cref="IonChange"/> event.</summary>
     public static readonly RoutedEvent<InputOtpChangeEventArgs> IonChangeEvent =
         RoutedEvent.Register<AvonicInputOtp, InputOtpChangeEventArgs>(nameof(IonChange), RoutingStrategies.Bubble);
 
+    /// <summary>Defines the <see cref="IonComplete"/> event.</summary>
     public static readonly RoutedEvent<InputOtpCompleteEventArgs> IonCompleteEvent =
         RoutedEvent.Register<AvonicInputOtp, InputOtpCompleteEventArgs>(nameof(IonComplete), RoutingStrategies.Bubble);
 
+    /// <summary>Defines the <see cref="IonFocus"/> event.</summary>
     public static readonly RoutedEvent<RoutedEventArgs> IonFocusEvent =
         RoutedEvent.Register<AvonicInputOtp, RoutedEventArgs>(nameof(IonFocus), RoutingStrategies.Bubble);
 
+    /// <summary>Defines the <see cref="IonBlur"/> event.</summary>
     public static readonly RoutedEvent<RoutedEventArgs> IonBlurEvent =
         RoutedEvent.Register<AvonicInputOtp, RoutedEventArgs>(nameof(IonBlur), RoutingStrategies.Bubble);
 
@@ -159,6 +164,7 @@ public class AvonicInputOtp : ContentControl
         FocusableProperty.OverrideDefaultValue<AvonicInputOtp>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicInputOtp"/> class.</summary>
     public AvonicInputOtp()
     {
         Classes.CollectionChanged += OnClassesChanged;
@@ -167,108 +173,206 @@ public class AvonicInputOtp : ContentControl
 
     // ── CLR accessors ────────────────────────────────────────────────────────────────────────
 
+    /// <summary>The value of the input group.</summary>
+    /// <remarks>
+    /// Two-way by default, as Ionic's is mutable and the boxes set it.
+    /// </remarks>
     public string? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>The number of input boxes to display.</summary>
     public int Length
     {
         get => GetValue(LengthProperty);
         set => SetValue(LengthProperty, value);
     }
 
+    /// <summary>The type of input allowed in the input boxes.</summary>
     public InputOtpType Type
     {
         get => GetValue(TypeProperty);
         set => SetValue(TypeProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// A regex pattern string for allowed characters. Defaults based on type.
+    /// </para>
+    /// <para>
+    /// For numbers (<see cref="InputOtpType.Number"/>): <c>"[\p{N}]"</c>. For text (<see cref="InputOtpType.Text"/>):
+    /// <c>"[\p{L}\p{N}]"</c>.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// A .NET regular expression, matched against one character. Null is the type's.
+    /// </remarks>
     public string? Pattern
     {
         get => GetValue(PatternProperty);
         set => SetValue(PatternProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Where separators should be shown between input boxes. Can be a comma-separated string or an array of numbers.
+    /// </para>
+    /// <para>
+    /// For example: <c>"3"</c> will show a separator after the 3rd input box. <c>[1,4]</c> will show a separator after the 1st
+    /// and 4th input boxes. <c>"all"</c> will show a separator between every input box.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// A string only, in Avonic: Ionic's array of numbers is the same numbers with commas, <c>"1,4"</c>.
+    /// </remarks>
     public string? Separators
     {
         get => GetValue(SeparatorsProperty);
         set => SetValue(SeparatorsProperty, value);
     }
 
+    /// <summary>
+    /// The fill for the input boxes. If <see cref="InputOtpFill.Solid"/> the input boxes will have a background. If
+    /// <see cref="InputOtpFill.Outline"/> the input boxes will be transparent with a border.
+    /// </summary>
     public InputOtpFill Fill
     {
         get => GetValue(FillProperty);
         set => SetValue(FillProperty, value);
     }
 
+    /// <summary>
+    /// The shape of the input boxes. If <see cref="InputOtpShape.Round"/> they will have an increased border radius. If
+    /// <see cref="InputOtpShape.Rectangular"/> they will have no border radius. If <see cref="InputOtpShape.Soft"/> they will
+    /// have a soft border radius.
+    /// </summary>
     public InputOtpShape Shape
     {
         get => GetValue(ShapeProperty);
         set => SetValue(ShapeProperty, value);
     }
 
+    /// <summary>The size of the input boxes.</summary>
     public InputOtpSize Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the user cannot modify the value.</summary>
     public bool Readonly
     {
         get => GetValue(ReadonlyProperty);
         set => SetValue(ReadonlyProperty, value);
     }
 
+    /// <summary>
+    /// Indicates whether and how the text value should be automatically capitalized as it is entered/edited by the user.
+    /// Available options: <c>"off"</c>, <c>"none"</c>, <c>"on"</c>, <c>"sentences"</c>, <c>"words"</c>, <c>"characters"</c>.
+    /// </summary>
     public string Autocapitalize
     {
         get => GetValue(AutocapitalizeProperty);
         set => SetValue(AutocapitalizeProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// A hint to the soft keyboard for which keyboard to display. Possible values: <see cref="InputOtpInputmode.Text"/>,
+    /// <see cref="InputOtpInputmode.Tel"/>, <see cref="InputOtpInputmode.Url"/>, <see cref="InputOtpInputmode.Email"/>,
+    /// <see cref="InputOtpInputmode.Numeric"/>, <see cref="InputOtpInputmode.Decimal"/>, and
+    /// <see cref="InputOtpInputmode.Search"/>.
+    /// </para>
+    /// <para>
+    /// For numbers (<see cref="InputOtpType.Number"/>): <see cref="InputOtpInputmode.Numeric"/>. For text
+    /// (<see cref="InputOtpType.Text"/>): <see cref="InputOtpInputmode.Text"/>.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Each box's <see cref="Avalonia.Input.TextInput.TextInputOptions.ContentTypeProperty"/>. Null is the type's. Avonic has no
+    /// <c>"none"</c>.
+    /// </remarks>
     public InputOtpInputmode? Inputmode
     {
         get => GetValue(InputmodeProperty);
         set => SetValue(InputmodeProperty, value);
     }
 
+    /// <summary>
+    /// Ionic's internal <c>--highlight-color</c>: the focused, valid or invalid colour, which the theme works out per state, so
+    /// that each box reads one value. An extension, for the theme.
+    /// </summary>
     public IBrush? HighlightBrush
     {
         get => GetValue(HighlightBrushProperty);
         set => SetValue(HighlightBrushProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The <see cref="IonInput"/> event is fired each time the user modifies the input's value. Unlike the
+    /// <see cref="IonChange"/> event, the <see cref="IonInput"/> event is fired for each alteration to the input's value. This
+    /// typically happens for each keystroke as the user types.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// <see cref="InputOtpInputEventArgs.Value"/> is the new value; Avonic carries no native event, where Ionic's detail has the
+    /// DOM's <c>InputEvent</c> or <c>Event</c>.
+    /// </remarks>
     public event EventHandler<InputOtpInputEventArgs>? IonInput
     {
         add => AddHandler(IonInputEvent, value);
         remove => RemoveHandler(IonInputEvent, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The <see cref="IonChange"/> event is fired when the user modifies the input's value. Unlike the <see cref="IonInput"/>
+    /// event, the <see cref="IonChange"/> event is only fired when changes are committed, not as the user types.
+    /// </para>
+    /// <para>
+    /// The <see cref="IonChange"/> event fires when the <see cref="AvonicInputOtp"/> component loses focus after its value has
+    /// changed.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Value"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<InputOtpChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
         remove => RemoveHandler(IonChangeEvent, value);
     }
 
+    /// <summary>Emitted when all input boxes have been filled with valid values.</summary>
     public event EventHandler<InputOtpCompleteEventArgs>? IonComplete
     {
         add => AddHandler(IonCompleteEvent, value);
         remove => RemoveHandler(IonCompleteEvent, value);
     }
 
+    /// <summary>Emitted when the input group has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the input group loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -297,6 +401,7 @@ public class AvonicInputOtp : ContentControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -317,6 +422,7 @@ public class AvonicInputOtp : ContentControl
         UpdateTabIndexes();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -333,6 +439,7 @@ public class AvonicInputOtp : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         // A pending autofill focus would take focus back to a control that has left the page.
@@ -341,6 +448,7 @@ public class AvonicInputOtp : ContentControl
         base.OnDetachedFromVisualTree(e);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -388,6 +496,7 @@ public class AvonicInputOtp : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new InputOtpAutomationPeer(this);
 
     private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e)

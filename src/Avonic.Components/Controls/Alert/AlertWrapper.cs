@@ -20,6 +20,7 @@ public class AlertWrapper : Border
         FocusableProperty.OverrideDefaultValue<AlertWrapper>(true);
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new AlertWrapperAutomationPeer(this);
 
     private sealed class AlertWrapperAutomationPeer(AlertWrapper owner) : ControlAutomationPeer(owner)

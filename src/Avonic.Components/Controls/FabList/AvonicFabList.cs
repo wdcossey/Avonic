@@ -49,6 +49,7 @@ public class AvonicFabList : ItemsControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicFabList>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicFabList"/> class.</summary>
     public AvonicFabList()
     {
         // display: none until .fab-list-active. In the control, so it survives a replaced theme, and at style priority, so that an
@@ -58,18 +59,21 @@ public class AvonicFabList : ItemsControl
         UpdateSide();
     }
 
+    /// <summary>If <see langword="true"/>, the fab list will show all fab buttons in the list.</summary>
     public bool Activated
     {
         get => GetValue(ActivatedProperty);
         set => SetValue(ActivatedProperty, value);
     }
 
+    /// <summary>The side the fab list will show on relative to the main fab button.</summary>
     public FabListSide Side
     {
         get => GetValue(SideProperty);
         set => SetValue(SideProperty, value);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -143,6 +147,7 @@ public class AvonicFabList : ItemsControl
         ClearTimeouts();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);

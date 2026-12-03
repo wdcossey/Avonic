@@ -108,6 +108,7 @@ public class AvonicRange : TemplatedControl, IItemControl
     public static readonly StyledProperty<object?> StartContentProperty =
         AvaloniaProperty.Register<AvonicRange, object?>(nameof(StartContent));
 
+    /// <summary>Defines the <see cref="StartContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> StartContentTemplateProperty =
         AvaloniaProperty.Register<AvonicRange, IDataTemplate?>(nameof(StartContentTemplate));
 
@@ -115,6 +116,7 @@ public class AvonicRange : TemplatedControl, IItemControl
     public static readonly StyledProperty<object?> EndContentProperty =
         AvaloniaProperty.Register<AvonicRange, object?>(nameof(EndContent));
 
+    /// <summary>Defines the <see cref="EndContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> EndContentTemplateProperty =
         AvaloniaProperty.Register<AvonicRange, IDataTemplate?>(nameof(EndContentTemplate));
 
@@ -122,6 +124,7 @@ public class AvonicRange : TemplatedControl, IItemControl
     public static readonly StyledProperty<object?> LabelContentProperty =
         AvaloniaProperty.Register<AvonicRange, object?>(nameof(LabelContent));
 
+    /// <summary>Defines the <see cref="LabelContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> LabelContentTemplateProperty =
         AvaloniaProperty.Register<AvonicRange, IDataTemplate?>(nameof(LabelContentTemplate));
 
@@ -180,6 +183,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicRange>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicRange"/> class.</summary>
     public AvonicRange()
     {
         // onFocusin and onFocusout are on the host, so focus on anything inside counts, the slots' content too.
@@ -197,156 +201,263 @@ public class AvonicRange : TemplatedControl, IItemControl
         Render();
     }
 
+    /// <summary>
+    /// The start position of the range active bar. This feature is only available with a single knob
+    /// (<see cref="DualKnobs"/> is <see langword="false"/>). Valid values are greater than or equal to the min value and less than
+    /// or equal to the max value.
+    /// </summary>
+    /// <remarks>
+    /// Clamped into <see cref="Min"/> to <see cref="Max"/>.
+    /// </remarks>
     public double? ActiveBarStart
     {
         get => GetValue(ActiveBarStartProperty);
         set => SetValue(ActiveBarStartProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// How long, in milliseconds, to wait to trigger the <see cref="IonInput"/> event after each change in the range value.
+    /// </summary>
     public int? Debounce
     {
         get => GetValue(DebounceProperty);
         set => SetValue(DebounceProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the range shows two knobs and <see cref="Value"/> is an object with <c>lower</c> and
+    /// <c>upper</c> properties. If <see langword="false"/>, the range shows one knob and <see cref="Value"/> is a number.
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="RangeValue"/> holds either: a pair, <see cref="RangeValue.Lower"/> and <see cref="RangeValue.Upper"/>, or
+    /// <see cref="RangeValue.Number"/>.
+    /// </remarks>
     public bool DualKnobs
     {
         get => GetValue(DualKnobsProperty);
         set => SetValue(DualKnobsProperty, value);
     }
 
+    /// <summary>
+    /// The text to display as the control's label. Use this over the <see cref="LabelContent"/> slot if you only need plain
+    /// text. The <see cref="Label"/> property will take priority over the <see cref="LabelContent"/> slot if both are used.
+    /// </summary>
     public string? Label
     {
         get => GetValue(LabelProperty);
         set => SetValue(LabelProperty, value);
     }
 
+    /// <summary>
+    /// Where to place the label relative to the range. <see cref="RangeLabelPlacement.Start"/>: The label will appear to the
+    /// left of the range in LTR and to the right in RTL. <see cref="RangeLabelPlacement.End"/>: The label will appear to the
+    /// right of the range in LTR and to the left in RTL. <see cref="RangeLabelPlacement.Fixed"/>: The label has the same
+    /// behavior as <see cref="RangeLabelPlacement.Start"/> except it also has a fixed width. Long text will be truncated with
+    /// ellipses ("..."). <see cref="RangeLabelPlacement.Stacked"/>: The label will appear above the range regardless of the
+    /// direction.
+    /// </summary>
     public RangeLabelPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <summary>Maximum integer value of the range.</summary>
+    /// <remarks>
+    /// One that isn't a finite number is 100.
+    /// </remarks>
     public double Max
     {
         get => GetValue(MaxProperty);
         set => SetValue(MaxProperty, value);
     }
 
+    /// <summary>Minimum integer value of the range.</summary>
+    /// <remarks>
+    /// One that isn't a finite number is 0.
+    /// </remarks>
     public double Min
     {
         get => GetValue(MinProperty);
         set => SetValue(MinProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, a pin with integer value is shown when the knob is pressed.</summary>
     public bool Pin
     {
         get => GetValue(PinProperty);
         set => SetValue(PinProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// A callback used to format the pin text. By default the pin text is set to <c>Math.round(value)</c>.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// The default rounds as JavaScript's <c>Math.round</c> does, halves up, not .NET's to even.
+    /// </remarks>
     public Func<double, string> PinFormatter
     {
         get => GetValue(PinFormatterProperty);
         set => SetValue(PinFormatterProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the knob snaps to tick marks evenly spaced based on the step property value.
+    /// </summary>
     public bool Snaps
     {
         get => GetValue(SnapsProperty);
         set => SetValue(SnapsProperty, value);
     }
 
+    /// <summary>Specifies the value granularity.</summary>
+    /// <remarks>
+    /// One that isn't a finite number is 1.
+    /// </remarks>
     public double Step
     {
         get => GetValue(StepProperty);
         set => SetValue(StepProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, tick marks are displayed based on the step value. Only applies when <see cref="Snaps"/> is
+    /// <see langword="true"/>.
+    /// </summary>
     public bool Ticks
     {
         get => GetValue(TicksProperty);
         set => SetValue(TicksProperty, value);
     }
 
+    /// <summary>The value of the range.</summary>
+    /// <remarks>
+    /// Two-way by default, as the range sets it itself.
+    /// </remarks>
     public RangeValue Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>Content is placed to the left of the range slider in LTR, and to the right in RTL.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the right of the range slider in LTR, and to the left in RTL.</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <summary>
+    /// The label text to associate with the range. Use the <see cref="LabelPlacement"/> property to control where the label is
+    /// placed relative to the range.
+    /// </summary>
+    /// <remarks>
+    /// Shown while <see cref="Label"/> is null.
+    /// </remarks>
     public object? LabelContent
     {
         get => GetValue(LabelContentProperty);
         set => SetValue(LabelContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="LabelContent"/>.</summary>
     public IDataTemplate? LabelContentTemplate
     {
         get => GetValue(LabelContentTemplateProperty);
         set => SetValue(LabelContentTemplateProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The <see cref="IonChange"/> event is fired for <see cref="AvonicRange"/> elements when the user modifies the element's
+    /// value:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>When the user releases the knob after dragging;</description></item>
+    /// <item><description>When the user moves the knob with keyboard arrows</description></item>
+    /// </list>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Value"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<RangeChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
         remove => RemoveHandler(IonChangeEvent, value);
     }
 
+    /// <summary>
+    /// The <see cref="IonInput"/> event is fired for <see cref="AvonicRange"/> elements when the value is modified. Unlike
+    /// <see cref="IonChange"/>, <see cref="IonInput"/> is fired continuously while the user is dragging the knob.
+    /// </summary>
     public event EventHandler<RangeChangeEventArgs>? IonInput
     {
         add => AddHandler(IonInputEvent, value);
         remove => RemoveHandler(IonInputEvent, value);
     }
 
+    /// <summary>
+    /// Emitted when the user starts moving the range knob, whether through mouse drag, touch gesture, or keyboard interaction.
+    /// </summary>
     public event EventHandler<RangeKnobMoveEventArgs>? IonKnobMoveStart
     {
         add => AddHandler(IonKnobMoveStartEvent, value);
         remove => RemoveHandler(IonKnobMoveStartEvent, value);
     }
 
+    /// <summary>
+    /// Emitted when the user finishes moving the range knob, whether through mouse drag, touch gesture, or keyboard
+    /// interaction.
+    /// </summary>
     public event EventHandler<RangeKnobMoveEventArgs>? IonKnobMoveEnd
     {
         add => AddHandler(IonKnobMoveEndEvent, value);
         remove => RemoveHandler(IonKnobMoveEndEvent, value);
     }
 
+    /// <summary>Emitted when the range has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the range loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -358,6 +469,7 @@ public class AvonicRange : TemplatedControl, IItemControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -403,6 +515,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         Render();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -427,6 +540,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         _loaded = true;
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         // disconnectedCallback. A drag that's cut off gives the content its scroll back.
@@ -460,6 +574,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         _gesture.Enable(IsEffectivelyEnabled);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

@@ -130,6 +130,7 @@ public class AvonicAlert : AvonicOverlay
     private Panel? _inputsPanel;
     private AlertButtonGroup? _buttonGroup;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicAlert"/> class.</summary>
     public AvonicAlert()
     {
         SetCurrentValue(ButtonsProperty, new AvaloniaList<AlertButton>());
@@ -142,72 +143,95 @@ public class AvonicAlert : AvonicOverlay
         AddHandler(KeyDownEvent, OnAlertKeyDown, RoutingStrategies.Tunnel);
     }
 
+    /// <summary>If <see langword="true"/>, the alert will be dismissed when the backdrop is clicked.</summary>
     public bool BackdropDismiss
     {
         get => GetValue(BackdropDismissProperty);
         set => SetValue(BackdropDismissProperty, value);
     }
 
+    /// <summary>The main title in the heading of the alert.</summary>
     public string? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
 
+    /// <summary>The subtitle in the heading of the alert. Displayed under the title.</summary>
     public string? SubHeader
     {
         get => GetValue(SubHeaderProperty);
         set => SetValue(SubHeaderProperty, value);
     }
 
+    /// <summary>The main message to be displayed in the alert.</summary>
+    /// <remarks>
+    /// Avonic shows a string as plain text, Ionic's default, and takes anything else as content: the app's own controls, in place
+    /// of the custom HTML Ionic can be configured to take.
+    /// </remarks>
     public object? Message
     {
         get => GetValue(MessageProperty);
         set => SetValue(MessageProperty, value);
     }
 
+    /// <summary>Array of buttons to be added to the alert.</summary>
     public IList<AlertButton>? Buttons
     {
         get => GetValue(ButtonsProperty);
         set => SetValue(ButtonsProperty, value);
     }
 
+    /// <summary>Array of input to show in the alert.</summary>
     public IList<AlertInput>? Inputs
     {
         get => GetValue(InputsProperty);
         set => SetValue(InputsProperty, value);
     }
 
+    /// <summary>
+    /// Additional classes to apply for custom CSS. If multiple classes are provided they should be separated by spaces.
+    /// </summary>
+    /// <remarks>Avonic adds them to the alert's style classes.</remarks>
     public string? CssClass
     {
         get => GetValue(CssClassProperty);
         set => SetValue(CssClassProperty, value);
     }
 
+    /// <summary>Additional attributes to pass to the alert.</summary>
+    /// <remarks>
+    /// Avonic reads <c>aria-label</c>, which names the alert when there's no header or sub header, and <c>id</c>, its
+    /// <c>AutomationId</c>. Others have nothing to do in Avalonia, and are ignored.
+    /// </remarks>
     public IReadOnlyDictionary<string, object?>? HtmlAttributes
     {
         get => GetValue(HtmlAttributesProperty);
         set => SetValue(HtmlAttributesProperty, value);
     }
 
+    /// <summary>Emitted before the alert has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonAlertWillPresent
     {
         add => AddHandler(IonAlertWillPresentEvent, value);
         remove => RemoveHandler(IonAlertWillPresentEvent, value);
     }
 
+    /// <summary>Emitted after the alert has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonAlertDidPresent
     {
         add => AddHandler(IonAlertDidPresentEvent, value);
         remove => RemoveHandler(IonAlertDidPresentEvent, value);
     }
 
+    /// <summary>Emitted before the alert has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonAlertWillDismiss
     {
         add => AddHandler(IonAlertWillDismissEvent, value);
         remove => RemoveHandler(IonAlertWillDismissEvent, value);
     }
 
+    /// <summary>Emitted after the alert has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonAlertDidDismiss
     {
         add => AddHandler(IonAlertDidDismissEvent, value);
@@ -252,16 +276,22 @@ public class AvonicAlert : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected internal override bool BackdropDismissEnabled => BackdropDismiss;
 
+    /// <inheritdoc/>
     protected internal override Control? FocusTrapWrapper => _wrapper;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlWillPresentEvent => IonAlertWillPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlDidPresentEvent => IonAlertDidPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlWillDismissEvent => IonAlertWillDismissEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlDidDismissEvent => IonAlertDidDismissEvent;
 
     /// <summary><c>md.enter.js</c>: 150 ms <c>ease-in-out</c>, the backdrop to <c>--backdrop-opacity</c>, the wrapper up from 0.9 as it appears.</summary>
@@ -336,6 +366,7 @@ public class AvonicAlert : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -362,6 +393,7 @@ public class AvonicAlert : AvonicOverlay
         RenderParts();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -390,6 +422,7 @@ public class AvonicAlert : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -403,6 +436,7 @@ public class AvonicAlert : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);

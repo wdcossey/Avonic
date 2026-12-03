@@ -14,21 +14,27 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public class AlertPanel : Panel
 {
+    /// <summary>Defines the <see cref="ContentWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentWidthProperty =
         AvaloniaProperty.Register<AlertPanel, object?>(nameof(ContentWidth));
 
+    /// <summary>Defines the <see cref="ContentMinWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinWidthProperty =
         AvaloniaProperty.Register<AlertPanel, object?>(nameof(ContentMinWidth));
 
+    /// <summary>Defines the <see cref="ContentMaxWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxWidthProperty =
         AvaloniaProperty.Register<AlertPanel, object?>(nameof(ContentMaxWidth));
 
+    /// <summary>Defines the <see cref="ContentHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentHeightProperty =
         AvaloniaProperty.Register<AlertPanel, object?>(nameof(ContentHeight));
 
+    /// <summary>Defines the <see cref="ContentMinHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinHeightProperty =
         AvaloniaProperty.Register<AlertPanel, object?>(nameof(ContentMinHeight));
 
+    /// <summary>Defines the <see cref="ContentMaxHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxHeightProperty =
         AvaloniaProperty.Register<AlertPanel, object?>(nameof(ContentMaxHeight));
 
@@ -58,6 +64,7 @@ public class AlertPanel : Panel
     /// <summary><c>--max-height</c>.</summary>
     public object? ContentMaxHeight { get => GetValue(ContentMaxHeightProperty); set => SetValue(ContentMaxHeightProperty, value); }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = availableSize.Width;
@@ -103,6 +110,7 @@ public class AlertPanel : Panel
         return new Size(double.IsInfinity(width) ? desired.Width : width, double.IsInfinity(height) ? desired.Height : height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var rect = new Rect(

@@ -16,21 +16,27 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public class PopoverPanel : Panel
 {
+    /// <summary>Defines the <see cref="ContentWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentWidthProperty =
         AvaloniaProperty.Register<PopoverPanel, object?>(nameof(ContentWidth));
 
+    /// <summary>Defines the <see cref="ContentMinWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinWidthProperty =
         AvaloniaProperty.Register<PopoverPanel, object?>(nameof(ContentMinWidth));
 
+    /// <summary>Defines the <see cref="ContentMaxWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxWidthProperty =
         AvaloniaProperty.Register<PopoverPanel, object?>(nameof(ContentMaxWidth));
 
+    /// <summary>Defines the <see cref="ContentHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentHeightProperty =
         AvaloniaProperty.Register<PopoverPanel, object?>(nameof(ContentHeight));
 
+    /// <summary>Defines the <see cref="ContentMinHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinHeightProperty =
         AvaloniaProperty.Register<PopoverPanel, object?>(nameof(ContentMinHeight));
 
+    /// <summary>Defines the <see cref="ContentMaxHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxHeightProperty =
         AvaloniaProperty.Register<PopoverPanel, object?>(nameof(ContentMaxHeight));
 
@@ -121,12 +127,14 @@ public class PopoverPanel : Panel
 
     private IDisposable? _viewport;
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         _viewport = CssLength.MeasureOnViewportChange(this);
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -134,6 +142,7 @@ public class PopoverPanel : Panel
         _viewport = null;
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = availableSize.Width;
@@ -167,6 +176,7 @@ public class PopoverPanel : Panel
         return new Size(double.IsInfinity(width) ? desired.Width : width, double.IsInfinity(height) ? desired.Height : height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         Rect rect;

@@ -40,29 +40,43 @@ public class AvonicNavLink : ContentControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicNavLink>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicNavLink"/> class.</summary>
     public AvonicNavLink()
     {
         _ = new NativeButton(this, _ => LogFault(OnClick()), () => false, () => { }) { StockButtonsClick = true };
     }
 
+    /// <summary>
+    /// Component to navigate to. Only used if the <see cref="RouterDirection"/> is <see cref="NavLinkRouterDirection.Forward"/> or
+    /// <see cref="NavLinkRouterDirection.Root"/>.
+    /// </summary>
+    /// <remarks>Any of the page forms in <see cref="AvonicNav"/>'s remarks.</remarks>
     public object? Component
     {
         get => GetValue(ComponentProperty);
         set => SetValue(ComponentProperty, value);
     }
 
+    /// <summary>
+    /// Data you want to pass to the component as props. Only used if the <see cref="RouterDirection"/> is
+    /// <see cref="NavLinkRouterDirection.Forward"/> or <see cref="NavLinkRouterDirection.Root"/>.
+    /// </summary>
+    /// <remarks>Set on the page by name before it's attached.</remarks>
     public IReadOnlyDictionary<string, object?>? ComponentProps
     {
         get => GetValue(ComponentPropsProperty);
         set => SetValue(ComponentPropsProperty, value);
     }
 
+    /// <summary>The transition animation when navigating to another page.</summary>
+    /// <remarks>Over the closest <see cref="AvonicNav"/>'s own <see cref="AvonicNav.Animation"/>.</remarks>
     public AnimationBuilder? RouterAnimation
     {
         get => GetValue(RouterAnimationProperty);
         set => SetValue(RouterAnimationProperty, value);
     }
 
+    /// <summary>The transition direction when navigating to another page.</summary>
     public NavLinkRouterDirection RouterDirection
     {
         get => GetValue(RouterDirectionProperty);

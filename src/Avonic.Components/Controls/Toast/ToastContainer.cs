@@ -35,18 +35,34 @@ public class ToastContainer : Panel
         AffectsParentMeasure<ToastContainer>(FlexProperty, FillsLineProperty);
     }
 
+    /// <summary>
+    /// <c>flex-wrap: wrap</c>: the stacked layout's, where a child with <see cref="FillsLineProperty"/> takes a line of its own.
+    /// </summary>
     public bool Wrap { get => GetValue(WrapProperty); set => SetValue(WrapProperty, value); }
 
+    /// <summary>Gets the value of the <see cref="FlexProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static bool GetFlex(Control control) => control.GetValue(FlexProperty);
 
+    /// <summary>Sets the value of the <see cref="FlexProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetFlex(Control control, bool value) => control.SetValue(FlexProperty, value);
 
+    /// <summary>Gets the value of the <see cref="FillsLineProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static bool GetFillsLine(Control control) => control.GetValue(FillsLineProperty);
 
+    /// <summary>Sets the value of the <see cref="FillsLineProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetFillsLine(Control control, bool value) => control.SetValue(FillsLineProperty, value);
 
     private readonly List<(List<Control> Items, double Height, double FlexWidth)> _lines = [];
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? 0 : availableSize.Width;
@@ -113,6 +129,7 @@ public class ToastContainer : Panel
         return new Size(width, total);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var total = _lines.Sum(l => l.Height);

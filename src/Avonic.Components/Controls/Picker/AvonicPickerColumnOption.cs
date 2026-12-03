@@ -33,18 +33,29 @@ public class AvonicPickerColumnOption : ContentControl
         IsVisibleProperty.Changed.AddClassHandler<AvonicPickerColumnOption>((option, _) => option.Column?.OnOptionChanged());
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicPickerColumnOption"/> class.</summary>
     public AvonicPickerColumnOption()
     {
         // onClick, on the div with role="button" inside: a DOM click on release, with no keys.
         _ = new NativeButton(this, _ => OnClick(), () => false, () => { });
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
+    /// <remarks>
+    /// Unset by default, as Ionic 9's is; the text is then primary.
+    /// </remarks>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>The text value of the option.</summary>
     public object? Value
     {
         get => GetValue(ValueProperty);
@@ -59,6 +70,7 @@ public class AvonicPickerColumnOption : ContentControl
 
     internal void SetActive(bool active) => PseudoClasses.Set(OptionActive, active);
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -68,6 +80,7 @@ public class AvonicPickerColumnOption : ContentControl
         Column?.OnOptionLoaded();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         Column?.OnOptionChanged();
@@ -77,6 +90,7 @@ public class AvonicPickerColumnOption : ContentControl
 
     private void OnClick() => Column?.SetValue(Value);
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new OptionPeer(this);
 
     /// <summary>The inner div's <c>role="button"</c>.</summary>

@@ -18,12 +18,24 @@ public static class AccordionCorners
     public static readonly AttachedProperty<double> BottomProperty =
         AvaloniaProperty.RegisterAttached<AvonicAccordion, double>("Bottom", typeof(AccordionCorners));
 
+    /// <summary>Gets the value of the <see cref="TopProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetTop(AvonicAccordion element) => element.GetValue(TopProperty);
 
+    /// <summary>Sets the value of the <see cref="TopProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetTop(AvonicAccordion element, double value) => element.SetValue(TopProperty, value);
 
+    /// <summary>Gets the value of the <see cref="BottomProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetBottom(AvonicAccordion element) => element.GetValue(BottomProperty);
 
+    /// <summary>Sets the value of the <see cref="BottomProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetBottom(AvonicAccordion element, double value) => element.SetValue(BottomProperty, value);
 
     /// <summary>Top, then bottom, to a <see cref="CornerRadius"/>. The same on both sides, so it needs nothing for RTL.</summary>

@@ -7,5 +7,8 @@ namespace Avonic.Components.Animation;
 /// </summary>
 public sealed class CubicBezierExtension(double x1, double y1, double x2, double y2)
 {
+    /// <summary>The easing, for the XAML compiler.</summary>
+    /// <param name="serviceProvider">Not used.</param>
+    /// <returns>A <see cref="CubicBezierEasing"/> of the four numbers.</returns>
     public CubicBezierEasing ProvideValue(IServiceProvider serviceProvider) => new(x1, y1, x2, y2);
 }

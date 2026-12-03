@@ -34,6 +34,7 @@ public class ModalHandle : Border, ICustomHitTest
         AutomationProperties.NameProperty.OverrideDefaultValue<ModalHandle>(DefaultName);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="ModalHandle"/> class.</summary>
     public ModalHandle()
     {
         _ = new NativeButton(this, _ => Click?.Invoke(this, EventArgs.Empty), static () => true, static () => { });
@@ -55,6 +56,7 @@ public class ModalHandle : Border, ICustomHitTest
     /// <summary>The handle's box and the 4 px around it.</summary>
     public bool HitTest(Point point) => new Rect(Bounds.Size).Inflate(TapArea).Contains(point);
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new ModalHandleAutomationPeer(this);
 
     private sealed class ModalHandleAutomationPeer(ModalHandle owner) : ControlAutomationPeer(owner), IInvokeProvider
@@ -82,6 +84,7 @@ public class ModalHandle : Border, ICustomHitTest
 /// </summary>
 public class ModalPagePanel : Decorator
 {
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (Child is { } child)

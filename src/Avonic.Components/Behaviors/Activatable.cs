@@ -38,6 +38,7 @@ public static class Activatable
     internal static readonly TimeSpan AddActivatedDefer = TimeSpan.FromMilliseconds(100);
     internal static readonly TimeSpan ClearStateDefer   = TimeSpan.FromMilliseconds(150);
 
+    /// <summary>Ionic class <c>ion-activated</c>: the surface is pressed.</summary>
     public const string ActivatedPseudoClass = ":activated";
 
     /// <summary>
@@ -59,10 +60,22 @@ public static class Activatable
     private static readonly AttachedProperty<State?> StateProperty =
         AvaloniaProperty.RegisterAttached<Control, State?>("State", typeof(Activatable));
 
+    /// <summary>Gets the value of the <see cref="IsEnabledProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static bool GetIsEnabled(Control element) => element.GetValue(IsEnabledProperty);
+    /// <summary>Sets the value of the <see cref="IsEnabledProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetIsEnabled(Control element, bool value) => element.SetValue(IsEnabledProperty, value);
 
+    /// <summary>Gets the value of the <see cref="IsInstantProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static bool GetIsInstant(Control element) => element.GetValue(IsInstantProperty);
+    /// <summary>Sets the value of the <see cref="IsInstantProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetIsInstant(Control element, bool value) => element.SetValue(IsInstantProperty, value);
 
     /// <summary>Ionic <c>activatableEle</c>: the one surface currently pressed, application-wide.</summary>

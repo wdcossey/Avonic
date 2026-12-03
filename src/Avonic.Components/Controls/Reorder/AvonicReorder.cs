@@ -22,6 +22,7 @@ public class AvonicReorder : ContentControl
     private readonly StyleValue<Cursor?> _cursor = new();
     private readonly List<AvonicReorderGroup> _groups = [];
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicReorder"/> class.</summary>
     public AvonicReorder()
     {
         Bind(IsVisibleProperty, _hidden, BindingPriority.Style);
@@ -58,6 +59,7 @@ public class AvonicReorder : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -71,6 +73,7 @@ public class AvonicReorder : ContentControl
         Update();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);

@@ -63,26 +63,45 @@ public sealed class FlexRow : Panel
         AffectsParentMeasure<FlexRow>(FlexBasisProperty);
     }
 
+    /// <summary>Gets the value of the <see cref="FlexProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetFlex(Control control) => control.GetValue(FlexProperty);
 
+    /// <summary>Sets the value of the <see cref="FlexProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetFlex(Control control, double value) => control.SetValue(FlexProperty, value);
 
+    /// <summary>Gets the value of the <see cref="FlexBasisProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetFlexBasis(Control control) => control.GetValue(FlexBasisProperty);
 
+    /// <summary>Sets the value of the <see cref="FlexBasisProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetFlexBasis(Control control, double value) => control.SetValue(FlexBasisProperty, value);
 
+    /// <summary>CSS <c>gap</c>: the space between two shown children.</summary>
     public double Spacing
     {
         get => GetValue(SpacingProperty);
         set => SetValue(SpacingProperty, value);
     }
 
+    /// <summary>The flex container's own padding.</summary>
     public Thickness Padding
     {
         get => GetValue(PaddingProperty);
         set => SetValue(PaddingProperty, value);
     }
 
+    /// <summary>
+    /// <c>justify-content</c>: <see cref="HorizontalAlignment.Center"/> is <c>center</c>, <see cref="HorizontalAlignment.Right"/>
+    /// <c>flex-end</c>, and the rest <c>normal</c>, at the start. A row that doesn't fit overflows both sides when centred, and the
+    /// start when at the end, as CSS's does.
+    /// </summary>
     public HorizontalAlignment HorizontalContentAlignment
     {
         get => GetValue(HorizontalContentAlignmentProperty);
@@ -121,6 +140,7 @@ public sealed class FlexRow : Panel
         public double OneLine { get; set; }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var padding = Padding;
@@ -231,6 +251,7 @@ public sealed class FlexRow : Panel
         return new Size(width + gaps + padding.Left + padding.Right, height + padding.Top + padding.Bottom);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var inner = new Rect(finalSize).Deflate(Padding);

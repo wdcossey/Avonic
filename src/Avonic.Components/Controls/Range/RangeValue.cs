@@ -39,6 +39,7 @@ public readonly struct RangeValue : IEquatable<RangeValue>
     /// <summary>A pair's upper, or the number, as <c>getValue</c> reads a number for two knobs.</summary>
     public double Upper => _upper;
 
+    /// <summary>A number, for one knob.</summary>
     public static implicit operator RangeValue(double value) => new(value);
 
     /// <summary>The number, or a pair's upper.</summary>
@@ -48,12 +49,16 @@ public readonly struct RangeValue : IEquatable<RangeValue>
     public bool Equals(RangeValue other) =>
         IsPair == other.IsPair && _upper.Equals(other._upper) && (!IsPair || _lower.Equals(other._lower));
 
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is RangeValue other && Equals(other);
 
+    /// <inheritdoc/>
     public override int GetHashCode() => IsPair ? HashCode.Combine(_lower, _upper) : _upper.GetHashCode();
 
+    /// <summary>Whether the two are equal, as <see cref="Equals(RangeValue)"/>.</summary>
     public static bool operator ==(RangeValue left, RangeValue right) => left.Equals(right);
 
+    /// <summary>Whether the two differ, as <see cref="Equals(RangeValue)"/>.</summary>
     public static bool operator !=(RangeValue left, RangeValue right) => !left.Equals(right);
 
     /// <summary><c>"40"</c> or <c>"20, 80"</c>, which <see cref="Parse"/> reads back.</summary>
@@ -77,9 +82,11 @@ public readonly struct RangeValue : IEquatable<RangeValue>
 /// <summary>Reads a <see cref="RangeValue"/> from XAML and bindings: a string, or a number.</summary>
 public sealed class RangeValueTypeConverter : TypeConverter
 {
+    /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
         sourceType == typeof(string) || sourceType == typeof(double) || sourceType == typeof(int) || base.CanConvertFrom(context, sourceType);
 
+    /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => value switch
     {
         string text => RangeValue.Parse(text),
@@ -88,9 +95,11 @@ public sealed class RangeValueTypeConverter : TypeConverter
         _ => base.ConvertFrom(context, culture, value),
     };
 
+    /// <inheritdoc/>
     public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) =>
         destinationType == typeof(string) || destinationType == typeof(double) || destinationType == typeof(int) || base.CanConvertTo(context, destinationType);
 
+    /// <inheritdoc/>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType) =>
         value is RangeValue range
             ? destinationType == typeof(double) ? range.Number

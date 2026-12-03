@@ -83,6 +83,7 @@ public partial class AvonicNav : TemplatedControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicNav>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicNav"/> class.</summary>
     public AvonicNav()
     {
         // Ionic's componentWillLoad reads the swipe's config; the reader is made here, before any style, as ConfigOnLoad asks.
@@ -90,36 +91,54 @@ public partial class AvonicNav : TemplatedControl
         Bind(IsHitTestVisibleProperty, _swipeClicksBlocked, Avalonia.Data.BindingPriority.Animation);
     }
 
+    /// <summary>If <see langword="true"/>, the nav should animate the transition of components.</summary>
     public bool Animated
     {
         get => GetValue(AnimatedProperty);
         set => SetValue(AnimatedProperty, value);
     }
 
+    /// <summary>
+    /// By default <see cref="AvonicNav"/> animates transition between pages based in the mode (ios or material design).
+    /// However, this property allows to create custom transition using <see cref="AnimationBuilder"/> functions.
+    /// </summary>
+    /// <remarks>
+    /// Avonic is md only. Null takes <see cref="AvonicConfig.NavAnimation"/>, then md's; a call's own
+    /// <see cref="NavOptions.AnimationBuilder"/> comes before either.
+    /// </remarks>
     public AnimationBuilder? Animation
     {
         get => GetValue(AnimationProperty);
         set => SetValue(AnimationProperty, value);
     }
 
+    /// <summary>Root NavComponent to load.</summary>
+    /// <remarks>
+    /// Any of the page forms in <see cref="AvonicNav"/>'s remarks. It's set as the root when the nav loads, and again whenever it
+    /// changes after.
+    /// </remarks>
     public object? Root
     {
         get => GetValue(RootProperty);
         set => SetValue(RootProperty, value);
     }
 
+    /// <summary>Any parameters for the root component.</summary>
+    /// <remarks>Set on <see cref="Root"/>'s page by name before it's attached, as any page's <c>componentProps</c> are.</remarks>
     public IReadOnlyDictionary<string, object?>? RootParams
     {
         get => GetValue(RootParamsProperty);
         set => SetValue(RootParamsProperty, value);
     }
 
+    /// <summary>Event fired when the nav will change components.</summary>
     public event EventHandler<RoutedEventArgs>? IonNavWillChange
     {
         add => AddHandler(IonNavWillChangeEvent, value);
         remove => RemoveHandler(IonNavWillChangeEvent, value);
     }
 
+    /// <summary>Event fired when the nav has changed components.</summary>
     public event EventHandler<RoutedEventArgs>? IonNavDidChange
     {
         add => AddHandler(IonNavDidChangeEvent, value);
@@ -267,6 +286,7 @@ public partial class AvonicNav : TemplatedControl
 
     // ── Load and pages ───────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -275,6 +295,7 @@ public partial class AvonicNav : TemplatedControl
         _host?.Attach(this);
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -285,6 +306,7 @@ public partial class AvonicNav : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);

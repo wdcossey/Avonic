@@ -11,16 +11,23 @@ namespace Avonic.Components.Behaviors;
 /// </summary>
 public sealed class CssShadowExtension
 {
+    /// <summary>Initializes a new instance of the <see cref="CssShadowExtension"/> class.</summary>
     public CssShadowExtension()
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="CssShadowExtension"/> class.</summary>
+    /// <param name="value">The CSS value, as a <c>box-shadow</c> declaration has it.</param>
     public CssShadowExtension(string value) => Value = value;
 
     /// <summary>The CSS value, as a <c>box-shadow</c> declaration has it.</summary>
     [Content]
     public string? Value { get; set; }
 
+    /// <summary>The shadows, for the XAML compiler.</summary>
+    /// <param name="serviceProvider">Not used.</param>
+    /// <returns><see cref="Value"/> read by <see cref="CssBoxShadow.Parse"/>.</returns>
+    /// <exception cref="InvalidOperationException"><see cref="Value"/> is null.</exception>
     public BoxShadows ProvideValue(IServiceProvider serviceProvider) =>
         CssBoxShadow.Parse(Value ?? throw new InvalidOperationException("CssShadow needs a box-shadow value."));
 }

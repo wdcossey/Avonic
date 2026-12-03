@@ -14,7 +14,7 @@ namespace Avonic.Components.Controls;
 /// <c>docs/components/ion-select/README.md</c>.
 /// </summary>
 /// <remarks>
-/// <c>disabled</c> is <see cref="InputElement.IsEnabled"/>, its own, as Ionic reads <c>option.disabled</c>. The <c>start</c> and
+/// <c>disabled</c> is <see cref="Avalonia.Input.InputElement.IsEnabled"/>, its own, as Ionic reads <c>option.disabled</c>. The <c>start</c> and
 /// <c>end</c> slots aren't here: Ionic shows them only with <c>innerHTMLTemplatesEnabled</c>, off by default (see the plan).
 /// </remarks>
 public partial class AvonicSelectOption : Control
@@ -50,30 +50,80 @@ public partial class AvonicSelectOption : Control
         FocusableProperty.OverrideDefaultValue<AvonicSelectOption>(false);
     }
 
+    /// <summary>The text value of the option.</summary>
+    /// <remarks>
+    /// Null is the option's text, as <c>getOptionValue</c> reads an option with none.
+    /// </remarks>
     public object? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>Text that is placed underneath the option text to provide additional details about the option.</summary>
+    /// <remarks>Shown in the popover and the modal interfaces; not yet in the alert and the action sheet.</remarks>
     public string? Description
     {
         get => GetValue(DescriptionProperty);
         set => SetValue(DescriptionProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Where the label is placed relative to the option's selection control (radio circle or checkbox box) when the option is
+    /// rendered in an <c>alert</c>, <c>popover</c>, or <c>modal</c> interface. <see cref="SelectOptionLabelPlacement.Start"/>:
+    /// The label will appear to the left of the radio in LTR and to the right in RTL.
+    /// <see cref="SelectOptionLabelPlacement.End"/>: The label will appear to the right of the radio in LTR and to the left in
+    /// RTL.
+    /// </para>
+    /// <para>
+    /// Applies to the <c>alert</c>, <c>popover</c>, and <c>modal</c> interfaces, but has no visible effect on radio options in
+    /// <c>popover</c> or <c>modal</c> on <c>md</c> (the radio control is hidden there).
+    /// </para>
+    /// <para>
+    /// When unset, the interface picks a default based on mode and control type.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Null is md's <c>end</c>. Applied in the popover and the modal interfaces; not yet in the alert, whose
+    /// <see cref="AlertInput"/> has no such field.
+    /// </remarks>
     public SelectOptionLabelPlacement? LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// How to pack the label and the option's selection control within a line. <see cref="SelectOptionJustify.Start"/>: The
+    /// label and radio will appear on the left in LTR and on the right in RTL. <see cref="SelectOptionJustify.End"/>: The label
+    /// and radio will appear on the right in LTR and on the left in RTL. <see cref="SelectOptionJustify.SpaceBetween"/>: The
+    /// label and radio will appear on opposite ends of the line with space between the two elements.
+    /// </para>
+    /// <para>
+    /// Applies to the <c>alert</c>, <c>popover</c>, and <c>modal</c> interfaces, but has no visible effect on radio options in
+    /// <c>popover</c> or <c>modal</c> on <c>md</c> (the radio control is hidden there).
+    /// </para>
+    /// <para>
+    /// When unset, the interface picks a default based on mode and control type.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Null is md's <c>start</c>. Applied in the popover and the modal interfaces; not yet in the alert, whose
+    /// <see cref="AlertInput"/> has no such field.
+    /// </remarks>
     public SelectOptionJustify? Justify
     {
         get => GetValue(JustifyProperty);
         set => SetValue(JustifyProperty, value);
     }
 
+    /// <summary>Content is placed between the named slots if provided without a slot.</summary>
+    /// <remarks>
+    /// The option's text: a string, or controls whose text is read. Avonic has no <c>start</c> and <c>end</c> slots, which Ionic
+    /// shows only with <c>innerHTMLTemplatesEnabled</c>.
+    /// </remarks>
     [Content]
     public object? Content
     {
@@ -103,6 +153,7 @@ public partial class AvonicSelectOption : Control
         _ => content.ToString() ?? "",
     };
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

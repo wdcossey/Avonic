@@ -80,6 +80,7 @@ public sealed class RowPanel : Panel
         public double Height { get; init; }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = availableSize.Width;
@@ -162,6 +163,7 @@ public sealed class RowPanel : Panel
         return new Size(bounded ? width : widest, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (Math.Abs(finalSize.Width - _resolvedFor) > Tolerance && !double.IsInfinity(_resolvedFor))
@@ -203,7 +205,7 @@ public sealed class RowPanel : Panel
         return finalSize;
     }
 
-    /// <summary>What <paramref name="child"/> is as a flex item, from <c>col.css</c> and the column's inline style.</summary>
+    /// <summary>What <paramref name="item"/>'s child is as a flex item, from <c>col.css</c> and the column's inline style.</summary>
     private static void Prepare(Item item, double width, bool bounded)
     {
         var column = item.Column;

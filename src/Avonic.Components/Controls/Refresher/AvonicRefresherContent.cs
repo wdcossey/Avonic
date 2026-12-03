@@ -85,6 +85,7 @@ public class AvonicRefresherContent : TemplatedControl
     private IDisposable? _iconScale;
     private IDisposable? _transitionFrame;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicRefresherContent"/> class.</summary>
     public AvonicRefresherContent()
     {
         // Left unset, the config's as the current value, so that clearing it later gives none, Ionic's undefined.

@@ -16,21 +16,27 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public class ActionSheetPanel : Panel
 {
+    /// <summary>Defines the <see cref="ContentWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentWidthProperty =
         AvaloniaProperty.Register<ActionSheetPanel, object?>(nameof(ContentWidth));
 
+    /// <summary>Defines the <see cref="ContentMinWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinWidthProperty =
         AvaloniaProperty.Register<ActionSheetPanel, object?>(nameof(ContentMinWidth));
 
+    /// <summary>Defines the <see cref="ContentMaxWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxWidthProperty =
         AvaloniaProperty.Register<ActionSheetPanel, object?>(nameof(ContentMaxWidth));
 
+    /// <summary>Defines the <see cref="ContentHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentHeightProperty =
         AvaloniaProperty.Register<ActionSheetPanel, object?>(nameof(ContentHeight));
 
+    /// <summary>Defines the <see cref="ContentMinHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinHeightProperty =
         AvaloniaProperty.Register<ActionSheetPanel, object?>(nameof(ContentMinHeight));
 
+    /// <summary>Defines the <see cref="ContentMaxHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxHeightProperty =
         AvaloniaProperty.Register<ActionSheetPanel, object?>(nameof(ContentMaxHeight));
 
@@ -91,6 +97,7 @@ public class ActionSheetPanel : Panel
     /// <summary><c>--max-height</c>.</summary>
     public object? ContentMaxHeight { get => GetValue(ContentMaxHeightProperty); set => SetValue(ContentMaxHeightProperty, value); }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = availableSize.Width;
@@ -130,6 +137,7 @@ public class ActionSheetPanel : Panel
         return new Size(double.IsInfinity(width) ? desired.Width : width, double.IsInfinity(height) ? desired.Height : height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         // margin-inline: auto centres it; when it's wider than the host, the start margin is 0, as CSS resolves an
@@ -169,10 +177,17 @@ public class ActionSheetContainer : Panel
         AffectsParentMeasure<ActionSheetContainer>(ShrinksProperty);
     }
 
+    /// <summary>Gets the value of the <see cref="ShrinksProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static bool GetShrinks(Control control) => control.GetValue(ShrinksProperty);
 
+    /// <summary>Sets the value of the <see cref="ShrinksProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetShrinks(Control control, bool value) => control.SetValue(ShrinksProperty, value);
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var children = Children;
@@ -213,6 +228,7 @@ public class ActionSheetContainer : Panel
         return new Size(width, total);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         // justify-content: flex-end

@@ -30,6 +30,7 @@ public sealed class SegmentPanel : Panel
         AffectsMeasure<SegmentPanel>(MaxColumnWidthProperty);
     }
 
+    /// <summary>The columns' most, as <c>minmax(auto, 360px)</c> is md's. Infinite by default.</summary>
     public double MaxColumnWidth
     {
         get => GetValue(MaxColumnWidthProperty);
@@ -37,6 +38,7 @@ public sealed class SegmentPanel : Panel
     }
 
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var children = Children.Where(child => child.IsVisible).ToList();
@@ -86,6 +88,7 @@ public sealed class SegmentPanel : Panel
         return new Size(scrollable && double.IsFinite(width) ? Math.Max(width, total) : double.IsFinite(width) ? width : total, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var children = Children.Where(child => child.IsVisible).ToList();

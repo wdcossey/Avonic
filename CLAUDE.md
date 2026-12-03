@@ -121,6 +121,8 @@ tools/page-costs/        table.js: a page-cost run as a table, or two side by si
                          docs/infra/performance/page-costs/
 tools/packaging/         pack.js: the three packages into artifacts/packages, then smoke/, an app outside the repo that installs
                          them from there and checks the theme, the icons and the merged files work (docs/infra/packaging/README.md)
+tools/xmldocs/           fill.cs: the XML doc comments of Ionic's members from Ionic's docs (core.json), word for word, and the
+                         .NET and Avalonia forms (inheritdoc, property fields); every public member needs a comment (README.md)
 tools/real-window/       drives the real sample window with real input and checks it; takes over the PC, so ask first;
                          uia-findall/, the repro of a UIA search failing while the tree changes (#254)
 docs/                    PROCESS, ROADMAP, decisions, per-component plan/comparison/docs; infra/swarm-brief.md
@@ -468,4 +470,5 @@ Apache-2.0. Avonic recreates the API, behaviour and Material Design visuals of
 **Ionic Framework** (© Ionic, Inc., MIT). It is an independent implementation for AvaloniaUI and
 is not affiliated with or endorsed by Ionic, Inc. or the AvaloniaUI team. This attribution appears
 in `README.md` and the NuGet package description. The bundled artwork is **Ionicons** (MIT); its
-notice ships at `src/Avonic.Components/Icons/LICENSE`.
+notice ships at `src/Avonic.Components/Icons/LICENSE`. Ionic Framework's MIT notice, for what Avonic ports from it and
+the API docs it takes from Ionic's, is at `licenses/ionic-framework/LICENSE`; both ship in the packages.

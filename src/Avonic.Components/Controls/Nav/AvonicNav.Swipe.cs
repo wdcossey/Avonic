@@ -36,6 +36,11 @@ public partial class AvonicNav
     private readonly StyleValue<bool> _swipeClicksBlocked = new();
     private Action? _unblockSwipeClicks;
 
+    /// <summary>If the nav component should allow for swipe-to-go-back.</summary>
+    /// <remarks>
+    /// Ionic's <c>swipeGesture</c>, named <c>NavSwipeGesture</c> as <c>InputElement.SwipeGesture</c> is an event. Null takes
+    /// <see cref="AvonicConfig.SwipeBackEnabled"/> (false, md's) when the nav is first attached.
+    /// </remarks>
     public bool? NavSwipeGesture
     {
         get => GetValue(NavSwipeGestureProperty);
@@ -63,6 +68,7 @@ public partial class AvonicNav
     /// <summary>Ionic <c>swipeGestureChanged</c>.</summary>
     private void SwipeGestureChanged() => _gesture?.Enable(NavSwipeGesture == true);
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

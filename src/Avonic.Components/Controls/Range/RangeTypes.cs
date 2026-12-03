@@ -23,13 +23,17 @@ public enum RangeLabelPlacement
 /// </summary>
 public enum RangeKnob
 {
+    /// <summary>The first knob, and the only one without <see cref="AvonicRange.DualKnobs"/>.</summary>
     A,
+
+    /// <summary>The second knob, with <see cref="AvonicRange.DualKnobs"/>.</summary>
     B,
 }
 
 /// <summary><c>RangeChangeEventDetail</c>, for <see cref="AvonicRange.IonChange"/> and <see cref="AvonicRange.IonInput"/>.</summary>
 public sealed class RangeChangeEventArgs(RoutedEvent routedEvent, object source, RangeValue value) : RoutedEventArgs(routedEvent, source)
 {
+    /// <summary>Ionic <c>value</c>: the range's value, a number, or a pair with two knobs.</summary>
     public RangeValue Value { get; } = value;
 }
 
@@ -39,5 +43,6 @@ public sealed class RangeChangeEventArgs(RoutedEvent routedEvent, object source,
 /// </summary>
 public sealed class RangeKnobMoveEventArgs(RoutedEvent routedEvent, object source, RangeValue value) : RoutedEventArgs(routedEvent, source)
 {
+    /// <summary>Ionic <c>value</c>: the range's value as the knob starts or stops moving, a number or a pair.</summary>
     public RangeValue Value { get; } = value;
 }

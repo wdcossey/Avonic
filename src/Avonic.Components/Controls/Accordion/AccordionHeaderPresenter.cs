@@ -11,10 +11,12 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public sealed class AccordionHeaderPresenter : ContentPresenter
 {
+    /// <summary>Initializes a new instance of the <see cref="AccordionHeaderPresenter"/> class.</summary>
     public AccordionHeaderPresenter() => Bind(IsHitTestVisibleProperty, NoHit, BindingPriority.Style);
 
     /// <summary><c>:host(.accordion-readonly) #header { pointer-events: none }</c>.</summary>
     internal StyleValue<bool> NoHit { get; } = new();
 
+    /// <inheritdoc/>
     protected override Type StyleKeyOverride => typeof(ContentPresenter);
 }

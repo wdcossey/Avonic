@@ -57,6 +57,7 @@ public partial class AvonicDatetime
     /// <summary>Ionic's <c>datetime-ready</c> for the grid: the calendar is laid out, so it can scroll (or, as a single grid, fade).</summary>
     private bool IsCalendarReady => UsesSingleGrid ? IsGridReady : _calendarBody is { Viewport.Width: > 0 } && IsEffectivelyVisible;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);

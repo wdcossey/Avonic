@@ -142,6 +142,7 @@ public partial class AvonicPopover : AvonicOverlay
     private PopoverEvent? _presentEvent;
     private bool _focusDescendantOnPresent;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicPopover"/> class.</summary>
     public AvonicPopover()
     {
         foreach (var key in SafeAreaKeys)
@@ -153,72 +154,142 @@ public partial class AvonicPopover : AvonicOverlay
         UpdateSide();
     }
 
+    /// <summary>If <see langword="true"/>, the popover will be dismissed when the backdrop is clicked.</summary>
     public bool BackdropDismiss
     {
         get => GetValue(BackdropDismissProperty);
         set => SetValue(BackdropDismissProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, a backdrop will be displayed behind the popover. This property controls whether or not the
+    /// backdrop darkens the screen when the popover is presented. It does not control whether or not the backdrop is active or
+    /// present.
+    /// </summary>
     public bool ShowBackdrop
     {
         get => GetValue(ShowBackdropProperty);
         set => SetValue(ShowBackdropProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// If <see langword="true"/>, focus will not be allowed to move outside of this overlay. If <see langword="false"/>, focus
+    /// will be allowed to move outside of the overlay.
+    /// </para>
+    /// <para>
+    /// In most scenarios this property should remain set to <see langword="true"/>. Setting this property to
+    /// <see langword="false"/> can cause severe accessibility issues as users relying on assistive technologies may be able to
+    /// move focus into a confusing state. We recommend only setting this to <see langword="false"/> when absolutely necessary.
+    /// </para>
+    /// <para>
+    /// Developers may want to consider disabling focus trapping if this overlay presents a non-Avonic overlay from a 3rd party
+    /// library. Developers would disable focus trapping on the Avonic overlay when presenting the 3rd party overlay and then
+    /// re-enable focus trapping when dismissing the 3rd party overlay and moving focus back to the Avonic overlay.
+    /// </para>
+    /// </summary>
     public bool FocusTrap
     {
         get => GetValue(FocusTrapProperty);
         set => SetValue(FocusTrapProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// If <see langword="true"/>, the <see cref="Content"/> passed into <see cref="AvonicPopover"/> will automatically be mounted
+    /// when the popover is created. The component will remain mounted even when the popover is dismissed. However, the component
+    /// will be destroyed when the popover is destroyed. This property is not reactive and should only be used when initially
+    /// creating a popover.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Mounted is in the visual tree: from when the popover is attached, and after a dismiss. Otherwise the content is there only
+    /// while the popover is presented, as a framework mounts an inline popover's content. It applies to every popover, where
+    /// Ionic's applies only to inline popovers in JavaScript frameworks.
+    /// </remarks>
     public bool KeepContentsMounted
     {
         get => GetValue(KeepContentsMountedProperty);
         set => SetValue(KeepContentsMountedProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the popover will be automatically dismissed when the content has been clicked.
+    /// </summary>
     public bool DismissOnSelect
     {
         get => GetValue(DismissOnSelectProperty);
         set => SetValue(DismissOnSelectProperty, value);
     }
 
+    /// <summary>
+    /// Describes which side of the <see cref="Reference"/> point to position the popover on. The
+    /// <see cref="PopoverSide.Start"/> and <see cref="PopoverSide.End"/> values are RTL-aware, and the
+    /// <see cref="PopoverSide.Left"/> and <see cref="PopoverSide.Right"/> values are not.
+    /// </summary>
     public PopoverSide Side
     {
         get => GetValue(SideProperty);
         set => SetValue(SideProperty, value);
     }
 
+    /// <summary>
+    /// Describes how to align the popover content with the <see cref="Reference"/> point. Defaults to
+    /// <see cref="PopoverAlignment.Start"/>, as in <c>md</c> mode.
+    /// </summary>
+    /// <remarks>Avonic is md only: Ionic's <c>ios</c> mode defaults to <see cref="PopoverAlignment.Center"/>.</remarks>
     public PopoverAlignment Alignment
     {
         get => GetValue(AlignmentProperty);
         set => SetValue(AlignmentProperty, value);
     }
 
+    /// <summary>
+    /// Describes what to position the popover relative to. If <see cref="PopoverReference.Trigger"/>, the popover will be
+    /// positioned relative to the trigger button. If passing in an event, this is determined via
+    /// <see cref="PopoverEvent.Target"/>. If <see cref="PopoverReference.Event"/>, the popover will be positioned relative to
+    /// the x/y coordinates of the trigger action. If passing in an event, this is determined via
+    /// <see cref="PopoverEvent.ClientPosition"/>.
+    /// </summary>
     public PopoverReference Reference
     {
         get => GetValue(ReferenceProperty);
         set => SetValue(ReferenceProperty, value);
     }
 
+    /// <summary>
+    /// Describes how to calculate the popover width. If <see cref="PopoverSize.Cover"/>, the popover width will match the width
+    /// of the trigger. If <see cref="PopoverSize.Auto"/>, the popover width will be set to a static default value.
+    /// </summary>
     public PopoverSize Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
     }
 
+    /// <summary>
+    /// Describes what kind of interaction with the trigger that should cause the popover to open. Does not apply when the
+    /// <see cref="AvonicOverlay.Trigger"/> property is <see langword="null"/>. If <see cref="PopoverTriggerAction.Click"/>, the
+    /// popover will be presented when the trigger is left clicked. If <see cref="PopoverTriggerAction.Hover"/>, the popover will
+    /// be presented when a pointer hovers over the trigger. If <see cref="PopoverTriggerAction.ContextMenu"/>, the popover will
+    /// be presented when the trigger is right clicked on desktop and long pressed on mobile. This will also prevent your
+    /// device's normal context menu from appearing.
+    /// </summary>
     public PopoverTriggerAction TriggerAction
     {
         get => GetValue(TriggerActionProperty);
         set => SetValue(TriggerActionProperty, value);
     }
 
+    /// <summary>The event to pass to the popover animation.</summary>
+    /// <remarks>What <see cref="AvonicOverlay.Present()"/> positions the popover by when it's given none.</remarks>
     public PopoverEvent? Event
     {
         get => GetValue(EventProperty);
         set => SetValue(EventProperty, value);
     }
 
+    /// <summary>Content is placed inside of the popover's <c>content</c> part.</summary>
     [Content]
     [DependsOn(nameof(ContentTemplate))]
     public object? Content
@@ -227,30 +298,35 @@ public partial class AvonicPopover : AvonicOverlay
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/> when it isn't a control.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Emitted before the popover has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonPopoverWillPresent
     {
         add => AddHandler(IonPopoverWillPresentEvent, value);
         remove => RemoveHandler(IonPopoverWillPresentEvent, value);
     }
 
+    /// <summary>Emitted after the popover has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonPopoverDidPresent
     {
         add => AddHandler(IonPopoverDidPresentEvent, value);
         remove => RemoveHandler(IonPopoverDidPresentEvent, value);
     }
 
+    /// <summary>Emitted before the popover has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonPopoverWillDismiss
     {
         add => AddHandler(IonPopoverWillDismissEvent, value);
         remove => RemoveHandler(IonPopoverWillDismissEvent, value);
     }
 
+    /// <summary>Emitted after the popover has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonPopoverDidDismiss
     {
         add => AddHandler(IonPopoverDidDismissEvent, value);
@@ -272,16 +348,22 @@ public partial class AvonicPopover : AvonicOverlay
     /// <summary>Ionic's <c>parentPopover</c>: the popover whose content this one was in when it was first attached.</summary>
     internal AvonicPopover? ParentPopover => _parentPopover;
 
+    /// <inheritdoc/>
     protected internal override bool BackdropDismissEnabled => BackdropDismiss;
 
+    /// <inheritdoc/>
     protected internal override bool FocusTrapEnabled => FocusTrap;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlWillPresentEvent => IonPopoverWillPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlDidPresentEvent => IonPopoverDidPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlWillDismissEvent => IonPopoverWillDismissEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlDidDismissEvent => IonPopoverDidDismissEvent;
 
     /// <summary>The options <c>present()</c> gives the enter animation.</summary>
@@ -464,6 +546,7 @@ public partial class AvonicPopover : AvonicOverlay
         _presentEvent = null;
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -483,6 +566,7 @@ public partial class AvonicPopover : AvonicOverlay
         UpdateNested();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -544,6 +628,7 @@ public partial class AvonicPopover : AvonicOverlay
         UpdateNested();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);

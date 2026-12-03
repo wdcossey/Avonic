@@ -37,14 +37,27 @@ public sealed class DatetimeCalendarDay : Button
         IsTabStopProperty.OverrideDefaultValue<DatetimeCalendarDay>(false);
     }
 
+    /// <summary>Gets the value of the <see cref="AccentColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static Color? GetAccentColor(Control element) => element.GetValue(AccentColorProperty);
 
+    /// <summary>Sets the value of the <see cref="AccentColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetAccentColor(Control element, Color? value) => element.SetValue(AccentColorProperty, value);
 
+    /// <summary>Gets the value of the <see cref="AccentContrastColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static Color? GetAccentContrastColor(Control element) => element.GetValue(AccentContrastColorProperty);
 
+    /// <summary>Sets the value of the <see cref="AccentContrastColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetAccentContrastColor(Control element, Color? value) => element.SetValue(AccentContrastColorProperty, value);
 
+    /// <inheritdoc/>
     protected override Type StyleKeyOverride => typeof(DatetimeCalendarDay);
 
     internal DatetimeParts Parts { get; private set; }
@@ -209,6 +222,7 @@ public sealed class DatetimeCalendarMonth : Panel
     public static readonly StyledProperty<Thickness> PaddingProperty =
         Decorator.PaddingProperty.AddOwner<DatetimeCalendarMonth>();
 
+    /// <summary>The padding of the grid: <c>padding: 4px 10px</c> in md, set by the theme.</summary>
     public Thickness Padding
     {
         get => GetValue(PaddingProperty);
@@ -226,6 +240,7 @@ public sealed class DatetimeCalendarMonth : Panel
         AffectsMeasure<DatetimeCalendarMonth>(PaddingProperty);
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var padding = Padding;
@@ -243,6 +258,7 @@ public sealed class DatetimeCalendarMonth : Panel
         return new Size(width, row * 6 + padding.Top + padding.Bottom);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var padding = Padding;
@@ -340,6 +356,7 @@ public sealed class DatetimeCalendarBodyPanel : Panel, IScrollSnapPointsInfo
             : double.IsFinite(available.Width) ? available.Width : double.NaN;
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var page = Page(availableSize);
@@ -355,6 +372,7 @@ public sealed class DatetimeCalendarBodyPanel : Panel, IScrollSnapPointsInfo
         return new Size((double.IsNaN(page) ? width : page) * Children.Count, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var page = Children.Count == 0 ? 0 : finalSize.Width / Children.Count;
@@ -372,23 +390,29 @@ public sealed class DatetimeCalendarBodyPanel : Panel, IScrollSnapPointsInfo
         return finalSize;
     }
 
+    /// <inheritdoc/>
     public bool AreHorizontalSnapPointsRegular { get; set; }
 
+    /// <inheritdoc/>
     public bool AreVerticalSnapPointsRegular { get; set; }
 
+    /// <inheritdoc/>
     public IReadOnlyList<double> GetIrregularSnapPoints(Orientation orientation, SnapPointsAlignment snapPointsAlignment) =>
         orientation == Orientation.Horizontal
             ? Enumerable.Range(0, Children.Count).Where(i => _snap[i]).Select(i => i * _pageWidth).ToList()
             : [];
 
+    /// <inheritdoc/>
     public double GetRegularSnapPoints(Orientation orientation, SnapPointsAlignment snapPointsAlignment, out double offset)
     {
         offset = 0;
         return 0;
     }
 
+    /// <inheritdoc/>
     public event EventHandler<RoutedEventArgs>? HorizontalSnapPointsChanged;
 
+    /// <inheritdoc/>
     public event EventHandler<RoutedEventArgs>? VerticalSnapPointsChanged
     {
         add { }

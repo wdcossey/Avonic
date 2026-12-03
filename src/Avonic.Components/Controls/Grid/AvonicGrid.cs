@@ -41,17 +41,20 @@ public class AvonicGrid : ItemsControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicGrid>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicGrid"/> class.</summary>
     public AvonicGrid()
     {
         Classes.CollectionChanged += OnClassesChanged;
     }
 
+    /// <summary>If <see langword="true"/>, the grid will have a fixed width based on the screen size.</summary>
     public bool Fixed
     {
         get => GetValue(FixedProperty);
         set => SetValue(FixedProperty, value);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -62,6 +65,7 @@ public class AvonicGrid : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -75,6 +79,7 @@ public class AvonicGrid : ItemsControl
         UpdateBreakpoint();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);

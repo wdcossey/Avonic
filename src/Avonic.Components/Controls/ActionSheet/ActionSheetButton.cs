@@ -6,6 +6,7 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public sealed class ActionSheetButton
 {
+    /// <summary>Initializes a new instance of the <see cref="ActionSheetButton"/> class.</summary>
     public ActionSheetButton()
     {
     }
@@ -55,5 +56,7 @@ public sealed class ActionSheetButton
     /// <summary>Ionic <c>disabled</c>: not interactive. A cancel button can't be disabled, as Ionic's docs say.</summary>
     public bool Disabled { get; set; }
 
+    /// <summary>Ionic's string form: a button with this text, and no role.</summary>
+    /// <param name="text">The button's text.</param>
     public static implicit operator ActionSheetButton(string text) => new(text);
 }

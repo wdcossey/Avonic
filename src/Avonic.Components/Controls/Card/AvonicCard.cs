@@ -29,12 +29,23 @@ public class AvonicCard : ContentControl
     public static readonly StyledProperty<string?> ColorProperty =
         ColorPalette.ColorProperty.AddOwner<AvonicCard>();
 
+    /// <summary>If <see langword="true"/>, the card will be a button and will be tappable.</summary>
+    /// <remarks>
+    /// A button card raises <see cref="Click"/> and runs <see cref="Command"/>. Ionic's <c>href</c> isn't here, as there's no
+    /// router.
+    /// </remarks>
     public bool Button
     {
         get => GetValue(ButtonProperty);
         set => SetValue(ButtonProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
@@ -50,6 +61,7 @@ public class AvonicCard : ContentControl
     public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
         RoutedEvent.Register<AvonicCard, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
 
+    /// <inheritdoc cref="ClickEvent"/>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => AddHandler(ClickEvent, value);
@@ -64,12 +76,14 @@ public class AvonicCard : ContentControl
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvonicButton.CommandParameterProperty.AddOwner<AvonicCard>();
 
+    /// <inheritdoc cref="CommandProperty"/>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <inheritdoc cref="CommandParameterProperty"/>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);
@@ -83,6 +97,7 @@ public class AvonicCard : ContentControl
     private readonly StyleValue<bool> _focusable = new();
     private readonly StyleValue<bool> _interactive = new();
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicCard"/> class.</summary>
     // A <button> takes focus, and is activatable and focus-visible. Behaviour, so it doesn't depend on the theme, which an app can
     // replace. At style priority, as CSS is, so an app's own value wins, bound once, before any style, so that an app's style
     // still wins when button turns on after it.
@@ -96,6 +111,7 @@ public class AvonicCard : ContentControl
     /// <summary>A command only disables a button card. The base class's constructor reads this before there's a <see cref="NativeButton"/>.</summary>
     protected override bool IsEnabledCore => base.IsEnabledCore && (!Button || _native?.CanExecute != false);
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -108,6 +124,7 @@ public class AvonicCard : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -154,6 +171,7 @@ public class AvonicCard : ContentControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new CardAutomationPeer(this);
 
     private sealed class CardAutomationPeer(AvonicCard owner) : ControlAutomationPeer(owner), IInvokeProvider

@@ -17,14 +17,17 @@ public class SelectTextBlock : TextBlock
 {
     private readonly StyleValue<double> _minWidth = new();
 
+    /// <summary>Initializes a new instance of the <see cref="SelectTextBlock"/> class.</summary>
     public SelectTextBlock()
     {
         Bind(MinWidthProperty, _minWidth, BindingPriority.Style);
         UpdateMinWidth();
     }
 
+    /// <inheritdoc/>
     protected override Type StyleKeyOverride => typeof(SelectTextBlock);
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

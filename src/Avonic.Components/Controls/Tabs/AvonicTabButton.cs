@@ -66,6 +66,7 @@ public class AvonicTabButton : ItemsControl
         SelectedProperty.Changed.AddClassHandler<AvonicTabButton>((button, e) => button.OnSelectedChanged(e));
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicTabButton"/> class.</summary>
     public AvonicTabButton()
     {
         // ion-activatable and ion-focusable, always. At style priority, here, before any style, so that an app's style wins.
@@ -85,18 +86,39 @@ public class AvonicTabButton : ItemsControl
         UpdateClasses();
     }
 
+    /// <summary>
+    /// A tab id must be provided for each <see cref="AvonicTab"/>. It's used internally to reference the selected tab or by the
+    /// router to switch between them.
+    /// </summary>
+    /// <remarks>
+    /// Avonic has no router: <see cref="AvonicTabs.Select(string)"/>, an <see cref="AvonicTabButton"/> and a bar's
+    /// <see cref="AvonicTabBar.SelectedTab"/> name the tab by it.
+    /// </remarks>
     public string? Tab
     {
         get => GetValue(TabProperty);
         set => SetValue(TabProperty, value);
     }
 
+    /// <summary>
+    /// Set the layout of the text and icon in the tab bar. It defaults to <see cref="TabButtonLayout.IconTop"/>.
+    /// </summary>
+    /// <remarks>
+    /// Left unset, it becomes <see cref="AvonicConfig.TabButtonLayout"/>, else <see cref="TabButtonLayout.IconTop"/>, Ionic's
+    /// fallback, when it's first attached, as Ionic sets it in <c>componentWillLoad</c>. The config's value is at style
+    /// priority, bound before any style, so an app's own value and every style of its win, and the config's comes back when a
+    /// style stops applying.
+    /// </remarks>
     public TabButtonLayout Layout
     {
         get => GetValue(LayoutProperty);
         set => SetValue(LayoutProperty, value);
     }
 
+    /// <summary>The selected tab component</summary>
+    /// <remarks>
+    /// The bar writes it.
+    /// </remarks>
     public bool Selected
     {
         get => GetValue(SelectedProperty);
@@ -132,6 +154,7 @@ public class AvonicTabButton : ItemsControl
 
     // ── Classes ──────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -147,6 +170,7 @@ public class AvonicTabButton : ItemsControl
         UpdateClasses();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -158,6 +182,7 @@ public class AvonicTabButton : ItemsControl
             AvonicConfig.TabButtonLayout is { } layout ? layout : Optional<TabButtonLayout>.Empty);
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         if (_bar is not null)
@@ -211,6 +236,7 @@ public class AvonicTabButton : ItemsControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new TabButtonPeer(this);
 
     /// <summary><c>role="tab"</c> and <c>aria-selected</c>, named by its text.</summary>

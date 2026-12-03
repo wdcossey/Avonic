@@ -28,6 +28,7 @@ public sealed class ProgressBarStream : Control
     public static readonly StyledProperty<IBrush?> FillProperty =
         AvaloniaProperty.Register<ProgressBarStream, IBrush?>(nameof(Fill));
 
+    /// <inheritdoc cref="FillProperty"/>
     public IBrush? Fill
     {
         get => GetValue(FillProperty);
@@ -72,6 +73,7 @@ public sealed class ProgressBarStream : Control
         }
     }
 
+    /// <inheritdoc/>
     public override void Render(DrawingContext context)
     {
         var width = Bounds.Width;

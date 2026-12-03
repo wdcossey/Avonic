@@ -33,6 +33,7 @@ public sealed class DatetimeButtonNative : ContentControl
         ClipToBoundsProperty.OverrideDefaultValue<DatetimeButtonNative>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="DatetimeButtonNative"/> class.</summary>
     public DatetimeButtonNative()
     {
         // ion-activatable, at style priority before any style, so an app's style wins.
@@ -46,6 +47,7 @@ public sealed class DatetimeButtonNative : ContentControl
         AddHandler(PointerReleasedEvent, (_, _) => _releasedAt = null, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
+    /// <summary>The slot's fallback: the datetime's value as text, shown while the button has no content.</summary>
     public string? Text
     {
         get => GetValue(TextProperty);
@@ -80,6 +82,7 @@ public sealed class DatetimeButtonNative : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -89,6 +92,7 @@ public sealed class DatetimeButtonNative : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
 
     /// <summary>

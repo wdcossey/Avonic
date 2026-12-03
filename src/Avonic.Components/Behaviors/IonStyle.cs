@@ -10,6 +10,7 @@ namespace Avonic.Components.Behaviors;
 /// </summary>
 public static class IonStyle
 {
+    /// <summary>Defines the IonStyle routed event.</summary>
     public static readonly RoutedEvent<IonStyleEventArgs> IonStyleEvent =
         RoutedEvent.Register<IonStyleEventArgs>("IonStyle", RoutingStrategies.Bubble, typeof(IonStyle));
 }
@@ -17,6 +18,7 @@ public static class IonStyle
 /// <summary>The event's detail, such as <c>{ "label": true, "label-stacked": false }</c>.</summary>
 public sealed class IonStyleEventArgs(IReadOnlyDictionary<string, bool> styles) : RoutedEventArgs(IonStyle.IonStyleEvent)
 {
+    /// <summary>Each key the child sends, and whether it is on.</summary>
     public IReadOnlyDictionary<string, bool> Styles { get; } = styles;
 }
 

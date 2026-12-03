@@ -123,6 +123,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicCheckbox>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicCheckbox"/> class.</summary>
     public AvonicCheckbox()
     {
         // onClick: the DOM click, on release, with no keys. Its own Space is OnKeyDown.
@@ -151,78 +152,151 @@ public class AvonicCheckbox : ContentControl, IItemControl
         UpdatePlacement();
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the checkbox is selected.</summary>
+    /// <remarks>
+    /// A click sets it, so it binds two-way by default, as a <c>CheckBox</c>'s does.
+    /// </remarks>
     public bool Checked
     {
         get => GetValue(CheckedProperty);
         set => SetValue(CheckedProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the checkbox will visually appear as indeterminate.</summary>
+    /// <remarks>
+    /// A click clears it, so it binds two-way by default.
+    /// </remarks>
     public bool Indeterminate
     {
         get => GetValue(IndeterminateProperty);
         set => SetValue(IndeterminateProperty, value);
     }
 
+    /// <summary>
+    /// Where to place the label relative to the checkbox. <see cref="CheckboxLabelPlacement.Start"/>: The label will appear to
+    /// the left of the checkbox in LTR and to the right in RTL. <see cref="CheckboxLabelPlacement.End"/>: The label will appear
+    /// to the right of the checkbox in LTR and to the left in RTL. <see cref="CheckboxLabelPlacement.Fixed"/>: The label has
+    /// the same behavior as <see cref="CheckboxLabelPlacement.Start"/> except it also has a fixed width. Long text will be
+    /// truncated with ellipses ("..."). <see cref="CheckboxLabelPlacement.Stacked"/>: The label will appear above the checkbox
+    /// regardless of the direction. The alignment of the label can be controlled with the <see cref="Alignment"/> property.
+    /// </summary>
     public CheckboxLabelPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <summary>
+    /// How to pack the label and checkbox within a line. <see cref="CheckboxJustify.Start"/>: The label and checkbox will
+    /// appear on the left in LTR and on the right in RTL. <see cref="CheckboxJustify.End"/>: The label and checkbox will appear
+    /// on the right in LTR and on the left in RTL. <see cref="CheckboxJustify.SpaceBetween"/>: The label and checkbox will
+    /// appear on opposite ends of the line with space between the two elements. Setting this property will change the checkbox
+    /// <c>display</c> to <c>block</c>.
+    /// </summary>
+    /// <remarks>
+    /// Set, the checkbox fills its width, as a block does. Unset, the label and the box are at either end, or packed at the start
+    /// with the label at the end.
+    /// </remarks>
     public CheckboxJustify? Justify
     {
         get => GetValue(JustifyProperty);
         set => SetValue(JustifyProperty, value);
     }
 
+    /// <summary>
+    /// How to control the alignment of the checkbox and label on the cross axis. <see cref="CheckboxAlignment.Start"/>: The
+    /// label and control will appear on the left of the cross axis in LTR, and on the right side in RTL.
+    /// <see cref="CheckboxAlignment.Center"/>: The label and control will appear at the center of the cross axis in both LTR
+    /// and RTL. Setting this property will change the checkbox <c>display</c> to <c>block</c>.
+    /// </summary>
+    /// <remarks>
+    /// Set, the checkbox fills its width, as a block does. Unset, they're centred.
+    /// </remarks>
     public CheckboxAlignment? Alignment
     {
         get => GetValue(AlignmentProperty);
         set => SetValue(AlignmentProperty, value);
     }
 
+    /// <summary>Text that is placed under the checkbox label and displayed when no error is detected.</summary>
     public string? HelperText
     {
         get => GetValue(HelperTextProperty);
         set => SetValue(HelperTextProperty, value);
     }
 
+    /// <summary>Text that is placed under the checkbox label and displayed when an error is detected.</summary>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
     }
 
+    /// <summary>
+    /// If true, screen readers will announce it as a required field. This property works only for accessibility purposes, it
+    /// will not prevent the form from submitting if the value is invalid.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="Avalonia.Automation.AutomationProperties.IsRequiredForFormProperty"/>, at style priority.
+    /// </remarks>
     public bool Required
     {
         get => GetValue(RequiredProperty);
         set => SetValue(RequiredProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The value of the checkbox does not mean if it's checked or not, use the <see cref="Checked"/> property for that.
+    /// </para>
+    /// <para>
+    /// The value of a checkbox is analogous to the value of an <c>&lt;input type="checkbox"&gt;</c>, it's only used when the
+    /// checkbox participates in a native <c>&lt;form&gt;</c>.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Avonic has no forms: <see cref="CheckboxChangeEventArgs.Value"/> carries it. <c>"on"</c> by default.
+    /// </remarks>
     public object? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Emitted when the <see cref="Checked"/> property has changed as a result of a user action such as a click.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Checked"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<CheckboxChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
         remove => RemoveHandler(IonChangeEvent, value);
     }
 
+    /// <summary>Emitted when the checkbox has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the checkbox loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -241,6 +315,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
 
     // ── State ────────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -279,6 +354,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -307,6 +383,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         UpdateHint();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -345,6 +422,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -433,6 +511,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
 
     private TextContentWatch? _labelWatch;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         UpdateLabel();
@@ -525,6 +604,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
@@ -534,6 +614,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
@@ -545,6 +626,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => _peer = new CheckboxAutomationPeer(this);
 
     /// <summary>

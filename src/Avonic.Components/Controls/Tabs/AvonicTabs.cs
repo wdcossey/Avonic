@@ -27,6 +27,7 @@ public class AvonicTabs : TemplatedControl
     public static readonly StyledProperty<object?> ContentProperty =
         AvaloniaProperty.Register<AvonicTabs, object?>(nameof(Content));
 
+    /// <summary>Defines the <see cref="ContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> ContentTemplateProperty =
         AvaloniaProperty.Register<AvonicTabs, IDataTemplate?>(nameof(ContentTemplate));
 
@@ -34,6 +35,7 @@ public class AvonicTabs : TemplatedControl
     public static readonly StyledProperty<object?> TopContentProperty =
         AvaloniaProperty.Register<AvonicTabs, object?>(nameof(TopContent));
 
+    /// <summary>Defines the <see cref="TopContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> TopContentTemplateProperty =
         AvaloniaProperty.Register<AvonicTabs, IDataTemplate?>(nameof(TopContentTemplate));
 
@@ -41,6 +43,7 @@ public class AvonicTabs : TemplatedControl
     public static readonly StyledProperty<object?> BottomContentProperty =
         AvaloniaProperty.Register<AvonicTabs, object?>(nameof(BottomContent));
 
+    /// <summary>Defines the <see cref="BottomContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> BottomContentTemplateProperty =
         AvaloniaProperty.Register<AvonicTabs, IDataTemplate?>(nameof(BottomContentTemplate));
 
@@ -74,12 +77,14 @@ public class AvonicTabs : TemplatedControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicTabs>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicTabs"/> class.</summary>
     public AvonicTabs()
     {
         // onIonTabButtonClick on the host: a tab button's click, from anywhere in it.
         AddHandler(AvonicTabButton.IonTabButtonClickEvent, OnTabClicked);
     }
 
+    /// <summary>Content is placed between the named slots if provided without a slot.</summary>
     [Avalonia.Metadata.Content]
     public object? Content
     {
@@ -87,42 +92,49 @@ public class AvonicTabs : TemplatedControl
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed at the top of the screen.</summary>
     public object? TopContent
     {
         get => GetValue(TopContentProperty);
         set => SetValue(TopContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="TopContent"/>.</summary>
     public IDataTemplate? TopContentTemplate
     {
         get => GetValue(TopContentTemplateProperty);
         set => SetValue(TopContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed at the bottom of the screen.</summary>
     public object? BottomContent
     {
         get => GetValue(BottomContentProperty);
         set => SetValue(BottomContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="BottomContent"/>.</summary>
     public IDataTemplate? BottomContentTemplate
     {
         get => GetValue(BottomContentTemplateProperty);
         set => SetValue(BottomContentTemplateProperty, value);
     }
 
+    /// <summary>Emitted when the navigation is about to transition to a new component.</summary>
     public event EventHandler<TabsChangeEventArgs>? IonTabsWillChange
     {
         add => AddHandler(IonTabsWillChangeEvent, value);
         remove => RemoveHandler(IonTabsWillChangeEvent, value);
     }
 
+    /// <summary>Emitted when the navigation has finished transitioning to a new component.</summary>
     public event EventHandler<TabsChangeEventArgs>? IonTabsDidChange
     {
         add => AddHandler(IonTabsDidChangeEvent, value);
@@ -181,6 +193,7 @@ public class AvonicTabs : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);

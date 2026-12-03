@@ -9,7 +9,7 @@ public enum SelectInterface
     /// <summary>An <see cref="AvonicActionSheet"/> of radio buttons. Not with <see cref="AvonicSelect.Multiple"/>, which uses the alert.</summary>
     ActionSheet,
 
-    /// <summary>An <see cref="AvonicPopover"/> at the select. Not from <see cref="AvonicSelect.Open"/> with no event, which uses the alert.</summary>
+    /// <summary>An <see cref="AvonicPopover"/> at the select. Not from <see cref="AvonicSelect.Open(PopoverEvent?)"/> with no event, which uses the alert.</summary>
     Popover,
 
     /// <summary>An <see cref="AvonicModal"/> of an <see cref="AvonicSelectModal"/>.</summary>
