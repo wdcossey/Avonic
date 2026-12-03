@@ -10,7 +10,7 @@ namespace Avonic.Components.Tests.Sample;
 
 /// <summary>
 /// Each section of the sample's kitchen sink (#293) alone, 390 wide and as tall as it is, at a scale of 2, in light, dark and
-/// right to left, each in an <see cref="AvonicContent"/>, as <c>tools/kitchen-sink/compare.js</c> puts beside Ionic's. With <c>AVONIC_KITCHEN_SINK_DIR</c> set they're
+/// right to left, each in an <see cref="AvonicApp"/> and an <see cref="AvonicContent"/>, as <c>tools/kitchen-sink/compare.js</c> puts beside Ionic's. With <c>AVONIC_KITCHEN_SINK_DIR</c> set they're
 /// saved there as <c>&lt;section&gt;-&lt;light|dark|rtl&gt;.png</c>; without it, each still has to render, and to have its
 /// Ionic markup in <c>tools/kitchen-sink/sections/</c>.
 /// </summary>
@@ -43,10 +43,11 @@ public class KitchenSinkCaptureTests
         Assert.False(string.IsNullOrWhiteSpace(section.Title), $"{typeName} has no Title");
         Assert.True(File.Exists(IonicMarkup(section)), $"{typeName} has no Ionic markup at {IonicMarkup(section)}");
 
-        // In an AvonicContent, as on the page and as Ionic's is in ion-content: it gives text its colour and the background.
-        var root = new AvonicContent
+        // In an AvonicApp and an AvonicContent, as on the page and as Ionic's is in ion-app and ion-content: the app gives text the
+        // browser's 16 px and the content its colour and background.
+        var root = new AvonicApp
         {
-            Content = section,
+            Content = new AvonicContent { Content = section },
             FlowDirection = variant == "rtl" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
         };
         var pictures = new PreviewCaptureTests.Pictures(root);

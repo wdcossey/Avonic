@@ -52,7 +52,8 @@ const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'tex
     '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', ...roboto.MIME };
 
 // As render.js's page, with Ionic's dark palette for dark (dark.always.css, as an app would link it) and dir="rtl" on the
-// document for right to left. The section goes straight in ion-content, with no padding, as Avonic's capture has it.
+// document for right to left. The section goes straight in ion-content, with no padding, as Avonic's capture has it, in a
+// flow-root, so that the last child's margin stays inside the height measured, as a StackPanel keeps it.
 const html = (content, variant) => `<!doctype html>
 <html mode="md"${variant === 'rtl' ? ' dir="rtl"' : ''}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -62,7 +63,7 @@ ${roboto.LINK}
 <script>window.Ionic = { config: { mode: 'md' } };</script>
 <script type="module" src="/node_modules/@ionic/core/dist/ionic/ionic.esm.js"></script>
 <style>html,body{margin:0;height:100%;background:var(--ion-background-color,#fff)}</style>
-</head><body><ion-app><ion-content><div id="stage">${content}</div></ion-content></ion-app></body></html>`;
+</head><body><ion-app><ion-content><div id="stage" style="display:flow-root">${content}</div></ion-content></ion-app></body></html>`;
 
 let served = '';
 const server = http.createServer((req, res) => {
