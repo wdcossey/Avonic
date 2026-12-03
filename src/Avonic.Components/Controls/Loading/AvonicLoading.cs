@@ -150,71 +150,111 @@ public class AvonicLoading : AvonicOverlay
     private AvonicSpinner? _spinnerPart;
     private ContentPresenter? _messagePresenter;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicLoading"/> class.</summary>
     public AvonicLoading()
     {
         _spinner = ConfigOnLoad<SpinnerName?>.IfUnset(this, SpinnerProperty);
     }
 
+    /// <summary>If <see langword="true"/>, the loading indicator will be dismissed when the backdrop is clicked.</summary>
+    /// <remarks>
+    /// False, unlike the alert's.
+    /// </remarks>
     public bool BackdropDismiss
     {
         get => GetValue(BackdropDismissProperty);
         set => SetValue(BackdropDismissProperty, value);
     }
 
+    /// <summary>
+    /// Additional classes to apply for custom CSS. If multiple classes are provided they should be separated by spaces.
+    /// </summary>
     public string? CssClass
     {
         get => GetValue(CssClassProperty);
         set => SetValue(CssClassProperty, value);
     }
 
+    /// <summary>Number of milliseconds to wait before dismissing the loading indicator.</summary>
     public double Duration
     {
         get => GetValue(DurationProperty);
         set => SetValue(DurationProperty, value);
     }
 
+    /// <summary>Additional attributes to pass to the loader.</summary>
+    /// <remarks>
+    /// Others have nothing to do in Avalonia, and are ignored.
+    /// </remarks>
     public IReadOnlyDictionary<string, object?>? HtmlAttributes
     {
         get => GetValue(HtmlAttributesProperty);
         set => SetValue(HtmlAttributesProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Optional text content to display in the loading indicator.
+    /// </para>
+    /// <para>
+    /// This property accepts custom HTML as a string. Content is parsed as plaintext by default.
+    /// <c>innerHTMLTemplatesEnabled</c> must be set to <see langword="true"/> in the Ionic config before custom HTML can be
+    /// used.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Null shows no message; <c>""</c> an empty one, which still takes its place after the spinner.
+    /// </remarks>
     public object? Message
     {
         get => GetValue(MessageProperty);
         set => SetValue(MessageProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, a backdrop will be displayed behind the loading indicator.</summary>
+    /// <remarks>
+    /// Without it, it's transparent, and still covers the page.
+    /// </remarks>
     public bool ShowBackdrop
     {
         get => GetValue(ShowBackdropProperty);
         set => SetValue(ShowBackdropProperty, value);
     }
 
+    /// <summary>The name of the spinner to display.</summary>
+    /// <remarks>
+    /// Left unset, it becomes <see cref="AvonicConfig.LoadingSpinner"/>, else <see cref="AvonicConfig.Spinner"/>, else
+    /// <see cref="SpinnerName.Crescent"/>, when the loading is first attached, as Ionic's <c>componentWillLoad</c> gives it;
+    /// where a config is <see cref="ConfigSpinner.None"/>, that's null.
+    /// </remarks>
     public SpinnerName? Spinner
     {
         get => GetValue(SpinnerProperty);
         set => SetValue(SpinnerProperty, value);
     }
 
+    /// <summary>Emitted before the loading has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonLoadingWillPresent
     {
         add => AddHandler(IonLoadingWillPresentEvent, value);
         remove => RemoveHandler(IonLoadingWillPresentEvent, value);
     }
 
+    /// <summary>Emitted after the loading has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonLoadingDidPresent
     {
         add => AddHandler(IonLoadingDidPresentEvent, value);
         remove => RemoveHandler(IonLoadingDidPresentEvent, value);
     }
 
+    /// <summary>Emitted before the loading has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonLoadingWillDismiss
     {
         add => AddHandler(IonLoadingWillDismissEvent, value);
         remove => RemoveHandler(IonLoadingWillDismissEvent, value);
     }
 
+    /// <summary>Emitted after the loading has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonLoadingDidDismiss
     {
         add => AddHandler(IonLoadingDidDismissEvent, value);
@@ -269,18 +309,25 @@ public class AvonicLoading : AvonicOverlay
     /// <summary><c>htmlAttributes.id</c>, the host's <c>AutomationId</c>.</summary>
     internal string? HtmlId => OverlayAttributes.Id(HtmlAttributes, onHost: true);
 
+    /// <inheritdoc/>
     protected internal override bool BackdropDismissEnabled => BackdropDismiss;
 
+    /// <inheritdoc/>
     protected internal override Control? FocusTrapWrapper => _wrapper;
 
+    /// <inheritdoc/>
     protected override int ZIndexBase => LoadingZIndex;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlWillPresentEvent => IonLoadingWillPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlDidPresentEvent => IonLoadingDidPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlWillDismissEvent => IonLoadingWillDismissEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlDidDismissEvent => IonLoadingDidDismissEvent;
 
     /// <summary>
@@ -368,8 +415,10 @@ public class AvonicLoading : AvonicOverlay
         base.OnAttachedToVisualTree(e);
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => _peer = new LoadingAutomationPeer(this);
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -379,6 +428,7 @@ public class AvonicLoading : AvonicOverlay
         _messagePresenter = e.NameScope.Find<ContentPresenter>("PART_MessagePresenter");
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

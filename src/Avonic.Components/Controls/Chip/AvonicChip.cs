@@ -53,7 +53,7 @@ public class AvonicChip : ItemsControl, IChildIndexProvider
     /// Avonic extension: the chip was clicked, on the release of every press on it, as the DOM <c>click</c> an Ionic app listens
     /// to on the chip. Not on a key, as a chip has no native button: measured, Enter and Space don't click it. A stock
     /// <see cref="Button"/> inside that clicks, from a key too, clicks the chip after it, as its DOM click bubbles to the host.
-    /// <see cref="InputElement.Tapped"/> misses a second quick tap, which is <see cref="InputElement.DoubleTapped"/> instead.
+    /// <see cref="Avalonia.Input.InputElement.Tapped"/> misses a second quick tap, which is <see cref="Avalonia.Input.InputElement.DoubleTapped"/> instead.
     /// </summary>
     public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
         RoutedEvent.Register<AvonicChip, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
@@ -92,6 +92,7 @@ public class AvonicChip : ItemsControl, IChildIndexProvider
     private readonly NativeButton _native;
     private EventHandler<ChildIndexChangedEventArgs>? _childIndexChanged;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicChip"/> class.</summary>
     public AvonicChip()
     {
         // ion-activatable, always. Not ion-focusable: the chip takes focus only if an app makes it focusable, as tabindex does.
@@ -107,12 +108,19 @@ public class AvonicChip : ItemsControl, IChildIndexProvider
         Items.CollectionChanged += (_, _) => RaiseChildIndexesReset();
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>Display an outline style button.</summary>
     public bool Outline
     {
         get => GetValue(OutlineProperty);
@@ -164,6 +172,7 @@ public class AvonicChip : ItemsControl, IChildIndexProvider
         }
     }
 
+    /// <inheritdoc/>
     protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
     {
         base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
@@ -245,6 +254,7 @@ public class AvonicChip : ItemsControl, IChildIndexProvider
         remove => _childIndexChanged -= value;
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new ChipAutomationPeer(this);
 
     /// <summary>

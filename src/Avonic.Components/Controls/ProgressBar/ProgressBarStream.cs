@@ -72,6 +72,7 @@ public sealed class ProgressBarStream : Control
         }
     }
 
+    /// <inheritdoc/>
     public override void Render(DrawingContext context)
     {
         var width = Bounds.Width;

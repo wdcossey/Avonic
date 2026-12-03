@@ -33,6 +33,7 @@ public sealed class DatetimeButtonNative : ContentControl
         ClipToBoundsProperty.OverrideDefaultValue<DatetimeButtonNative>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="DatetimeButtonNative"/> class.</summary>
     public DatetimeButtonNative()
     {
         // ion-activatable, at style priority before any style, so an app's style wins.

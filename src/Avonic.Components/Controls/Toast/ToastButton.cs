@@ -6,6 +6,7 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public sealed class ToastButton
 {
+    /// <summary>Initializes a new instance of the <see cref="ToastButton"/> class.</summary>
     public ToastButton()
     {
     }

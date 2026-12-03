@@ -68,6 +68,7 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
         AcceptsReturnProperty.OverrideDefaultValue<TextareaNativeInput>(true);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="TextareaNativeInput"/> class.</summary>
     public TextareaNativeInput()
     {
         Bind(LineHeightProperty, _normalLineHeight, BindingPriority.Style);

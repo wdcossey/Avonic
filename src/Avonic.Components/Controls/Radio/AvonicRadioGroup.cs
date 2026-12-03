@@ -69,6 +69,14 @@ public class AvonicRadioGroup : ItemsControl
     public static readonly RoutedEvent<RadioGroupChangeEventArgs> IonChangeEvent =
         RoutedEvent.Register<AvonicRadioGroup, RadioGroupChangeEventArgs>(nameof(IonChange), RoutingStrategies.Bubble);
 
+    /// <summary>
+    /// <para>
+    /// Emitted when the value has changed.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Value"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<RadioGroupChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
@@ -95,6 +103,7 @@ public class AvonicRadioGroup : ItemsControl
         ErrorTextProperty.Changed.AddClassHandler<AvonicRadioGroup>((group, _) => group.UpdateHint());
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicRadioGroup"/> class.</summary>
     public AvonicRadioGroup()
     {
         // componentDidLoad, once the radios inside are there.
@@ -104,30 +113,46 @@ public class AvonicRadioGroup : ItemsControl
         Classes.CollectionChanged += OnClassesChanged;
     }
 
+    /// <summary>If <see langword="true"/>, the radios can be deselected.</summary>
     public bool AllowEmptySelection
     {
         get => GetValue(AllowEmptySelectionProperty);
         set => SetValue(AllowEmptySelectionProperty, value);
     }
 
+    /// <summary>
+    /// This property allows developers to specify a custom function or property name for comparing objects when determining the
+    /// selected option in the ion-radio-group. When not specified, the default behavior will use strict equality (===) for
+    /// comparison.
+    /// </summary>
+    /// <remarks>
+    /// A <c>Func&lt;object?, object?, bool&gt;</c> given the group's value then the radio's, or the name of a property to
+    /// compare on both, as Ionic's function or string. Anything else is strict equality.
+    /// </remarks>
     public object? CompareWith
     {
         get => GetValue(CompareWithProperty);
         set => SetValue(CompareWithProperty, value);
     }
 
+    /// <summary>The error text to display at the top of the radio group.</summary>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
     }
 
+    /// <summary>The helper text to display at the top of the radio group.</summary>
     public string? HelperText
     {
         get => GetValue(HelperTextProperty);
         set => SetValue(HelperTextProperty, value);
     }
 
+    /// <summary>the value of the radio group.</summary>
+    /// <remarks>
+    /// Null is <c>undefined</c>: nothing is checked. Two-way by default, as the user changes it.
+    /// </remarks>
     public object? Value
     {
         get => GetValue(ValueProperty);
@@ -277,6 +302,7 @@ public class AvonicRadioGroup : ItemsControl
 
     // ── Hint ─────────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -330,6 +356,7 @@ public class AvonicRadioGroup : ItemsControl
 
     // ── Host context ─────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -338,6 +365,7 @@ public class AvonicRadioGroup : ItemsControl
         PseudoClasses.Set(":in-list", this.GetLogicalAncestors().OfType<AvonicList>().Any());
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new RadioGroupAutomationPeer(this);
 
     /// <summary>

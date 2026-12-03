@@ -104,6 +104,7 @@ public class AvonicActionSheet : AvonicOverlay
     private Panel? _buttonsPanel;
     private Decorator? _cancelGroup;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicActionSheet"/> class.</summary>
     public AvonicActionSheet()
     {
         SetCurrentValue(ButtonsProperty, new AvaloniaList<ActionSheetButton>());
@@ -115,60 +116,75 @@ public class AvonicActionSheet : AvonicOverlay
         AddHandler(KeyDownEvent, OnSheetKeyDown, RoutingStrategies.Tunnel);
     }
 
+    /// <summary>If <see langword="true"/>, the action sheet will be dismissed when the backdrop is clicked.</summary>
     public bool BackdropDismiss
     {
         get => GetValue(BackdropDismissProperty);
         set => SetValue(BackdropDismissProperty, value);
     }
 
+    /// <summary>Title for the action sheet.</summary>
     public string? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
 
+    /// <summary>Subtitle for the action sheet.</summary>
     public string? SubHeader
     {
         get => GetValue(SubHeaderProperty);
         set => SetValue(SubHeaderProperty, value);
     }
 
+    /// <summary>An array of buttons for the action sheet.</summary>
     public IList<ActionSheetButton>? Buttons
     {
         get => GetValue(ButtonsProperty);
         set => SetValue(ButtonsProperty, value);
     }
 
+    /// <summary>
+    /// Additional classes to apply for custom CSS. If multiple classes are provided they should be separated by spaces.
+    /// </summary>
     public string? CssClass
     {
         get => GetValue(CssClassProperty);
         set => SetValue(CssClassProperty, value);
     }
 
+    /// <summary>Additional attributes to pass to the action sheet.</summary>
+    /// <remarks>
+    /// Others have nothing to do in Avalonia, and are ignored.
+    /// </remarks>
     public IReadOnlyDictionary<string, object?>? HtmlAttributes
     {
         get => GetValue(HtmlAttributesProperty);
         set => SetValue(HtmlAttributesProperty, value);
     }
 
+    /// <summary>Emitted before the action sheet has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonActionSheetWillPresent
     {
         add => AddHandler(IonActionSheetWillPresentEvent, value);
         remove => RemoveHandler(IonActionSheetWillPresentEvent, value);
     }
 
+    /// <summary>Emitted after the action sheet has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonActionSheetDidPresent
     {
         add => AddHandler(IonActionSheetDidPresentEvent, value);
         remove => RemoveHandler(IonActionSheetDidPresentEvent, value);
     }
 
+    /// <summary>Emitted before the action sheet has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonActionSheetWillDismiss
     {
         add => AddHandler(IonActionSheetWillDismissEvent, value);
         remove => RemoveHandler(IonActionSheetWillDismissEvent, value);
     }
 
+    /// <summary>Emitted after the action sheet has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonActionSheetDidDismiss
     {
         add => AddHandler(IonActionSheetDidDismissEvent, value);
@@ -214,16 +230,22 @@ public class AvonicActionSheet : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected internal override bool BackdropDismissEnabled => BackdropDismiss;
 
+    /// <inheritdoc/>
     protected internal override Control? FocusTrapWrapper => _wrapper;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlWillPresentEvent => IonActionSheetWillPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlDidPresentEvent => IonActionSheetDidPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlWillDismissEvent => IonActionSheetWillDismissEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlDidDismissEvent => IonActionSheetDidDismissEvent;
 
     /// <summary>
@@ -278,8 +300,10 @@ public class AvonicActionSheet : AvonicOverlay
         RenderButtons();
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => _peer = new ActionSheetAutomationPeer(this);
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -306,6 +330,7 @@ public class AvonicActionSheet : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -327,6 +352,7 @@ public class AvonicActionSheet : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

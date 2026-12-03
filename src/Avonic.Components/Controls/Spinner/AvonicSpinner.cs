@@ -132,6 +132,7 @@ public class AvonicSpinner : Control
         }));
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSpinner"/> class.</summary>
     public AvonicSpinner()
     {
         ResolvedName = GetName();
@@ -233,6 +234,7 @@ public class AvonicSpinner : Control
     /// </summary>
     private SpinnerName GetName() => SpinnerName ?? AvonicConfig.Spinner?.Name ?? Controls.SpinnerName.Circular;
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -266,6 +268,7 @@ public class AvonicSpinner : Control
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -429,6 +432,7 @@ public class AvonicSpinner : Control
         protected override string GetClassNameCore() => nameof(AvonicSpinner);
     }
 
+    /// <inheritdoc/>
     public override void Render(DrawingContext context)
     {
         var size = Bounds.Size;

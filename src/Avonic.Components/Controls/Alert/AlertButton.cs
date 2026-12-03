@@ -6,6 +6,7 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public sealed class AlertButton
 {
+    /// <summary>Initializes a new instance of the <see cref="AlertButton"/> class.</summary>
     public AlertButton()
     {
     }

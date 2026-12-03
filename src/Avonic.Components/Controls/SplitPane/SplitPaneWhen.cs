@@ -21,6 +21,7 @@ public readonly struct SplitPaneWhen : IEquatable<SplitPaneWhen>
     private readonly bool _isBoolean;
     private readonly bool _value;
 
+    /// <summary>Initializes a new instance of the <see cref="SplitPaneWhen"/> struct.</summary>
     public SplitPaneWhen(bool value)
     {
         _isBoolean = true;
@@ -28,6 +29,7 @@ public readonly struct SplitPaneWhen : IEquatable<SplitPaneWhen>
         _query = null;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="SplitPaneWhen"/> struct.</summary>
     public SplitPaneWhen(string? query)
     {
         _isBoolean = false;
@@ -54,23 +56,28 @@ public readonly struct SplitPaneWhen : IEquatable<SplitPaneWhen>
     public bool Equals(SplitPaneWhen other) =>
         _isBoolean == other._isBoolean && _value == other._value && string.Equals(_query, other._query, StringComparison.Ordinal);
 
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is SplitPaneWhen other && Equals(other);
 
+    /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(_isBoolean, _value, _query);
 
     public static bool operator ==(SplitPaneWhen left, SplitPaneWhen right) => left.Equals(right);
 
     public static bool operator !=(SplitPaneWhen left, SplitPaneWhen right) => !left.Equals(right);
 
+    /// <inheritdoc/>
     public override string ToString() => _isBoolean ? (_value ? "true" : "false") : _query ?? string.Empty;
 }
 
 /// <summary>Reads <c>true</c> and <c>false</c>, in any case, as booleans, and any other text as a shortcut or a media query.</summary>
 public sealed class SplitPaneWhenConverter : TypeConverter
 {
+    /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
         sourceType == typeof(string) || sourceType == typeof(bool) || base.CanConvertFrom(context, sourceType);
 
+    /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => value switch
     {
         bool b => new SplitPaneWhen(b),

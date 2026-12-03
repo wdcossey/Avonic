@@ -15,6 +15,7 @@ public class AvonicItemGroup : ItemsControl, IItemHost
     {
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new ItemGroupAutomationPeer(this);
 
     /// <summary><c>role="group"</c>.</summary>

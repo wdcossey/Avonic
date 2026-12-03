@@ -50,6 +50,7 @@ public class ToastNativeButton : TemplatedControl
         FocusableProperty.OverrideDefaultValue<ToastNativeButton>(true);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="ToastNativeButton"/> class.</summary>
     public ToastNativeButton()
     {
         _ = new NativeButton(this, _ => Clicked?.Invoke(this, EventArgs.Empty), () => true, static () => { });
@@ -103,6 +104,7 @@ public class ToastNativeButton : TemplatedControl
     /// <summary>A click, Enter or Space.</summary>
     internal event EventHandler? Clicked;
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -118,6 +120,7 @@ public class ToastNativeButton : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => _peer = new ButtonPeer(this);
 
     /// <summary>A <c>&lt;button&gt;</c>, named by its <c>aria-label</c>, or its text; invoking it is a click.</summary>

@@ -40,6 +40,7 @@ public class AvonicDatetimeButton : TemplatedControl
     public static readonly StyledProperty<object?> DateTargetContentProperty =
         AvaloniaProperty.Register<AvonicDatetimeButton, object?>(nameof(DateTargetContent));
 
+    /// <summary>Defines the <see cref="DateTargetContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> DateTargetContentTemplateProperty =
         AvaloniaProperty.Register<AvonicDatetimeButton, IDataTemplate?>(nameof(DateTargetContentTemplate));
 
@@ -47,6 +48,7 @@ public class AvonicDatetimeButton : TemplatedControl
     public static readonly StyledProperty<object?> TimeTargetContentProperty =
         AvaloniaProperty.Register<AvonicDatetimeButton, object?>(nameof(TimeTargetContent));
 
+    /// <summary>Defines the <see cref="TimeTargetContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> TimeTargetContentTemplateProperty =
         AvaloniaProperty.Register<AvonicDatetimeButton, IDataTemplate?>(nameof(TimeTargetContentTemplate));
 
@@ -81,10 +83,18 @@ public class AvonicDatetimeButton : TemplatedControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicDatetimeButton>(false);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color { get => GetValue(ColorProperty); set => SetValue(ColorProperty, value); }
 
+    /// <summary>The ID of the <see cref="AvonicDatetime"/> instance associated with the datetime button.</summary>
     public string? Datetime { get => GetValue(DatetimeProperty); set => SetValue(DatetimeProperty, value); }
 
+    /// <summary>Content displayed inside of the date button.</summary>
     public object? DateTargetContent { get => GetValue(DateTargetContentProperty); set => SetValue(DateTargetContentProperty, value); }
 
     public IDataTemplate? DateTargetContentTemplate
@@ -93,6 +103,7 @@ public class AvonicDatetimeButton : TemplatedControl
         set => SetValue(DateTargetContentTemplateProperty, value);
     }
 
+    /// <summary>Content displayed inside of the time button.</summary>
     public object? TimeTargetContent { get => GetValue(TimeTargetContentProperty); set => SetValue(TimeTargetContentProperty, value); }
 
     public IDataTemplate? TimeTargetContentTemplate
@@ -115,6 +126,7 @@ public class AvonicDatetimeButton : TemplatedControl
 
     // ── Load ─────────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -136,6 +148,7 @@ public class AvonicDatetimeButton : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromLogicalTree(e);
@@ -149,6 +162,7 @@ public class AvonicDatetimeButton : TemplatedControl
         CancelPendingPresent();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -395,6 +409,7 @@ public class AvonicDatetimeButton : TemplatedControl
 
     // ── The buttons ──────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -545,6 +560,7 @@ public class AvonicDatetimeButton : TemplatedControl
 
     // ── Active: the datetime is shown ────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -552,6 +568,7 @@ public class AvonicDatetimeButton : TemplatedControl
         UpdateWatch();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);

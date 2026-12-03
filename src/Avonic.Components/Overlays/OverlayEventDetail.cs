@@ -10,6 +10,7 @@ public sealed record OverlayEventDetail(object? Data, string? Role);
 /// <summary>The arguments of <see cref="AvonicOverlay.WillDismissEvent"/> and <see cref="AvonicOverlay.DidDismissEvent"/>: Ionic's <c>detail</c>.</summary>
 public sealed class OverlayEventArgs : RoutedEventArgs
 {
+    /// <summary>Initializes a new instance of the <see cref="OverlayEventArgs"/> class.</summary>
     public OverlayEventArgs(RoutedEvent routedEvent, object? data, string? role)
         : base(routedEvent)
     {

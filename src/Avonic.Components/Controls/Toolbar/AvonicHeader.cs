@@ -34,6 +34,7 @@ public class AvonicHeader : ItemsControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicHeader>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicHeader"/> class.</summary>
     public AvonicHeader()
     {
         PseudoClasses.Set(":collapse-none", true);
@@ -42,12 +43,26 @@ public class AvonicHeader : ItemsControl
         Bind(AutomationProperties.LandmarkTypeProperty, _noRole, BindingPriority.Style);
     }
 
+    /// <summary>
+    /// <para>
+    /// Describes the scroll effect that will be applied to the header. Only applies in iOS mode.
+    /// </para>
+    /// <para>
+    /// Typically used for <see href="https://ionicframework.com/docs/api/title#collapsible-large-titles">Collapsible Large
+    /// Titles</see>
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// <see cref="HeaderCollapse.Condense"/> is the header an ios page puts in its content for the collapsible large title,
+    /// which md hides. <see cref="HeaderCollapse.Fade"/> only does something in ios.
+    /// </remarks>
     public HeaderCollapse? Collapse
     {
         get => GetValue(CollapseProperty);
         set => SetValue(CollapseProperty, value);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

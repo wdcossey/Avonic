@@ -46,6 +46,7 @@ public class AvonicInputPasswordToggle : TemplatedControl
 
     private AvonicInput? _input;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicInputPasswordToggle"/> class.</summary>
     public AvonicInputPasswordToggle()
     {
         // onPointerDown's preventDefault: a press on the button doesn't take focus from the field. On the toggle, which the
@@ -57,18 +58,36 @@ public class AvonicInputPasswordToggle : TemplatedControl
     private string _icon = DefaultShowIcon;
     private string _buttonLabel = "Show password";
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// The icon that can be used to represent showing a password. If not set, the "eye" Ionicon will be used.
+    /// </summary>
+    /// <remarks>
+    /// Null is <c>eye</c>.
+    /// </remarks>
     public string? ShowIcon
     {
         get => GetValue(ShowIconProperty);
         set => SetValue(ShowIconProperty, value);
     }
 
+    /// <summary>
+    /// The icon that can be used to represent hiding a password. If not set, the "eyeOff" Ionicon will be used.
+    /// </summary>
+    /// <remarks>
+    /// Null is <c>eye-off</c>.
+    /// </remarks>
     public string? HideIcon
     {
         get => GetValue(HideIconProperty);
@@ -87,6 +106,7 @@ public class AvonicInputPasswordToggle : TemplatedControl
         private set => SetAndRaise(ButtonLabelProperty, ref _buttonLabel, value);
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -103,6 +123,7 @@ public class AvonicInputPasswordToggle : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -118,6 +139,7 @@ public class AvonicInputPasswordToggle : TemplatedControl
         Update();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         // disconnectedCallback
@@ -125,6 +147,7 @@ public class AvonicInputPasswordToggle : TemplatedControl
         base.OnDetachedFromLogicalTree(e);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

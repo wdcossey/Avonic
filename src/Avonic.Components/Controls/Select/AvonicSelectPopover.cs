@@ -39,6 +39,7 @@ public class AvonicSelectPopover : TemplatedControl
     private readonly SelectOptionList _options;
     private ItemsControl? _list;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSelectPopover"/> class.</summary>
     public AvonicSelectPopover()
     {
         _options = new SelectOptionList(this, DismissParentPopover, linesNone: false);
@@ -76,6 +77,7 @@ public class AvonicSelectPopover : TemplatedControl
 
     internal SelectOptionList OptionList => _options;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -83,6 +85,7 @@ public class AvonicSelectPopover : TemplatedControl
         Render();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

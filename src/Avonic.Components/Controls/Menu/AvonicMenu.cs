@@ -173,6 +173,7 @@ public partial class AvonicMenu : ContentControl
         AutomationProperties.LandmarkTypeProperty.OverrideDefaultValue<AvonicMenu>(AutomationLandmarkType.Navigation);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicMenu"/> class.</summary>
     public AvonicMenu()
     {
         // display: none until show-menu; tabindex="0" while it's shown; z-index by type. At style priority, through bindings made
@@ -192,60 +193,90 @@ public partial class AvonicMenu : ContentControl
         AddHandler(KeyDownEvent, OnHostKeyDown);
     }
 
+    /// <summary>
+    /// The <c>id</c> of the main content. When using a router this is typically <c>ion-router-outlet</c>. When not using a
+    /// router, this is typically your main view's <see cref="AvonicContent"/>. This is not the id of the
+    /// <see cref="AvonicContent"/> inside of your <see cref="AvonicMenu"/>.
+    /// </summary>
+    /// <remarks>
+    /// Looked up in the menu's name scope when it's attached. Without one found the menu isn't registered with
+    /// <see cref="MenuController"/> and has no swipe gesture, as Ionic's.
+    /// </remarks>
     public string? ContentId
     {
         get => GetValue(ContentIdProperty);
         set => SetValue(ContentIdProperty, value);
     }
 
+    /// <summary>An id for the menu.</summary>
     public string? MenuId
     {
         get => GetValue(MenuIdProperty);
         set => SetValue(MenuIdProperty, value);
     }
 
+    /// <summary>
+    /// The display type of the menu. Available options: <see cref="MenuType.Overlay"/>, <see cref="MenuType.Reveal"/>,
+    /// <see cref="MenuType.Push"/>.
+    /// </summary>
+    /// <remarks>
+    /// Null, Ionic's <c>undefined</c>, takes <see cref="AvonicConfig.MenuType"/>, or md's <see cref="MenuType.Overlay"/>, when
+    /// it's first attached.
+    /// </remarks>
     public MenuType? Type
     {
         get => GetValue(TypeProperty);
         set => SetValue(TypeProperty, value);
     }
 
+    /// <summary>Which side of the view the menu should be placed.</summary>
     public MenuSide Side
     {
         get => GetValue(SideProperty);
         set => SetValue(SideProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, swiping the menu is enabled.</summary>
+    /// <remarks>
+    /// Not <c>SwipeGesture</c>, which <see cref="InputElement"/> has.
+    /// </remarks>
     public bool MenuSwipeGesture
     {
         get => GetValue(MenuSwipeGestureProperty);
         set => SetValue(MenuSwipeGestureProperty, value);
     }
 
+    /// <summary>
+    /// The edge threshold for dragging the menu open. If a drag/swipe happens over this value, the menu is not triggered.
+    /// </summary>
     public double MaxEdgeStart
     {
         get => GetValue(MaxEdgeStartProperty);
         set => SetValue(MaxEdgeStartProperty, value);
     }
 
+    /// <summary>Emitted when the menu is about to be opened.</summary>
     public event EventHandler<RoutedEventArgs>? IonWillOpen
     {
         add => AddHandler(IonWillOpenEvent, value);
         remove => RemoveHandler(IonWillOpenEvent, value);
     }
 
+    /// <summary>Emitted when the menu is open.</summary>
     public event EventHandler<RoutedEventArgs>? IonDidOpen
     {
         add => AddHandler(IonDidOpenEvent, value);
         remove => RemoveHandler(IonDidOpenEvent, value);
     }
 
+    /// <summary>Emitted when the menu is about to be closed.</summary>
     public event EventHandler<MenuCloseEventArgs>? IonWillClose
     {
         add => AddHandler(IonWillCloseEvent, value);
         remove => RemoveHandler(IonWillCloseEvent, value);
     }
 
+    /// <summary>Emitted when the menu is closed.</summary>
     public event EventHandler<MenuCloseEventArgs>? IonDidClose
     {
         add => AddHandler(IonDidCloseEvent, value);
@@ -351,6 +382,7 @@ public partial class AvonicMenu : ContentControl
 
     // ── Template ─────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -415,6 +447,7 @@ public partial class AvonicMenu : ContentControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -480,6 +513,7 @@ public partial class AvonicMenu : ContentControl
         InvalidateArrange();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -521,6 +555,7 @@ public partial class AvonicMenu : ContentControl
         _topLevel = null;
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -1030,6 +1065,7 @@ public partial class AvonicMenu : ContentControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new MenuPeer(this);
 
     /// <summary><c>role="navigation"</c>, named <c>aria-label</c>: the app's name, or <c>menu</c>.</summary>

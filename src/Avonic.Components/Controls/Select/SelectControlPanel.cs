@@ -22,6 +22,7 @@ namespace Avonic.Components.Controls;
 /// </remarks>
 public sealed class SelectControlPanel : Panel
 {
+    /// <summary>Defines the <see cref="LabelPlacement"/> property.</summary>
     public static readonly StyledProperty<SelectLabelPlacement> LabelPlacementProperty =
         AvaloniaProperty.Register<SelectControlPanel, SelectLabelPlacement>(nameof(LabelPlacement));
 
@@ -114,8 +115,14 @@ public sealed class SelectControlPanel : Panel
         set => SetValue(EndWidthProperty, value);
     }
 
+    /// <summary>Gets the value of the <see cref="StartShiftProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetStartShift(Control control) => control.GetValue(StartShiftProperty);
 
+    /// <summary>Sets the value of the <see cref="StartShiftProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetStartShift(Control control, double value) => control.SetValue(StartShiftProperty, value);
 
     private bool IsColumn => LabelPlacement is SelectLabelPlacement.Floating or SelectLabelPlacement.Stacked;

@@ -23,6 +23,7 @@ public class FabPanel : Panel
 
     private double _width;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         // fit-content: as wide as the content wants, within the room there is. The lists are out of the flow, so they have all
@@ -53,6 +54,7 @@ public class FabPanel : Panel
         return new Size(width, Math.Max(0, height));
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var width = _width;

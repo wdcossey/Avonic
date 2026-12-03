@@ -73,18 +73,21 @@ public class AvonicImg : TemplatedControl
     public static readonly RoutedEvent<RoutedEventArgs> IonErrorEvent =
         RoutedEvent.Register<AvonicImg, RoutedEventArgs>(nameof(IonError), RoutingStrategies.Bubble);
 
+    /// <summary>Emitted when the img src has been set</summary>
     public event EventHandler<RoutedEventArgs>? IonImgWillLoad
     {
         add => AddHandler(IonImgWillLoadEvent, value);
         remove => RemoveHandler(IonImgWillLoadEvent, value);
     }
 
+    /// <summary>Emitted when the image has finished loading</summary>
     public event EventHandler<RoutedEventArgs>? IonImgDidLoad
     {
         add => AddHandler(IonImgDidLoadEvent, value);
         remove => RemoveHandler(IonImgDidLoadEvent, value);
     }
 
+    /// <summary>Emitted when the img fails to load</summary>
     public event EventHandler<RoutedEventArgs>? IonError
     {
         add => AddHandler(IonErrorEvent, value);
@@ -104,6 +107,7 @@ public class AvonicImg : TemplatedControl
         VerticalAlignmentProperty.OverrideDefaultValue<AvonicImg>(VerticalAlignment.Top);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicImg"/> class.</summary>
     public AvonicImg()
     {
         _hiddenChain = new HiddenChainWatcher(RequestCheck);
@@ -161,6 +165,7 @@ public class AvonicImg : TemplatedControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -180,6 +185,7 @@ public class AvonicImg : TemplatedControl
         UpdateParts();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -201,6 +207,7 @@ public class AvonicImg : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -210,6 +217,7 @@ public class AvonicImg : TemplatedControl
         StopCheckAfterLayout();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -225,6 +233,7 @@ public class AvonicImg : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);

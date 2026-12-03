@@ -40,6 +40,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
     public static readonly StyledProperty<object?> ContentProperty =
         AvaloniaProperty.Register<AvonicItemDivider, object?>(nameof(Content));
 
+    /// <summary>Defines the <see cref="ContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> ContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItemDivider, IDataTemplate?>(nameof(ContentTemplate));
 
@@ -47,6 +48,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
     public static readonly StyledProperty<object?> StartContentProperty =
         AvaloniaProperty.Register<AvonicItemDivider, object?>(nameof(StartContent));
 
+    /// <summary>Defines the <see cref="StartContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> StartContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItemDivider, IDataTemplate?>(nameof(StartContentTemplate));
 
@@ -54,6 +56,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
     public static readonly StyledProperty<object?> EndContentProperty =
         AvaloniaProperty.Register<AvonicItemDivider, object?>(nameof(EndContent));
 
+    /// <summary>Defines the <see cref="EndContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> EndContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItemDivider, IDataTemplate?>(nameof(EndContentTemplate));
 
@@ -65,6 +68,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
     private readonly StyleValue<int> _zIndex = new();
     private IDisposable? _containerZIndexFrame;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicItemDivider"/> class.</summary>
     public AvonicItemDivider()
     {
         // Behaviour, so it doesn't depend on the theme, at style priority, as CSS is. Bound once, before any style, so that an
@@ -73,18 +77,34 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
         Bind(ZIndexProperty, _zIndex, BindingPriority.Style);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// When it's set to <see langword="true"/>, the item-divider will stay visible when it reaches the top of the viewport
+    /// until the next <see cref="AvonicItemDivider"/> replaces it.
+    /// </para>
+    /// <para>
+    /// This feature relies in <c>position:sticky</c>: https://caniuse.com/#feat=css-sticky
+    /// </para>
+    /// </summary>
     public bool Sticky
     {
         get => GetValue(StickyProperty);
         set => SetValue(StickyProperty, value);
     }
 
+    /// <summary>Content is placed between the named slots if provided without a slot.</summary>
     [Content]
     public object? Content
     {
@@ -98,6 +118,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the left of the divider text in LTR, and to the right in RTL.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
@@ -110,6 +131,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the right of the divider text in LTR, and to the left in RTL.</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
@@ -122,6 +144,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -132,12 +155,14 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         UpdateSticking();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);

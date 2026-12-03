@@ -55,6 +55,7 @@ public enum LabelledControlAlignment
 /// </remarks>
 public sealed class LabelledControlPanel : Panel
 {
+    /// <summary>Defines the <see cref="LabelPlacement"/> property.</summary>
     public static readonly StyledProperty<LabelledControlPlacement> LabelPlacementProperty =
         AvaloniaProperty.Register<LabelledControlPanel, LabelledControlPlacement>(nameof(LabelPlacement));
 

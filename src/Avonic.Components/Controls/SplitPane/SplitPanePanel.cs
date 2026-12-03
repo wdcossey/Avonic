@@ -83,6 +83,7 @@ public class SplitPanePanel : Panel
     /// <inheritdoc cref="IsSplitProperty"/>
     public bool IsSplit { get => GetValue(IsSplitProperty); set => SetValue(IsSplitProperty, value); }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -90,6 +91,7 @@ public class SplitPanePanel : Panel
         _owner?.PanelAttached(this);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -99,12 +101,14 @@ public class SplitPanePanel : Panel
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         _owner = null;
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         _row.Clear();
@@ -183,6 +187,7 @@ public class SplitPanePanel : Panel
         return new Size(double.IsInfinity(width) ? used : width, double.IsInfinity(height) ? tallest : height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (!IsSplit)

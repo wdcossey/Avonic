@@ -3,9 +3,13 @@
   <PropertyGroup>
     <PackageId>Avonic.Components</PackageId>
     <Description>Avonic controls: behaviour, properties, events and structure only — no visual opinion. Pair with Avonic.Themes or your own templates. Recreates Ionic Framework's components; not affiliated with or endorsed by Ionic, Inc.</Description>
-    <!-- Avonic's code, and ionicons' artwork, whose notice ships at licenses/ionicons/LICENSE. -->
+    <!-- Avonic's code, with what it ports from Ionic Framework and Ionic's docs on its members (MIT, its notice at
+         licenses/ionic-framework/LICENSE), and ionicons' artwork (MIT, at licenses/ionicons/LICENSE). -->
     <PackageLicenseExpression>Apache-2.0 AND MIT</PackageLicenseExpression>
     <IsPackable>true</IsPackable>
+    <!-- The XML doc file, for IntelliSense in an app: Ionic's docs on its members, filled by tools/xmldocs/fill.cs, and a
+         comment on every other public member, as a missing one is a warning and warnings are errors. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,6 +27,10 @@
   <ItemGroup>
     <EmbeddedResource Include="Icons/ionicons.br" LogicalName="Avonic.Components.Icons.ionicons.br" />
     <None Include="Icons/LICENSE" Pack="true" PackagePath="licenses/ionicons" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../licenses/ionic-framework/LICENSE" Pack="true" PackagePath="licenses/ionic-framework" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

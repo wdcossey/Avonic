@@ -37,6 +37,7 @@ public sealed class RangeKnobHandle : Panel
         FocusableProperty.OverrideDefaultValue<RangeKnobHandle>(true);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="RangeKnobHandle"/> class.</summary>
     public RangeKnobHandle()
     {
         // ion-activatable: tap-click's :activated, and :ion-hover. At style priority, here, before any style, so that an app's

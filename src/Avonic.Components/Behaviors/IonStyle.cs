@@ -10,6 +10,7 @@ namespace Avonic.Components.Behaviors;
 /// </summary>
 public static class IonStyle
 {
+    /// <summary>Defines the IonStyle routed event.</summary>
     public static readonly RoutedEvent<IonStyleEventArgs> IonStyleEvent =
         RoutedEvent.Register<IonStyleEventArgs>("IonStyle", RoutingStrategies.Bubble, typeof(IonStyle));
 }

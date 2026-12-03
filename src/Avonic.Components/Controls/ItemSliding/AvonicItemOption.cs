@@ -44,6 +44,7 @@ public class AvonicItemOption : TemplatedControl
     public static readonly StyledProperty<object?> ContentProperty =
         ContentControl.ContentProperty.AddOwner<AvonicItemOption>();
 
+    /// <summary>Defines the <see cref="ContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> ContentTemplateProperty =
         ContentControl.ContentTemplateProperty.AddOwner<AvonicItemOption>();
 
@@ -51,6 +52,7 @@ public class AvonicItemOption : TemplatedControl
     public static readonly StyledProperty<object?> TopContentProperty =
         AvaloniaProperty.Register<AvonicItemOption, object?>(nameof(TopContent));
 
+    /// <summary>Defines the <see cref="TopContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> TopContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItemOption, IDataTemplate?>(nameof(TopContentTemplate));
 
@@ -58,6 +60,7 @@ public class AvonicItemOption : TemplatedControl
     public static readonly StyledProperty<object?> BottomContentProperty =
         AvaloniaProperty.Register<AvonicItemOption, object?>(nameof(BottomContent));
 
+    /// <summary>Defines the <see cref="BottomContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> BottomContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItemOption, IDataTemplate?>(nameof(BottomContentTemplate));
 
@@ -65,6 +68,7 @@ public class AvonicItemOption : TemplatedControl
     public static readonly StyledProperty<object?> StartContentProperty =
         AvaloniaProperty.Register<AvonicItemOption, object?>(nameof(StartContent));
 
+    /// <summary>Defines the <see cref="StartContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> StartContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItemOption, IDataTemplate?>(nameof(StartContentTemplate));
 
@@ -72,6 +76,7 @@ public class AvonicItemOption : TemplatedControl
     public static readonly StyledProperty<object?> EndContentProperty =
         AvaloniaProperty.Register<AvonicItemOption, object?>(nameof(EndContent));
 
+    /// <summary>Defines the <see cref="EndContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> EndContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItemOption, IDataTemplate?>(nameof(EndContentTemplate));
 
@@ -79,21 +84,32 @@ public class AvonicItemOption : TemplatedControl
     public static readonly StyledProperty<object?> IconOnlyContentProperty =
         AvaloniaProperty.Register<AvonicItemOption, object?>(nameof(IconOnlyContent));
 
+    /// <summary>Defines the <see cref="IconOnlyContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> IconOnlyContentTemplateProperty =
         AvaloniaProperty.Register<AvonicItemOption, IDataTemplate?>(nameof(IconOnlyContentTemplate));
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the option will expand to take up the available width and cover any other options.
+    /// </summary>
     public bool Expandable
     {
         get => GetValue(ExpandableProperty);
         set => SetValue(ExpandableProperty, value);
     }
 
+    /// <summary>Content is placed between the named slots if provided without a slot.</summary>
     [Content]
     public object? Content
     {
@@ -107,6 +123,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed above the option text.</summary>
     public object? TopContent
     {
         get => GetValue(TopContentProperty);
@@ -119,6 +136,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(TopContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed below the option text.</summary>
     public object? BottomContent
     {
         get => GetValue(BottomContentProperty);
@@ -131,6 +149,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(BottomContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the left of the option text in LTR, and to the right in RTL.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
@@ -143,6 +162,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the right of the option text in LTR, and to the left in RTL.</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
@@ -155,6 +175,7 @@ public class AvonicItemOption : TemplatedControl
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <summary>Should be used on an icon in an option that has no text.</summary>
     public object? IconOnlyContent
     {
         get => GetValue(IconOnlyContentProperty);
@@ -229,6 +250,7 @@ public class AvonicItemOption : TemplatedControl
         FocusableProperty.OverrideDefaultValue<AvonicItemOption>(true);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicItemOption"/> class.</summary>
     public AvonicItemOption()
     {
         _native = new NativeButton(this, _ => OnNativeClick(), () => true, UpdateIsEffectivelyEnabled);
@@ -274,12 +296,14 @@ public class AvonicItemOption : TemplatedControl
         PseudoClasses.Set(":outer-end", end);
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
         _expander = e.NameScope.Find<ItemOptionExpander>("PART_Expander");
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -305,6 +329,7 @@ public class AvonicItemOption : TemplatedControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new ItemOptionPeer(this);
 
     /// <summary>A native button, named by the text inside it.</summary>

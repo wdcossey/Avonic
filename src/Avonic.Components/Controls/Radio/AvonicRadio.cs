@@ -64,12 +64,14 @@ public class AvonicRadio : ContentControl, IItemControl
     public static readonly RoutedEvent<RoutedEventArgs> IonBlurEvent =
         RoutedEvent.Register<AvonicRadio, RoutedEventArgs>(nameof(IonBlur), RoutingStrategies.Bubble);
 
+    /// <summary>Emitted when the radio button has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the radio button loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -106,6 +108,7 @@ public class AvonicRadio : ContentControl, IItemControl
         ValueProperty.Changed.AddClassHandler<AvonicRadio>((radio, _) => radio.UpdateState());
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicRadio"/> class.</summary>
     public AvonicRadio()
     {
         // onClick, on the host: a DOM click on release, with no keys, as the radio is a div.
@@ -137,30 +140,66 @@ public class AvonicRadio : ContentControl, IItemControl
         UpdateHostContext(inItem: false);
     }
 
+    /// <summary>
+    /// How to control the alignment of the radio and label on the cross axis. <see cref="RadioAlignment.Start"/>: The label and
+    /// control will appear on the left of the cross axis in LTR, and on the right side in RTL.
+    /// <see cref="RadioAlignment.Center"/>: The label and control will appear at the center of the cross axis in both LTR and
+    /// RTL. Setting this property will change the radio <c>display</c> to <c>block</c>.
+    /// </summary>
+    /// <remarks>
+    /// Set, the radio fills its line.
+    /// </remarks>
     public RadioAlignment? Alignment
     {
         get => GetValue(AlignmentProperty);
         set => SetValue(AlignmentProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// How to pack the label and radio within a line. <see cref="RadioJustify.Start"/>: The label and radio will appear on the
+    /// left in LTR and on the right in RTL. <see cref="RadioJustify.End"/>: The label and radio will appear on the right in LTR
+    /// and on the left in RTL. <see cref="RadioJustify.SpaceBetween"/>: The label and radio will appear on opposite ends of the
+    /// line with space between the two elements. Setting this property will change the radio <c>display</c> to <c>block</c>.
+    /// </summary>
+    /// <remarks>
+    /// Set, the radio fills its line.
+    /// </remarks>
     public RadioJustify? Justify
     {
         get => GetValue(JustifyProperty);
         set => SetValue(JustifyProperty, value);
     }
 
+    /// <summary>
+    /// Where to place the label relative to the radio. <see cref="RadioLabelPlacement.Start"/>: The label will appear to the
+    /// left of the radio in LTR and to the right in RTL. <see cref="RadioLabelPlacement.End"/>: The label will appear to the
+    /// right of the radio in LTR and to the left in RTL. <see cref="RadioLabelPlacement.Fixed"/>: The label has the same
+    /// behavior as <see cref="RadioLabelPlacement.Start"/> except it also has a fixed width. Long text will be truncated with
+    /// ellipses ("..."). <see cref="RadioLabelPlacement.Stacked"/>: The label will appear above the radio regardless of the
+    /// direction. The alignment of the label can be controlled with the <see cref="Alignment"/> property.
+    /// </summary>
     public RadioLabelPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <summary>the value of the radio.</summary>
+    /// <remarks>
+    /// Null gets a unique one when the radio is attached, as <c>connectedCallback</c> gives it.
+    /// </remarks>
     public object? Value
     {
         get => GetValue(ValueProperty);
@@ -202,6 +241,7 @@ public class AvonicRadio : ContentControl, IItemControl
 
     // ── The group ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -220,6 +260,7 @@ public class AvonicRadio : ContentControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromLogicalTree(e);
@@ -265,6 +306,7 @@ public class AvonicRadio : ContentControl, IItemControl
 
     private ItemMultipleInputsObserver? _item;
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -276,6 +318,7 @@ public class AvonicRadio : ContentControl, IItemControl
         UpdateHostContext(_item is not null);
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -321,6 +364,7 @@ public class AvonicRadio : ContentControl, IItemControl
 
     // ── Template ─────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -338,6 +382,7 @@ public class AvonicRadio : ContentControl, IItemControl
         UpdateLabel();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -372,12 +417,14 @@ public class AvonicRadio : ContentControl, IItemControl
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         UpdateLabel();
         return base.MeasureOverride(availableSize);
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new RadioAutomationPeer(this);
 
     /// <summary>

@@ -64,26 +64,48 @@ public class AvonicFab : ItemsControl
 
     private bool _loaded;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicFab"/> class.</summary>
     public AvonicFab() => UpdateClasses();
 
+    /// <summary>
+    /// If <see langword="true"/>, both the <see cref="AvonicFabButton"/> and all <see cref="AvonicFabList"/> inside
+    /// <see cref="AvonicFab"/> will become active. That means <see cref="AvonicFabButton"/> will become a <see cref="Close"/>
+    /// icon and <see cref="AvonicFabList"/> will become visible.
+    /// </summary>
+    /// <remarks>
+    /// The fab changes it itself when one of its buttons is clicked, so it binds two ways, as a <c>ToggleButton</c>'s
+    /// <c>IsChecked</c> does.
+    /// </remarks>
     public bool Activated
     {
         get => GetValue(ActivatedProperty);
         set => SetValue(ActivatedProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the fab will display on the edge of the header if <see cref="Vertical"/> is <c>"top"</c>, and
+    /// on the edge of the footer if it is <c>"bottom"</c>. Should be used with a <c>fixed</c> slot.
+    /// </summary>
     public bool Edge
     {
         get => GetValue(EdgeProperty);
         set => SetValue(EdgeProperty, value);
     }
 
+    /// <summary>Where to align the fab horizontally in the viewport.</summary>
+    /// <remarks>
+    /// Null leaves the fab where its container puts it.
+    /// </remarks>
     public FabHorizontal? Horizontal
     {
         get => GetValue(HorizontalProperty);
         set => SetValue(HorizontalProperty, value);
     }
 
+    /// <summary>Where to align the fab vertically in the viewport.</summary>
+    /// <remarks>
+    /// Null leaves the fab where its container puts it.
+    /// </remarks>
     public FabVertical? Vertical
     {
         get => GetValue(VerticalProperty);
@@ -102,6 +124,7 @@ public class AvonicFab : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

@@ -14,6 +14,7 @@ public class ItemOptionsPanel : Panel
 {
     private AvonicItemOptions? Options => TemplatedParent as AvonicItemOptions ?? this.FindAncestorOfType<AvonicItemOptions>();
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         double width = 0, height = 0;
@@ -27,6 +28,7 @@ public class ItemOptionsPanel : Panel
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var options = Options;

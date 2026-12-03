@@ -53,6 +53,7 @@ public class AvonicMenuButton : ContentControl
         FocusableProperty.OverrideDefaultValue<AvonicMenuButton>(true);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicMenuButton"/> class.</summary>
     public AvonicMenuButton()
     {
         // ion-activatable and ion-focusable, always, at style priority, before any style, so that an app's style wins. Hidden
@@ -66,18 +67,35 @@ public class AvonicMenuButton : ContentControl
         _ = new NativeButton(this, _ => OnClick(), static () => true, static () => { });
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>Automatically hides the menu button when the corresponding menu is not active</summary>
+    /// <remarks>
+    /// True.
+    /// </remarks>
     public bool AutoHide
     {
         get => GetValue(AutoHideProperty);
         set => SetValue(AutoHideProperty, value);
     }
 
+    /// <summary>
+    /// Optional property that maps to a Menu's <c>menuId</c> prop. Can also be <c>start</c> or <c>end</c> for the menu side.
+    /// This is used to find the correct menu to toggle
+    /// </summary>
+    /// <remarks>
+    /// Null is the first enabled menu.
+    /// </remarks>
     public string? Menu
     {
         get => GetValue(MenuProperty);
@@ -93,6 +111,7 @@ public class AvonicMenuButton : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -100,6 +119,7 @@ public class AvonicMenuButton : ContentControl
         Render();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -111,6 +131,7 @@ public class AvonicMenuButton : ContentControl
         Render();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -118,6 +139,7 @@ public class AvonicMenuButton : ContentControl
         MenuController.MenuChanged -= OnMenuChanged;
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -162,6 +184,7 @@ public class AvonicMenuButton : ContentControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new MenuButtonPeer(this);
 
     /// <summary>The native button: named by <c>aria-label</c>, the app's or <c>menu</c>; disabled with the host.</summary>

@@ -12,7 +12,7 @@ namespace Avonic.Components.Controls;
 /// No control needs it: each works without it, as an overlay still dismisses on back. Tap-click and focus-visible, which
 /// <c>ion-app</c> also starts, are each control's own here, through <see cref="Behaviors.Activatable"/> and
 /// <see cref="Behaviors.FocusVisible"/>. It fills <c>Avonic.SafeArea*</c> while Avalonia doesn't pad the root by the insets
-/// (<see cref="TopLevel.AutoSafeAreaPadding"/> off), as a page's <c>viewport-fit=cover</c> gives <c>env(safe-area-inset-*)</c>,
+/// (<see cref="TopLevel.AutoSafeAreaPaddingProperty">TopLevel.AutoSafeAreaPadding</see> off), as a page's <c>viewport-fit=cover</c> gives <c>env(safe-area-inset-*)</c>,
 /// and its theme gives what's in it a page's text: 16, Avonic's font and text colour, on Avonic's background. It has the class <c>ion-page</c>, as <c>ion-app</c>'s host does, so an
 /// <see cref="AvonicContent"/> takes it as its page.
 /// </remarks>
@@ -23,6 +23,7 @@ public class AvonicApp : ContentControl
 
     private readonly List<IDisposable> _started = [];
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicApp"/> class.</summary>
     public AvonicApp()
     {
         Classes.Add(PageClass);
@@ -76,6 +77,7 @@ public class AvonicApp : ContentControl
         _started.Add(AppSafeArea.Start(topLevel));
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);

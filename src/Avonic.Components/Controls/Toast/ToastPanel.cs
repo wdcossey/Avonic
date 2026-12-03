@@ -20,27 +20,35 @@ namespace Avonic.Components.Controls;
 /// </remarks>
 public class ToastPanel : Panel
 {
+    /// <summary>Defines the <see cref="Start"/> property.</summary>
     public static readonly StyledProperty<object?> StartProperty =
         AvaloniaProperty.Register<ToastPanel, object?>(nameof(Start));
 
+    /// <summary>Defines the <see cref="End"/> property.</summary>
     public static readonly StyledProperty<object?> EndProperty =
         AvaloniaProperty.Register<ToastPanel, object?>(nameof(End));
 
+    /// <summary>Defines the <see cref="ContentWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentWidthProperty =
         AvaloniaProperty.Register<ToastPanel, object?>(nameof(ContentWidth));
 
+    /// <summary>Defines the <see cref="ContentMinWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinWidthProperty =
         AvaloniaProperty.Register<ToastPanel, object?>(nameof(ContentMinWidth));
 
+    /// <summary>Defines the <see cref="ContentMaxWidth"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxWidthProperty =
         AvaloniaProperty.Register<ToastPanel, object?>(nameof(ContentMaxWidth));
 
+    /// <summary>Defines the <see cref="ContentHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentHeightProperty =
         AvaloniaProperty.Register<ToastPanel, object?>(nameof(ContentHeight));
 
+    /// <summary>Defines the <see cref="ContentMinHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMinHeightProperty =
         AvaloniaProperty.Register<ToastPanel, object?>(nameof(ContentMinHeight));
 
+    /// <summary>Defines the <see cref="ContentMaxHeight"/> property.</summary>
     public static readonly StyledProperty<object?> ContentMaxHeightProperty =
         AvaloniaProperty.Register<ToastPanel, object?>(nameof(ContentMaxHeight));
 
@@ -81,6 +89,7 @@ public class ToastPanel : Panel
 
     private Rect _slot;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? 0 : availableSize.Width;
@@ -120,6 +129,7 @@ public class ToastPanel : Panel
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         foreach (var child in Children)

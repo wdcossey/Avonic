@@ -34,7 +34,13 @@ public static class FocusVisible
         Key.Left, Key.Right, Key.Up, Key.Home, Key.End,
     ];
 
+    /// <summary>Gets the value of the <see cref="IsEnabledProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static bool GetIsEnabled(Control element) => element.GetValue(IsEnabledProperty);
+    /// <summary>Sets the value of the <see cref="IsEnabledProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetIsEnabled(Control element, bool value) => element.SetValue(IsEnabledProperty, value);
 
     static FocusVisible()

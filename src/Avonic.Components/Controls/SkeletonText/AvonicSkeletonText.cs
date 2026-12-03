@@ -97,6 +97,7 @@ public class AvonicSkeletonText : TemplatedControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -116,6 +117,7 @@ public class AvonicSkeletonText : TemplatedControl
         Update();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -134,6 +136,7 @@ public class AvonicSkeletonText : TemplatedControl
         Restart();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -142,6 +145,7 @@ public class AvonicSkeletonText : TemplatedControl
         _hiddenChain.Dispose();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

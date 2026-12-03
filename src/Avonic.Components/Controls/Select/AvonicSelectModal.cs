@@ -38,11 +38,13 @@ public class AvonicSelectModal : TemplatedControl
     private ItemsControl? _list;
     private Control? _cancel;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSelectModal"/> class.</summary>
     public AvonicSelectModal()
     {
         _options = new SelectOptionList(this, CloseModal, linesNone: true);
     }
 
+    /// <summary>The text to display on the cancel button.</summary>
     public string CancelText
     {
         get => GetValue(CancelTextProperty);
@@ -69,6 +71,7 @@ public class AvonicSelectModal : TemplatedControl
 
     internal SelectOptionList OptionList => _options;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -81,6 +84,7 @@ public class AvonicSelectModal : TemplatedControl
         Render();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

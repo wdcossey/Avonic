@@ -59,7 +59,7 @@ public static class MenuController
     /// <summary>Ionic <c>toggle(menu)</c>: opens or closes the menu <see cref="Get"/> finds.</summary>
     public static Task<bool> Toggle(string? menu = null) => ToggleIn(Active(), menu);
 
-    /// <summary>Ionic <c>enable(shouldEnable, menu)</c>: sets the menu's <see cref="Control.IsEnabled"/>, and returns it.</summary>
+    /// <summary>Ionic <c>enable(shouldEnable, menu)</c>: sets the menu's <see cref="Avalonia.Input.InputElement.IsEnabled"/>, and returns it.</summary>
     public static AvonicMenu? Enable(bool shouldEnable, string? menu = null)
     {
         var found = Get(menu);

@@ -40,29 +40,39 @@ public class AvonicNavLink : ContentControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicNavLink>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicNavLink"/> class.</summary>
     public AvonicNavLink()
     {
         _ = new NativeButton(this, _ => LogFault(OnClick()), () => false, () => { }) { StockButtonsClick = true };
     }
 
+    /// <summary>
+    /// Component to navigate to. Only used if the <see cref="RouterDirection"/> is <c>"forward"</c> or <c>"root"</c>.
+    /// </summary>
     public object? Component
     {
         get => GetValue(ComponentProperty);
         set => SetValue(ComponentProperty, value);
     }
 
+    /// <summary>
+    /// Data you want to pass to the component as props. Only used if the <c>"routerDirection"</c> is <c>"forward"</c> or
+    /// <c>"root"</c>.
+    /// </summary>
     public IReadOnlyDictionary<string, object?>? ComponentProps
     {
         get => GetValue(ComponentPropsProperty);
         set => SetValue(ComponentPropsProperty, value);
     }
 
+    /// <summary>The transition animation when navigating to another page.</summary>
     public AnimationBuilder? RouterAnimation
     {
         get => GetValue(RouterAnimationProperty);
         set => SetValue(RouterAnimationProperty, value);
     }
 
+    /// <summary>The transition direction when navigating to another page.</summary>
     public NavLinkRouterDirection RouterDirection
     {
         get => GetValue(RouterDirectionProperty);

@@ -8,19 +8,28 @@ namespace Avonic.Components.Controls;
 /// <summary>Ionic <c>presentation</c>: which values the datetime picks.</summary>
 public enum DatetimePresentation
 {
+    /// <summary>Ionic's <c>"date"</c>.</summary>
     Date,
+    /// <summary>Ionic's <c>"date-time"</c>.</summary>
     DateTime,
+    /// <summary>Ionic's <c>"month"</c>.</summary>
     Month,
+    /// <summary>Ionic's <c>"month-year"</c>.</summary>
     MonthYear,
+    /// <summary>Ionic's <c>"time"</c>.</summary>
     Time,
+    /// <summary>Ionic's <c>"time-date"</c>.</summary>
     TimeDate,
+    /// <summary>Ionic's <c>"year"</c>.</summary>
     Year,
 }
 
 /// <summary>Ionic <c>size</c>: <c>fixed</c> is at most 350 wide; <c>cover</c> fills its container.</summary>
 public enum DatetimeSize
 {
+    /// <summary>Ionic's <c>"cover"</c>.</summary>
     Cover,
+    /// <summary>Ionic's <c>"fixed"</c>.</summary>
     Fixed,
 }
 
@@ -45,9 +54,13 @@ public enum DatetimeCalendarRendering
 /// <summary>Ionic <c>hourCycle</c>, and Intl's: <c>h11</c> is 0 to 11, <c>h12</c> 1 to 12, <c>h23</c> 0 to 23, <c>h24</c> 1 to 24.</summary>
 public enum DatetimeHourCycle
 {
+    /// <summary>Ionic's <c>"h11"</c>.</summary>
     H11,
+    /// <summary>Ionic's <c>"h12"</c>.</summary>
     H12,
+    /// <summary>Ionic's <c>"h23"</c>.</summary>
     H23,
+    /// <summary>Ionic's <c>"h24"</c>.</summary>
     H24,
 }
 
@@ -104,8 +117,10 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
     public bool Equals(DatetimeValue other) =>
         IsList == other.IsList && (IsList ? _list!.SequenceEqual(other._list!) : _single == other._single);
 
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is DatetimeValue other && Equals(other);
 
+    /// <inheritdoc/>
     public override int GetHashCode()
     {
         if (_list is null)
@@ -133,9 +148,11 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
 /// <summary>Reads a <see cref="DatetimeValue"/> from XAML and bindings: a string is one value, a list of strings a list.</summary>
 public sealed class DatetimeValueTypeConverter : TypeConverter
 {
+    /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
         sourceType == typeof(string) || typeof(IEnumerable<string>).IsAssignableFrom(sourceType) || base.CanConvertFrom(context, sourceType);
 
+    /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => value switch
     {
         string text => new DatetimeValue(text),
@@ -143,9 +160,11 @@ public sealed class DatetimeValueTypeConverter : TypeConverter
         _ => base.ConvertFrom(context, culture, value),
     };
 
+    /// <inheritdoc/>
     public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) =>
         destinationType == typeof(string) || base.CanConvertTo(context, destinationType);
 
+    /// <inheritdoc/>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType) =>
         destinationType == typeof(string) && value is DatetimeValue v ? v.ToString() : base.ConvertTo(context, culture, value, destinationType);
 }
@@ -160,6 +179,7 @@ public readonly struct DatetimeValueList : IEquatable<DatetimeValueList>, IEnume
 {
     private readonly int[]? _values;
 
+    /// <summary>Initializes a new instance of the <see cref="DatetimeValueList"/> struct.</summary>
     public DatetimeValueList(IEnumerable<int> values)
     {
         _values = [.. values];
@@ -179,8 +199,10 @@ public readonly struct DatetimeValueList : IEquatable<DatetimeValueList>, IEnume
 
     public bool Equals(DatetimeValueList other) => Values.SequenceEqual(other.Values);
 
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is DatetimeValueList other && Equals(other);
 
+    /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
@@ -200,15 +222,18 @@ public readonly struct DatetimeValueList : IEquatable<DatetimeValueList>, IEnume
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
+    /// <inheritdoc/>
     public override string ToString() => string.Join(',', Values);
 }
 
 /// <summary>Reads a <see cref="DatetimeValueList"/> from XAML: text, or a number.</summary>
 public sealed class DatetimeValueListTypeConverter : TypeConverter
 {
+    /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
         sourceType == typeof(string) || sourceType == typeof(int) || sourceType == typeof(int[]) || base.CanConvertFrom(context, sourceType);
 
+    /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => value switch
     {
         string text => DatetimeValueList.Parse(text),
@@ -243,11 +268,13 @@ public sealed class DatetimeHighlight : DatetimeHighlightStyle
 /// </summary>
 public readonly struct DatetimeHighlightedDates
 {
+    /// <summary>Initializes a new instance of the <see cref="DatetimeHighlightedDates"/> struct.</summary>
     public DatetimeHighlightedDates(IReadOnlyList<DatetimeHighlight> dates)
     {
         Dates = dates ?? throw new ArgumentNullException(nameof(dates));
     }
 
+    /// <summary>Initializes a new instance of the <see cref="DatetimeHighlightedDates"/> struct.</summary>
     public DatetimeHighlightedDates(Func<string, DatetimeHighlightStyle?> callback)
     {
         Callback = callback ?? throw new ArgumentNullException(nameof(callback));

@@ -22,32 +22,56 @@ public partial class AvonicCol : ContentControl
     /// <summary>The resource key for <c>--ion-grid-columns</c>.</summary>
     public const string ColumnsKey = "Avonic.GridColumns";
 
+    /// <summary>Defines the <see cref="Size"/> property.</summary>
     public static readonly StyledProperty<string?> SizeProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(Size));
+    /// <summary>Defines the <see cref="SizeXs"/> property.</summary>
     public static readonly StyledProperty<string?> SizeXsProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(SizeXs));
+    /// <summary>Defines the <see cref="SizeSm"/> property.</summary>
     public static readonly StyledProperty<string?> SizeSmProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(SizeSm));
+    /// <summary>Defines the <see cref="SizeMd"/> property.</summary>
     public static readonly StyledProperty<string?> SizeMdProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(SizeMd));
+    /// <summary>Defines the <see cref="SizeLg"/> property.</summary>
     public static readonly StyledProperty<string?> SizeLgProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(SizeLg));
+    /// <summary>Defines the <see cref="SizeXl"/> property.</summary>
     public static readonly StyledProperty<string?> SizeXlProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(SizeXl));
 
+    /// <summary>Defines the <see cref="Offset"/> property.</summary>
     public static readonly StyledProperty<string?> OffsetProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(Offset));
+    /// <summary>Defines the <see cref="OffsetXs"/> property.</summary>
     public static readonly StyledProperty<string?> OffsetXsProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(OffsetXs));
+    /// <summary>Defines the <see cref="OffsetSm"/> property.</summary>
     public static readonly StyledProperty<string?> OffsetSmProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(OffsetSm));
+    /// <summary>Defines the <see cref="OffsetMd"/> property.</summary>
     public static readonly StyledProperty<string?> OffsetMdProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(OffsetMd));
+    /// <summary>Defines the <see cref="OffsetLg"/> property.</summary>
     public static readonly StyledProperty<string?> OffsetLgProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(OffsetLg));
+    /// <summary>Defines the <see cref="OffsetXl"/> property.</summary>
     public static readonly StyledProperty<string?> OffsetXlProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(OffsetXl));
 
+    /// <summary>Defines the <see cref="Push"/> property.</summary>
     public static readonly StyledProperty<string?> PushProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(Push));
+    /// <summary>Defines the <see cref="PushXs"/> property.</summary>
     public static readonly StyledProperty<string?> PushXsProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PushXs));
+    /// <summary>Defines the <see cref="PushSm"/> property.</summary>
     public static readonly StyledProperty<string?> PushSmProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PushSm));
+    /// <summary>Defines the <see cref="PushMd"/> property.</summary>
     public static readonly StyledProperty<string?> PushMdProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PushMd));
+    /// <summary>Defines the <see cref="PushLg"/> property.</summary>
     public static readonly StyledProperty<string?> PushLgProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PushLg));
+    /// <summary>Defines the <see cref="PushXl"/> property.</summary>
     public static readonly StyledProperty<string?> PushXlProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PushXl));
 
+    /// <summary>Defines the <see cref="Pull"/> property.</summary>
     public static readonly StyledProperty<string?> PullProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(Pull));
+    /// <summary>Defines the <see cref="PullXs"/> property.</summary>
     public static readonly StyledProperty<string?> PullXsProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PullXs));
+    /// <summary>Defines the <see cref="PullSm"/> property.</summary>
     public static readonly StyledProperty<string?> PullSmProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PullSm));
+    /// <summary>Defines the <see cref="PullMd"/> property.</summary>
     public static readonly StyledProperty<string?> PullMdProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PullMd));
+    /// <summary>Defines the <see cref="PullLg"/> property.</summary>
     public static readonly StyledProperty<string?> PullLgProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PullLg));
+    /// <summary>Defines the <see cref="PullXl"/> property.</summary>
     public static readonly StyledProperty<string?> PullXlProperty = AvaloniaProperty.Register<AvonicCol, string?>(nameof(PullXl));
 
     // In BREAKPOINTS order: '', xs, sm, md, lg, xl.
@@ -72,6 +96,7 @@ public partial class AvonicCol : ContentControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicCol>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicCol"/> class.</summary>
     public AvonicCol()
     {
         // The column's own subscription, so it lives as long as the column, and follows it to any ancestor's resources.
@@ -90,6 +115,7 @@ public partial class AvonicCol : ContentControl
     /// <summary><c>left</c> or <c>right</c> on <c>position: relative</c>, as a fraction of the row, towards the end.</summary>
     internal double ShiftFraction { get; private set; }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -106,6 +132,7 @@ public partial class AvonicCol : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -119,6 +146,7 @@ public partial class AvonicCol : ContentControl
         UpdateColumn();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -220,52 +248,145 @@ public partial class AvonicCol : ContentControl
         UpdateColumn();
     }
 
+    /// <summary>
+    /// The size of the column, in terms of how many columns it should take up out of the total available. If <c>"auto"</c> is
+    /// passed, the column will be the size of its content.
+    /// </summary>
     public string? Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
 
+    /// <summary>
+    /// The size of the column for xs screens, in terms of how many columns it should take up out of the total available. If
+    /// <c>"auto"</c> is passed, the column will be the size of its content.
+    /// </summary>
     public string? SizeXs { get => GetValue(SizeXsProperty); set => SetValue(SizeXsProperty, value); }
 
+    /// <summary>
+    /// The size of the column for sm screens, in terms of how many columns it should take up out of the total available. If
+    /// <c>"auto"</c> is passed, the column will be the size of its content.
+    /// </summary>
     public string? SizeSm { get => GetValue(SizeSmProperty); set => SetValue(SizeSmProperty, value); }
 
+    /// <summary>
+    /// The size of the column for md screens, in terms of how many columns it should take up out of the total available. If
+    /// <c>"auto"</c> is passed, the column will be the size of its content.
+    /// </summary>
     public string? SizeMd { get => GetValue(SizeMdProperty); set => SetValue(SizeMdProperty, value); }
 
+    /// <summary>
+    /// The size of the column for lg screens, in terms of how many columns it should take up out of the total available. If
+    /// <c>"auto"</c> is passed, the column will be the size of its content.
+    /// </summary>
     public string? SizeLg { get => GetValue(SizeLgProperty); set => SetValue(SizeLgProperty, value); }
 
+    /// <summary>
+    /// The size of the column for xl screens, in terms of how many columns it should take up out of the total available. If
+    /// <c>"auto"</c> is passed, the column will be the size of its content.
+    /// </summary>
     public string? SizeXl { get => GetValue(SizeXlProperty); set => SetValue(SizeXlProperty, value); }
 
+    /// <summary>
+    /// The amount to offset the column, in terms of how many columns it should shift to the end of the total available.
+    /// </summary>
     public string? Offset { get => GetValue(OffsetProperty); set => SetValue(OffsetProperty, value); }
 
+    /// <summary>
+    /// The amount to offset the column for xs screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? OffsetXs { get => GetValue(OffsetXsProperty); set => SetValue(OffsetXsProperty, value); }
 
+    /// <summary>
+    /// The amount to offset the column for sm screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? OffsetSm { get => GetValue(OffsetSmProperty); set => SetValue(OffsetSmProperty, value); }
 
+    /// <summary>
+    /// The amount to offset the column for md screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? OffsetMd { get => GetValue(OffsetMdProperty); set => SetValue(OffsetMdProperty, value); }
 
+    /// <summary>
+    /// The amount to offset the column for lg screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? OffsetLg { get => GetValue(OffsetLgProperty); set => SetValue(OffsetLgProperty, value); }
 
+    /// <summary>
+    /// The amount to offset the column for xl screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? OffsetXl { get => GetValue(OffsetXlProperty); set => SetValue(OffsetXlProperty, value); }
 
+    /// <summary>
+    /// The amount to push the column, in terms of how many columns it should shift to the end of the total available.
+    /// </summary>
     public string? Push { get => GetValue(PushProperty); set => SetValue(PushProperty, value); }
 
+    /// <summary>
+    /// The amount to push the column for xs screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? PushXs { get => GetValue(PushXsProperty); set => SetValue(PushXsProperty, value); }
 
+    /// <summary>
+    /// The amount to push the column for sm screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? PushSm { get => GetValue(PushSmProperty); set => SetValue(PushSmProperty, value); }
 
+    /// <summary>
+    /// The amount to push the column for md screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? PushMd { get => GetValue(PushMdProperty); set => SetValue(PushMdProperty, value); }
 
+    /// <summary>
+    /// The amount to push the column for lg screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? PushLg { get => GetValue(PushLgProperty); set => SetValue(PushLgProperty, value); }
 
+    /// <summary>
+    /// The amount to push the column for xl screens, in terms of how many columns it should shift to the end of the total
+    /// available.
+    /// </summary>
     public string? PushXl { get => GetValue(PushXlProperty); set => SetValue(PushXlProperty, value); }
 
+    /// <summary>
+    /// The amount to pull the column, in terms of how many columns it should shift to the start of the total available.
+    /// </summary>
     public string? Pull { get => GetValue(PullProperty); set => SetValue(PullProperty, value); }
 
+    /// <summary>
+    /// The amount to pull the column for xs screens, in terms of how many columns it should shift to the start of the total
+    /// available.
+    /// </summary>
     public string? PullXs { get => GetValue(PullXsProperty); set => SetValue(PullXsProperty, value); }
 
+    /// <summary>
+    /// The amount to pull the column for sm screens, in terms of how many columns it should shift to the start of the total
+    /// available.
+    /// </summary>
     public string? PullSm { get => GetValue(PullSmProperty); set => SetValue(PullSmProperty, value); }
 
+    /// <summary>
+    /// The amount to pull the column for md screens, in terms of how many columns it should shift to the start of the total
+    /// available.
+    /// </summary>
     public string? PullMd { get => GetValue(PullMdProperty); set => SetValue(PullMdProperty, value); }
 
+    /// <summary>
+    /// The amount to pull the column for lg screens, in terms of how many columns it should shift to the start of the total
+    /// available.
+    /// </summary>
     public string? PullLg { get => GetValue(PullLgProperty); set => SetValue(PullLgProperty, value); }
 
+    /// <summary>
+    /// The amount to pull the column for xl screens, in terms of how many columns it should shift to the start of the total
+    /// available.
+    /// </summary>
     public string? PullXl { get => GetValue(PullXlProperty); set => SetValue(PullXlProperty, value); }
 }
 

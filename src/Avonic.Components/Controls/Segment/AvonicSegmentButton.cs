@@ -76,6 +76,7 @@ public class AvonicSegmentButton : ItemsControl
         ValueProperty.Changed.AddClassHandler<AvonicSegmentButton>((button, _) => button.UpdateState());
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSegmentButton"/> class.</summary>
     public AvonicSegmentButton()
     {
         // A default that any value set later wins over, from a style too, as an attribute wins over Ionic's field initialiser.
@@ -94,18 +95,27 @@ public class AvonicSegmentButton : ItemsControl
         Items.CollectionChanged += (_, _) => UpdateClasses();
     }
 
+    /// <summary>The <c>id</c> of the segment content.</summary>
+    /// <remarks>
+    /// A button with one can't be disabled.
+    /// </remarks>
     public string? ContentId
     {
         get => GetValue(ContentIdProperty);
         set => SetValue(ContentIdProperty, value);
     }
 
+    /// <summary>Set the layout of the text and icon in the segment.</summary>
+    /// <remarks>
+    /// <see cref="SegmentButtonLayout.IconTop"/> by default.
+    /// </remarks>
     public SegmentButtonLayout Layout
     {
         get => GetValue(LayoutProperty);
         set => SetValue(LayoutProperty, value);
     }
 
+    /// <summary>The value of the segment button.</summary>
     public object? Value
     {
         get => GetValue(ValueProperty);
@@ -121,8 +131,10 @@ public class AvonicSegmentButton : ItemsControl
     /// <summary>The indicator's transition, which the segment starts.</summary>
     internal IndicatorSlide? Slide { get; private set; }
 
+    /// <inheritdoc/>
     protected override bool IsEnabledCore => base.IsEnabledCore && _native?.CanExecute != false;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -139,6 +151,7 @@ public class AvonicSegmentButton : ItemsControl
 
     // ── The segment ──────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -175,6 +188,7 @@ public class AvonicSegmentButton : ItemsControl
         UpdateClasses();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         if (_segment is not null)
@@ -247,6 +261,7 @@ public class AvonicSegmentButton : ItemsControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new SegmentButtonPeer(this);
 
     /// <summary><c>role="tab"</c> and <c>aria-selected</c>, named by its text.</summary>

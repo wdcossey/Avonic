@@ -37,12 +37,24 @@ public sealed class DatetimeCalendarDay : Button
         IsTabStopProperty.OverrideDefaultValue<DatetimeCalendarDay>(false);
     }
 
+    /// <summary>Gets the value of the <see cref="AccentColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static Color? GetAccentColor(Control element) => element.GetValue(AccentColorProperty);
 
+    /// <summary>Sets the value of the <see cref="AccentColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetAccentColor(Control element, Color? value) => element.SetValue(AccentColorProperty, value);
 
+    /// <summary>Gets the value of the <see cref="AccentContrastColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static Color? GetAccentContrastColor(Control element) => element.GetValue(AccentContrastColorProperty);
 
+    /// <summary>Sets the value of the <see cref="AccentContrastColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetAccentContrastColor(Control element, Color? value) => element.SetValue(AccentContrastColorProperty, value);
 
     protected override Type StyleKeyOverride => typeof(DatetimeCalendarDay);

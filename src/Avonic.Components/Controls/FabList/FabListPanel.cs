@@ -11,6 +11,7 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public class FabListPanel : Panel
 {
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var (row, _) = Direction();
@@ -27,6 +28,7 @@ public class FabListPanel : Panel
         return row ? new Size(main, cross) : new Size(cross, main);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var (row, reverse) = Direction();

@@ -154,6 +154,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     public static readonly StyledProperty<object?> LabelContentProperty =
         AvaloniaProperty.Register<AvonicTextarea, object?>(nameof(LabelContent));
 
+    /// <summary>Defines the <see cref="LabelContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> LabelContentTemplateProperty =
         AvaloniaProperty.Register<AvonicTextarea, IDataTemplate?>(nameof(LabelContentTemplate));
 
@@ -161,6 +162,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     public static readonly StyledProperty<object?> StartContentProperty =
         AvaloniaProperty.Register<AvonicTextarea, object?>(nameof(StartContent));
 
+    /// <summary>Defines the <see cref="StartContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> StartContentTemplateProperty =
         AvaloniaProperty.Register<AvonicTextarea, IDataTemplate?>(nameof(StartContentTemplate));
 
@@ -168,6 +170,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     public static readonly StyledProperty<object?> EndContentProperty =
         AvaloniaProperty.Register<AvonicTextarea, object?>(nameof(EndContent));
 
+    /// <summary>Defines the <see cref="EndContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> EndContentTemplateProperty =
         AvaloniaProperty.Register<AvonicTextarea, IDataTemplate?>(nameof(EndContentTemplate));
 
@@ -214,6 +217,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         FocusableProperty.OverrideDefaultValue<AvonicTextarea>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicTextarea"/> class.</summary>
     public AvonicTextarea()
     {
         // Unlike ion-input's, valueChanged doesn't wait for an IME's composition: textarea.js has no isComposing check. A
@@ -236,150 +240,264 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         UpdateClasses();
     }
 
+    /// <summary>The value of the textarea.</summary>
+    /// <remarks>
+    /// Two-way by default, as Ionic's is mutable and the textarea sets it.
+    /// </remarks>
     public string? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The visible label associated with the textarea.
+    /// </para>
+    /// <para>
+    /// Use this if you need to render a plaintext label.
+    /// </para>
+    /// <para>
+    /// The <see cref="Label"/> property will take priority over the <see cref="LabelContent"/> slot if both are used.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Beats <see cref="LabelContent"/>.
+    /// </remarks>
     public string? Label
     {
         get => GetValue(LabelProperty);
         set => SetValue(LabelProperty, value);
     }
 
+    /// <summary>
+    /// Where to place the label relative to the textarea. <see cref="TextareaLabelPlacement.Start"/>: The label will appear to
+    /// the left of the textarea in LTR and to the right in RTL. <see cref="TextareaLabelPlacement.End"/>: The label will appear
+    /// to the right of the textarea in LTR and to the left in RTL. <see cref="TextareaLabelPlacement.Floating"/>: The label
+    /// will appear smaller and above the textarea when the textarea is focused or it has a value. Otherwise it will appear on
+    /// top of the textarea. <see cref="TextareaLabelPlacement.Stacked"/>: The label will appear smaller and above the textarea
+    /// regardless even when the textarea is blurred or has no value. <see cref="TextareaLabelPlacement.Fixed"/>: The label has
+    /// the same behavior as <see cref="TextareaLabelPlacement.Start"/> except it also has a fixed width. Long text will be
+    /// truncated with ellipses ("...").
+    /// </summary>
     public TextareaLabelPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <summary>
+    /// The fill for the item. If <see cref="TextareaFill.Solid"/> the item will have a background. If
+    /// <see cref="TextareaFill.Outline"/> the item will be transparent with a border. Only available in <c>md</c> mode.
+    /// </summary>
+    /// <remarks>
+    /// Null is none.
+    /// </remarks>
     public TextareaFill? Fill
     {
         get => GetValue(FillProperty);
         set => SetValue(FillProperty, value);
     }
 
+    /// <summary>
+    /// The shape of the textarea. If <see cref="TextareaShape.Round"/> it will have an increased border radius.
+    /// </summary>
+    /// <remarks>
+    /// Null is the default.
+    /// </remarks>
     public TextareaShape? Shape
     {
         get => GetValue(ShapeProperty);
         set => SetValue(ShapeProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>Instructional text that shows before the input has a value.</summary>
     public string? Placeholder
     {
         get => GetValue(PlaceholderProperty);
         set => SetValue(PlaceholderProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the user cannot modify the value.</summary>
     public bool Readonly
     {
         get => GetValue(ReadonlyProperty);
         set => SetValue(ReadonlyProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the user must fill in a value before submitting a form.</summary>
     public bool Required
     {
         get => GetValue(RequiredProperty);
         set => SetValue(RequiredProperty, value);
     }
 
+    /// <summary>This attribute specifies the maximum number of characters that the user can enter.</summary>
     public int? Maxlength
     {
         get => GetValue(MaxlengthProperty);
         set => SetValue(MaxlengthProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the value will be cleared after focus upon edit.</summary>
     public bool ClearOnEdit
     {
         get => GetValue(ClearOnEditProperty);
         set => SetValue(ClearOnEditProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, a character counter will display the ratio of characters used and the total character limit.
+    /// Developers must also set the <see cref="Maxlength"/> property for the counter to be calculated correctly.
+    /// </summary>
     public bool Counter
     {
         get => GetValue(CounterProperty);
         set => SetValue(CounterProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// A callback used to format the counter text. By default the counter text is set to "itemLength / maxLength".
+    /// </para>
+    /// <para>
+    /// See https://ionicframework.com/docs/troubleshooting/runtime#accessing-this if you need to access <c>this</c> from within
+    /// the callback.
+    /// </para>
+    /// </summary>
     public Func<int, int, string>? CounterFormatter
     {
         get => GetValue(CounterFormatterProperty);
         set => SetValue(CounterFormatterProperty, value);
     }
 
+    /// <summary>
+    /// Set the amount of time, in milliseconds, to wait to trigger the <see cref="IonInput"/> event after each keystroke.
+    /// </summary>
     public int? Debounce
     {
         get => GetValue(DebounceProperty);
         set => SetValue(DebounceProperty, value);
     }
 
+    /// <summary>Text that is placed under the textarea and displayed when no error is detected.</summary>
     public string? HelperText
     {
         get => GetValue(HelperTextProperty);
         set => SetValue(HelperTextProperty, value);
     }
 
+    /// <summary>Text that is placed under the textarea and displayed when an error is detected.</summary>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Sets the <see href="https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/autofocus">`autofocus`
+    /// attribute</see> on the native input element.
+    /// </para>
+    /// <para>
+    /// This may not be sufficient for the element to be focused on page load. See
+    /// <see href="https://ionicframework.com/docs/developing/managing-focus">managing focus</see> for more information.
+    /// </para>
+    /// </summary>
     public bool Autofocus
     {
         get => GetValue(AutofocusProperty);
         set => SetValue(AutofocusProperty, value);
     }
 
+    /// <summary>
+    /// Indicates whether and how the text value should be automatically capitalized as it is entered/edited by the user.
+    /// Available options: <c>"off"</c>, <c>"none"</c>, <c>"on"</c>, <c>"sentences"</c>, <c>"words"</c>, <c>"characters"</c>.
+    /// </summary>
     public string Autocapitalize
     {
         get => GetValue(AutocapitalizeProperty);
         set => SetValue(AutocapitalizeProperty, value);
     }
 
+    /// <summary>
+    /// A hint to the browser for which enter key to display. Possible values: <see cref="TextareaEnterkeyhint.Enter"/>,
+    /// <see cref="TextareaEnterkeyhint.Done"/>, <see cref="TextareaEnterkeyhint.Go"/>, <see cref="TextareaEnterkeyhint.Next"/>,
+    /// <see cref="TextareaEnterkeyhint.Previous"/>, <see cref="TextareaEnterkeyhint.Search"/>, and
+    /// <see cref="TextareaEnterkeyhint.Send"/>.
+    /// </summary>
     public TextareaEnterkeyhint? Enterkeyhint
     {
         get => GetValue(EnterkeyhintProperty);
         set => SetValue(EnterkeyhintProperty, value);
     }
 
+    /// <summary>
+    /// A hint to the browser for which keyboard to display. Possible values: <c>"none"</c>,
+    /// <see cref="TextareaInputmode.Text"/>, <see cref="TextareaInputmode.Tel"/>, <see cref="TextareaInputmode.Url"/>,
+    /// <see cref="TextareaInputmode.Email"/>, <see cref="TextareaInputmode.Numeric"/>, <see cref="TextareaInputmode.Decimal"/>,
+    /// and <see cref="TextareaInputmode.Search"/>.
+    /// </summary>
     public TextareaInputmode? Inputmode
     {
         get => GetValue(InputmodeProperty);
         set => SetValue(InputmodeProperty, value);
     }
 
+    /// <summary>The number of visible text lines for the control.</summary>
+    /// <remarks>
+    /// Null is HTML's 2.
+    /// </remarks>
     public int? Rows
     {
         get => GetValue(RowsProperty);
         set => SetValue(RowsProperty, value);
     }
 
+    /// <summary>
+    /// The visible width of the text control, in average character widths. If it is specified, it must be a positive integer.
+    /// </summary>
     public int? Cols
     {
         get => GetValue(ColsProperty);
         set => SetValue(ColsProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the textarea container will grow and shrink based on the contents of the textarea.
+    /// </summary>
     public bool AutoGrow
     {
         get => GetValue(AutoGrowProperty);
         set => SetValue(AutoGrowProperty, value);
     }
 
+    /// <summary>Indicates how the control wraps text.</summary>
+    /// <remarks>
+    /// Null wraps, as <c>Soft</c> does.
+    /// </remarks>
     public TextareaWrap? Wrap
     {
         get => GetValue(WrapProperty);
         set => SetValue(WrapProperty, value);
     }
 
+    /// <summary>
+    /// The label text to associate with the textarea. Use the <see cref="LabelPlacement"/> property to control where the label
+    /// is placed relative to the textarea. Use this if you need to render a label with custom HTML. (EXPERIMENTAL)
+    /// </summary>
     public object? LabelContent
     {
         get => GetValue(LabelContentProperty);
@@ -392,6 +510,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         set => SetValue(LabelContentTemplateProperty, value);
     }
 
+    /// <summary>Content to display at the leading edge of the textarea. (EXPERIMENTAL)</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
@@ -404,6 +523,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>Content to display at the trailing edge of the textarea. (EXPERIMENTAL)</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
@@ -428,24 +548,47 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         private set => SetAndRaise(CounterTextProperty, ref _counterText, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The <see cref="IonInput"/> event is fired each time the user modifies the textarea's value. Unlike the
+    /// <see cref="IonChange"/> event, the <see cref="IonInput"/> event is fired for each alteration to the textarea's value.
+    /// This typically happens for each keystroke as the user types.
+    /// </para>
+    /// <para>
+    /// When <see cref="ClearOnEdit"/> is enabled, the <see cref="IonInput"/> event will be fired when the user clears the
+    /// textarea by performing a keydown event.
+    /// </para>
+    /// </summary>
     public event EventHandler<TextareaInputEventArgs>? IonInput
     {
         add => AddHandler(IonInputEvent, value);
         remove => RemoveHandler(IonInputEvent, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The <see cref="IonChange"/> event is fired when the user modifies the textarea's value. Unlike the
+    /// <see cref="IonInput"/> event, the <see cref="IonChange"/> event is fired when the element loses focus after its value
+    /// has been modified.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Value"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<TextareaChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
         remove => RemoveHandler(IonChangeEvent, value);
     }
 
+    /// <summary>Emitted when the input has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the input loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -485,6 +628,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -501,6 +645,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         UpdateAutomation();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -524,12 +669,14 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
         _label.OnLoaded(Autofocus);
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         // Avalonia doesn't always raise an exit for a pointer over a control that leaves the tree.
@@ -538,6 +685,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         base.OnDetachedFromVisualTree(e);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -731,6 +879,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
 
     // ── Input ────────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
@@ -739,6 +888,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         PseudoClasses.Set(Activatable.HoverPseudoClass, e.Pointer.Type != PointerType.Touch);
     }
 
+    /// <inheritdoc/>
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);

@@ -11,10 +11,12 @@ namespace Avonic.Components.Behaviors;
 /// </summary>
 public sealed class CssShadowExtension
 {
+    /// <summary>Initializes a new instance of the <see cref="CssShadowExtension"/> class.</summary>
     public CssShadowExtension()
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="CssShadowExtension"/> class.</summary>
     public CssShadowExtension(string value) => Value = value;
 
     /// <summary>The CSS value, as a <c>box-shadow</c> declaration has it.</summary>

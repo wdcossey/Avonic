@@ -203,7 +203,7 @@ public sealed class RowPanel : Panel
         return finalSize;
     }
 
-    /// <summary>What <paramref name="child"/> is as a flex item, from <c>col.css</c> and the column's inline style.</summary>
+    /// <summary>What <paramref name="item"/>'s child is as a flex item, from <c>col.css</c> and the column's inline style.</summary>
     private static void Prepare(Item item, double width, bool bounded)
     {
         var column = item.Column;

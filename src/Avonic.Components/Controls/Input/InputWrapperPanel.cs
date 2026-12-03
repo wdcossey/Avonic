@@ -109,8 +109,14 @@ public sealed class InputWrapperPanel : Panel
         set => SetValue(EndWidthProperty, value);
     }
 
+    /// <summary>Gets the value of the <see cref="StartShiftProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetStartShift(Control control) => control.GetValue(StartShiftProperty);
 
+    /// <summary>Sets the value of the <see cref="StartShiftProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetStartShift(Control control, double value) => control.SetValue(StartShiftProperty, value);
 
     /// <summary>The label's width with all the row's room, measured last: its flex basis.</summary>

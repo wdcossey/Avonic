@@ -38,6 +38,7 @@ public class AvonicFooter : ItemsControl
     /// </summary>
     private bool _keyboardVisible;
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicFooter"/> class.</summary>
     public AvonicFooter()
     {
         PseudoClasses.Set(FooterToolbarPadding, true);

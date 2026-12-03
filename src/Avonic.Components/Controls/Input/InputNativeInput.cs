@@ -33,6 +33,7 @@ public sealed class InputNativeInput : TextBox, INativeFieldAutomation
     private bool _sizesToCharacters;
     private double _sizedWidth = double.NaN;
 
+    /// <summary>Initializes a new instance of the <see cref="InputNativeInput"/> class.</summary>
     public InputNativeInput()
     {
         _automation = new NativeFieldAutomation(this);

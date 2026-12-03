@@ -6,7 +6,7 @@ namespace Avonic.Components.Controls;
 /// <summary>
 /// Where <see cref="AvonicNav"/>'s pages are drawn: each over the others at the nav's full size, as <c>.ion-page</c>'s
 /// <c>position: absolute; inset: 0</c> places it, in the order of their <c>z-index</c>. The pages are the nav's logical children
-/// and this part's visual children, as a <see cref="ContentPresenter"/> shows its host's content.
+/// and this part's visual children, as a <see cref="Avalonia.Controls.Presenters.ContentPresenter"/> shows its host's content.
 /// </summary>
 public class NavPagesHost : Control
 {
@@ -58,6 +58,7 @@ public class NavPagesHost : Control
         InvalidateMeasure();
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = default(Size);
@@ -73,6 +74,7 @@ public class NavPagesHost : Control
         return size;
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         foreach (var child in VisualChildren)

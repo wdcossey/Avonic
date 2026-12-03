@@ -68,36 +68,62 @@ public class AvonicBreadcrumbs : ItemsControl
         AvonicBreadcrumb.CollapsedClickEvent.AddClassHandler<AvonicBreadcrumbs>((breadcrumbs, e) => breadcrumbs.OnCollapsedClick(e));
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicBreadcrumbs"/> class.</summary>
     public AvonicBreadcrumbs()
     {
         // slotchange.
         Items.CollectionChanged += (_, _) => SlotChanged(itemsChanged: true);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
+    /// <remarks>
+    /// The breadcrumbs inside take its base.
+    /// </remarks>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>The maximum number of breadcrumbs to show before collapsing.</summary>
+    /// <remarks>
+    /// Null never collapses.
+    /// </remarks>
     public int? MaxItems
     {
         get => GetValue(MaxItemsProperty);
         set => SetValue(MaxItemsProperty, value);
     }
 
+    /// <summary>
+    /// The number of breadcrumbs to show before the collapsed indicator. If <see cref="ItemsBeforeCollapse"/> +
+    /// <see cref="ItemsAfterCollapse"/> is greater than <see cref="MaxItems"/>, the breadcrumbs will not be collapsed.
+    /// </summary>
+    /// <remarks>
+    /// If it and <see cref="ItemsAfterCollapse"/> come to more than <see cref="MaxItems"/>, nothing collapses.
+    /// </remarks>
     public int ItemsBeforeCollapse
     {
         get => GetValue(ItemsBeforeCollapseProperty);
         set => SetValue(ItemsBeforeCollapseProperty, value);
     }
 
+    /// <summary>
+    /// The number of breadcrumbs to show after the collapsed indicator. If <see cref="ItemsBeforeCollapse"/> +
+    /// <see cref="ItemsAfterCollapse"/> is greater than <see cref="MaxItems"/>, the breadcrumbs will not be collapsed.
+    /// </summary>
     public int ItemsAfterCollapse
     {
         get => GetValue(ItemsAfterCollapseProperty);
         set => SetValue(ItemsAfterCollapseProperty, value);
     }
 
+    /// <summary>Emitted when the collapsed indicator is clicked on.</summary>
     public event EventHandler<BreadcrumbCollapsedClickEventArgs>? IonCollapsedClick
     {
         add => AddHandler(IonCollapsedClickEvent, value);
@@ -133,6 +159,7 @@ public class AvonicBreadcrumbs : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -147,6 +174,7 @@ public class AvonicBreadcrumbs : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -260,6 +288,7 @@ public class AvonicBreadcrumbs : ItemsControl
         RaiseEvent(new BreadcrumbCollapsedClickEventArgs(IonCollapsedClickEvent, collapsed, source.CollapsedIndicator));
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new BreadcrumbsAutomationPeer(this);
 
     /// <summary>No role in Ionic, where an <see cref="ItemsControl"/>'s own peer would call it a list.</summary>

@@ -16,6 +16,7 @@ public class SplitPaneBorders : Control
         IsHitTestVisibleProperty.OverrideDefaultValue<SplitPaneBorders>(false);
     }
 
+    /// <inheritdoc/>
     public override void Render(DrawingContext context)
     {
         base.Render(context);

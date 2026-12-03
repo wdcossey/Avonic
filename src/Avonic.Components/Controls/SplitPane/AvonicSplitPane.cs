@@ -51,7 +51,7 @@ public class AvonicSplitPane : ItemsControl
         AvaloniaProperty.Register<AvonicSplitPane, string?>(nameof(ContentId));
 
     /// <summary>
-    /// Ionic <c>disabled</c>: the side pane never shows. Not <see cref="InputElement.IsEnabled"/>, which would disable every control
+    /// Ionic <c>disabled</c>: the side pane never shows. Not <see cref="Avalonia.Input.InputElement.IsEnabled"/>, which would disable every control
     /// in the split pane, where Ionic's leaves them enabled.
     /// </summary>
     public static readonly StyledProperty<bool> DisabledProperty =
@@ -87,29 +87,51 @@ public class AvonicSplitPane : ItemsControl
         ItemsPanelProperty.OverrideDefaultValue<AvonicSplitPane>(DefaultPanel);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSplitPane"/> class.</summary>
     public AvonicSplitPane()
     {
         Items.CollectionChanged += OnItemsChanged;
     }
 
+    /// <summary>
+    /// The <c>id</c> of the main content. When using a router this is typically <c>ion-router-outlet</c>. When not using a
+    /// router, this is typically your main view's <see cref="AvonicContent"/>. This is not the id of the
+    /// <see cref="AvonicContent"/> inside of your <see cref="AvonicMenu"/>.
+    /// </summary>
+    /// <remarks>
+    /// Looked for when the split pane is attached, as Ionic's <c>styleMainElement</c> in <c>connectedCallback</c>.
+    /// </remarks>
     public string? ContentId
     {
         get => GetValue(ContentIdProperty);
         set => SetValue(ContentIdProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the split pane will be hidden.</summary>
+    /// <remarks>
+    /// Not <see cref="Avalonia.Input.InputElement.IsEnabled"/>, which would disable every control in the split pane, where Ionic's leaves them
+    /// enabled.
+    /// </remarks>
     public bool Disabled
     {
         get => GetValue(DisabledProperty);
         set => SetValue(DisabledProperty, value);
     }
 
+    /// <summary>
+    /// When the split-pane should be shown. Can be a CSS media query expression, or a shortcut expression. Can also be a
+    /// boolean expression.
+    /// </summary>
+    /// <remarks>
+    /// <c>(min-width: 992px)</c> by default.
+    /// </remarks>
     public SplitPaneWhen When
     {
         get => GetValue(WhenProperty);
         set => SetValue(WhenProperty, value);
     }
 
+    /// <summary>Expression to be called when the split-pane visibility has changed</summary>
     public event EventHandler<SplitPaneVisibleEventArgs>? IonSplitPaneVisible
     {
         add => AddHandler(IonSplitPaneVisibleEvent, value);
@@ -128,6 +150,7 @@ public class AvonicSplitPane : ItemsControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -144,6 +167,7 @@ public class AvonicSplitPane : ItemsControl
         UpdateState();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -154,6 +178,7 @@ public class AvonicSplitPane : ItemsControl
         _topLevel = null;
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -401,6 +426,7 @@ public class AvonicSplitPane : ItemsControl
     /// <summary>The panel whose borders <see cref="SplitPaneBorders"/> draws.</summary>
     internal SplitPanePanel? PanelRoot => Panel;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);

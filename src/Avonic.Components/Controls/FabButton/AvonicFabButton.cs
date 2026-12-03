@@ -50,30 +50,52 @@ public class AvonicFabButton : ContentControl
     public static readonly StyledProperty<FabButtonSize?> SizeProperty =
         AvaloniaProperty.Register<AvonicFabButton, FabButtonSize?>(nameof(Size));
 
+    /// <summary>If <see langword="true"/>, the fab button will be show a close icon.</summary>
+    /// <remarks>
+    /// The fab sets it on its first button.
+    /// </remarks>
     public bool Activated
     {
         get => GetValue(ActivatedProperty);
         set => SetValue(ActivatedProperty, value);
     }
 
+    /// <summary>
+    /// The icon name to use for the close icon. This will appear when the fab button is pressed. Only applies if it is the main
+    /// button inside of a fab containing a fab list.
+    /// </summary>
     public string? CloseIcon
     {
         get => GetValue(CloseIconProperty);
         set => SetValue(CloseIconProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the fab button will show when in a fab-list.</summary>
+    /// <remarks>
+    /// The list sets it. Outside a list it does nothing.
+    /// </remarks>
     public bool Show
     {
         get => GetValue(ShowProperty);
         set => SetValue(ShowProperty, value);
     }
 
+    /// <summary>The size of the button. Set this to <c>small</c> in order to have a mini fab button.</summary>
+    /// <remarks>
+    /// Null is the standard size.
+    /// </remarks>
     public FabButtonSize? Size
     {
         get => GetValue(SizeProperty);
@@ -90,12 +112,14 @@ public class AvonicFabButton : ContentControl
     public static readonly RoutedEvent<RoutedEventArgs> IonBlurEvent =
         RoutedEvent.Register<AvonicFabButton, RoutedEventArgs>(nameof(IonBlur), RoutingStrategies.Bubble);
 
+    /// <summary>Emitted when the button has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the button loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -156,6 +180,7 @@ public class AvonicFabButton : ContentControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicFabButton>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicFabButton"/> class.</summary>
     public AvonicFabButton()
     {
         _native = new NativeButton(this, _ => OnNativeClick(), () => true, UpdateIsEffectivelyEnabled);
@@ -172,6 +197,7 @@ public class AvonicFabButton : ContentControl
     /// <summary>A command that can't execute disables the button. The base class's constructor reads this before there's a <see cref="NativeButton"/>.</summary>
     protected override bool IsEnabledCore => base.IsEnabledCore && _native?.CanExecute != false;
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -209,6 +235,7 @@ public class AvonicFabButton : ContentControl
         UpdateHostContext();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -250,6 +277,7 @@ public class AvonicFabButton : ContentControl
         _native?.Click(ClickEvent);
     }
 
+    /// <inheritdoc/>
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
@@ -261,6 +289,7 @@ public class AvonicFabButton : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
@@ -273,6 +302,7 @@ public class AvonicFabButton : ContentControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new FabButtonPeer(this);
 
     /// <summary>A native button, named by the text inside it. The close icon is <c>aria-hidden</c>.</summary>

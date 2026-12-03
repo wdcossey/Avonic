@@ -55,6 +55,7 @@ public class AvonicRippleEffect : TemplatedControl
         FocusableProperty.OverrideDefaultValue<AvonicRippleEffect>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicRippleEffect"/> class.</summary>
     public AvonicRippleEffect()
     {
         // role="presentation"
@@ -156,12 +157,14 @@ public class AvonicRippleEffect : TemplatedControl
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
         _container = e.NameScope.Find<Canvas>("PART_Container");
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -169,6 +172,7 @@ public class AvonicRippleEffect : TemplatedControl
             ApplyType(change.GetNewValue<RippleEffectType>());
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);

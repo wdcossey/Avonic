@@ -41,6 +41,7 @@ public class AvonicPicker : ItemsControl
         Gesture.StopsTouchStartProperty.OverrideDefaultValue<AvonicPicker>(true);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicPicker"/> class.</summary>
     public AvonicPicker()
     {
         // onPointerDown, ahead of the focus a press gives, as Chromium's pointerdown comes before its focusin.
@@ -84,9 +85,11 @@ public class AvonicPicker : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
         NeedsContainer<Control>(item, out recycleKey);
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -110,6 +113,7 @@ public class AvonicPicker : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         // The search's pause ends now, so the digits typed so far don't carry over.

@@ -12,9 +12,11 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public class AlertButtonGroup : Panel
 {
+    /// <summary>Defines the <see cref="Vertical"/> property.</summary>
     public static readonly StyledProperty<bool> VerticalProperty =
         AvaloniaProperty.Register<AlertButtonGroup, bool>(nameof(Vertical));
 
+    /// <summary>Defines the <see cref="Padding"/> property.</summary>
     public static readonly StyledProperty<Thickness> PaddingProperty =
         Decorator.PaddingProperty.AddOwner<AlertButtonGroup>();
 
@@ -40,6 +42,7 @@ public class AlertButtonGroup : Panel
     /// <summary>Whether the last measure of the row put its buttons on more than one line. A column doesn't change it.</summary>
     internal bool RowWraps { get; private set; }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -52,6 +55,7 @@ public class AlertButtonGroup : Panel
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var padding = Padding;
@@ -115,6 +119,7 @@ public class AlertButtonGroup : Panel
         return new Size(widest, total).Inflate(padding);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var padding = Padding;

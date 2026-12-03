@@ -11,6 +11,7 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public sealed class SegmentButtonPanel : Panel
 {
+    /// <summary>Defines the <see cref="Layout"/> property.</summary>
     public static readonly StyledProperty<SegmentButtonLayout> LayoutProperty =
         AvaloniaProperty.Register<SegmentButtonPanel, SegmentButtonLayout>(nameof(Layout));
 

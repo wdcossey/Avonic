@@ -34,6 +34,7 @@ public class AvonicToolbar : TemplatedControl
     public static readonly StyledProperty<object?> ContentProperty =
         AvaloniaProperty.Register<AvonicToolbar, object?>(nameof(Content));
 
+    /// <summary>Defines the <see cref="ContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> ContentTemplateProperty =
         AvaloniaProperty.Register<AvonicToolbar, IDataTemplate?>(nameof(ContentTemplate));
 
@@ -41,6 +42,7 @@ public class AvonicToolbar : TemplatedControl
     public static readonly StyledProperty<object?> StartContentProperty =
         AvaloniaProperty.Register<AvonicToolbar, object?>(nameof(StartContent));
 
+    /// <summary>Defines the <see cref="StartContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> StartContentTemplateProperty =
         AvaloniaProperty.Register<AvonicToolbar, IDataTemplate?>(nameof(StartContentTemplate));
 
@@ -48,6 +50,7 @@ public class AvonicToolbar : TemplatedControl
     public static readonly StyledProperty<object?> SecondaryContentProperty =
         AvaloniaProperty.Register<AvonicToolbar, object?>(nameof(SecondaryContent));
 
+    /// <summary>Defines the <see cref="SecondaryContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> SecondaryContentTemplateProperty =
         AvaloniaProperty.Register<AvonicToolbar, IDataTemplate?>(nameof(SecondaryContentTemplate));
 
@@ -55,6 +58,7 @@ public class AvonicToolbar : TemplatedControl
     public static readonly StyledProperty<object?> PrimaryContentProperty =
         AvaloniaProperty.Register<AvonicToolbar, object?>(nameof(PrimaryContent));
 
+    /// <summary>Defines the <see cref="PrimaryContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> PrimaryContentTemplateProperty =
         AvaloniaProperty.Register<AvonicToolbar, IDataTemplate?>(nameof(PrimaryContentTemplate));
 
@@ -62,6 +66,7 @@ public class AvonicToolbar : TemplatedControl
     public static readonly StyledProperty<object?> EndContentProperty =
         AvaloniaProperty.Register<AvonicToolbar, object?>(nameof(EndContent));
 
+    /// <summary>Defines the <see cref="EndContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> EndContentTemplateProperty =
         AvaloniaProperty.Register<AvonicToolbar, IDataTemplate?>(nameof(EndContentTemplate));
 
@@ -71,12 +76,19 @@ public class AvonicToolbar : TemplatedControl
     // start, secondary, primary, end: what each slot presents, which is the content or what a template made of it.
     private ContentPresenter?[] _slots = [];
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>Content is placed between the named slots if provided without a slot.</summary>
     [Avalonia.Metadata.Content]
     public object? Content
     {
@@ -90,6 +102,7 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the left of the toolbar text in LTR, and to the right in RTL.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
@@ -102,6 +115,9 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>
+    /// Content is placed to the left of the toolbar text in <c>ios</c> mode, and directly to the right in <c>md</c> mode.
+    /// </summary>
     public object? SecondaryContent
     {
         get => GetValue(SecondaryContentProperty);
@@ -114,6 +130,9 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(SecondaryContentTemplateProperty, value);
     }
 
+    /// <summary>
+    /// Content is placed to the right of the toolbar text in <c>ios</c> mode, and to the far right in <c>md</c> mode.
+    /// </summary>
     public object? PrimaryContent
     {
         get => GetValue(PrimaryContentProperty);
@@ -126,6 +145,7 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(PrimaryContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed to the right of the toolbar text in LTR, and to the left in RTL.</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
@@ -138,11 +158,13 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicToolbar"/> class.</summary>
     public AvonicToolbar()
     {
         AddHandler(IonStyle.IonStyleEvent, OnIonStyle);
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);

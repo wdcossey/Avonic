@@ -14,6 +14,7 @@ public class AvonicCardContent : ContentControl
 
     private Panel? _panel;
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -27,6 +28,7 @@ public class AvonicCardContent : ContentControl
         UpdateAfterCardHeader();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromLogicalTree(e);

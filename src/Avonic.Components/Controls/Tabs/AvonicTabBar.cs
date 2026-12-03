@@ -37,20 +37,39 @@ public class AvonicTabBar : ItemsControl
         ColorProperty.Changed.AddClassHandler<AvonicTabBar>((bar, _) => bar.StyleChanged?.Invoke());
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicTabBar"/> class.</summary>
     public AvonicTabBar() => UpdateClasses();
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>The selected tab component</summary>
+    /// <remarks>
+    /// An <see cref="AvonicTabs"/> writes it.
+    /// </remarks>
     public string? SelectedTab
     {
         get => GetValue(SelectedTabProperty);
         set => SetValue(SelectedTabProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the tab bar will be translucent. Only applies when the mode is <c>"ios"</c> and the device
+    /// supports
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter#Browser_compatibility">`backdrop-filter`</see>.
+    /// </summary>
+    /// <remarks>
+    /// In md, the buttons' background is transparent; the blur is iOS only.
+    /// </remarks>
     public bool Translucent
     {
         get => GetValue(TranslucentProperty);
@@ -109,12 +128,14 @@ public class AvonicTabBar : ItemsControl
 
     // ── Classes ──────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
         UpdateClasses();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromLogicalTree(e);
@@ -132,6 +153,7 @@ public class AvonicTabBar : ItemsControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new TabBarPeer(this);
 
     /// <summary><c>role="tablist"</c>.</summary>

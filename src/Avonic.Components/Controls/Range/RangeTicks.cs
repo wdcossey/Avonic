@@ -71,6 +71,7 @@ public sealed class RangeTicks : Control
         }
     }
 
+    /// <inheritdoc/>
     public override void Render(DrawingContext context)
     {
         var size = TickSize;

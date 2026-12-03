@@ -90,6 +90,7 @@ public abstract class AvonicOverlay : TemplatedControl
         KeyboardNavigation.IsTabStopProperty.OverrideDefaultValue<AvonicOverlay>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicOverlay"/> class.</summary>
     protected AvonicOverlay()
     {
         // overlay-hidden is display: none !important, so it beats any value.
@@ -376,6 +377,7 @@ public abstract class AvonicOverlay : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -418,6 +420,7 @@ public abstract class AvonicOverlay : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);

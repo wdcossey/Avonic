@@ -18,7 +18,7 @@ namespace Avonic.Components.Controls;
 /// usually an <see cref="AvonicInfiniteScrollContent"/>, which shows a spinner while it loads.
 /// </summary>
 /// <remarks>
-/// Ionic's <c>disabled</c> is <see cref="InputElement.IsEnabled"/>: false hides it and stops it listening. It has no look of its
+/// Ionic's <c>disabled</c> is <see cref="Avalonia.Input.InputElement.IsEnabled"/>: false hides it and stops it listening. It has no look of its
 /// own. See <c>docs/components/ion-infinite-scroll/README.md</c>.
 /// </remarks>
 [PseudoClasses(LoadingClass, EnabledClass)]
@@ -62,6 +62,7 @@ public partial class AvonicInfiniteScroll : ContentControl
     private IDisposable? _scrollEvent;
     private readonly StyleValue<bool> _hidden = new();
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicInfiniteScroll"/> class.</summary>
     public AvonicInfiniteScroll()
     {
         // Bound once, before any style, so that an app's style still wins when it's disabled after it.

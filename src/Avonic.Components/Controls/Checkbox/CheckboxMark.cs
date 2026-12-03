@@ -177,6 +177,7 @@ public sealed class CheckboxMark : Control
         InvalidateVisual();
     }
 
+    /// <inheritdoc/>
     public override void Render(DrawingContext context)
     {
         // Hidden is an offset of 30, which leaves nothing of the dash, as opacity: 0 does.

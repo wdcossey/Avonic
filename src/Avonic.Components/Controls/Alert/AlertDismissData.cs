@@ -43,6 +43,7 @@ public sealed class AlertDismissData : IReadOnlyDictionary<string, object?>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
+    /// <inheritdoc/>
     public override string ToString() => "{" + string.Join(", ", _entries.Select(e => $"{e.Key}: {Show(e.Value)}")) + "}";
 
     private static string Show(object? value) => value switch

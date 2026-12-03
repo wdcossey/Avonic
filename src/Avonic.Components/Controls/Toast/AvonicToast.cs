@@ -170,6 +170,7 @@ public partial class AvonicToast : AvonicOverlay
         KeyboardCloseProperty.OverrideDefaultValue<AvonicToast>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicToast"/> class.</summary>
     public AvonicToast()
     {
         SetCurrentValue(ButtonsProperty, new AvaloniaList<ToastButton>());
@@ -182,96 +183,155 @@ public partial class AvonicToast : AvonicOverlay
         UpdatePseudoClasses();
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>An array of buttons for the toast.</summary>
     public IList<ToastButton>? Buttons
     {
         get => GetValue(ButtonsProperty);
         set => SetValue(ButtonsProperty, value);
     }
 
+    /// <summary>
+    /// Additional classes to apply for custom CSS. If multiple classes are provided they should be separated by spaces.
+    /// </summary>
     public string? CssClass
     {
         get => GetValue(CssClassProperty);
         set => SetValue(CssClassProperty, value);
     }
 
+    /// <summary>
+    /// How many milliseconds to wait before hiding the toast. By default, it will show until <c>dismiss()</c> is called.
+    /// </summary>
+    /// <remarks>
+    /// Its default is <see cref="AvonicConfig.ToastDuration"/>, at style priority.
+    /// </remarks>
     public double Duration
     {
         get => GetValue(DurationProperty);
         set => SetValue(DurationProperty, value);
     }
 
+    /// <summary>Header to be shown in the toast.</summary>
     public string? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
 
+    /// <summary>Additional attributes to pass to the toast.</summary>
+    /// <remarks>
+    /// Others have nothing to do in Avalonia, and are ignored.
+    /// </remarks>
     public IReadOnlyDictionary<string, object?>? HtmlAttributes
     {
         get => GetValue(HtmlAttributesProperty);
         set => SetValue(HtmlAttributesProperty, value);
     }
 
+    /// <summary>
+    /// The name of the icon to display, or the path to a valid SVG file. See <see cref="AvonicIcon"/>.
+    /// https://ionic.io/ionicons
+    /// </summary>
     public string? Icon
     {
         get => GetValue(IconProperty);
         set => SetValue(IconProperty, value);
     }
 
+    /// <summary>
+    /// Defines how the message and buttons are laid out in the toast. 'baseline': The message and the buttons will appear on
+    /// the same line. Message text may wrap within the message container. 'stacked': The buttons containers and message will
+    /// stack on top of each other. Use this if you have long text in your buttons.
+    /// </summary>
     public ToastLayout Layout
     {
         get => GetValue(LayoutProperty);
         set => SetValue(LayoutProperty, value);
     }
 
+    /// <summary>
+    /// Message to be shown in the toast. This property accepts custom HTML as a string. Content is parsed as plaintext by
+    /// default. <c>innerHTMLTemplatesEnabled</c> must be set to <see langword="true"/> in the Ionic config before custom HTML
+    /// can be used.
+    /// </summary>
     public string? Message
     {
         get => GetValue(MessageProperty);
         set => SetValue(MessageProperty, value);
     }
 
+    /// <summary>
+    /// The starting position of the toast on the screen. Can be tweaked further using the <see cref="PositionAnchor"/>
+    /// property.
+    /// </summary>
     public ToastPosition Position
     {
         get => GetValue(PositionProperty);
         set => SetValue(PositionProperty, value);
     }
 
+    /// <summary>
+    /// The element to anchor the toast's position to. Can be set as a direct reference or the ID of the element. With
+    /// <c>position="bottom"</c>, the toast will sit above the chosen element. With <c>position="top"</c>, the toast will sit
+    /// below the chosen element. With <c>position="middle"</c>, the value of <see cref="PositionAnchor"/> is ignored.
+    /// </summary>
+    /// <remarks>
+    /// At the bottom the toast sits 8 above the anchor's top; at the top, 8 below its bottom. Ignored in the middle.
+    /// </remarks>
     public object? PositionAnchor
     {
         get => GetValue(PositionAnchorProperty);
         set => SetValue(PositionAnchorProperty, value);
     }
 
+    /// <summary>
+    /// If set to 'vertical', the Toast can be dismissed with a swipe gesture. The swipe direction is determined by the value of
+    /// the <see cref="Position"/> property: <c>top</c>: The Toast can be swiped up to dismiss. <c>bottom</c>: The Toast can be
+    /// swiped down to dismiss. <c>middle</c>: The Toast can be swiped up or down to dismiss.
+    /// </summary>
+    /// <remarks>
+    /// Renamed, as <see cref="Avalonia.Input.InputElement.SwipeGestureEvent"/> is an event.
+    /// </remarks>
     public ToastSwipeGestureDirection? ToastSwipeGesture
     {
         get => GetValue(ToastSwipeGestureProperty);
         set => SetValue(ToastSwipeGestureProperty, value);
     }
 
+    /// <summary>Emitted before the toast has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonToastWillPresent
     {
         add => AddHandler(IonToastWillPresentEvent, value);
         remove => RemoveHandler(IonToastWillPresentEvent, value);
     }
 
+    /// <summary>Emitted after the toast has presented.</summary>
     public event EventHandler<RoutedEventArgs>? IonToastDidPresent
     {
         add => AddHandler(IonToastDidPresentEvent, value);
         remove => RemoveHandler(IonToastDidPresentEvent, value);
     }
 
+    /// <summary>Emitted before the toast has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonToastWillDismiss
     {
         add => AddHandler(IonToastWillDismissEvent, value);
         remove => RemoveHandler(IonToastWillDismissEvent, value);
     }
 
+    /// <summary>Emitted after the toast has dismissed.</summary>
     public event EventHandler<OverlayEventArgs>? IonToastDidDismiss
     {
         add => AddHandler(IonToastDidDismissEvent, value);
@@ -302,16 +362,22 @@ public partial class AvonicToast : AvonicOverlay
     /// <summary>Not a toast's: it neither blurs nor gives focus back, and has no focus trap.</summary>
     protected internal override bool StealsFocus => false;
 
+    /// <inheritdoc/>
     protected override int ZIndexBase => ToastZIndex;
 
+    /// <inheritdoc/>
     protected override object? AnimationOptions => _lastPosition;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlWillPresentEvent => IonToastWillPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<RoutedEventArgs> ControlDidPresentEvent => IonToastDidPresentEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlWillDismissEvent => IonToastWillDismissEvent;
 
+    /// <inheritdoc/>
     protected override RoutedEvent<OverlayEventArgs> ControlDidDismissEvent => IonToastDidDismissEvent;
 
     /// <summary>
@@ -533,8 +599,10 @@ public partial class AvonicToast : AvonicOverlay
 
     // ── The template and the render ─────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new ToastAutomationPeer(this);
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -580,6 +648,7 @@ public partial class AvonicToast : AvonicOverlay
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -613,6 +682,7 @@ public partial class AvonicToast : AvonicOverlay
         Avalonia.Threading.Dispatcher.UIThread.Post(RenderButtons);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

@@ -106,14 +106,38 @@ public static class ColorPalette
                 alpha is null ? 1 : Convert.ToDouble(alpha, CultureInfo.InvariantCulture))
             : null);
 
+    /// <summary>Gets the value of the <see cref="ColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static string? GetColor(StyledElement element) => element.GetValue(ColorProperty);
+    /// <summary>Sets the value of the <see cref="ColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetColor(StyledElement element, string? value) => element.SetValue(ColorProperty, value);
 
+    /// <summary>Gets the value of the <see cref="BaseProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static IBrush? GetBase(StyledElement element) => element.GetValue(BaseProperty);
+    /// <summary>Gets the value of the <see cref="ContrastProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static IBrush? GetContrast(StyledElement element) => element.GetValue(ContrastProperty);
+    /// <summary>Gets the value of the <see cref="ShadeProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static IBrush? GetShade(StyledElement element) => element.GetValue(ShadeProperty);
+    /// <summary>Gets the value of the <see cref="TintProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static IBrush? GetTint(StyledElement element) => element.GetValue(TintProperty);
+    /// <summary>Gets the value of the <see cref="BaseColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static Color? GetBaseColor(StyledElement element) => element.GetValue(BaseColorProperty);
+    /// <summary>Gets the value of the <see cref="ContrastColorProperty"/> attached property on an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The value.</returns>
     public static Color? GetContrastColor(StyledElement element) => element.GetValue(ContrastColorProperty);
 
     static ColorPalette() => ColorProperty.Changed.AddClassHandler<StyledElement>(OnColorChanged);

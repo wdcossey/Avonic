@@ -15,6 +15,7 @@ public sealed class SegmentViewPanel : Panel, IScrollSnapPointsInfo
 {
     private double _pageWidth;
 
+    /// <summary>Initializes a new instance of the <see cref="SegmentViewPanel"/> class.</summary>
     public SegmentViewPanel()
     {
         // overflow-x: hidden with swiping off: a wheel that a content didn't take doesn't page the view either. Here, below the

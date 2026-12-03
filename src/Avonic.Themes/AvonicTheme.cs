@@ -26,6 +26,7 @@ public class AvonicTheme : Styles
     /// </summary>
     private const string StylesFolder = "Styles/";
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicTheme"/> class.</summary>
     public AvonicTheme(IServiceProvider? _ = null)
     {
         Add(new AvonicComponentsStyles());

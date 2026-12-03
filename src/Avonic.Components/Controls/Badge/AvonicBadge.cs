@@ -25,6 +25,7 @@ public class AvonicBadge : ContentControl
         VerticalAlignmentProperty.OverrideDefaultValue<AvonicBadge>(VerticalAlignment.Center);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicBadge"/> class.</summary>
     public AvonicBadge()
     {
         // Bound once, before any style, so that an app's style still wins when the badge empties after it.
@@ -32,12 +33,19 @@ public class AvonicBadge : ContentControl
         UpdateEmpty();
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

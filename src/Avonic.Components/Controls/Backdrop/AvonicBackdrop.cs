@@ -48,6 +48,7 @@ public class AvonicBackdrop : TemplatedControl
         TappedEvent.AddClassHandler<AvonicBackdrop>((backdrop, e) => e.Handled |= backdrop.StopPropagation, handledEventsToo: true);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicBackdrop"/> class.</summary>
     public AvonicBackdrop()
     {
         // A plain DOM click, which a press raises as a <button>'s: no keys, as the chip has it.
@@ -55,24 +56,37 @@ public class AvonicBackdrop : TemplatedControl
         UpdatePseudoClasses();
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the backdrop will be visible. This property controls whether or not the backdrop's default
+    /// background is shown. It does not control whether or not the backdrop blocks interaction, and it does not override a
+    /// custom background set on <see cref="AvonicBackdrop"/>.
+    /// </summary>
+    /// <remarks>
+    /// It still takes the tap.
+    /// </remarks>
     public bool Visible
     {
         get => GetValue(VisibleProperty);
         set => SetValue(VisibleProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the backdrop will can be clicked and will emit the <see cref="IonBackdropTap"/> event.
+    /// </summary>
     public bool Tappable
     {
         get => GetValue(TappableProperty);
         set => SetValue(TappableProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the backdrop will stop propagation on tap.</summary>
     public bool StopPropagation
     {
         get => GetValue(StopPropagationProperty);
         set => SetValue(StopPropagationProperty, value);
     }
 
+    /// <summary>Emitted when the backdrop is tapped.</summary>
     public event EventHandler<RoutedEventArgs>? IonBackdropTap
     {
         add => AddHandler(IonBackdropTapEvent, value);

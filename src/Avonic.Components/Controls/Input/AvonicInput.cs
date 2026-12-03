@@ -155,6 +155,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     public static readonly StyledProperty<object?> LabelContentProperty =
         AvaloniaProperty.Register<AvonicInput, object?>(nameof(LabelContent));
 
+    /// <summary>Defines the <see cref="LabelContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> LabelContentTemplateProperty =
         AvaloniaProperty.Register<AvonicInput, IDataTemplate?>(nameof(LabelContentTemplate));
 
@@ -162,6 +163,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     public static readonly StyledProperty<object?> StartContentProperty =
         AvaloniaProperty.Register<AvonicInput, object?>(nameof(StartContent));
 
+    /// <summary>Defines the <see cref="StartContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> StartContentTemplateProperty =
         AvaloniaProperty.Register<AvonicInput, IDataTemplate?>(nameof(StartContentTemplate));
 
@@ -169,6 +171,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     public static readonly StyledProperty<object?> EndContentProperty =
         AvaloniaProperty.Register<AvonicInput, object?>(nameof(EndContent));
 
+    /// <summary>Defines the <see cref="EndContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> EndContentTemplateProperty =
         AvaloniaProperty.Register<AvonicInput, IDataTemplate?>(nameof(EndContentTemplate));
 
@@ -216,6 +219,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         FocusableProperty.OverrideDefaultValue<AvonicInput>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicInput"/> class.</summary>
     public AvonicInput()
     {
         _field = new NativeTextField(this, ValueProperty, MaxlengthProperty)
@@ -242,150 +246,277 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         UpdateClasses();
     }
 
+    /// <summary>The value of the input.</summary>
+    /// <remarks>
+    /// Two-way by default, as Ionic's is mutable and the input sets it.
+    /// </remarks>
     public string? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>The type of control to display. The default type is text.</summary>
+    /// <remarks>
+    /// Two-way by default, as the password toggle sets it.
+    /// </remarks>
     public InputType Type
     {
         get => GetValue(TypeProperty);
         set => SetValue(TypeProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The visible label associated with the input.
+    /// </para>
+    /// <para>
+    /// Use this if you need to render a plaintext label.
+    /// </para>
+    /// <para>
+    /// The <see cref="Label"/> property will take priority over the <see cref="LabelContent"/> slot if both are used.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// Beats <see cref="LabelContent"/>.
+    /// </remarks>
     public string? Label
     {
         get => GetValue(LabelProperty);
         set => SetValue(LabelProperty, value);
     }
 
+    /// <summary>
+    /// Where to place the label relative to the input. <see cref="InputLabelPlacement.Start"/>: The label will appear to the
+    /// left of the input in LTR and to the right in RTL. <see cref="InputLabelPlacement.End"/>: The label will appear to the
+    /// right of the input in LTR and to the left in RTL. <see cref="InputLabelPlacement.Floating"/>: The label will appear
+    /// smaller and above the input when the input is focused or it has a value. Otherwise it will appear on top of the input.
+    /// <see cref="InputLabelPlacement.Stacked"/>: The label will appear smaller and above the input regardless even when the
+    /// input is blurred or has no value. <see cref="InputLabelPlacement.Fixed"/>: The label has the same behavior as
+    /// <see cref="InputLabelPlacement.Start"/> except it also has a fixed width. Long text will be truncated with ellipses
+    /// ("...").
+    /// </summary>
     public InputLabelPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <summary>
+    /// The fill for the item. If <see cref="InputFill.Solid"/> the item will have a background. If
+    /// <see cref="InputFill.Outline"/> the item will be transparent with a border. Only available in <c>md</c> mode.
+    /// </summary>
+    /// <remarks>
+    /// Null is none.
+    /// </remarks>
     public InputFill? Fill
     {
         get => GetValue(FillProperty);
         set => SetValue(FillProperty, value);
     }
 
+    /// <summary>The shape of the input. If <see cref="InputShape.Round"/> it will have an increased border radius.</summary>
+    /// <remarks>
+    /// Null is the default.
+    /// </remarks>
     public InputShape? Shape
     {
         get => GetValue(ShapeProperty);
         set => SetValue(ShapeProperty, value);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>
+    /// Instructional text that shows before the input has a value. This property applies only when the <see cref="Type"/>
+    /// property is set to <c>"email"</c>, <c>"number"</c>, <c>"password"</c>, <c>"search"</c>, <c>"tel"</c>, <c>"text"</c>, or
+    /// <c>"url"</c>, otherwise it is ignored.
+    /// </summary>
     public string? Placeholder
     {
         get => GetValue(PlaceholderProperty);
         set => SetValue(PlaceholderProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the user cannot modify the value.</summary>
     public bool Readonly
     {
         get => GetValue(ReadonlyProperty);
         set => SetValue(ReadonlyProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the user must fill in a value before submitting a form.</summary>
     public bool Required
     {
         get => GetValue(RequiredProperty);
         set => SetValue(RequiredProperty, value);
     }
 
+    /// <summary>
+    /// If the value of the type attribute is <c>text</c>, <c>email</c>, <c>search</c>, <c>password</c>, <c>tel</c>, or
+    /// <c>url</c>, this attribute specifies the maximum number of characters that the user can enter.
+    /// </summary>
     public int? Maxlength
     {
         get => GetValue(MaxlengthProperty);
         set => SetValue(MaxlengthProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, a clear icon will appear in the input when there is a value. Clicking it clears the input.
+    /// </summary>
     public bool ClearInput
     {
         get => GetValue(ClearInputProperty);
         set => SetValue(ClearInputProperty, value);
     }
 
+    /// <summary>
+    /// The icon to use for the clear button. Only applies when <see cref="ClearInput"/> is set to <see langword="true"/>.
+    /// </summary>
+    /// <remarks>
+    /// Null is the theme's.
+    /// </remarks>
     public string? ClearInputIcon
     {
         get => GetValue(ClearInputIconProperty);
         set => SetValue(ClearInputIconProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the value will be cleared after focus upon edit. Defaults to <see langword="true"/> when
+    /// <see cref="Type"/> is <c>"password"</c>, <see langword="false"/> for all other types.
+    /// </summary>
+    /// <remarks>
+    /// Null is <c>Type == Password</c>.
+    /// </remarks>
     public bool? ClearOnEdit
     {
         get => GetValue(ClearOnEditProperty);
         set => SetValue(ClearOnEditProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, a character counter will display the ratio of characters used and the total character limit.
+    /// Developers must also set the <see cref="Maxlength"/> property for the counter to be calculated correctly.
+    /// </summary>
     public bool Counter
     {
         get => GetValue(CounterProperty);
         set => SetValue(CounterProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// A callback used to format the counter text. By default the counter text is set to "itemLength / maxLength".
+    /// </para>
+    /// <para>
+    /// See https://ionicframework.com/docs/troubleshooting/runtime#accessing-this if you need to access <c>this</c> from within
+    /// the callback.
+    /// </para>
+    /// </summary>
     public Func<int, int, string>? CounterFormatter
     {
         get => GetValue(CounterFormatterProperty);
         set => SetValue(CounterFormatterProperty, value);
     }
 
+    /// <summary>
+    /// Set the amount of time, in milliseconds, to wait to trigger the <see cref="IonInput"/> event after each keystroke.
+    /// </summary>
     public int? Debounce
     {
         get => GetValue(DebounceProperty);
         set => SetValue(DebounceProperty, value);
     }
 
+    /// <summary>Text that is placed under the input and displayed when no error is detected.</summary>
     public string? HelperText
     {
         get => GetValue(HelperTextProperty);
         set => SetValue(HelperTextProperty, value);
     }
 
+    /// <summary>Text that is placed under the input and displayed when an error is detected.</summary>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Sets the <see href="https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/autofocus">`autofocus`
+    /// attribute</see> on the native input element.
+    /// </para>
+    /// <para>
+    /// This may not be sufficient for the element to be focused on page load. See
+    /// <see href="https://ionicframework.com/docs/developing/managing-focus">managing focus</see> for more information.
+    /// </para>
+    /// </summary>
     public bool Autofocus
     {
         get => GetValue(AutofocusProperty);
         set => SetValue(AutofocusProperty, value);
     }
 
+    /// <summary>
+    /// Indicates whether and how the text value should be automatically capitalized as it is entered/edited by the user.
+    /// Available options: <c>"off"</c>, <c>"none"</c>, <c>"on"</c>, <c>"sentences"</c>, <c>"words"</c>, <c>"characters"</c>.
+    /// </summary>
     public string Autocapitalize
     {
         get => GetValue(AutocapitalizeProperty);
         set => SetValue(AutocapitalizeProperty, value);
     }
 
+    /// <summary>Whether auto correction should be enabled when the user is entering/editing the text value.</summary>
+    /// <remarks>
+    /// A <c>boolean</c> since Ionic 9.0, which renders <c>autoCorrect: this.autocorrect ? 'on' : 'off'</c>.
+    /// </remarks>
     public bool Autocorrect
     {
         get => GetValue(AutocorrectProperty);
         set => SetValue(AutocorrectProperty, value);
     }
 
+    /// <summary>
+    /// A hint to the browser for which enter key to display. Possible values: <see cref="InputEnterkeyhint.Enter"/>,
+    /// <see cref="InputEnterkeyhint.Done"/>, <see cref="InputEnterkeyhint.Go"/>, <see cref="InputEnterkeyhint.Next"/>,
+    /// <see cref="InputEnterkeyhint.Previous"/>, <see cref="InputEnterkeyhint.Search"/>, and
+    /// <see cref="InputEnterkeyhint.Send"/>.
+    /// </summary>
     public InputEnterkeyhint? Enterkeyhint
     {
         get => GetValue(EnterkeyhintProperty);
         set => SetValue(EnterkeyhintProperty, value);
     }
 
+    /// <summary>
+    /// A hint to the browser for which keyboard to display. Possible values: <c>"none"</c>, <see cref="InputInputmode.Text"/>,
+    /// <see cref="InputInputmode.Tel"/>, <see cref="InputInputmode.Url"/>, <see cref="InputInputmode.Email"/>,
+    /// <see cref="InputInputmode.Numeric"/>, <see cref="InputInputmode.Decimal"/>, and <see cref="InputInputmode.Search"/>.
+    /// </summary>
     public InputInputmode? Inputmode
     {
         get => GetValue(InputmodeProperty);
         set => SetValue(InputmodeProperty, value);
     }
 
+    /// <summary>
+    /// The label text to associate with the input. Use the <see cref="LabelPlacement"/> property to control where the label is
+    /// placed relative to the input. Use this if you need to render a label with custom HTML. (EXPERIMENTAL)
+    /// </summary>
     public object? LabelContent
     {
         get => GetValue(LabelContentProperty);
@@ -398,6 +529,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         set => SetValue(LabelContentTemplateProperty, value);
     }
 
+    /// <summary>Content to display at the leading edge of the input. (EXPERIMENTAL)</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
@@ -410,6 +542,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>Content to display at the trailing edge of the input. (EXPERIMENTAL)</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
@@ -434,24 +567,59 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         private set => SetAndRaise(CounterTextProperty, ref _counterText, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The <see cref="IonInput"/> event is fired each time the user modifies the input's value. Unlike the
+    /// <see cref="IonChange"/> event, the <see cref="IonInput"/> event is fired for each alteration to the input's value. This
+    /// typically happens for each keystroke as the user types.
+    /// </para>
+    /// <para>
+    /// For elements that accept text input (<c>type=text</c>, <c>type=tel</c>, etc.), the interface is
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/InputEvent">`InputEvent`</see>; for others, the interface is
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/API/Event">`Event`</see>. If the input is cleared on edit, the
+    /// type is <see langword="null"/>.
+    /// </para>
+    /// </summary>
     public event EventHandler<InputInputEventArgs>? IonInput
     {
         add => AddHandler(IonInputEvent, value);
         remove => RemoveHandler(IonInputEvent, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// The <see cref="IonChange"/> event is fired when the user modifies the input's value. Unlike the <see cref="IonInput"/>
+    /// event, the <see cref="IonChange"/> event is only fired when changes are committed, not as the user types.
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>When the user commits the change explicitly (e.g. by selecting a date</description></item>
+    /// </list>
+    /// <list type="bullet">
+    /// <item><description>When the element loses focus after its value has changed: for elements</description></item>
+    /// </list>
+    /// <para>
+    /// Depending on the way the users interacts with the element, the <see cref="IonChange"/> event fires at a different
+    /// moment: from a date picker for <c>&lt;ion-input type="date"&gt;</c>, pressing the "Enter" key, etc.). where the user's
+    /// interaction is typing.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Value"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<InputChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
         remove => RemoveHandler(IonChangeEvent, value);
     }
 
+    /// <summary>Emitted when the input has focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonFocus
     {
         add => AddHandler(IonFocusEvent, value);
         remove => RemoveHandler(IonFocusEvent, value);
     }
 
+    /// <summary>Emitted when the input loses focus.</summary>
     public event EventHandler<RoutedEventArgs>? IonBlur
     {
         add => AddHandler(IonBlurEvent, value);
@@ -494,6 +662,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -518,6 +687,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         UpdateAutomation();
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -541,12 +711,14 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
         _label.OnLoaded(Autofocus);
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         // Avalonia doesn't always raise an exit for a pointer over an input that leaves the tree: measured, it does when the
@@ -556,6 +728,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         base.OnDetachedFromVisualTree(e);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -734,6 +907,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
     // ── Input ────────────────────────────────────────────────────────────────────────────────
 
+    /// <inheritdoc/>
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
@@ -742,6 +916,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         PseudoClasses.Set(Activatable.HoverPseudoClass, e.Pointer.Type != PointerType.Touch);
     }
 
+    /// <inheritdoc/>
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);

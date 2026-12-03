@@ -63,12 +63,24 @@ public sealed class FlexRow : Panel
         AffectsParentMeasure<FlexRow>(FlexBasisProperty);
     }
 
+    /// <summary>Gets the value of the <see cref="FlexProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetFlex(Control control) => control.GetValue(FlexProperty);
 
+    /// <summary>Sets the value of the <see cref="FlexProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetFlex(Control control, double value) => control.SetValue(FlexProperty, value);
 
+    /// <summary>Gets the value of the <see cref="FlexBasisProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <returns>The value.</returns>
     public static double GetFlexBasis(Control control) => control.GetValue(FlexBasisProperty);
 
+    /// <summary>Sets the value of the <see cref="FlexBasisProperty"/> attached property on an element.</summary>
+    /// <param name="control">The element.</param>
+    /// <param name="value">The value.</param>
     public static void SetFlexBasis(Control control, double value) => control.SetValue(FlexBasisProperty, value);
 
     public double Spacing

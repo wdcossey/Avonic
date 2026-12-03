@@ -100,32 +100,46 @@ public class AvonicReorderGroup : ItemsControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicReorderGroup>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicReorderGroup"/> class.</summary>
     public AvonicReorderGroup() => PseudoClasses.Set(":reorder-enabled", !Disabled);
 
+    /// <summary>If <see langword="true"/>, the reorder will be hidden.</summary>
+    /// <remarks>
+    /// Not <c>IsEnabled</c>, which would disable the items.
+    /// </remarks>
     public bool Disabled
     {
         get => GetValue(DisabledProperty);
         set => SetValue(DisabledProperty, value);
     }
 
+    /// <summary>Event that needs to be listened to in order to complete the reorder action.</summary>
     public event EventHandler<ItemReorderEventArgs>? IonItemReorder
     {
         add => AddHandler(IonItemReorderEvent, value);
         remove => RemoveHandler(IonItemReorderEvent, value);
     }
 
+    /// <summary>Event that is emitted when the reorder gesture starts.</summary>
     public event EventHandler<RoutedEventArgs>? IonReorderStart
     {
         add => AddHandler(IonReorderStartEvent, value);
         remove => RemoveHandler(IonReorderStartEvent, value);
     }
 
+    /// <summary>Event that is emitted as the reorder gesture moves.</summary>
     public event EventHandler<ReorderMoveEventArgs>? IonReorderMove
     {
         add => AddHandler(IonReorderMoveEvent, value);
         remove => RemoveHandler(IonReorderMoveEvent, value);
     }
 
+    /// <summary>
+    /// Event that is emitted when the reorder gesture ends. The from and to properties are always available, regardless of if
+    /// the reorder gesture moved the item. If the item did not change from its start position, the from and to properties will
+    /// be the same. Once the event has been emitted, the <c>complete()</c> method then needs to be called in order to finalize
+    /// the reorder action.
+    /// </summary>
     public event EventHandler<ReorderEndEventArgs>? IonReorderEnd
     {
         add => AddHandler(IonReorderEndEvent, value);
@@ -161,6 +175,7 @@ public class AvonicReorderGroup : ItemsControl
         return CompleteReorder(false) ? ReorderList(list, from, to) : list;
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -173,6 +188,7 @@ public class AvonicReorderGroup : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);

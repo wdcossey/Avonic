@@ -14,12 +14,14 @@ public readonly struct ModalCanDismiss : IEquatable<ModalCanDismiss>
     // Stored as "blocked", so that default(ModalCanDismiss) is Ionic's default, true.
     private readonly bool _blocked;
 
+    /// <summary>Initializes a new instance of the <see cref="ModalCanDismiss"/> struct.</summary>
     public ModalCanDismiss(bool value)
     {
         _blocked = !value;
         Handler = null;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="ModalCanDismiss"/> struct.</summary>
     public ModalCanDismiss(Func<object?, string?, Task<bool>> handler)
     {
         _blocked = false;
@@ -47,23 +49,28 @@ public readonly struct ModalCanDismiss : IEquatable<ModalCanDismiss>
 
     public bool Equals(ModalCanDismiss other) => _blocked == other._blocked && Equals(Handler, other.Handler);
 
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is ModalCanDismiss other && Equals(other);
 
+    /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(_blocked, Handler);
 
     public static bool operator ==(ModalCanDismiss left, ModalCanDismiss right) => left.Equals(right);
 
     public static bool operator !=(ModalCanDismiss left, ModalCanDismiss right) => !left.Equals(right);
 
+    /// <inheritdoc/>
     public override string ToString() => Handler is not null ? "handler" : IsTrue ? "true" : "false";
 }
 
 /// <summary>Reads <c>true</c> and <c>false</c>, in any case, as XAML gives them.</summary>
 public sealed class ModalCanDismissConverter : TypeConverter
 {
+    /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
         sourceType == typeof(string) || sourceType == typeof(bool) || base.CanConvertFrom(context, sourceType);
 
+    /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => value switch
     {
         bool b => new ModalCanDismiss(b),

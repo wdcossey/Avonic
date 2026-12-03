@@ -56,41 +56,70 @@ public class AvonicAccordionGroup : ItemsControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicAccordionGroup>(false);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicAccordionGroup"/> class.</summary>
     public AvonicAccordionGroup()
     {
         UpdateExpand();
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, all accordions inside of the accordion group will animate when expanding or collapsing.
+    /// </summary>
     public bool Animated
     {
         get => GetValue(AnimatedProperty);
         set => SetValue(AnimatedProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the accordion group can have multiple accordion components expanded at the same time.
+    /// </summary>
     public bool Multiple
     {
         get => GetValue(MultipleProperty);
         set => SetValue(MultipleProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the accordion group cannot be interacted with, but does not alter the opacity.
+    /// </summary>
     public bool Readonly
     {
         get => GetValue(ReadonlyProperty);
         set => SetValue(ReadonlyProperty, value);
     }
 
+    /// <summary>
+    /// Describes the expansion behavior for each accordion. Possible values are <see cref="AccordionGroupExpand.Compact"/> and
+    /// <see cref="AccordionGroupExpand.Inset"/>. Defaults to <see cref="AccordionGroupExpand.Compact"/>.
+    /// </summary>
     public AccordionGroupExpand Expand
     {
         get => GetValue(ExpandProperty);
         set => SetValue(ExpandProperty, value);
     }
 
+    /// <summary>
+    /// The value of the accordion group. This controls which accordions are expanded. This should be an array of strings only
+    /// when <c>multiple="true"</c>
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="string"/>, or an <see cref="IEnumerable{T}"/> of them.
+    /// </remarks>
     public object? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Emitted when the value property has changed as a result of a user action such as a click.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Value"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<AccordionGroupChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
@@ -132,6 +161,7 @@ public class AvonicAccordionGroup : ItemsControl
         _ => null,
     };
 
+    /// <inheritdoc/>
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
         NeedsContainer<AvonicAccordion>(item, out recycleKey);
 
@@ -142,12 +172,14 @@ public class AvonicAccordionGroup : ItemsControl
         PostNotify();
     }
 
+    /// <inheritdoc/>
     protected override void ClearContainerForItemOverride(Control container)
     {
         base.ClearContainerForItemOverride(container);
         PostNotify();
     }
 
+    /// <inheritdoc/>
     protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
     {
         base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
@@ -170,6 +202,7 @@ public class AvonicAccordionGroup : ItemsControl
         }, DispatcherPriority.Loaded);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

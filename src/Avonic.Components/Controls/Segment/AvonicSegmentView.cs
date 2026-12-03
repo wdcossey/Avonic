@@ -33,6 +33,7 @@ public class AvonicSegmentView : ItemsControl
     public static readonly RoutedEvent<SegmentViewScrollEventArgs> IonSegmentViewScrollEvent =
         RoutedEvent.Register<AvonicSegmentView, SegmentViewScrollEventArgs>(nameof(IonSegmentViewScroll), RoutingStrategies.Bubble);
 
+    /// <summary>Emitted when the segment view is scrolled.</summary>
     public event EventHandler<SegmentViewScrollEventArgs>? IonSegmentViewScroll
     {
         add => AddHandler(IonSegmentViewScrollEvent, value);
@@ -53,6 +54,7 @@ public class AvonicSegmentView : ItemsControl
         IsEnabledProperty.Changed.AddClassHandler<AvonicSegmentView>((view, _) => view.UpdateSwipe());
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicSegmentView"/> class.</summary>
     public AvonicSegmentView()
     {
         // touchstart and touchend: whether a finger is on it.
@@ -64,6 +66,12 @@ public class AvonicSegmentView : ItemsControl
         Bind(IsHitTestVisibleProperty, _scrollDisabled, BindingPriority.Style);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, users will be able to swipe the segment view to navigate between segment contents.
+    /// </summary>
+    /// <remarks>
+    /// True by default. Code still pages it when false.
+    /// </remarks>
     public bool SegmentViewSwipeGesture
     {
         get => GetValue(SegmentViewSwipeGestureProperty);
@@ -76,6 +84,7 @@ public class AvonicSegmentView : ItemsControl
     /// <summary><c>segment-view-disabled</c> and <c>segment-view-swipe-disabled</c> are <c>overflow-x: hidden</c>.</summary>
     internal bool CanSwipe => IsEnabled && SegmentViewSwipeGesture;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -100,6 +109,7 @@ public class AvonicSegmentView : ItemsControl
     /// <summary>The width the view was given, which each content is, as the scroller inside doesn't pass it on.</summary>
     internal double PageWidth { get; private set; } = double.PositiveInfinity;
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         // The scroller measures the row with an infinite width whatever the view's, so it has to be told.
@@ -112,6 +122,7 @@ public class AvonicSegmentView : ItemsControl
         return base.MeasureOverride(availableSize);
     }
 
+    /// <inheritdoc/>
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
@@ -126,6 +137,7 @@ public class AvonicSegmentView : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _smooth?.Stop();

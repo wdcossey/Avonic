@@ -29,6 +29,7 @@ public abstract class AlertTextField : TemplatedControl
     /// <summary>The native field.</summary>
     internal TextBox? Native => _native;
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -45,6 +46,7 @@ public abstract class AlertTextField : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize) => base.MeasureOverride(availableSize).WithWidth(0);
 
     /// <summary><c>onInput</c>: the value is the field's text, on every change the field makes.</summary>

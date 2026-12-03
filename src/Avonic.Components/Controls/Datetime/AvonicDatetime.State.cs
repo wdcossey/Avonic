@@ -392,6 +392,7 @@ public partial class AvonicDatetime
         SetValue(null);
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
@@ -419,6 +420,7 @@ public partial class AvonicDatetime
         CancelNeighbourDays();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromLogicalTree(e);
@@ -467,6 +469,7 @@ public partial class AvonicDatetime
         public void Dispose() => _overlay.RemoveHandler(_event, OnPresent);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

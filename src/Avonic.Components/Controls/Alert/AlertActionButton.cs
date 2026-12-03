@@ -32,6 +32,7 @@ public class AlertActionButton : TemplatedControl
         FocusableProperty.OverrideDefaultValue<AlertActionButton>(true);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AlertActionButton"/> class.</summary>
     public AlertActionButton()
     {
         _ = new NativeButton(this, _ => Clicked?.Invoke(this, EventArgs.Empty), () => true, static () => { });
@@ -102,6 +103,7 @@ public class AlertActionButton : TemplatedControl
     /// <summary>A click, Enter or Space.</summary>
     internal event EventHandler? Clicked;
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new AlertActionButtonPeer(this);
 
     /// <summary>A <c>&lt;button&gt;</c>: named by its text, or its <c>aria-label</c>; invoking it is a click.</summary>

@@ -38,12 +38,17 @@ public partial class AvonicList : ItemsControl
     /// <summary>Waiting for the panel to finish realising this row, so that it has an index.</summary>
     private bool _awaitingRowIndex;
 
+    /// <summary>How the bottom border should be displayed on all items.</summary>
+    /// <remarks>
+    /// Null leaves it to each item.
+    /// </remarks>
     public ListLines? Lines
     {
         get => GetValue(LinesProperty);
         set => SetValue(LinesProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the list will have margin around it and rounded corners.</summary>
     public bool Inset
     {
         get => GetValue(InsetProperty);
@@ -58,6 +63,7 @@ public partial class AvonicList : ItemsControl
     public bool CloseSlidingItems() =>
         this.GetLogicalDescendants().OfType<AvonicItemSliding>().FirstOrDefault()?.CloseOpened() ?? false;
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -81,6 +87,7 @@ public partial class AvonicList : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -111,6 +118,7 @@ public partial class AvonicList : ItemsControl
         UpdateNextList();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -276,6 +284,7 @@ public partial class AvonicList : ItemsControl
         PseudoClasses.Set(":after-inset", after);
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new ListAutomationPeer(this);
 
     /// <summary><c>role="list"</c>.</summary>

@@ -44,6 +44,7 @@ public class ActionSheetNativeButton : TemplatedControl
         FocusableProperty.OverrideDefaultValue<ActionSheetNativeButton>(true);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="ActionSheetNativeButton"/> class.</summary>
     public ActionSheetNativeButton()
     {
         _ = new NativeButton(this, _ => Clicked?.Invoke(this, EventArgs.Empty), () => true, static () => { });
@@ -71,6 +72,7 @@ public class ActionSheetNativeButton : TemplatedControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -164,6 +166,7 @@ public class ActionSheetNativeButton : TemplatedControl
     /// <summary>A click, Enter or Space.</summary>
     internal event EventHandler? Clicked;
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => _peer = new ButtonPeer(this);
 
     /// <summary>

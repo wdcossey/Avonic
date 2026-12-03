@@ -20,23 +20,35 @@ public class AvonicTitle : ContentControl
     public static readonly StyledProperty<TitleSize?> SizeProperty =
         AvaloniaProperty.Register<AvonicTitle, TitleSize?>(nameof(Size));
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>The size of the toolbar title.</summary>
+    /// <remarks>
+    /// Null is Ionic's <c>default</c>.
+    /// </remarks>
     public TitleSize? Size
     {
         get => GetValue(SizeProperty);
         set => SetValue(SizeProperty, value);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicTitle"/> class.</summary>
     public AvonicTitle()
     {
         PseudoClasses.Set(":size-default", true);
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

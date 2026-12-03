@@ -6,6 +6,7 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public sealed class ActionSheetButton
 {
+    /// <summary>Initializes a new instance of the <see cref="ActionSheetButton"/> class.</summary>
     public ActionSheetButton()
     {
     }

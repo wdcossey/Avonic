@@ -80,6 +80,7 @@ public class AvonicPickerColumn : ItemsControl
     public static readonly StyledProperty<object?> PrefixContentProperty =
         AvaloniaProperty.Register<AvonicPickerColumn, object?>(nameof(PrefixContent));
 
+    /// <summary>Defines the <see cref="PrefixContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> PrefixContentTemplateProperty =
         AvaloniaProperty.Register<AvonicPickerColumn, IDataTemplate?>(nameof(PrefixContentTemplate));
 
@@ -87,6 +88,7 @@ public class AvonicPickerColumn : ItemsControl
     public static readonly StyledProperty<object?> SuffixContentProperty =
         AvaloniaProperty.Register<AvonicPickerColumn, object?>(nameof(SuffixContent));
 
+    /// <summary>Defines the <see cref="SuffixContentTemplate"/> property.</summary>
     public static readonly StyledProperty<IDataTemplate?> SuffixContentTemplateProperty =
         AvaloniaProperty.Register<AvonicPickerColumn, IDataTemplate?>(nameof(SuffixContentTemplate));
 
@@ -134,6 +136,7 @@ public class AvonicPickerColumn : ItemsControl
         ColorProperty.Changed.AddClassHandler<AvonicPickerColumn>((column, _) => column.RequestRender());
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AvonicPickerColumn"/> class.</summary>
     public AvonicPickerColumn()
     {
         // display: none on the column or an ancestor ends its intersection, and showing it starts one.
@@ -143,12 +146,25 @@ public class AvonicPickerColumn : ItemsControl
         AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
     }
 
+    /// <summary>
+    /// The color to use from your application's color palette. Default options are: <c>"primary"</c>, <c>"secondary"</c>,
+    /// <c>"tertiary"</c>, <c>"success"</c>, <c>"warning"</c>, <c>"danger"</c>, <c>"light"</c>, <c>"medium"</c>, and
+    /// <c>"dark"</c>. For more information on colors, see
+    /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
+    /// </summary>
+    /// <remarks>
+    /// Unset by default, as Ionic 9's is; the background is then primary's.
+    /// </remarks>
     public string? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
+    /// <summary>The selected option in the picker.</summary>
+    /// <remarks>
+    /// Null is <c>undefined</c>.
+    /// </remarks>
     public object? Value
     {
         get => GetValue(ValueProperty);
@@ -161,6 +177,7 @@ public class AvonicPickerColumn : ItemsControl
         set => SetValue(HorizontalContentAlignmentProperty, value);
     }
 
+    /// <summary>Content to show on the left side of the picker options.</summary>
     public object? PrefixContent
     {
         get => GetValue(PrefixContentProperty);
@@ -173,6 +190,7 @@ public class AvonicPickerColumn : ItemsControl
         set => SetValue(PrefixContentTemplateProperty, value);
     }
 
+    /// <summary>Content to show on the right side of the picker options.</summary>
     public object? SuffixContent
     {
         get => GetValue(SuffixContentProperty);
@@ -185,6 +203,14 @@ public class AvonicPickerColumn : ItemsControl
         set => SetValue(SuffixContentTemplateProperty, value);
     }
 
+    /// <summary>
+    /// <para>
+    /// Emitted when the value has changed.
+    /// </para>
+    /// <para>
+    /// This event will not emit when programmatically setting the <see cref="Value"/> property.
+    /// </para>
+    /// </summary>
     public event EventHandler<PickerColumnChangeEventArgs>? IonChange
     {
         add => AddHandler(IonChangeEvent, value);
@@ -244,9 +270,11 @@ public class AvonicPickerColumn : ItemsControl
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
         NeedsContainer<Control>(item, out recycleKey);
 
+    /// <inheritdoc/>
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) =>
         new AvonicPickerColumnOption();
 
+    /// <inheritdoc/>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
@@ -256,6 +284,7 @@ public class AvonicPickerColumn : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -278,12 +307,14 @@ public class AvonicPickerColumn : ItemsControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
         PseudoClasses.Set(InPicker, Parent is AvonicPicker);
     }
 
+    /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -300,6 +331,7 @@ public class AvonicPickerColumn : ItemsControl
         InvalidateArrange();
     }
 
+    /// <inheritdoc/>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _attached = false;
@@ -324,12 +356,14 @@ public class AvonicPickerColumn : ItemsControl
         base.OnDetachedFromVisualTree(e);
     }
 
+    /// <inheritdoc/>
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
         CheckVisible();
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -967,6 +1001,7 @@ public class AvonicPickerColumn : ItemsControl
         RequestRender();
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new PickerColumnPeer(this);
 
     /// <summary>The render's <c>aria-valuetext</c>, which a screen reader announces when it changes.</summary>
