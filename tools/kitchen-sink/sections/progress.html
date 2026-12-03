@@ -1,2 +1,69 @@
 <!-- The kitchen sink's "Progress and loading" section, in Ionic: the same content as
      samples/Avonic.Sample/Pages/KitchenSink/Sections/ProgressSection.axaml. -->
+<div style="margin: 16px; display: flex; flex-direction: column; gap: 16px">
+  <div>Spinners</div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px">
+    <ion-spinner name="bubbles"></ion-spinner>
+    <ion-spinner name="circles"></ion-spinner>
+    <ion-spinner name="circular"></ion-spinner>
+    <ion-spinner name="crescent"></ion-spinner>
+    <ion-spinner name="dots"></ion-spinner>
+    <ion-spinner name="lines"></ion-spinner>
+    <ion-spinner name="lines-small"></ion-spinner>
+    <ion-spinner name="lines-sharp"></ion-spinner>
+    <ion-spinner name="lines-sharp-small"></ion-spinner>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px">
+    <ion-spinner color="primary"></ion-spinner>
+    <ion-spinner color="secondary" name="crescent"></ion-spinner>
+    <ion-spinner color="success" name="dots"></ion-spinner>
+    <ion-spinner color="danger" name="lines"></ion-spinner>
+  </div>
+
+  <div>Progress bars</div>
+  <ion-progress-bar value="0.25"></ion-progress-bar>
+  <ion-progress-bar value="0.3" buffer="0.6"></ion-progress-bar>
+  <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  <ion-progress-bar value="0.5" color="success"></ion-progress-bar>
+  <ion-progress-bar value="0.5" buffer="0.75" color="danger"></ion-progress-bar>
+  <ion-progress-bar type="indeterminate" color="warning"></ion-progress-bar>
+
+  <div>Skeleton text</div>
+  <div>
+    <ion-skeleton-text></ion-skeleton-text>
+    <ion-skeleton-text style="width: 200px"></ion-skeleton-text>
+    <ion-skeleton-text animated style="width: 120px"></ion-skeleton-text>
+  </div>
+</div>
+
+<ion-list>
+  <ion-list-header>
+    <ion-skeleton-text animated style="width: 80px"></ion-skeleton-text>
+  </ion-list-header>
+  <ion-item>
+    <ion-thumbnail slot="start">
+      <ion-skeleton-text animated></ion-skeleton-text>
+    </ion-thumbnail>
+    <ion-label>
+      <ion-skeleton-text animated style="width: 200px"></ion-skeleton-text>
+      <ion-skeleton-text animated style="width: 150px"></ion-skeleton-text>
+      <ion-skeleton-text animated style="width: 80px"></ion-skeleton-text>
+    </ion-label>
+  </ion-item>
+  <ion-item>
+    <ion-avatar slot="start">
+      <ion-skeleton-text animated></ion-skeleton-text>
+    </ion-avatar>
+    <ion-label>
+      <ion-skeleton-text animated></ion-skeleton-text>
+    </ion-label>
+  </ion-item>
+  <ion-item>
+    <ion-avatar slot="start">
+      <ion-skeleton-text></ion-skeleton-text>
+    </ion-avatar>
+    <ion-label>
+      <ion-skeleton-text style="width: 150px"></ion-skeleton-text>
+    </ion-label>
+  </ion-item>
+</ion-list>
