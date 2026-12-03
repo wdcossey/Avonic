@@ -104,6 +104,14 @@
     <x:Double x:Key="Avonic.BackdropOpacity">0.32</x:Double>
     <x:Double x:Key="Avonic.PlaceholderOpacity">0.6</x:Double>
 
+    <!-- Avonic's own, with no Ionic variable: selected text in a field (an input, a textarea, a searchbar, the OTP's boxes, an
+         alert's inputs). Ionic leaves ::selection to the browser, which draws the system's highlight; Avonic has no system
+         highlight to take, so it draws as Android's Material text fields do, measured on Android 15: the field's colour (the
+         caret's when focused, primary by default) at 0.6, the text in its own colour. The text colour key is unset, so the
+         text keeps its colour; set it, with the opacity at 1, for a solid highlight with a contrasting text. -->
+    <x:Double x:Key="Avonic.TextSelectionOpacity">0.6</x:Double>
+    <b:CssUnset x:Key="Avonic.TextSelectionColorBrush" />
+
     <!-- Fall back to another variable in Ionic -->
     <SolidColorBrush x:Key="Avonic.PlaceholderColorBrush" Color="{DynamicResource Avonic.TextColorStep600}" />
     <SolidColorBrush x:Key="Avonic.OverlayBackgroundColorBrush" Color="{DynamicResource Avonic.BackgroundColor}" />

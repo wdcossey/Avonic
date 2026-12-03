@@ -121,6 +121,12 @@ The per-size, per-shape and outline defaults are `Avonic.InputOtp.Md.SizeSmall`,
 - `HighlightBrush` (`IBrush?`): Ionic's private `--highlight-color`, public so that the theme can set it per state and each
   box can read it, as `AvonicInput`'s is. Ionic has no such member.
 
+- **Selected text** (Avonic's, no Ionic member): Ionic leaves `::selection` to the browser, which draws the system's highlight,
+  and Avonic's native text box replaces the base theme's, which set one, so the theme draws it: in each box, the caret's colour when focused (a known colour's base, else `--highlight-color-focused`, primary), at
+  `Avonic.TextSelectionOpacity` (0.6, as Android 15's Material fields draw their accent, measured), the text in its own colour
+  (`Avonic.TextSelectionColorBrush`, unset). Both keys are in `Tokens/Global.axaml`; set the opacity to 1 and the text colour for
+  a solid highlight. `TextSelectionTests` reads it from the frame.
+
 ## Known gaps
 
 - `autocomplete="one-time-code"`: Avalonia 12 has no content type for it, so a phone won't offer a code from a message by itself.

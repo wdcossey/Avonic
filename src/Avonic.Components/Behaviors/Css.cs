@@ -70,6 +70,12 @@ public static class Css
     public static readonly IMultiValueConverter Rgba = new RgbaConverter();
 
     /// <summary>
+    /// <c>rgba(var(--a, var(--b)), var(--alpha))</c>: as <see cref="Rgba"/>, with the alpha the last value, a number from a
+    /// resource, so that a theme key can restyle it. An alpha that isn't a number leaves the colour opaque.
+    /// </summary>
+    public static readonly IMultiValueConverter RgbaVar = new RgbaVarConverter();
+
+    /// <summary>
     /// <c>calc(0px - var(--a, var(--b)))</c>: the first value that's set, a number, negated. As a <see cref="Thickness"/>, the
     /// <c>ConverterParameter</c> names its one side, <c>Start</c>, <c>Top</c>, <c>End</c> or <c>Bottom</c>, and the others are 0; a
     /// <see cref="Thickness"/> mirrors with the flow, so <c>Start</c> is the start edge in both directions. A first set value that
@@ -150,6 +156,20 @@ public static class Css
             var alpha = parameter is null ? 1 : System.Convert.ToDouble(parameter, CultureInfo.InvariantCulture);
             var result = Color.FromArgb((byte)Math.Round(Math.Clamp(alpha, 0, 1) * 255), rgb.R, rgb.G, rgb.B);
             return typeof(IBrush).IsAssignableFrom(targetType) ? new ImmutableSolidColorBrush(result) : result;
+        }
+    }
+
+    private sealed class RgbaVarConverter : IMultiValueConverter
+    {
+        public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
+        {
+            if (values.Count == 0)
+            {
+                return AvaloniaProperty.UnsetValue;
+            }
+
+            var alpha = values[^1] is double value && double.IsFinite(value) ? value : 1;
+            return Rgba.Convert(values.Take(values.Count - 1).ToList(), targetType, alpha, culture);
         }
     }
 

@@ -364,6 +364,18 @@
             <Setter Property="Foreground" Value="{DynamicResource Avonic.TextColorBrush}" />
             <Setter Property="PlaceholderForeground" Value="{DynamicResource Avonic.PlaceholderColorBrush}" />
             <Setter Property="CaretBrush" Value="{DynamicResource Avonic.TextColorBrush}" />
+            <!-- Selected text: primary, as the focused field's line, at Avonic.TextSelectionOpacity (Tokens/Global.axaml) -->
+            <Setter Property="SelectionBrush">
+                <MultiBinding Converter="{x:Static b:Css.RgbaVar}">
+                    <DynamicResource ResourceKey="Avonic.Color.PrimaryBrush" />
+                    <DynamicResource ResourceKey="Avonic.TextSelectionOpacity" />
+                </MultiBinding>
+            </Setter>
+            <Setter Property="SelectionForegroundBrush">
+                <MultiBinding Converter="{x:Static b:Css.Var}">
+                    <DynamicResource ResourceKey="Avonic.TextSelectionColorBrush" />
+                </MultiBinding>
+            </Setter>
         </Style>
         <Style Selector="^:focus-within /template/ Border#PART_Field">
             <Setter Property="Margin" Value="0,5,0,4" />
@@ -393,6 +405,18 @@
             <Setter Property="Foreground" Value="{DynamicResource Avonic.TextColorBrush}" />
             <Setter Property="PlaceholderForeground" Value="{DynamicResource Avonic.PlaceholderColorBrush}" />
             <Setter Property="CaretBrush" Value="{DynamicResource Avonic.TextColorBrush}" />
+            <!-- Selected text: primary, as the focused field's line, at Avonic.TextSelectionOpacity (Tokens/Global.axaml) -->
+            <Setter Property="SelectionBrush">
+                <MultiBinding Converter="{x:Static b:Css.RgbaVar}">
+                    <DynamicResource ResourceKey="Avonic.Color.PrimaryBrush" />
+                    <DynamicResource ResourceKey="Avonic.TextSelectionOpacity" />
+                </MultiBinding>
+            </Setter>
+            <Setter Property="SelectionForegroundBrush">
+                <MultiBinding Converter="{x:Static b:Css.Var}">
+                    <DynamicResource ResourceKey="Avonic.TextSelectionColorBrush" />
+                </MultiBinding>
+            </Setter>
         </Style>
         <Style Selector="^:focus-within /template/ Border#PART_Field">
             <Setter Property="Margin" Value="0,5,0,7" />
