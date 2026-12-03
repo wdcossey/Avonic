@@ -95,7 +95,8 @@ tests/Avonic.Components.Tests/   Avalonia.Headless (Skia) + xUnit v3 behaviour t
                                  Performance/ holds the style budget (docs/infra/performance/README.md)
 samples/Avonic.Sample/   the sample, a library its heads share: SampleShell (the page list, a page, Back), one page per
                          control, each marked [SamplePage], and a device page, and a showcase (Pages/ShowcasePage.axaml,
-                         its screens in Pages/Showcase/): a small app the README's pictures show; a Debug build shows what
+                         its screens in Pages/Showcase/): a small app the README's pictures show; a kitchen sink
+                         (Pages/KitchenSink/): every component on one page in its usual states, with dark, RTL and colour switches; a Debug build shows what
                          each page cost to open (Diagnostics/), and -p:AvonicPerf=true a Release build that opens every page
                          by itself and logs it, for a device (docs/infra/performance/README.md)
 samples/Avonic.Sample.Desktop/   the desktop head: Program.cs, opening MainWindow, a phone-sized window
@@ -123,6 +124,8 @@ tools/packaging/         pack.js: the three packages into artifacts/packages, th
                          them from there and checks the theme, the icons and the merged files work (docs/infra/packaging/README.md)
 tools/xmldocs/           fill.cs: the XML doc comments of Ionic's members from Ionic's docs (core.json), word for word, and the
                          .NET and Avalonia forms (inheritdoc, property fields); every public member needs a comment (README.md)
+tools/kitchen-sink/      compare.js: the sample's kitchen sink page, section by section, beside the same sections in Ionic's markup
+                         (sections/*.html), in light, dark and right to left, into artifacts/kitchen-sink/ (README.md)
 tools/real-window/       drives the real sample window with real input and checks it; takes over the PC, so ask first;
                          uia-findall/, the repro of a UIA search failing while the tree changes (#254)
 docs/                    PROCESS, ROADMAP, decisions, per-component plan/comparison/docs; infra/swarm-brief.md

@@ -27,3 +27,5 @@ and `index.html`, every pair on one page.
   Text outside a component is a `TextBlock` and a `div`.
 - `KitchenSinkCaptureTests` fails for a section with no HTML file, and for a section type that isn't on the page.
 - What differs is a niggle, not a reason to change either side: tell the human, check it against Ionic's source, and file it.
+
+`pictures/` keeps a few crops of the first comparison, which #293's pull request and the issues it found link to.
