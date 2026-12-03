@@ -7,15 +7,22 @@ Three packages, one version for all three, from `Directory.Build.props`:
 | Package | Contents | Depends on |
 |---|---|---|
 | `Avonic` | No code: the one most apps want | `Avonic.Components`, `Avonic.Themes` |
-| `Avonic.Components` | The controls, and ionicons' artwork (embedded, its MIT notice at `licenses/ionicons/LICENSE`) | `Avalonia` |
-| `Avonic.Themes` | The md theme, its resource keys, the dark palette and `Css/Typography.axaml` | `Avonic.Components`, `Avalonia` |
+| `Avonic.Components` | The controls, their XML docs, and ionicons' artwork (embedded, its MIT notice at `licenses/ionicons/LICENSE`) | `Avalonia` |
+| `Avonic.Themes` | The md theme, its XML docs, its resource keys, the dark palette and `Css/Typography.axaml` | `Avonic.Components`, `Avalonia` |
 
 Each is `net8.0`, with a `.snupkg` of its symbols beside it. Source Link (in the .NET SDK) points the symbols at the commit on
 GitHub, and a pack by `pack.js` or a build on GitHub Actions is deterministic (`ContinuousIntegrationBuild`), its paths relative to
-the repository. `Avonic.Components` is `Apache-2.0 AND MIT`, for ionicons' artwork; the other two `Apache-2.0`. Every
+the repository. `Avonic.Components` and `Avonic.Themes` are `Apache-2.0 AND MIT`: both carry what Avonic ports from Ionic
+Framework (its code's logic, its md values, and its docs as theirs, below), and Components ionicons' artwork too; Ionic's
+notice ships in both at `licenses/ionic-framework/LICENSE`, ionicons' at `licenses/ionicons/LICENSE`. `Avonic` is `Apache-2.0`. Every
 description says Avonic isn't affiliated with or endorsed by Ionic, Inc. Every package shows the same readme on
 nuget.org: [`PACKAGE.md`](PACKAGE.md), which `Directory.Build.targets` packs as `README.md` into whatever is packable. Only the
 three projects under `src/` are: `Directory.Build.props` sets `IsPackable` false for the rest.
+
+The two libraries' XML doc files give an app IntelliSense: Ionic's own docs on Ionic's members, and a comment on every other
+public member, as a missing one fails the build. [`tools/xmldocs`](../../../tools/xmldocs/README.md) fills them.
+
+`pack.js` fails unless each library's package holds its XML doc file and its licences.
 
 ## Versions
 

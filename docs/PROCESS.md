@@ -63,6 +63,7 @@ One PR, one control, all of:
 | `Design.PreviewWith` block | in the Themes template |
 | Behaviour tests — one per behaviour listed in the plan; each must **fail** if the behaviour is removed | `tests/Avonic.Components.Tests/Controls/<Name>Tests.cs` |
 | Sample page | `samples/Avonic.Sample/Pages/<Name>Page.axaml` |
+| XML doc comments on every public member: `dotnet run tools/xmldocs/fill.cs` writes Ionic's text on Ionic's members; adapt it where Avonic differs, in `<remarks>` ([tools/xmldocs](../tools/xmldocs/README.md)) | the control's files |
 
 Test fixtures that exist for this: `TestClock` replaces Avonic's clock and defer scheduler so
 timelines are asserted to the millisecond; `Scene` shows a headless window and closes it when the

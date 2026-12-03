@@ -149,7 +149,9 @@ Avonic recreates the API, behaviour and Material Design visuals of **Ionic Frame
 is not affiliated with or endorsed by Ionic, Inc. or the AvaloniaUI team.
 
 Icons are [Ionicons](https://ionic.io/ionicons) (© Ionic, MIT licensed), bundled unmodified. The notice is
-in [`src/Avonic.Components/Icons/LICENSE`](src/Avonic.Components/Icons/LICENSE).
+in [`src/Avonic.Components/Icons/LICENSE`](src/Avonic.Components/Icons/LICENSE). Ionic Framework's notice, for what Avonic ports
+from it and the API docs it takes from Ionic's, is in [`licenses/ionic-framework/LICENSE`](licenses/ionic-framework/LICENSE),
+and ships in the packages.
 
 ## Licence
 

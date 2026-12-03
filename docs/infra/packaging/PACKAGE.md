@@ -97,4 +97,6 @@ of its own.
 
 Apache-2.0. Avonic recreates the API, behaviour and Material Design visuals of **Ionic Framework** (© Ionic, Inc., MIT). It is an
 independent implementation for AvaloniaUI and is not affiliated with or endorsed by Ionic, Inc. or the AvaloniaUI team. The
-bundled artwork is **Ionicons** (MIT); its notice ships in the `Avonic.Components` package at `licenses/ionicons/LICENSE`.
+bundled artwork is **Ionicons** (MIT); its notice ships in the `Avonic.Components` package at `licenses/ionicons/LICENSE`, and
+Ionic Framework's, for what Avonic ports from it and the docs it carries from Ionic's, in `Avonic.Components` and `Avonic.Themes`
+at `licenses/ionic-framework/LICENSE`.
