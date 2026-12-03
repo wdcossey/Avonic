@@ -284,8 +284,8 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// The fill for the item. If <see cref="TextareaFill.Solid"/> the item will have a background. If
-    /// <see cref="TextareaFill.Outline"/> the item will be transparent with a border. Only available in <c>md</c> mode.
+    /// The fill for the textarea. If <see cref="TextareaFill.Solid"/> the textarea will have a background. If
+    /// <see cref="TextareaFill.Outline"/> the textarea will be transparent with a border. Only available in <c>md</c> mode.
     /// </summary>
     /// <remarks>
     /// Null is none.

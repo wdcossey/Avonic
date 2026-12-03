@@ -300,8 +300,8 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
-    /// The fill for the item. If <see cref="InputFill.Solid"/> the item will have a background. If
-    /// <see cref="InputFill.Outline"/> the item will be transparent with a border. Only available in <c>md</c> mode.
+    /// The fill for the input. If <see cref="InputFill.Solid"/> the input will have a background. If
+    /// <see cref="InputFill.Outline"/> the input will be transparent with a border. Only available in <c>md</c> mode.
     /// </summary>
     /// <remarks>
     /// Null is none.

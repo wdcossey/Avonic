@@ -312,8 +312,8 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     public string? ToggleIcon { get => GetValue(ToggleIconProperty); set => SetValue(ToggleIconProperty, value); }
 
     /// <summary>
-    /// The fill for the item. If <see cref="SelectFill.Solid"/> the item will have a background. If
-    /// <see cref="SelectFill.Outline"/> the item will be transparent with a border. Only available in <c>md</c> mode.
+    /// The fill for the select. If <see cref="SelectFill.Solid"/> the select will have a background. If
+    /// <see cref="SelectFill.Outline"/> the select will be transparent with a border. Only available in <c>md</c> mode.
     /// </summary>
     /// <remarks>
     /// Null is none.

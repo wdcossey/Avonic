@@ -357,6 +357,9 @@ read.
 | `ion-datetime` | `max` | following the ISO 8601 datetime format standard, `1996-12-19` | standard, such as `1996-12-19`, as `min` has |
 | `ion-toggle` | `value` | analogous to the value of a `<input type="checkbox">` | an, as `ion-checkbox` has |
 | `ion-toggle` | `labelPlacement` | Where to place the label relative to the input. | relative to the toggle |
+| `ion-input`, `ion-select`, `ion-textarea` | `fill` | The fill for the item. If "solid" the item will have a background. | the input, the select, the textarea (copied from the item) |
+| `ion-menu` | `side` | Which side of the view the menu should be placed. | placed on |
+| `ion-datetime` | `yearValues` | to show upcoming and recent leap years, then this input's value would be | without then |
 | `ion-action-sheet`, `ion-alert`, `ion-loading`, `ion-popover`, `ion-toast` | `didPresent` \* | Shorthand for ionAlertWillDismiss. (each its own) | ionAlertDidPresent, as `ion-modal` has |
 | `ion-menu` | `isOpen()` \* | Returns `true` is the menu is open. | if the menu |
 | `ion-menu` | `isActive()` \* | it's not part of a `ion-split-pane` | an |

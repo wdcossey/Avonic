@@ -312,7 +312,7 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// Values used to create the list of selectable years. By default the year values range between the <see cref="Min"/> and
     /// <see cref="Max"/> datetime inputs. However, to control exactly which years to display, the <see cref="YearValues"/>
     /// input can take a number, an array of numbers, or a string of comma separated numbers. For example, to show upcoming and
-    /// recent leap years, then this input's value would be <c>YearValues="2008,2012,2016,2020,2024"</c>.
+    /// recent leap years, this input's value would be <c>YearValues="2008,2012,2016,2020,2024"</c>.
     /// </summary>
     public DatetimeValueList? YearValues { get => GetValue(YearValuesProperty); set => SetValue(YearValuesProperty, value); }
 
