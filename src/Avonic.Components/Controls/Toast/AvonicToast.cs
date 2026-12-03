@@ -203,7 +203,7 @@ public partial class AvonicToast : AvonicOverlay
     }
 
     /// <summary>
-    /// Additional classes to apply for custom CSS. If multiple classes are provided they should be separated by spaces.
+    /// Additional style classes to apply for custom styles. If multiple classes are provided they should be separated by spaces.
     /// </summary>
     public string? CssClass
     {
@@ -212,10 +212,12 @@ public partial class AvonicToast : AvonicOverlay
     }
 
     /// <summary>
-    /// How many milliseconds to wait before hiding the toast. By default, it will show until <c>dismiss()</c> is called.
+    /// How many milliseconds to wait before hiding the toast. By default, it will show until
+    /// <see cref="AvonicOverlay.Dismiss"/> is called.
     /// </summary>
     /// <remarks>
-    /// Its default is <see cref="AvonicConfig.ToastDuration"/>, at style priority.
+    /// Its default is <see cref="AvonicConfig.ToastDuration"/>, at style priority. When it's up, the toast dismisses itself with
+    /// the role <c>timeout</c>; 0 keeps it.
     /// </remarks>
     public double Duration
     {
@@ -232,7 +234,8 @@ public partial class AvonicToast : AvonicOverlay
 
     /// <summary>Additional attributes to pass to the toast.</summary>
     /// <remarks>
-    /// Others have nothing to do in Avalonia, and are ignored.
+    /// <c>id</c> is the toast's automation id, and <c>aria-label</c> its automation name. Others have nothing to do in Avalonia,
+    /// and are ignored.
     /// </remarks>
     public IReadOnlyDictionary<string, object?>? HtmlAttributes
     {
@@ -242,8 +245,9 @@ public partial class AvonicToast : AvonicOverlay
 
     /// <summary>
     /// The name of the icon to display, or the path to a valid SVG file. See <see cref="AvonicIcon"/>.
-    /// https://ionic.io/ionicons
+    /// <see href="https://ionic.io/ionicons"/>
     /// </summary>
+    /// <remarks>Whatever <see cref="AvonicIcon.Icon"/> takes, shown before the content.</remarks>
     public string? Icon
     {
         get => GetValue(IconProperty);
@@ -251,9 +255,10 @@ public partial class AvonicToast : AvonicOverlay
     }
 
     /// <summary>
-    /// Defines how the message and buttons are laid out in the toast. 'baseline': The message and the buttons will appear on
-    /// the same line. Message text may wrap within the message container. 'stacked': The buttons containers and message will
-    /// stack on top of each other. Use this if you have long text in your buttons.
+    /// Defines how the message and buttons are laid out in the toast. <see cref="ToastLayout.Baseline"/>: The message and the
+    /// buttons will appear on the same line. Message text may wrap within the message container.
+    /// <see cref="ToastLayout.Stacked"/>: The buttons containers and message will stack on top of each other. Use this if you
+    /// have long text in your buttons.
     /// </summary>
     public ToastLayout Layout
     {
@@ -262,10 +267,11 @@ public partial class AvonicToast : AvonicOverlay
     }
 
     /// <summary>
-    /// Message to be shown in the toast. This property accepts custom HTML as a string. Content is parsed as plaintext by
-    /// default. <c>innerHTMLTemplatesEnabled</c> must be set to <see langword="true"/> in the Ionic config before custom HTML
-    /// can be used.
+    /// Message to be shown in the toast.
     /// </summary>
+    /// <remarks>
+    /// Plain text, always: Ionic's custom HTML, behind its <c>innerHTMLTemplatesEnabled</c> config, has no counterpart in Avonic.
+    /// </remarks>
     public string? Message
     {
         get => GetValue(MessageProperty);
@@ -283,12 +289,15 @@ public partial class AvonicToast : AvonicOverlay
     }
 
     /// <summary>
-    /// The element to anchor the toast's position to. Can be set as a direct reference or the ID of the element. With
-    /// <c>position="bottom"</c>, the toast will sit above the chosen element. With <c>position="top"</c>, the toast will sit
-    /// below the chosen element. With <c>position="middle"</c>, the value of <see cref="PositionAnchor"/> is ignored.
+    /// The element to anchor the toast's position to. Can be set as a direct reference or the
+    /// <see cref="Avalonia.StyledElement.Name"/> of the element. With <see cref="ToastPosition.Bottom"/>, the toast will sit
+    /// above the chosen element. With <see cref="ToastPosition.Top"/>, the toast will sit below the chosen element. With
+    /// <see cref="ToastPosition.Middle"/>, the value of <see cref="PositionAnchor"/> is ignored.
     /// </summary>
     /// <remarks>
-    /// At the bottom the toast sits 8 above the anchor's top; at the top, 8 below its bottom. Ignored in the middle.
+    /// A <see cref="Avalonia.Controls.Control"/>, or a name looked up at each present in the toast's name scope, else in its top
+    /// level, as <c>getElementById</c> searches the document. At the bottom the toast sits 8 above the anchor's top; at the top,
+    /// 8 below its bottom.
     /// </remarks>
     public object? PositionAnchor
     {
@@ -297,9 +306,10 @@ public partial class AvonicToast : AvonicOverlay
     }
 
     /// <summary>
-    /// If set to 'vertical', the Toast can be dismissed with a swipe gesture. The swipe direction is determined by the value of
-    /// the <see cref="Position"/> property: <c>top</c>: The Toast can be swiped up to dismiss. <c>bottom</c>: The Toast can be
-    /// swiped down to dismiss. <c>middle</c>: The Toast can be swiped up or down to dismiss.
+    /// If set to <see cref="ToastSwipeGestureDirection.Vertical"/>, the Toast can be dismissed with a swipe gesture. The swipe
+    /// direction is determined by the value of the <see cref="Position"/> property: <see cref="ToastPosition.Top"/>: The Toast
+    /// can be swiped up to dismiss. <see cref="ToastPosition.Bottom"/>: The Toast can be swiped down to dismiss.
+    /// <see cref="ToastPosition.Middle"/>: The Toast can be swiped up or down to dismiss.
     /// </summary>
     /// <remarks>
     /// Renamed, as <see cref="Avalonia.Input.InputElement.SwipeGestureEvent"/> is an event.

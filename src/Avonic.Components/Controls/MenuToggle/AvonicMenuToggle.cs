@@ -47,9 +47,6 @@ public class AvonicMenuToggle : ContentControl
     /// <see cref="AvonicMenuToggle"/> always visible regardless the state of the menu.
     /// </para>
     /// </summary>
-    /// <remarks>
-    /// True.
-    /// </remarks>
     public bool AutoHide
     {
         get => GetValue(AutoHideProperty);
@@ -58,16 +55,13 @@ public class AvonicMenuToggle : ContentControl
 
     /// <summary>
     /// <para>
-    /// Optional property that maps to a Menu's <c>menuId</c> prop. Can also be <c>start</c> or <c>end</c> for the menu side.
-    /// This is used to find the correct menu to toggle.
+    /// Optional property that maps to a Menu's <see cref="AvonicMenu.MenuId"/> prop. Can also be <c>start</c> or <c>end</c> for
+    /// the menu side. This is used to find the correct menu to toggle.
     /// </para>
     /// <para>
     /// If this property is not used, <see cref="AvonicMenuToggle"/> will toggle the first menu that is active.
     /// </para>
     /// </summary>
-    /// <remarks>
-    /// Null is the first active menu.
-    /// </remarks>
     public string? Menu
     {
         get => GetValue(MenuProperty);

@@ -45,5 +45,6 @@ public sealed class ToastButton
     /// </summary>
     public Func<object?>? Handler { get; set; }
 
+    /// <summary>Ionic's string form: a button of that text, with no role.</summary>
     public static implicit operator ToastButton(string text) => new(text);
 }

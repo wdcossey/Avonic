@@ -100,10 +100,11 @@ public partial class AvonicNav : TemplatedControl
 
     /// <summary>
     /// By default <see cref="AvonicNav"/> animates transition between pages based in the mode (ios or material design).
-    /// However, this property allows to create custom transition using <c>AnimationBuilder</c> functions.
+    /// However, this property allows to create custom transition using <see cref="AnimationBuilder"/> functions.
     /// </summary>
     /// <remarks>
-    /// Null is md's.
+    /// Avonic is md only. Null takes <see cref="AvonicConfig.NavAnimation"/>, then md's; a call's own
+    /// <see cref="NavOptions.AnimationBuilder"/> comes before either.
     /// </remarks>
     public AnimationBuilder? Animation
     {
@@ -111,28 +112,33 @@ public partial class AvonicNav : TemplatedControl
         set => SetValue(AnimationProperty, value);
     }
 
-    /// <summary>Root NavComponent to load</summary>
+    /// <summary>Root NavComponent to load.</summary>
+    /// <remarks>
+    /// Any of the page forms in <see cref="AvonicNav"/>'s remarks. It's set as the root when the nav loads, and again whenever it
+    /// changes after.
+    /// </remarks>
     public object? Root
     {
         get => GetValue(RootProperty);
         set => SetValue(RootProperty, value);
     }
 
-    /// <summary>Any parameters for the root component</summary>
+    /// <summary>Any parameters for the root component.</summary>
+    /// <remarks>Set on <see cref="Root"/>'s page by name before it's attached, as any page's <c>componentProps</c> are.</remarks>
     public IReadOnlyDictionary<string, object?>? RootParams
     {
         get => GetValue(RootParamsProperty);
         set => SetValue(RootParamsProperty, value);
     }
 
-    /// <summary>Event fired when the nav will change components</summary>
+    /// <summary>Event fired when the nav will change components.</summary>
     public event EventHandler<RoutedEventArgs>? IonNavWillChange
     {
         add => AddHandler(IonNavWillChangeEvent, value);
         remove => RemoveHandler(IonNavWillChangeEvent, value);
     }
 
-    /// <summary>Event fired when the nav has changed components</summary>
+    /// <summary>Event fired when the nav has changed components.</summary>
     public event EventHandler<RoutedEventArgs>? IonNavDidChange
     {
         add => AddHandler(IonNavDidChangeEvent, value);

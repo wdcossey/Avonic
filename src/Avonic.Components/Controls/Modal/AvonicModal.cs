@@ -137,11 +137,8 @@ public partial class AvonicModal : AvonicOverlay
     /// <summary>
     /// If <see langword="true"/>, a backdrop will be displayed behind the modal. This property controls whether or not the
     /// backdrop darkens the screen when the modal is presented. It does not control whether or not the backdrop is active or
-    /// present in the DOM.
+    /// present.
     /// </summary>
-    /// <remarks>
-    /// It's there and takes a tap either way.
-    /// </remarks>
     public bool ShowBackdrop
     {
         get => GetValue(ShowBackdropProperty);
@@ -159,9 +156,9 @@ public partial class AvonicModal : AvonicOverlay
     /// move focus into a confusing state. We recommend only setting this to <see langword="false"/> when absolutely necessary.
     /// </para>
     /// <para>
-    /// Developers may want to consider disabling focus trapping if this overlay presents a non-Ionic overlay from a 3rd party
-    /// library. Developers would disable focus trapping on the Ionic overlay when presenting the 3rd party overlay and then
-    /// re-enable focus trapping when dismissing the 3rd party overlay and moving focus back to the Ionic overlay.
+    /// Developers may want to consider disabling focus trapping if this overlay presents a non-Avonic overlay from a 3rd party
+    /// library. Developers would disable focus trapping on the Avonic overlay when presenting the 3rd party overlay and then
+    /// re-enable focus trapping when dismissing the 3rd party overlay and moving focus back to the Avonic overlay.
     /// </para>
     /// </summary>
     public bool FocusTrap
@@ -172,18 +169,18 @@ public partial class AvonicModal : AvonicOverlay
 
     /// <summary>
     /// <para>
-    /// Determines whether or not a modal can dismiss when calling the <c>dismiss</c> method.
+    /// Determines whether or not a modal can dismiss when calling the <see cref="AvonicOverlay.Dismiss"/> method.
     /// </para>
     /// <para>
     /// If the value is <see langword="true"/> or the value's function returns <see langword="true"/>, the modal will close when
     /// trying to dismiss. If the value is <see langword="false"/> or the value's function returns <see langword="false"/>, the
     /// modal will not close when trying to dismiss.
     /// </para>
-    /// <para>
-    /// See https://ionicframework.com/docs/troubleshooting/runtime#accessing-this if you need to access <c>this</c> from within
-    /// the callback.
-    /// </para>
     /// </summary>
+    /// <remarks>
+    /// A <see cref="bool"/>, or a <c>Func&lt;object?, string?, Task&lt;bool&gt;&gt;</c> of the dismiss's data and role; XAML takes
+    /// <c>True</c> and <c>False</c>. A dismiss with the role <c>handler</c> skips it, as Ionic's does.
+    /// </remarks>
     public ModalCanDismiss CanDismiss
     {
         get => GetValue(CanDismissProperty);
@@ -192,17 +189,16 @@ public partial class AvonicModal : AvonicOverlay
 
     /// <summary>
     /// <para>
-    /// If <see langword="true"/>, the component passed into <see cref="AvonicModal"/> will automatically be mounted when the
-    /// modal is created. The component will remain mounted even when the modal is dismissed. However, the component will be
-    /// destroyed when the modal is destroyed. This property is not reactive and should only be used when initially creating a
-    /// modal.
-    /// </para>
-    /// <para>
-    /// Note: This feature only applies to inline modals in JavaScript frameworks such as Angular, React, and Vue.
+    /// If <see langword="true"/>, the <see cref="Content"/> passed into <see cref="AvonicModal"/> will automatically be mounted
+    /// when the modal is created. The component will remain mounted even when the modal is dismissed. However, the component
+    /// will be destroyed when the modal is destroyed. This property is not reactive and should only be used when initially
+    /// creating a modal.
     /// </para>
     /// </summary>
     /// <remarks>
-    /// Otherwise it's there only while the modal is presented, as a framework mounts an inline modal's content.
+    /// Mounted is in the visual tree: from when the modal is attached, and after a dismiss. Otherwise the content is there only
+    /// while the modal is presented, as a framework mounts an inline modal's content. It applies to every modal, where Ionic's
+    /// applies only to inline modals in JavaScript frameworks.
     /// </remarks>
     public bool KeepContentsMounted
     {
@@ -210,7 +206,7 @@ public partial class AvonicModal : AvonicOverlay
         set => SetValue(KeepContentsMountedProperty, value);
     }
 
-    /// <summary>Content is placed inside of the <c>.modal-content</c> element.</summary>
+    /// <summary>Content is placed inside of the modal's <c>content</c> part, <see cref="ModalWrapper"/>.</summary>
     [Content]
     [DependsOn(nameof(ContentTemplate))]
     public object? Content
@@ -219,6 +215,7 @@ public partial class AvonicModal : AvonicOverlay
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/> when it isn't a control.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);

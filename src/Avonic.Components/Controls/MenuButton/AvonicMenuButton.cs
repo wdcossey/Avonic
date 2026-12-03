@@ -79,9 +79,9 @@ public class AvonicMenuButton : ContentControl
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>Automatically hides the menu button when the corresponding menu is not active</summary>
+    /// <summary>Automatically hides the menu button when the corresponding menu is not active.</summary>
     /// <remarks>
-    /// True.
+    /// True by default.
     /// </remarks>
     public bool AutoHide
     {
@@ -90,8 +90,8 @@ public class AvonicMenuButton : ContentControl
     }
 
     /// <summary>
-    /// Optional property that maps to a Menu's <c>menuId</c> prop. Can also be <c>start</c> or <c>end</c> for the menu side.
-    /// This is used to find the correct menu to toggle
+    /// Optional property that maps to a Menu's <see cref="AvonicMenu.MenuId"/> prop. Can also be <c>start</c> or <c>end</c> for
+    /// the menu side. This is used to find the correct menu to toggle.
     /// </summary>
     /// <remarks>
     /// Null is the first enabled menu.

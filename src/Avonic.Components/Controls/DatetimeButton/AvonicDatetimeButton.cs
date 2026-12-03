@@ -91,12 +91,19 @@ public class AvonicDatetimeButton : TemplatedControl
     /// </summary>
     public string? Color { get => GetValue(ColorProperty); set => SetValue(ColorProperty, value); }
 
-    /// <summary>The ID of the <see cref="AvonicDatetime"/> instance associated with the datetime button.</summary>
+    /// <summary>The <c>Name</c> of the <see cref="AvonicDatetime"/> instance associated with the datetime button.</summary>
+    /// <remarks>
+    /// Looked up in the name scopes around the button, nearest first, when the button is first attached, as Ionic reads
+    /// <c>datetime</c> once, at load. Once found, a change does nothing; a name that comes after an attach that found none (a
+    /// binding) is looked up then.
+    /// </remarks>
     public string? Datetime { get => GetValue(DatetimeProperty); set => SetValue(DatetimeProperty, value); }
 
     /// <summary>Content displayed inside of the date button.</summary>
+    /// <remarks>In place of the date's text, while there's a date button.</remarks>
     public object? DateTargetContent { get => GetValue(DateTargetContentProperty); set => SetValue(DateTargetContentProperty, value); }
 
+    /// <summary>The data template for <see cref="DateTargetContent"/>.</summary>
     public IDataTemplate? DateTargetContentTemplate
     {
         get => GetValue(DateTargetContentTemplateProperty);
@@ -104,8 +111,10 @@ public class AvonicDatetimeButton : TemplatedControl
     }
 
     /// <summary>Content displayed inside of the time button.</summary>
+    /// <remarks>In place of the time's text, while there's a time button.</remarks>
     public object? TimeTargetContent { get => GetValue(TimeTargetContentProperty); set => SetValue(TimeTargetContentProperty, value); }
 
+    /// <summary>The data template for <see cref="TimeTargetContent"/>.</summary>
     public IDataTemplate? TimeTargetContentTemplate
     {
         get => GetValue(TimeTargetContentTemplateProperty);

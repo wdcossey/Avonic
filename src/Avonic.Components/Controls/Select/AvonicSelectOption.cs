@@ -61,6 +61,7 @@ public partial class AvonicSelectOption : Control
     }
 
     /// <summary>Text that is placed underneath the option text to provide additional details about the option.</summary>
+    /// <remarks>Shown in the popover and the modal interfaces; not yet in the alert and the action sheet.</remarks>
     public string? Description
     {
         get => GetValue(DescriptionProperty);
@@ -84,7 +85,8 @@ public partial class AvonicSelectOption : Control
     /// </para>
     /// </summary>
     /// <remarks>
-    /// Null is md's <c>end</c>.
+    /// Null is md's <c>end</c>. Applied in the popover and the modal interfaces; not yet in the alert, whose
+    /// <see cref="AlertInput"/> has no such field.
     /// </remarks>
     public SelectOptionLabelPlacement? LabelPlacement
     {
@@ -108,7 +110,8 @@ public partial class AvonicSelectOption : Control
     /// </para>
     /// </summary>
     /// <remarks>
-    /// Null is md's <c>start</c>.
+    /// Null is md's <c>start</c>. Applied in the popover and the modal interfaces; not yet in the alert, whose
+    /// <see cref="AlertInput"/> has no such field.
     /// </remarks>
     public SelectOptionJustify? Justify
     {
@@ -117,6 +120,10 @@ public partial class AvonicSelectOption : Control
     }
 
     /// <summary>Content is placed between the named slots if provided without a slot.</summary>
+    /// <remarks>
+    /// The option's text: a string, or controls whose text is read. Avonic has no <c>start</c> and <c>end</c> slots, which Ionic
+    /// shows only with <c>innerHTMLTemplatesEnabled</c>.
+    /// </remarks>
     [Content]
     public object? Content
     {

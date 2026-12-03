@@ -45,30 +45,35 @@ public class AvonicSelectPopover : TemplatedControl
         _options = new SelectOptionList(this, DismissParentPopover, linesNone: false);
     }
 
+    /// <summary>The header text of the popover.</summary>
     public string? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
 
+    /// <summary>The subheader text of the popover.</summary>
     public string? SubHeader
     {
         get => GetValue(SubHeaderProperty);
         set => SetValue(SubHeaderProperty, value);
     }
 
+    /// <summary>The text content of the popover body.</summary>
     public string? Message
     {
         get => GetValue(MessageProperty);
         set => SetValue(MessageProperty, value);
     }
 
+    /// <summary>If <see langword="true"/>, the select accepts multiple values.</summary>
     public bool? Multiple
     {
         get => GetValue(MultipleProperty);
         set => SetValue(MultipleProperty, value);
     }
 
+    /// <summary>An array of options for the popover.</summary>
     public IList<SelectOverlayOption>? Options
     {
         get => GetValue(OptionsProperty);

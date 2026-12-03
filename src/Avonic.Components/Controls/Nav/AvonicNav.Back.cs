@@ -27,6 +27,7 @@ public partial class AvonicNav
     private static readonly ConditionalWeakTable<TopLevel, BackListener> s_listeners = new();
     private TopLevel? _backTopLevel;
 
+    /// <inheritdoc cref="HandleBackButtonProperty"/>
     public bool HandleBackButton
     {
         get => GetValue(HandleBackButtonProperty);

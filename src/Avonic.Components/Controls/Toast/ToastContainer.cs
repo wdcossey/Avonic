@@ -35,6 +35,9 @@ public class ToastContainer : Panel
         AffectsParentMeasure<ToastContainer>(FlexProperty, FillsLineProperty);
     }
 
+    /// <summary>
+    /// <c>flex-wrap: wrap</c>: the stacked layout's, where a child with <see cref="FillsLineProperty"/> takes a line of its own.
+    /// </summary>
     public bool Wrap { get => GetValue(WrapProperty); set => SetValue(WrapProperty, value); }
 
     /// <summary>Gets the value of the <see cref="FlexProperty"/> attached property on an element.</summary>

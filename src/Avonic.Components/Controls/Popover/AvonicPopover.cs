@@ -164,11 +164,8 @@ public partial class AvonicPopover : AvonicOverlay
     /// <summary>
     /// If <see langword="true"/>, a backdrop will be displayed behind the popover. This property controls whether or not the
     /// backdrop darkens the screen when the popover is presented. It does not control whether or not the backdrop is active or
-    /// present in the DOM.
+    /// present.
     /// </summary>
-    /// <remarks>
-    /// It's there and takes a tap either way.
-    /// </remarks>
     public bool ShowBackdrop
     {
         get => GetValue(ShowBackdropProperty);
@@ -186,9 +183,9 @@ public partial class AvonicPopover : AvonicOverlay
     /// move focus into a confusing state. We recommend only setting this to <see langword="false"/> when absolutely necessary.
     /// </para>
     /// <para>
-    /// Developers may want to consider disabling focus trapping if this overlay presents a non-Ionic overlay from a 3rd party
-    /// library. Developers would disable focus trapping on the Ionic overlay when presenting the 3rd party overlay and then
-    /// re-enable focus trapping when dismissing the 3rd party overlay and moving focus back to the Ionic overlay.
+    /// Developers may want to consider disabling focus trapping if this overlay presents a non-Avonic overlay from a 3rd party
+    /// library. Developers would disable focus trapping on the Avonic overlay when presenting the 3rd party overlay and then
+    /// re-enable focus trapping when dismissing the 3rd party overlay and moving focus back to the Avonic overlay.
     /// </para>
     /// </summary>
     public bool FocusTrap
@@ -199,17 +196,16 @@ public partial class AvonicPopover : AvonicOverlay
 
     /// <summary>
     /// <para>
-    /// If <see langword="true"/>, the component passed into <see cref="AvonicPopover"/> will automatically be mounted when the
-    /// popover is created. The component will remain mounted even when the popover is dismissed. However, the component will be
-    /// destroyed when the popover is destroyed. This property is not reactive and should only be used when initially creating a
-    /// popover.
-    /// </para>
-    /// <para>
-    /// Note: This feature only applies to inline popovers in JavaScript frameworks such as Angular, React, and Vue.
+    /// If <see langword="true"/>, the <see cref="Content"/> passed into <see cref="AvonicPopover"/> will automatically be mounted
+    /// when the popover is created. The component will remain mounted even when the popover is dismissed. However, the component
+    /// will be destroyed when the popover is destroyed. This property is not reactive and should only be used when initially
+    /// creating a popover.
     /// </para>
     /// </summary>
     /// <remarks>
-    /// Otherwise it's there only while the popover is presented, as a framework mounts an inline popover's content.
+    /// Mounted is in the visual tree: from when the popover is attached, and after a dismiss. Otherwise the content is there only
+    /// while the popover is presented, as a framework mounts an inline popover's content. It applies to every popover, where
+    /// Ionic's applies only to inline popovers in JavaScript frameworks.
     /// </remarks>
     public bool KeepContentsMounted
     {
@@ -239,8 +235,9 @@ public partial class AvonicPopover : AvonicOverlay
 
     /// <summary>
     /// Describes how to align the popover content with the <see cref="Reference"/> point. Defaults to
-    /// <see cref="PopoverAlignment.Center"/> for <c>ios</c> mode, and <see cref="PopoverAlignment.Start"/> for <c>md</c> mode.
+    /// <see cref="PopoverAlignment.Start"/>, as in <c>md</c> mode.
     /// </summary>
+    /// <remarks>Avonic is md only: Ionic's <c>ios</c> mode defaults to <see cref="PopoverAlignment.Center"/>.</remarks>
     public PopoverAlignment Alignment
     {
         get => GetValue(AlignmentProperty);
@@ -249,9 +246,10 @@ public partial class AvonicPopover : AvonicOverlay
 
     /// <summary>
     /// Describes what to position the popover relative to. If <see cref="PopoverReference.Trigger"/>, the popover will be
-    /// positioned relative to the trigger button. If passing in an event, this is determined via event.target. If
-    /// <see cref="PopoverReference.Event"/>, the popover will be positioned relative to the x/y coordinates of the trigger
-    /// action. If passing in an event, this is determined via event.clientX and event.clientY.
+    /// positioned relative to the trigger button. If passing in an event, this is determined via
+    /// <see cref="PopoverEvent.Target"/>. If <see cref="PopoverReference.Event"/>, the popover will be positioned relative to
+    /// the x/y coordinates of the trigger action. If passing in an event, this is determined via
+    /// <see cref="PopoverEvent.ClientPosition"/>.
     /// </summary>
     public PopoverReference Reference
     {
@@ -271,11 +269,11 @@ public partial class AvonicPopover : AvonicOverlay
 
     /// <summary>
     /// Describes what kind of interaction with the trigger that should cause the popover to open. Does not apply when the
-    /// <c>trigger</c> property is <see langword="null"/>. If <see cref="PopoverTriggerAction.Click"/>, the popover will be
-    /// presented when the trigger is left clicked. If <see cref="PopoverTriggerAction.Hover"/>, the popover will be presented
-    /// when a pointer hovers over the trigger. If <see cref="PopoverTriggerAction.ContextMenu"/>, the popover will be presented
-    /// when the trigger is right clicked on desktop and long pressed on mobile. This will also prevent your device's normal
-    /// context menu from appearing.
+    /// <see cref="AvonicOverlay.Trigger"/> property is <see langword="null"/>. If <see cref="PopoverTriggerAction.Click"/>, the
+    /// popover will be presented when the trigger is left clicked. If <see cref="PopoverTriggerAction.Hover"/>, the popover will
+    /// be presented when a pointer hovers over the trigger. If <see cref="PopoverTriggerAction.ContextMenu"/>, the popover will
+    /// be presented when the trigger is right clicked on desktop and long pressed on mobile. This will also prevent your
+    /// device's normal context menu from appearing.
     /// </summary>
     public PopoverTriggerAction TriggerAction
     {
@@ -284,13 +282,14 @@ public partial class AvonicPopover : AvonicOverlay
     }
 
     /// <summary>The event to pass to the popover animation.</summary>
+    /// <remarks>What <see cref="AvonicOverlay.Present()"/> positions the popover by when it's given none.</remarks>
     public PopoverEvent? Event
     {
         get => GetValue(EventProperty);
         set => SetValue(EventProperty, value);
     }
 
-    /// <summary>Content is placed inside of the <c>.popover-content</c> element.</summary>
+    /// <summary>Content is placed inside of the popover's <c>content</c> part.</summary>
     [Content]
     [DependsOn(nameof(ContentTemplate))]
     public object? Content
@@ -299,6 +298,7 @@ public partial class AvonicPopover : AvonicOverlay
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/> when it isn't a control.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);

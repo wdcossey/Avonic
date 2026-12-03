@@ -51,18 +51,23 @@ public class AvonicSelectModal : TemplatedControl
         set => SetValue(CancelTextProperty, value);
     }
 
+    /// <summary>The title in the modal's toolbar; none when <see langword="null"/>.</summary>
     public string? Header
     {
         get => GetValue(HeaderProperty);
         set => SetValue(HeaderProperty, value);
     }
 
+    /// <summary>
+    /// If <see langword="true"/>, the options are checkboxes and the select accepts multiple values; radios otherwise.
+    /// </summary>
     public bool? Multiple
     {
         get => GetValue(MultipleProperty);
         set => SetValue(MultipleProperty, value);
     }
 
+    /// <summary>An array of options for the modal: an item for each.</summary>
     public IList<SelectOverlayOption>? Options
     {
         get => GetValue(OptionsProperty);

@@ -99,7 +99,9 @@ public class AvonicSplitPane : ItemsControl
     /// <see cref="AvonicContent"/> inside of your <see cref="AvonicMenu"/>.
     /// </summary>
     /// <remarks>
-    /// Looked for when the split pane is attached, as Ionic's <c>styleMainElement</c> in <c>connectedCallback</c>.
+    /// In Avonic, which has no router, the id is the main content's <c>Name</c>: one of the split pane's own children, which takes
+    /// the room the side pane leaves. Looked for when the split pane is attached, as Ionic's <c>styleMainElement</c> in
+    /// <c>connectedCallback</c>.
     /// </remarks>
     public string? ContentId
     {
@@ -109,8 +111,8 @@ public class AvonicSplitPane : ItemsControl
 
     /// <summary>If <see langword="true"/>, the split pane will be hidden.</summary>
     /// <remarks>
-    /// Not <see cref="Avalonia.Input.InputElement.IsEnabled"/>, which would disable every control in the split pane, where Ionic's leaves them
-    /// enabled.
+    /// The side pane never shows. A property of its own, not <see cref="Avalonia.Input.InputElement.IsEnabled"/>, which would
+    /// disable every control in the split pane, where Ionic's leaves them enabled.
     /// </remarks>
     public bool Disabled
     {
@@ -123,7 +125,8 @@ public class AvonicSplitPane : ItemsControl
     /// boolean expression.
     /// </summary>
     /// <remarks>
-    /// <c>(min-width: 992px)</c> by default.
+    /// <c>(min-width: 992px)</c> by default. A shortcut is <c>xs</c>, <c>sm</c>, <c>md</c>, <c>lg</c>, <c>xl</c> or <c>never</c>;
+    /// a media query is matched against the window's client size.
     /// </remarks>
     public SplitPaneWhen When
     {
@@ -131,7 +134,7 @@ public class AvonicSplitPane : ItemsControl
         set => SetValue(WhenProperty, value);
     }
 
-    /// <summary>Expression to be called when the split-pane visibility has changed</summary>
+    /// <summary>Expression to be called when the split-pane visibility has changed.</summary>
     public event EventHandler<SplitPaneVisibleEventArgs>? IonSplitPaneVisible
     {
         add => AddHandler(IonSplitPaneVisibleEvent, value);

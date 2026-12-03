@@ -158,7 +158,7 @@ public class AvonicLoading : AvonicOverlay
 
     /// <summary>If <see langword="true"/>, the loading indicator will be dismissed when the backdrop is clicked.</summary>
     /// <remarks>
-    /// False, unlike the alert's.
+    /// False by default, unlike the alert's.
     /// </remarks>
     public bool BackdropDismiss
     {
@@ -169,6 +169,7 @@ public class AvonicLoading : AvonicOverlay
     /// <summary>
     /// Additional classes to apply for custom CSS. If multiple classes are provided they should be separated by spaces.
     /// </summary>
+    /// <remarks>Avonic adds them to the loading's style classes.</remarks>
     public string? CssClass
     {
         get => GetValue(CssClassProperty);
@@ -184,6 +185,7 @@ public class AvonicLoading : AvonicOverlay
 
     /// <summary>Additional attributes to pass to the loader.</summary>
     /// <remarks>
+    /// Avonic reads <c>id</c>, its <c>AutomationId</c>, and <c>aria-label</c>, which names the loading when there's no message.
     /// Others have nothing to do in Avalonia, and are ignored.
     /// </remarks>
     public IReadOnlyDictionary<string, object?>? HtmlAttributes
@@ -192,18 +194,11 @@ public class AvonicLoading : AvonicOverlay
         set => SetValue(HtmlAttributesProperty, value);
     }
 
-    /// <summary>
-    /// <para>
-    /// Optional text content to display in the loading indicator.
-    /// </para>
-    /// <para>
-    /// This property accepts custom HTML as a string. Content is parsed as plaintext by default.
-    /// <c>innerHTMLTemplatesEnabled</c> must be set to <see langword="true"/> in the Ionic config before custom HTML can be
-    /// used.
-    /// </para>
-    /// </summary>
+    /// <summary>Optional text content to display in the loading indicator.</summary>
     /// <remarks>
-    /// Null shows no message; <c>""</c> an empty one, which still takes its place after the spinner.
+    /// Avonic shows a string as plain text, Ionic's default, and takes anything else as content: the app's own controls, in place
+    /// of the custom HTML Ionic can be configured to take. Null shows no message; <c>""</c> an empty one, which still takes its
+    /// place after the spinner.
     /// </remarks>
     public object? Message
     {
@@ -223,8 +218,8 @@ public class AvonicLoading : AvonicOverlay
 
     /// <summary>The name of the spinner to display.</summary>
     /// <remarks>
-    /// Left unset, it becomes <see cref="AvonicConfig.LoadingSpinner"/>, else <see cref="AvonicConfig.Spinner"/>, else
-    /// <see cref="SpinnerName.Crescent"/>, when the loading is first attached, as Ionic's <c>componentWillLoad</c> gives it;
+    /// Null draws none. Left unset, it becomes <see cref="AvonicConfig.LoadingSpinner"/>, else <see cref="AvonicConfig.Spinner"/>,
+    /// else <see cref="SpinnerName.Crescent"/>, when the loading is first attached, as Ionic's <c>componentWillLoad</c> gives it;
     /// where a config is <see cref="ConfigSpinner.None"/>, that's null.
     /// </remarks>
     public SpinnerName? Spinner

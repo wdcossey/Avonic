@@ -147,6 +147,7 @@ public class AvonicActionSheet : AvonicOverlay
     /// <summary>
     /// Additional classes to apply for custom CSS. If multiple classes are provided they should be separated by spaces.
     /// </summary>
+    /// <remarks>Avonic adds them to the action sheet's style classes.</remarks>
     public string? CssClass
     {
         get => GetValue(CssClassProperty);
@@ -155,7 +156,8 @@ public class AvonicActionSheet : AvonicOverlay
 
     /// <summary>Additional attributes to pass to the action sheet.</summary>
     /// <remarks>
-    /// Others have nothing to do in Avalonia, and are ignored.
+    /// Avonic reads <c>aria-label</c>, which names the action sheet when there's no header, and <c>id</c>, its
+    /// <c>AutomationId</c>. Others have nothing to do in Avalonia, and are ignored.
     /// </remarks>
     public IReadOnlyDictionary<string, object?>? HtmlAttributes
     {

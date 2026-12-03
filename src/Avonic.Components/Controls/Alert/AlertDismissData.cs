@@ -23,22 +23,28 @@ public sealed class AlertDismissData : IReadOnlyDictionary<string, object?>
     /// </summary>
     public object? Values => _entries.GetValueOrDefault(ValuesKey);
 
+    /// <inheritdoc/>
     public int Count => _entries.Count;
 
+    /// <inheritdoc/>
     public IEnumerable<string> Keys => _entries.Keys;
 
     IEnumerable<object?> IReadOnlyDictionary<string, object?>.Values => _entries.Values;
 
+    /// <inheritdoc/>
     public object? this[string key]
     {
         get => _entries[key];
         internal set => _entries[key] = value;
     }
 
+    /// <inheritdoc/>
     public bool ContainsKey(string key) => _entries.ContainsKey(key);
 
+    /// <inheritdoc/>
     public bool TryGetValue(string key, [MaybeNullWhen(false)] out object? value) => _entries.TryGetValue(key, out value);
 
+    /// <inheritdoc/>
     public IEnumerator<KeyValuePair<string, object?>> GetEnumerator() => _entries.GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

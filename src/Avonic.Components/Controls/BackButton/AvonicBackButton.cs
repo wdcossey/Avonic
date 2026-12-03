@@ -145,8 +145,9 @@ public partial class AvonicBackButton : TemplatedControl
 
     /// <summary>The url to navigate back to by default when there is no history.</summary>
     /// <remarks>
-    /// Not null (the empty string too) shows the button; a click with nothing to pop raises <see cref="DefaultHrefRequested"/>
-    /// with it. Null when the button is first attached takes <see cref="AvonicConfig.BackButtonDefaultHref"/>.
+    /// Avonic has no router: not null (the empty string too) shows the button, and a click with nothing to pop raises
+    /// <see cref="DefaultHrefRequested"/> with it, for the app to route, unless <see cref="DefaultPage"/> is set. Null when the
+    /// button is first attached takes <see cref="AvonicConfig.BackButtonDefaultHref"/>.
     /// </remarks>
     public string? DefaultHref
     {
@@ -156,8 +157,8 @@ public partial class AvonicBackButton : TemplatedControl
 
     /// <summary>The built-in named SVG icon name or the exact <c>src</c> of an SVG file to use for the back button.</summary>
     /// <remarks>
-    /// Null takes <see cref="AvonicConfig.BackButtonIcon"/>, then md's <c>arrow-back-sharp</c>, both mirrored in right-to-left;
-    /// empty shows none.
+    /// Anything <see cref="AvonicIcon.Icon"/> takes. Null takes <see cref="AvonicConfig.BackButtonIcon"/>, then md's
+    /// <c>arrow-back-sharp</c>, both mirrored in right-to-left; empty shows none.
     /// </remarks>
     public string? Icon
     {
@@ -175,6 +176,7 @@ public partial class AvonicBackButton : TemplatedControl
         set => SetValue(TextProperty, value);
     }
 
+    /// <inheritdoc cref="DefaultPageProperty"/>
     public object? DefaultPage
     {
         get => GetValue(DefaultPageProperty);
@@ -182,12 +184,17 @@ public partial class AvonicBackButton : TemplatedControl
     }
 
     /// <summary>When using a router, it specifies the transition animation when navigating to another page.</summary>
+    /// <remarks>
+    /// In Avonic, the transition of the closest <see cref="AvonicNav"/>'s pop, over the nav's own, and of a
+    /// <see cref="DefaultPage"/> set as its root; <see cref="DefaultHrefRequested"/> carries it for the app's own routing.
+    /// </remarks>
     public AnimationBuilder? RouterAnimation
     {
         get => GetValue(RouterAnimationProperty);
         set => SetValue(RouterAnimationProperty, value);
     }
 
+    /// <inheritdoc cref="TextTransformProperty"/>
     public ButtonTextTransform TextTransform
     {
         get => GetValue(TextTransformProperty);

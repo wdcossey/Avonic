@@ -47,8 +47,10 @@ public class AvonicNavLink : ContentControl
     }
 
     /// <summary>
-    /// Component to navigate to. Only used if the <see cref="RouterDirection"/> is <c>"forward"</c> or <c>"root"</c>.
+    /// Component to navigate to. Only used if the <see cref="RouterDirection"/> is <see cref="NavLinkRouterDirection.Forward"/> or
+    /// <see cref="NavLinkRouterDirection.Root"/>.
     /// </summary>
+    /// <remarks>Any of the page forms in <see cref="AvonicNav"/>'s remarks.</remarks>
     public object? Component
     {
         get => GetValue(ComponentProperty);
@@ -56,9 +58,10 @@ public class AvonicNavLink : ContentControl
     }
 
     /// <summary>
-    /// Data you want to pass to the component as props. Only used if the <c>"routerDirection"</c> is <c>"forward"</c> or
-    /// <c>"root"</c>.
+    /// Data you want to pass to the component as props. Only used if the <see cref="RouterDirection"/> is
+    /// <see cref="NavLinkRouterDirection.Forward"/> or <see cref="NavLinkRouterDirection.Root"/>.
     /// </summary>
+    /// <remarks>Set on the page by name before it's attached.</remarks>
     public IReadOnlyDictionary<string, object?>? ComponentProps
     {
         get => GetValue(ComponentPropsProperty);
@@ -66,6 +69,7 @@ public class AvonicNavLink : ContentControl
     }
 
     /// <summary>The transition animation when navigating to another page.</summary>
+    /// <remarks>Over the closest <see cref="AvonicNav"/>'s own <see cref="AvonicNav.Animation"/>.</remarks>
     public AnimationBuilder? RouterAnimation
     {
         get => GetValue(RouterAnimationProperty);

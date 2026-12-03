@@ -38,8 +38,8 @@ public partial class AvonicNav
 
     /// <summary>If the nav component should allow for swipe-to-go-back.</summary>
     /// <remarks>
-    /// Null takes <see cref="AvonicConfig.SwipeBackEnabled"/> (false, md's) when the nav is first attached. Named as
-    /// <c>SegmentSwipeGesture</c> is, as <c>InputElement.SwipeGesture</c> is an event.
+    /// Ionic's <c>swipeGesture</c>, named <c>NavSwipeGesture</c> as <c>InputElement.SwipeGesture</c> is an event. Null takes
+    /// <see cref="AvonicConfig.SwipeBackEnabled"/> (false, md's) when the nav is first attached.
     /// </remarks>
     public bool? NavSwipeGesture
     {

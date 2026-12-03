@@ -84,12 +84,14 @@ public class ActionSheetNativeButton : TemplatedControl
         }
     }
 
+    /// <summary>The button's text, from <see cref="ActionSheetButton.Text"/>.</summary>
     public string? Text
     {
         get => GetValue(TextProperty);
         set => SetValue(TextProperty, value);
     }
 
+    /// <summary>The button's icon, from <see cref="ActionSheetButton.Icon"/>, for its <see cref="AvonicIcon"/>.</summary>
     public string? Icon
     {
         get => GetValue(IconProperty);

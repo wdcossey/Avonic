@@ -6,20 +6,49 @@ namespace Avonic.Components.Controls;
 /// </summary>
 public enum AlertInputType
 {
+    /// <summary>Ionic's <c>"text"</c>: a text field.</summary>
     Text,
+
+    /// <summary>Ionic's <c>"date"</c>: a plain text field, as Avalonia's <c>TextBox</c> has no date picker.</summary>
     Date,
+
+    /// <summary>Ionic's <c>"email"</c>: a text field with the email keyboard.</summary>
     Email,
+
+    /// <summary>Ionic's <c>"number"</c>: a text field with the number keyboard.</summary>
     Number,
+
+    /// <summary>Ionic's <c>"password"</c>: a text field that masks what's typed.</summary>
     Password,
+
+    /// <summary>Ionic's <c>"search"</c>: a text field with the search keyboard.</summary>
     Search,
+
+    /// <summary>Ionic's <c>"tel"</c>: a text field with the digits keyboard.</summary>
     Tel,
+
+    /// <summary>Ionic's <c>"url"</c>: a text field with the URL keyboard.</summary>
     Url,
+
+    /// <summary>Ionic's <c>"time"</c>: a plain text field, as Avalonia's <c>TextBox</c> has no time picker.</summary>
     Time,
+
+    /// <summary>Ionic's <c>"week"</c>: a plain text field, as Avalonia's <c>TextBox</c> has no week picker.</summary>
     Week,
+
+    /// <summary>Ionic's <c>"month"</c>: a plain text field, as Avalonia's <c>TextBox</c> has no month picker.</summary>
     Month,
+
+    /// <summary>Ionic's <c>"datetime-local"</c>: a plain text field, as Avalonia's <c>TextBox</c> has no date-time picker.</summary>
     DatetimeLocal,
+
+    /// <summary>Ionic's <c>"textarea"</c>: a text field of several lines, two rows high.</summary>
     Textarea,
+
+    /// <summary>Ionic's <c>"radio"</c>: a radio button; one of an alert's radios is checked.</summary>
     Radio,
+
+    /// <summary>Ionic's <c>"checkbox"</c>: a checkbox.</summary>
     Checkbox,
 }
 

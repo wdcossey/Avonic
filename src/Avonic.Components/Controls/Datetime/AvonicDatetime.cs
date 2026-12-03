@@ -261,11 +261,12 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     }
 
     /// <summary>
-    /// The value of the datetime as a valid ISO 8601 datetime string. This should be an array of strings only when
-    /// <c>multiple="true"</c>.
+    /// The value of the datetime as a valid ISO 8601 datetime string. This should be a list of strings only when
+    /// <see cref="Multiple"/> is <see langword="true"/>.
     /// </summary>
     /// <remarks>
-    /// Null is no value. Two-way by default, as the user changes it.
+    /// Null is no value. Two-way by default, as the user changes it. A zone (<c>Z</c>, <c>+05:30</c>) is read and dropped: the wall
+    /// clock as written is the value, and what the datetime writes has no zone.
     /// </remarks>
     public DatetimeValue? Value
     {
@@ -302,7 +303,7 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// Values used to create the list of selectable months. By default the month values range from <c>1</c> to <c>12</c>.
     /// However, to control exactly which months to display, the <see cref="MonthValues"/> input can take a number, an array of
     /// numbers, or a string of comma separated numbers. For example, if only summer months should be shown, then this input
-    /// value would be <c>monthValues="6,7,8"</c>. Note that month numbers do *not* have a zero-based index, meaning January's
+    /// value would be <c>MonthValues="6,7,8"</c>. Note that month numbers do not have a zero-based index, meaning January's
     /// value is <c>1</c>, and December's is <c>12</c>.
     /// </summary>
     public DatetimeValueList? MonthValues { get => GetValue(MonthValuesProperty); set => SetValue(MonthValuesProperty, value); }
@@ -311,7 +312,7 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// Values used to create the list of selectable years. By default the year values range between the <see cref="Min"/> and
     /// <see cref="Max"/> datetime inputs. However, to control exactly which years to display, the <see cref="YearValues"/>
     /// input can take a number, an array of numbers, or string of comma separated numbers. For example, to show upcoming and
-    /// recent leap years, then this input's value would be <c>yearValues="2008,2012,2016,2020,2024"</c>.
+    /// recent leap years, then this input's value would be <c>YearValues="2008,2012,2016,2020,2024"</c>.
     /// </summary>
     public DatetimeValueList? YearValues { get => GetValue(YearValuesProperty); set => SetValue(YearValuesProperty, value); }
 
@@ -326,7 +327,7 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// Values used to create the list of selectable minutes. By default the minutes range from <c>0</c> to <c>59</c>. However,
     /// to control exactly which minutes to display, the <see cref="MinuteValues"/> input can take a number, an array of
     /// numbers, or a string of comma separated numbers. For example, if the minute selections should only be every 15 minutes,
-    /// then this input value would be <c>minuteValues="0,15,30,45"</c>.
+    /// then this input value would be <c>MinuteValues="0,15,30,45"</c>.
     /// </summary>
     public DatetimeValueList? MinuteValues { get => GetValue(MinuteValuesProperty); set => SetValue(MinuteValuesProperty, value); }
 
@@ -334,14 +335,20 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// The first day of the week to use for <see cref="AvonicDatetime"/>. The default value is <c>0</c> and represents Sunday.
     /// </summary>
     /// <remarks>
-    /// Read <c>% 7</c>.
+    /// Read modulo 7: a negative value counts back from Sunday, where Ionic's grid breaks.
     /// </remarks>
     public int FirstDayOfWeek { get => GetValue(FirstDayOfWeekProperty); set => SetValue(FirstDayOfWeekProperty, value); }
 
     /// <summary>
-    /// Formatting options for dates and times. Should include a 'date' and/or 'time' object, each of which is of type
+    /// Formatting options for dates and times. Should include a <see cref="DatetimeFormatOptions.Date"/> and/or
+    /// <see cref="DatetimeFormatOptions.Time"/> object, each of which is of type <see cref="DateTimeFormatOptions"/>, Avonic's
     /// <see href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options">Intl.DateTimeFormatOptions</see>.
     /// </summary>
+    /// <remarks>
+    /// Written by .NET's <see cref="CultureInfo"/>, not by Intl, as near as its patterns allow.
+    /// <see cref="DateTimeFormatOptions.TimeZone"/> and <see cref="DateTimeFormatOptions.TimeZoneName"/> are warned about and
+    /// ignored, as Ionic's.
+    /// </remarks>
     public DatetimeFormatOptions? FormatOptions { get => GetValue(FormatOptionsProperty); set => SetValue(FormatOptionsProperty, value); }
 
     /// <summary>
@@ -353,17 +360,18 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// returns the colors.
     /// </para>
     /// <para>
-    /// Only applies to the <c>date</c>, <c>date-time</c>, and <c>time-date</c> presentations, with <c>preferWheel="false"</c>.
+    /// Only applies to the <see cref="DatetimePresentation.Date"/>, <see cref="DatetimePresentation.DateTime"/>, and
+    /// <see cref="DatetimePresentation.TimeDate"/> presentations, with <see cref="PreferWheel"/> <see langword="false"/>.
     /// </para>
     /// </summary>
+    /// <remarks>
+    /// The colours and the border are CSS text (<see cref="DatetimeHighlightStyle"/>); one Avalonia can't read is ignored.
+    /// </remarks>
     public DatetimeHighlightedDates? HighlightedDates { get => GetValue(HighlightedDatesProperty); set => SetValue(HighlightedDatesProperty, value); }
 
     /// <summary>
     /// The hour cycle of the <see cref="AvonicDatetime"/>. If no value is set, this is specified by the current locale.
     /// </summary>
-    /// <remarks>
-    /// Null is the locale's.
-    /// </remarks>
     public DatetimeHourCycle? HourCycle { get => GetValue(HourCycleProperty); set => SetValue(HourCycleProperty, value); }
 
     /// <summary>
@@ -383,12 +391,21 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// should be optimized for performance to avoid jank.
     /// </para>
     /// </summary>
+    /// <remarks>
+    /// The function is given a date such as <c>"2023-06-15"</c>. The scrolled calendar makes the months either side of the one
+    /// shown a few frames after it's drawn, so it's called for their days then, not at the first draw.
+    /// </remarks>
     public Func<string, bool>? IsDateEnabled { get => GetValue(IsDateEnabledProperty); set => SetValue(IsDateEnabledProperty, value); }
 
     /// <summary>
     /// The locale to use for <see cref="AvonicDatetime"/>. This impacts month and day name formatting. The <c>"default"</c>
     /// value refers to the default locale set by your device.
     /// </summary>
+    /// <remarks>
+    /// A .NET culture name, such as <c>"ja-JP"</c>; <c>"default"</c> is <see cref="CultureInfo.CurrentCulture"/>.
+    /// The text is .NET's <see cref="CultureInfo"/>, where Ionic's is the browser's <c>Intl</c>: see
+    /// <c>docs/components/ion-datetime/README.md</c> for where they differ.
+    /// </remarks>
     public string Locale { get => GetValue(LocaleProperty); set => SetValue(LocaleProperty, value); }
 
     /// <summary>
@@ -408,8 +425,8 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     public string? Min { get => GetValue(MinProperty); set => SetValue(MinProperty, value); }
 
     /// <summary>
-    /// If <see langword="true"/>, multiple dates can be selected at once. Only applies to <c>presentation="date"</c> and
-    /// <c>preferWheel="false"</c>.
+    /// If <see langword="true"/>, multiple dates can be selected at once. Only applies to <see cref="Presentation"/>
+    /// <see cref="DatetimePresentation.Date"/> and <see cref="PreferWheel"/> <see langword="false"/>.
     /// </summary>
     public bool Multiple { get => GetValue(MultipleProperty); set => SetValue(MultipleProperty, value); }
 
@@ -420,11 +437,13 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// </para>
     /// <para>
     /// A wheel picker can be rendered instead of a grid when <see cref="Presentation"/> is one of the following values:
-    /// <c>"date"</c>, <c>"date-time"</c>, or <c>"time-date"</c>.
+    /// <see cref="DatetimePresentation.Date"/>, <see cref="DatetimePresentation.DateTime"/>, or
+    /// <see cref="DatetimePresentation.TimeDate"/>.
     /// </para>
     /// <para>
     /// A wheel picker will always be rendered regardless of the <see cref="PreferWheel"/> value when <see cref="Presentation"/>
-    /// is one of the following values: <c>"time"</c>, <c>"month"</c>, <c>"month-year"</c>, or <c>"year"</c>.
+    /// is one of the following values: <see cref="DatetimePresentation.Time"/>, <see cref="DatetimePresentation.Month"/>,
+    /// <see cref="DatetimePresentation.MonthYear"/>, or <see cref="DatetimePresentation.Year"/>.
     /// </para>
     /// </summary>
     public bool PreferWheel { get => GetValue(PreferWheelProperty); set => SetValue(PreferWheelProperty, value); }
@@ -448,16 +467,17 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
 
     /// <summary>
     /// If <see langword="true"/>, a "Clear" button will be rendered alongside the default "Cancel" and "OK" buttons at the
-    /// bottom of the <see cref="AvonicDatetime"/> component. Developers can also use the <c>button</c> slot if they want to
-    /// customize these buttons. If custom buttons are set in the <c>button</c> slot then the default buttons will not be
-    /// rendered.
+    /// bottom of the <see cref="AvonicDatetime"/> component. Developers can also use the <see cref="ButtonsContent"/> slot if they
+    /// want to customize these buttons. If custom buttons are set in the <see cref="ButtonsContent"/> slot then the default buttons
+    /// will not be rendered.
     /// </summary>
     public bool ShowClearButton { get => GetValue(ShowClearButtonProperty); set => SetValue(ShowClearButtonProperty, value); }
 
     /// <summary>
     /// If <see langword="true"/>, the default "Cancel" and "OK" buttons will be rendered at the bottom of the
-    /// <see cref="AvonicDatetime"/> component. Developers can also use the <c>button</c> slot if they want to customize these
-    /// buttons. If custom buttons are set in the <c>button</c> slot then the default buttons will not be rendered.
+    /// <see cref="AvonicDatetime"/> component. Developers can also use the <see cref="ButtonsContent"/> slot if they want to
+    /// customize these buttons. If custom buttons are set in the <see cref="ButtonsContent"/> slot then the default buttons will
+    /// not be rendered.
     /// </summary>
     public bool ShowDefaultButtons { get => GetValue(ShowDefaultButtonsProperty); set => SetValue(ShowDefaultButtonsProperty, value); }
 
@@ -476,20 +496,14 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     public bool ShowDefaultTitle { get => GetValue(ShowDefaultTitleProperty); set => SetValue(ShowDefaultTitleProperty, value); }
 
     /// <summary>
-    /// If <c>cover</c>, the <see cref="AvonicDatetime"/> will expand to cover the full width of its container. If <c>fixed</c>,
-    /// the <see cref="AvonicDatetime"/> will have a fixed width.
+    /// If <see cref="DatetimeSize.Cover"/>, the <see cref="AvonicDatetime"/> will expand to cover the full width of its container.
+    /// If <see cref="DatetimeSize.Fixed"/>, the <see cref="AvonicDatetime"/> will have a fixed width.
     /// </summary>
     public DatetimeSize Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
 
     /// <summary>
-    /// <para>
     /// A callback used to format the header text that shows how many dates are selected. Only used if there are 0 or more than
     /// 1 selected (i.e. unused for exactly 1). By default, the header text is set to "numberOfDates days".
-    /// </para>
-    /// <para>
-    /// See https://ionicframework.com/docs/troubleshooting/runtime#accessing-this if you need to access <c>this</c> from within
-    /// the callback.
-    /// </para>
     /// </summary>
     public Func<IReadOnlyList<string>, string>? TitleSelectedDatesFormatter
     {
@@ -498,22 +512,35 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     }
 
     /// <summary>The title of the datetime.</summary>
+    /// <remarks>
+    /// Shown when <see cref="ShowDefaultTitle"/> is <see langword="true"/>; its default is <c>"Select Date"</c>, upper-cased in md.
+    /// </remarks>
     public object? TitleContent { get => GetValue(TitleContentProperty); set => SetValue(TitleContentProperty, value); }
 
+    /// <summary>The data template for <see cref="TitleContent"/>.</summary>
     public IDataTemplate? TitleContentTemplate { get => GetValue(TitleContentTemplateProperty); set => SetValue(TitleContentTemplateProperty, value); }
 
     /// <summary>The label for the time selector in the datetime.</summary>
+    /// <remarks>Its default is <c>"Time"</c>.</remarks>
     public object? TimeLabelContent { get => GetValue(TimeLabelContentProperty); set => SetValue(TimeLabelContentProperty, value); }
 
+    /// <summary>The data template for <see cref="TimeLabelContent"/>.</summary>
     public IDataTemplate? TimeLabelContentTemplate { get => GetValue(TimeLabelContentTemplateProperty); set => SetValue(TimeLabelContentTemplateProperty, value); }
 
     /// <summary>The buttons in the datetime.</summary>
+    /// <remarks>
+    /// In place of the default buttons; a selection then waits for <see cref="Confirm"/>, as it does with
+    /// <see cref="ShowDefaultButtons"/>.
+    /// </remarks>
     public object? ButtonsContent { get => GetValue(ButtonsContentProperty); set => SetValue(ButtonsContentProperty, value); }
 
+    /// <summary>The data template for <see cref="ButtonsContent"/>.</summary>
     public IDataTemplate? ButtonsContentTemplate { get => GetValue(ButtonsContentTemplateProperty); set => SetValue(ButtonsContentTemplateProperty, value); }
 
+    /// <summary>The title shown, for the theme: <see cref="TitleContent"/>, or Ionic's default <c>"Select Date"</c>.</summary>
     public object? ShownTitle => TitleContent ?? "Select Date";
 
+    /// <summary>The time label shown, for the theme: <see cref="TimeLabelContent"/>, or Ionic's default <c>"Time"</c>.</summary>
     public object? ShownTimeLabel => TimeLabelContent ?? "Time";
 
     /// <summary>

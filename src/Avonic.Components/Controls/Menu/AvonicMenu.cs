@@ -199,8 +199,9 @@ public partial class AvonicMenu : ContentControl
     /// <see cref="AvonicContent"/> inside of your <see cref="AvonicMenu"/>.
     /// </summary>
     /// <remarks>
-    /// Looked up in the menu's name scope when it's attached. Without one found the menu isn't registered with
-    /// <see cref="MenuController"/> and has no swipe gesture, as Ionic's.
+    /// In Avonic, which has no router, the id is the main content's <c>Name</c>: the view the menu goes over, which moves for
+    /// push and reveal and takes no input while the menu is open. Looked up in the menu's name scope when it's attached. Without
+    /// one found the menu isn't registered with <see cref="MenuController"/> and has no swipe gesture, as Ionic's.
     /// </remarks>
     public string? ContentId
     {
@@ -238,7 +239,7 @@ public partial class AvonicMenu : ContentControl
 
     /// <summary>If <see langword="true"/>, swiping the menu is enabled.</summary>
     /// <remarks>
-    /// Not <c>SwipeGesture</c>, which <see cref="InputElement"/> has.
+    /// Ionic's <c>swipeGesture</c>, named <c>MenuSwipeGesture</c> as <see cref="InputElement"/> has a <c>SwipeGesture</c>.
     /// </remarks>
     public bool MenuSwipeGesture
     {

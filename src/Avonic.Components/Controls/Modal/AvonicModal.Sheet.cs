@@ -152,7 +152,7 @@ public partial class AvonicModal
     /// </para>
     /// <para>
     /// Handle behavior is unavailable when the <see cref="Handle"/> property is set to <see langword="false"/> or when the
-    /// <see cref="Breakpoints"/> property is not set (using a fullscreen or card modal).
+    /// <see cref="Breakpoints"/> property is not set (using a fullscreen modal).
     /// </para>
     /// <para>
     /// Set to <see cref="ModalHandleBehavior.Cycle"/> to make the handle focusable and let the sheet modal cycle between
@@ -184,9 +184,6 @@ public partial class AvonicModal
     /// It can also be closed when dragging the content, but only if the content is scrolled to the top.
     /// </para>
     /// </summary>
-    /// <remarks>
-    /// False, the content scrolls at every breakpoint, and the sheet moves by its header or handle.
-    /// </remarks>
     public bool ExpandToScroll
     {
         get => GetValue(ExpandToScrollProperty);
@@ -200,21 +197,24 @@ public partial class AvonicModal
         remove => RemoveHandler(IonBreakpointDidChangeEvent, value);
     }
 
-    /// <summary>Event that is emitted when the sheet modal or card modal gesture starts.</summary>
+    /// <summary>Event that is emitted when the sheet modal gesture starts.</summary>
+    /// <remarks>Ionic's card modal is ios only, so in Avonic only a sheet has the gesture.</remarks>
     public event EventHandler<RoutedEventArgs>? IonDragStart
     {
         add => AddHandler(IonDragStartEvent, value);
         remove => RemoveHandler(IonDragStartEvent, value);
     }
 
-    /// <summary>Event that is emitted when the sheet modal or card modal gesture moves.</summary>
+    /// <summary>Event that is emitted when the sheet modal gesture moves.</summary>
+    /// <remarks>Ionic's card modal is ios only, so in Avonic only a sheet has the gesture.</remarks>
     public event EventHandler<ModalDragEventArgs>? IonDragMove
     {
         add => AddHandler(IonDragMoveEvent, value);
         remove => RemoveHandler(IonDragMoveEvent, value);
     }
 
-    /// <summary>Event that is emitted when the sheet modal or card modal gesture ends.</summary>
+    /// <summary>Event that is emitted when the sheet modal gesture ends.</summary>
+    /// <remarks>Ionic's card modal is ios only, so in Avonic only a sheet has the gesture.</remarks>
     public event EventHandler<ModalDragEventArgs>? IonDragEnd
     {
         add => AddHandler(IonDragEndEvent, value);

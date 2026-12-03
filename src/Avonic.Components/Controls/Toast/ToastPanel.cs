@@ -67,24 +67,36 @@ public class ToastPanel : Panel
         AffectsArrange<ToastPanel>(PositionProperty, MiddleTopProperty);
     }
 
+    /// <summary><c>--start</c>: the wrapper's <c>inset-inline-start</c>, a number (px) or a CSS string.</summary>
     public object? Start { get => GetValue(StartProperty); set => SetValue(StartProperty, value); }
 
+    /// <summary><c>--end</c>: the wrapper's <c>inset-inline-end</c>, a number (px) or a CSS string.</summary>
     public object? End { get => GetValue(EndProperty); set => SetValue(EndProperty, value); }
 
+    /// <summary>
+    /// <c>--width</c>: the wrapper's width; <c>auto</c> fills between <see cref="Start"/> and <see cref="End"/>.
+    /// </summary>
     public object? ContentWidth { get => GetValue(ContentWidthProperty); set => SetValue(ContentWidthProperty, value); }
 
+    /// <summary><c>--min-width</c>.</summary>
     public object? ContentMinWidth { get => GetValue(ContentMinWidthProperty); set => SetValue(ContentMinWidthProperty, value); }
 
+    /// <summary><c>--max-width</c>.</summary>
     public object? ContentMaxWidth { get => GetValue(ContentMaxWidthProperty); set => SetValue(ContentMaxWidthProperty, value); }
 
+    /// <summary><c>--height</c>: the wrapper's height; <c>auto</c> is its content's.</summary>
     public object? ContentHeight { get => GetValue(ContentHeightProperty); set => SetValue(ContentHeightProperty, value); }
 
+    /// <summary><c>--min-height</c>.</summary>
     public object? ContentMinHeight { get => GetValue(ContentMinHeightProperty); set => SetValue(ContentMinHeightProperty, value); }
 
+    /// <summary><c>--max-height</c>.</summary>
     public object? ContentMaxHeight { get => GetValue(ContentMaxHeightProperty); set => SetValue(ContentMaxHeightProperty, value); }
 
+    /// <inheritdoc cref="PositionProperty"/>
     public ToastPosition Position { get => GetValue(PositionProperty); set => SetValue(PositionProperty, value); }
 
+    /// <inheritdoc cref="MiddleTopProperty"/>
     public double MiddleTop { get => GetValue(MiddleTopProperty); set => SetValue(MiddleTopProperty, value); }
 
     private Rect _slot;

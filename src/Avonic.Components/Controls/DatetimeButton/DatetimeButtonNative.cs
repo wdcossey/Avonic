@@ -47,6 +47,7 @@ public sealed class DatetimeButtonNative : ContentControl
         AddHandler(PointerReleasedEvent, (_, _) => _releasedAt = null, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
+    /// <summary>The slot's fallback: the datetime's value as text, shown while the button has no content.</summary>
     public string? Text
     {
         get => GetValue(TextProperty);
@@ -81,6 +82,7 @@ public sealed class DatetimeButtonNative : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -90,6 +92,7 @@ public sealed class DatetimeButtonNative : ContentControl
         }
     }
 
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
 
     /// <summary>

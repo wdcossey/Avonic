@@ -67,6 +67,7 @@ public enum DatetimeHourCycle
 /// <summary>Ionic <c>DatetimeChangeEventDetail</c>: the value confirmed, or none.</summary>
 public sealed class DatetimeChangeEventArgs(RoutedEvent routedEvent, DatetimeValue? value) : RoutedEventArgs(routedEvent)
 {
+    /// <summary>Ionic <c>value</c>: the value confirmed, one string or a list; null when it was cleared.</summary>
     public DatetimeValue? Value { get; } = value;
 }
 
@@ -107,13 +108,16 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
     /// </summary>
     public bool HasValue => _list is { Length: > 0 } || !string.IsNullOrEmpty(_single);
 
+    /// <summary>One string; a null one is no value.</summary>
     public static implicit operator DatetimeValue(string? value) => new(value);
 
     /// <summary>A list; a null one is no value.</summary>
     public static implicit operator DatetimeValue(string[]? values) => values is null ? new((string?)null) : new(values);
 
+    /// <summary>A list.</summary>
     public static implicit operator DatetimeValue(List<string> values) => new(values);
 
+    /// <summary>Whether both are one string, the same, or both lists of the same strings in the same order.</summary>
     public bool Equals(DatetimeValue other) =>
         IsList == other.IsList && (IsList ? _list!.SequenceEqual(other._list!) : _single == other._single);
 
@@ -137,8 +141,10 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
         return hash.ToHashCode();
     }
 
+    /// <summary>Whether two values are equal, by <see cref="Equals(DatetimeValue)"/>.</summary>
     public static bool operator ==(DatetimeValue left, DatetimeValue right) => left.Equals(right);
 
+    /// <summary>Whether two values differ, by <see cref="Equals(DatetimeValue)"/>.</summary>
     public static bool operator !=(DatetimeValue left, DatetimeValue right) => !left.Equals(right);
 
     /// <summary>Ionic's <c>formatValue</c>: the string, or the list joined with commas.</summary>
@@ -188,15 +194,19 @@ public readonly struct DatetimeValueList : IEquatable<DatetimeValueList>, IEnume
     /// <summary>The numbers, as <c>convertToArrayOfNumbers</c> gives them.</summary>
     public IReadOnlyList<int> Values => _values ?? [];
 
+    /// <summary>One number.</summary>
     public static implicit operator DatetimeValueList(int value) => new([value]);
 
+    /// <summary>The numbers.</summary>
     public static implicit operator DatetimeValueList(int[] values) => new(values);
 
+    /// <summary>Text such as <c>"0,15,30,45"</c>, read by <see cref="Parse"/>.</summary>
     public static implicit operator DatetimeValueList(string text) => Parse(text);
 
     /// <summary>Ionic's reading of a string.</summary>
     public static DatetimeValueList Parse(string text) => new(DatetimeUtils.ConvertToArrayOfNumbers(text));
 
+    /// <summary>Whether both hold the same numbers in the same order.</summary>
     public bool Equals(DatetimeValueList other) => Values.SequenceEqual(other.Values);
 
     /// <inheritdoc/>
@@ -214,10 +224,13 @@ public readonly struct DatetimeValueList : IEquatable<DatetimeValueList>, IEnume
         return hash.ToHashCode();
     }
 
+    /// <summary>Whether two lists are equal, by <see cref="Equals(DatetimeValueList)"/>.</summary>
     public static bool operator ==(DatetimeValueList left, DatetimeValueList right) => left.Equals(right);
 
+    /// <summary>Whether two lists differ, by <see cref="Equals(DatetimeValueList)"/>.</summary>
     public static bool operator !=(DatetimeValueList left, DatetimeValueList right) => !left.Equals(right);
 
+    /// <summary>Enumerates <see cref="Values"/>.</summary>
     public IEnumerator<int> GetEnumerator() => Values.GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -249,16 +262,20 @@ public sealed class DatetimeValueListTypeConverter : TypeConverter
 /// </summary>
 public class DatetimeHighlightStyle
 {
+    /// <summary>Ionic <c>textColor</c>: the day's text colour, as CSS text.</summary>
     public string? TextColor { get; init; }
 
+    /// <summary>Ionic <c>backgroundColor</c>: the day's background colour, as CSS text.</summary>
     public string? BackgroundColor { get; init; }
 
+    /// <summary>Ionic <c>border</c>: the day's border, as CSS's shorthand, such as <c>"1px solid green"</c>.</summary>
     public string? Border { get; init; }
 }
 
 /// <summary>Ionic <c>DatetimeHighlight</c>: a date, <c>"2023-06-05"</c>, and its style.</summary>
 public sealed class DatetimeHighlight : DatetimeHighlightStyle
 {
+    /// <summary>Ionic <c>date</c>: the day, as an ISO 8601 date string such as <c>"2023-06-05"</c>.</summary>
     public required string Date { get; init; }
 }
 
@@ -280,56 +297,80 @@ public readonly struct DatetimeHighlightedDates
         Callback = callback ?? throw new ArgumentNullException(nameof(callback));
     }
 
+    /// <summary>The dates to highlight, each with its style; null when this is a <see cref="Callback"/>.</summary>
     public IReadOnlyList<DatetimeHighlight>? Dates { get; }
 
+    /// <summary>
+    /// Ionic's <c>DatetimeHighlightCallback</c>: given a day's ISO 8601 date string, its style, or null for none. Null when this is
+    /// a list of <see cref="Dates"/>.
+    /// </summary>
     public Func<string, DatetimeHighlightStyle?>? Callback { get; }
 
+    /// <summary>A list of dates.</summary>
     public static implicit operator DatetimeHighlightedDates(DatetimeHighlight[] dates) => new(dates);
 
+    /// <summary>A list of dates.</summary>
     public static implicit operator DatetimeHighlightedDates(List<DatetimeHighlight> dates) => new(dates);
 
+    /// <summary>A callback.</summary>
     public static implicit operator DatetimeHighlightedDates(Func<string, DatetimeHighlightStyle?> callback) => new(callback);
 }
 
 /// <summary>Ionic <c>FormatOptions</c>: how the header's date (<c>Date</c>) and the time button's time (<c>Time</c>) are written.</summary>
 public sealed class DatetimeFormatOptions
 {
+    /// <summary>Ionic <c>date</c>: how the header's date is written.</summary>
     public DateTimeFormatOptions? Date { get; init; }
 
+    /// <summary>Ionic <c>time</c>: how the time button's time is written.</summary>
     public DateTimeFormatOptions? Time { get; init; }
 }
 
 /// <summary>Intl's <c>narrow</c>, <c>short</c> and <c>long</c>, for <c>weekday</c> and <c>era</c>.</summary>
 public enum DateTimeFormatText
 {
+    /// <summary>Intl's <c>"narrow"</c>: the shortest form, such as <c>T</c> for Thursday.</summary>
     Narrow,
+    /// <summary>Intl's <c>"short"</c>: an abbreviation, such as <c>Thu</c>.</summary>
     Short,
+    /// <summary>Intl's <c>"long"</c>: the full name, such as <c>Thursday</c>.</summary>
     Long,
 }
 
 /// <summary>Intl's <c>numeric</c> and <c>2-digit</c>.</summary>
 public enum DateTimeFormatNumber
 {
+    /// <summary>Intl's <c>"numeric"</c>: the number as it is, such as <c>5</c>.</summary>
     Numeric,
+    /// <summary>Intl's <c>"2-digit"</c>: two digits, such as <c>05</c>.</summary>
     TwoDigit,
 }
 
 /// <summary>Intl's <c>month</c>: <c>numeric</c>, <c>2-digit</c>, <c>narrow</c>, <c>short</c>, <c>long</c>.</summary>
 public enum DateTimeFormatMonth
 {
+    /// <summary>Intl's <c>"numeric"</c>: the month's number, such as <c>6</c>.</summary>
     Numeric,
+    /// <summary>Intl's <c>"2-digit"</c>: the month's number in two digits, such as <c>06</c>.</summary>
     TwoDigit,
+    /// <summary>Intl's <c>"narrow"</c>: the shortest form, such as <c>J</c>.</summary>
     Narrow,
+    /// <summary>Intl's <c>"short"</c>: an abbreviation, such as <c>Jun</c>.</summary>
     Short,
+    /// <summary>Intl's <c>"long"</c>: the full name, such as <c>June</c>.</summary>
     Long,
 }
 
 /// <summary>Intl's <c>dateStyle</c> and <c>timeStyle</c>.</summary>
 public enum DateTimeFormatStyle
 {
+    /// <summary>Intl's <c>"full"</c>: the locale's fullest form.</summary>
     Full,
+    /// <summary>Intl's <c>"long"</c>.</summary>
     Long,
+    /// <summary>Intl's <c>"medium"</c>.</summary>
     Medium,
+    /// <summary>Intl's <c>"short"</c>: the locale's shortest form.</summary>
     Short,
 }
 
@@ -339,28 +380,43 @@ public enum DateTimeFormatStyle
 /// </summary>
 public sealed class DateTimeFormatOptions
 {
+    /// <summary>Intl's <c>weekday</c>: how the day of the week is written; null leaves it out.</summary>
     public DateTimeFormatText? Weekday { get; init; }
 
+    /// <summary>Intl's <c>era</c>: how the era is written; null leaves it out.</summary>
     public DateTimeFormatText? Era { get; init; }
 
+    /// <summary>Intl's <c>year</c>: how the year is written; null leaves it out.</summary>
     public DateTimeFormatNumber? Year { get; init; }
 
+    /// <summary>Intl's <c>month</c>: how the month is written; null leaves it out.</summary>
     public DateTimeFormatMonth? Month { get; init; }
 
+    /// <summary>Intl's <c>day</c>: how the day of the month is written; null leaves it out.</summary>
     public DateTimeFormatNumber? Day { get; init; }
 
+    /// <summary>Intl's <c>hour</c>: how the hour is written; null leaves it out.</summary>
     public DateTimeFormatNumber? Hour { get; init; }
 
+    /// <summary>Intl's <c>minute</c>: how the minute is written; null leaves it out.</summary>
     public DateTimeFormatNumber? Minute { get; init; }
 
+    /// <summary>Intl's <c>second</c>: how the second is written; null leaves it out.</summary>
     public DateTimeFormatNumber? Second { get; init; }
 
+    /// <summary>
+    /// Intl's <c>hour12</c>: true for a 12-hour clock, false for a 24-hour one; null is the locale's. When set, it wins over
+    /// <see cref="HourCycle"/>.
+    /// </summary>
     public bool? Hour12 { get; init; }
 
+    /// <summary>Intl's <c>hourCycle</c>; null is the locale's.</summary>
     public DatetimeHourCycle? HourCycle { get; init; }
 
+    /// <summary>Intl's <c>dateStyle</c>: the locale's date in a preset form, in place of the fields; null for none.</summary>
     public DateTimeFormatStyle? DateStyle { get; init; }
 
+    /// <summary>Intl's <c>timeStyle</c>: the locale's time in a preset form, in place of the fields; null for none.</summary>
     public DateTimeFormatStyle? TimeStyle { get; init; }
 
     /// <summary>Not supported, as in Ionic: a warning, and ignored.</summary>

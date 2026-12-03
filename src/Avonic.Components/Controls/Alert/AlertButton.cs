@@ -45,5 +45,9 @@ public sealed class AlertButton
     /// </summary>
     public Func<object?, object?>? Handler { get; set; }
 
+    /// <summary>
+    /// Ionic's string form: a button with this text, with the <c>cancel</c> role when it says <c>cancel</c> in any case.
+    /// </summary>
+    /// <param name="text">The button's text.</param>
     public static implicit operator AlertButton(string text) => new(text);
 }

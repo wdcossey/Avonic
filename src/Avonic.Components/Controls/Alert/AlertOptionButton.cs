@@ -40,6 +40,7 @@ public abstract class AlertOptionButton : TemplatedControl
         SetValue(FocusVisible.IsEnabledProperty, true, BindingPriority.Style);
     }
 
+    /// <summary>The option's text, from <see cref="AlertInput.Label"/>.</summary>
     public string? Label
     {
         get => GetValue(LabelProperty);

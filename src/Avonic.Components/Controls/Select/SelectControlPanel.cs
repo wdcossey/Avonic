@@ -22,7 +22,7 @@ namespace Avonic.Components.Controls;
 /// </remarks>
 public sealed class SelectControlPanel : Panel
 {
-    /// <summary>Defines the <see cref="LabelPlacement"/> property.</summary>
+    /// <summary>The select's <c>labelPlacement</c>: a row, or a column for a floating or stacked label.</summary>
     public static readonly StyledProperty<SelectLabelPlacement> LabelPlacementProperty =
         AvaloniaProperty.Register<SelectControlPanel, SelectLabelPlacement>(nameof(LabelPlacement));
 
@@ -67,48 +67,58 @@ public sealed class SelectControlPanel : Panel
             IsLabelOutOfFlowProperty, LabelSpansSlotsProperty);
     }
 
+    /// <summary>
+    /// The select's <see cref="AvonicSelect.LabelPlacement"/>: a row, or a column for a floating or stacked label.
+    /// </summary>
     public SelectLabelPlacement LabelPlacement
     {
         get => GetValue(LabelPlacementProperty);
         set => SetValue(LabelPlacementProperty, value);
     }
 
+    /// <inheritdoc cref="JustifyProperty"/>
     public SelectJustify? Justify
     {
         get => GetValue(JustifyProperty);
         set => SetValue(JustifyProperty, value);
     }
 
+    /// <inheritdoc cref="LabelScaleProperty"/>
     public double LabelScale
     {
         get => GetValue(LabelScaleProperty);
         set => SetValue(LabelScaleProperty, value);
     }
 
+    /// <inheritdoc cref="LabelInsetProperty"/>
     public double LabelInset
     {
         get => GetValue(LabelInsetProperty);
         set => SetValue(LabelInsetProperty, value);
     }
 
+    /// <inheritdoc cref="IsLabelOutOfFlowProperty"/>
     public bool IsLabelOutOfFlow
     {
         get => GetValue(IsLabelOutOfFlowProperty);
         set => SetValue(IsLabelOutOfFlowProperty, value);
     }
 
+    /// <inheritdoc cref="LabelSpansSlotsProperty"/>
     public bool LabelSpansSlots
     {
         get => GetValue(LabelSpansSlotsProperty);
         set => SetValue(LabelSpansSlotsProperty, value);
     }
 
+    /// <inheritdoc cref="StartWidthProperty"/>
     public double StartWidth
     {
         get => GetValue(StartWidthProperty);
         set => SetValue(StartWidthProperty, value);
     }
 
+    /// <inheritdoc cref="EndWidthProperty"/>
     public double EndWidth
     {
         get => GetValue(EndWidthProperty);
@@ -135,6 +145,7 @@ public sealed class SelectControlPanel : Panel
     private double _labelWidth;
     private double _containerWidth;
 
+    /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -145,6 +156,7 @@ public sealed class SelectControlPanel : Panel
         }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var label = Label;
@@ -187,6 +199,7 @@ public sealed class SelectControlPanel : Panel
         return new Size(_labelWidth + _containerWidth, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var label = Label;

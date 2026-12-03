@@ -164,21 +164,11 @@ public class AvonicAlert : AvonicOverlay
         set => SetValue(SubHeaderProperty, value);
     }
 
-    /// <summary>
-    /// <para>
-    /// The main message to be displayed in the alert. <see cref="Message"/> can accept either plaintext or HTML as a string. To
-    /// display characters normally reserved for HTML, they must be escaped. For example <c>&lt;Ionic&gt;</c> would become
-    /// <c>&amp;lt;Ionic&amp;gt;</c>
-    /// </para>
-    /// <para>
-    /// For more information: <see href="https://ionicframework.com/docs/faq/security">Security Documentation</see>
-    /// </para>
-    /// <para>
-    /// This property accepts custom HTML as a string. Content is parsed as plaintext by default.
-    /// <c>innerHTMLTemplatesEnabled</c> must be set to <see langword="true"/> in the Ionic config before custom HTML can be
-    /// used.
-    /// </para>
-    /// </summary>
+    /// <summary>The main message to be displayed in the alert.</summary>
+    /// <remarks>
+    /// Avonic shows a string as plain text, Ionic's default, and takes anything else as content: the app's own controls, in place
+    /// of the custom HTML Ionic can be configured to take.
+    /// </remarks>
     public object? Message
     {
         get => GetValue(MessageProperty);
@@ -202,6 +192,7 @@ public class AvonicAlert : AvonicOverlay
     /// <summary>
     /// Additional classes to apply for custom CSS. If multiple classes are provided they should be separated by spaces.
     /// </summary>
+    /// <remarks>Avonic adds them to the alert's style classes.</remarks>
     public string? CssClass
     {
         get => GetValue(CssClassProperty);
@@ -210,7 +201,8 @@ public class AvonicAlert : AvonicOverlay
 
     /// <summary>Additional attributes to pass to the alert.</summary>
     /// <remarks>
-    /// Others have nothing to do in Avalonia, and are ignored.
+    /// Avonic reads <c>aria-label</c>, which names the alert when there's no header or sub header, and <c>id</c>, its
+    /// <c>AutomationId</c>. Others have nothing to do in Avalonia, and are ignored.
     /// </remarks>
     public IReadOnlyDictionary<string, object?>? HtmlAttributes
     {

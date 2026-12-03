@@ -275,19 +275,19 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     /// <c>"dark"</c>. For more information on colors, see
     /// <see href="https://ionicframework.com/docs/theming/basics">theming</see>.
     /// </para>
-    /// <para>
-    /// This property is only available when using the modern select syntax.
-    /// </para>
     /// </summary>
+    /// <remarks>The highlight's colour when the select is focused or open. Avonic has only Ionic's modern select syntax.</remarks>
     public string? Color { get => GetValue(ColorProperty); set => SetValue(ColorProperty, value); }
 
     /// <summary>
     /// This property allows developers to specify a custom function or property name for comparing objects when determining the
-    /// selected option in the ion-select. When not specified, the default behavior will use strict equality (===) for
-    /// comparison.
+    /// selected option in the <see cref="AvonicSelect"/>. When not specified, the default behavior will use strict equality
+    /// (===) for comparison.
     /// </summary>
     /// <remarks>
-    /// Anything else is strict equality.
+    /// A <c>Func&lt;object?, object?, bool&gt;</c> given the current value then an option's, or the name of a property (or a
+    /// dictionary's key) to compare on both. Anything else is <see cref="object.Equals(object, object)"/>, .NET's strict
+    /// equality.
     /// </remarks>
     public object? CompareWith { get => GetValue(CompareWithProperty); set => SetValue(CompareWithProperty, value); }
 
@@ -304,11 +304,10 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     public string? ExpandedIcon { get => GetValue(ExpandedIconProperty); set => SetValue(ExpandedIconProperty, value); }
 
     /// <summary>
-    /// The toggle icon to use. Defaults to <c>chevronExpand</c> for <c>ios</c> mode, or <c>caretDownSharp</c> for <c>md</c>
-    /// mode.
+    /// The toggle icon to use. Defaults to <c>caretDownSharp</c> for <c>md</c> mode.
     /// </summary>
     /// <remarks>
-    /// Null is md's <c>caret-down-sharp</c>.
+    /// Null is md's <c>caret-down-sharp</c>. Avonic is md only, so Ionic's <c>ios</c> default, <c>chevronExpand</c>, isn't used.
     /// </remarks>
     public string? ToggleIcon { get => GetValue(ToggleIconProperty); set => SetValue(ToggleIconProperty, value); }
 
@@ -328,23 +327,26 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     public SelectShape? Shape { get => GetValue(ShapeProperty); set => SetValue(ShapeProperty, value); }
 
     /// <summary>
-    /// The interface the select should use: <c>action-sheet</c>, <c>popover</c>, <c>alert</c>, or <c>modal</c>.
+    /// The interface the select should use: <see cref="SelectInterface.ActionSheet"/>, <see cref="SelectInterface.Popover"/>,
+    /// <see cref="SelectInterface.Alert"/>, or <see cref="SelectInterface.Modal"/>.
     /// </summary>
     public SelectInterface Interface { get => GetValue(InterfaceProperty); set => SetValue(InterfaceProperty, value); }
 
     /// <summary>
     /// <para>
-    /// Any additional options that the <c>alert</c>, <c>action-sheet</c> or <c>popover</c> interface can take. See the
-    /// <see href="./alert">ion-alert docs</see>, the <see href="./action-sheet">ion-action-sheet docs</see>, the
-    /// <see href="./popover">ion-popover docs</see>, and the <see href="./modal">ion-modal docs</see> for the create options
-    /// for each interface.
+    /// Any additional options that the <c>alert</c>, <c>action-sheet</c> or <c>popover</c> interface can take. See
+    /// <see cref="AvonicAlert"/>, <see cref="AvonicActionSheet"/>, <see cref="AvonicPopover"/>, and <see cref="AvonicModal"/> for
+    /// the create options for each interface.
     /// </para>
     /// <para>
-    /// Note: <see cref="InterfaceOptions"/> will not override <c>inputs</c> or <c>buttons</c> with the <c>alert</c> interface.
+    /// Note: <see cref="InterfaceOptions"/> will not override <see cref="AvonicAlert.Inputs"/> or
+    /// <see cref="AvonicAlert.Buttons"/> with the <c>alert</c> interface.
     /// </para>
     /// </summary>
     /// <remarks>
-    /// See the README.
+    /// The interface's properties by name, in Ionic's camelCase or Avonic's PascalCase, a string converted as XAML would.
+    /// <c>header</c>, <c>subHeader</c>, <c>message</c> and <c>cssClass</c> (style classes) are read as Ionic reads them. A key
+    /// with no property is ignored; a value the property can't take is ignored and logged.
     /// </remarks>
     public IReadOnlyDictionary<string, object?>? InterfaceOptions
     {
@@ -354,14 +356,15 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>
     /// How to pack the label and select within a line. <see cref="Justify"/> does not apply when the label and select are on
-    /// different lines when <see cref="LabelPlacement"/> is set to <c>"floating"</c> or <c>"stacked"</c>.
+    /// different lines when <see cref="LabelPlacement"/> is set to <see cref="SelectLabelPlacement.Floating"/> or
+    /// <see cref="SelectLabelPlacement.Stacked"/>.
     /// <see cref="SelectJustify.Start"/>: The label and select will appear on the left in LTR and on the right in RTL.
     /// <see cref="SelectJustify.End"/>: The label and select will appear on the right in LTR and on the left in RTL.
     /// <see cref="SelectJustify.SpaceBetween"/>: The label and select will appear on opposite ends of the line with space
     /// between the two elements.
     /// </summary>
     /// <remarks>
-    /// Null is the wrapper's <c>space-between</c>. Not with a floating or stacked label.
+    /// Null is the wrapper's <c>space-between</c>.
     /// </remarks>
     public SelectJustify? Justify { get => GetValue(JustifyProperty); set => SetValue(JustifyProperty, value); }
 
@@ -376,9 +379,6 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     /// The <see cref="Label"/> property will take priority over the <see cref="LabelContent"/> slot if both are used.
     /// </para>
     /// </summary>
-    /// <remarks>
-    /// Beats <see cref="LabelContent"/>.
-    /// </remarks>
     public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
 
     /// <summary>
@@ -405,9 +405,10 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     public string? Placeholder { get => GetValue(PlaceholderProperty); set => SetValue(PlaceholderProperty, value); }
 
     /// <summary>
-    /// If true, screen readers will announce it as a required field. This property works only for accessibility purposes, it
-    /// will not prevent the form from submitting if the value is invalid.
+    /// If <see langword="true"/>, screen readers will announce it as a required field. This property works only for
+    /// accessibility purposes.
     /// </summary>
+    /// <remarks><see cref="Avalonia.Automation.AutomationProperties.IsRequiredForFormProperty"/>, at style priority.</remarks>
     public bool Required { get => GetValue(RequiredProperty); set => SetValue(RequiredProperty, value); }
 
     /// <summary>The text to display instead of the selected option's value.</summary>
@@ -415,10 +416,11 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>
     /// The label text to associate with the select. Use the <see cref="LabelPlacement"/> property to control where the label is
-    /// placed relative to the select. Use this if you need to render a label with custom HTML.
+    /// placed relative to the select. Use this if you need to render a label with controls.
     /// </summary>
     public object? LabelContent { get => GetValue(LabelContentProperty); set => SetValue(LabelContentProperty, value); }
 
+    /// <summary>The template for <see cref="LabelContent"/> when it isn't a control.</summary>
     public IDataTemplate? LabelContentTemplate
     {
         get => GetValue(LabelContentTemplateProperty);
@@ -428,6 +430,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     /// <summary>Content to display at the leading edge of the select.</summary>
     public object? StartContent { get => GetValue(StartContentProperty); set => SetValue(StartContentProperty, value); }
 
+    /// <summary>The template for <see cref="StartContent"/> when it isn't a control.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
@@ -437,24 +440,28 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     /// <summary>Content to display at the trailing edge of the select.</summary>
     public object? EndContent { get => GetValue(EndContentProperty); set => SetValue(EndContentProperty, value); }
 
+    /// <summary>The template for <see cref="EndContent"/> when it isn't a control.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <inheritdoc cref="HighlightBrushProperty"/>
     public IBrush? HighlightBrush { get => GetValue(HighlightBrushProperty); set => SetValue(HighlightBrushProperty, value); }
 
     /// <summary>The options, Ionic's <c>ion-select-option</c> children, in order.</summary>
     [Content]
     public AvaloniaList<AvonicSelectOption> Items => _items;
 
+    /// <inheritdoc cref="DisplayTextProperty"/>
     public string DisplayText
     {
         get => _displayText;
         private set => SetAndRaise(DisplayTextProperty, ref _displayText, value);
     }
 
+    /// <inheritdoc cref="SelectIconProperty"/>
     public string SelectIcon
     {
         get => _selectIcon;

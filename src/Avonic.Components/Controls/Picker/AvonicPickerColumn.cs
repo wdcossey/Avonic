@@ -171,6 +171,10 @@ public class AvonicPickerColumn : ItemsControl
         set => SetValue(ValueProperty, value);
     }
 
+    /// <summary>
+    /// Not Ionic's: the column's <c>text-align</c>, which its options inherit: centred, or at the start and end for the first and
+    /// last column of a picker. <see cref="AvonicDatetime"/> sets it on its columns, as Ionic's comment on <c>.picker-opts</c> says.
+    /// </summary>
     public HorizontalAlignment HorizontalContentAlignment
     {
         get => GetValue(HorizontalContentAlignmentProperty);
@@ -184,6 +188,7 @@ public class AvonicPickerColumn : ItemsControl
         set => SetValue(PrefixContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="PrefixContent"/>.</summary>
     public IDataTemplate? PrefixContentTemplate
     {
         get => GetValue(PrefixContentTemplateProperty);
@@ -197,6 +202,7 @@ public class AvonicPickerColumn : ItemsControl
         set => SetValue(SuffixContentProperty, value);
     }
 
+    /// <summary>The data template for <see cref="SuffixContent"/>.</summary>
     public IDataTemplate? SuffixContentTemplate
     {
         get => GetValue(SuffixContentTemplateProperty);
