@@ -133,6 +133,12 @@ alert's pseudoclasses: `:breakpoint-md`, `:input-group`, `:radio-group`, `:check
 
 None. `Present(TopLevel)` is the overlay's.
 
+- **Selected text** (Avonic's, no Ionic member): Ionic leaves `::selection` to the browser, which draws the system's highlight,
+  and Avonic's native text box replaces the base theme's, which set one, so the theme draws it: in the alert's inputs and textareas, primary, as the focused field's line, at
+  `Avonic.TextSelectionOpacity` (0.6, as Android 15's Material fields draw their accent, measured), the text in its own colour
+  (`Avonic.TextSelectionColorBrush`, unset). Both keys are in `Tokens/Global.axaml`; set the opacity to 1 and the text colour for
+  a solid highlight. `TextSelectionTests` reads it from the frame.
+
 ## Known gaps
 
 - `date`, `time`, `week`, `month` and `datetime-local` inputs are text boxes, not the browser's pickers.

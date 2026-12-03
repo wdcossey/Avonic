@@ -150,6 +150,12 @@ Not in Ionic's API, but needed by the theme:
 The input shares its native field with the textarea and the searchbar (`Controls/TextField/`): the value kept in step through
 `Text`, `maxlength` 0, the keyboard options, `debounce`, and, with the textarea, the label's activation, automation and counter.
 
+- **Selected text** (Avonic's, no Ionic member): Ionic leaves `::selection` to the browser, which draws the system's highlight,
+  and Avonic's native text box replaces the base theme's, which set one, so the theme draws it: the caret's colour when focused (a known colour's base, else `--highlight-color-focused`, primary), whether or not the input is valid, at
+  `Avonic.TextSelectionOpacity` (0.6, as Android 15's Material fields draw their accent, measured), the text in its own colour
+  (`Avonic.TextSelectionColorBrush`, unset). Both keys are in `Tokens/Global.axaml`; set the opacity to 1 and the text colour for
+  a solid highlight. `TextSelectionTests` reads it from the frame.
+
 ## Known gaps
 
 See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): a click on the label while focused keeps focus, where

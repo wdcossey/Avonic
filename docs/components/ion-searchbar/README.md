@@ -111,6 +111,12 @@ Not in Ionic's API, but needed by the theme: the converters `FieldConverters.Or`
 `FieldConverters.FlipUnlessDefault` (the default cancel arrow isn't mirrored). The native field is shared with the input and the
 textarea (`Controls/TextField/`).
 
+- **Selected text** (Avonic's, no Ionic member): Ionic leaves `::selection` to the browser, which draws the system's highlight,
+  and Avonic's native text box replaces the base theme's, which set one, so the theme draws it: primary, or in a coloured searchbar, whose field is the colour, its contrast, at
+  `Avonic.TextSelectionOpacity` (0.6, as Android 15's Material fields draw their accent, measured), the text in its own colour
+  (`Avonic.TextSelectionColorBrush`, unset). Both keys are in `Tokens/Global.axaml`; set the opacity to 1 and the text colour for
+  a solid highlight. `TextSelectionTests` reads it from the frame.
+
 ## Known gaps
 
 See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `dir` set on the searchbar itself mirrors everything; the typed text sits 0.5 px lower; only a tunnel key handler can stop Escape's clear; a disabled searchbar's buttons can't be reached, where Ionic's still can by Tab; the buttons have no automation invoke. Tried in a real window by `tools/real-window`; not with a soft

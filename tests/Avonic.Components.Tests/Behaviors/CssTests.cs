@@ -146,6 +146,22 @@ public class CssTests
         Assert.Same(AvaloniaProperty.UnsetValue, Convert(Css.Rgba, "0.5", new CssUnset(), null));
     }
 
+    [AvaloniaFact]
+    public void RgbaVar_Takes_The_Alpha_From_The_Last_Value() =>
+        // As Rgba: the first set colour, the alpha rounded to a byte (0.6 × 255 = 153); the alpha a resource, not the parameter.
+        Assert.Equal(Color.FromArgb(153, 1, 2, 3), Convert(Css.RgbaVar, null, new CssUnset(), null, Color.FromRgb(1, 2, 3), Colors.Red, 0.6));
+
+    [AvaloniaFact]
+    public void RgbaVar_With_An_Alpha_That_Is_Not_A_Number_Is_Opaque()
+    {
+        Assert.Equal(Color.FromArgb(255, 1, 2, 3), Convert(Css.RgbaVar, null, Color.FromRgb(1, 2, 3), AvaloniaProperty.UnsetValue));
+        Assert.Equal(Color.FromArgb(255, 1, 2, 3), Convert(Css.RgbaVar, null, Color.FromRgb(1, 2, 3), new CssUnset()));
+    }
+
+    [AvaloniaFact]
+    public void RgbaVar_With_No_Colour_Set_Is_Unset() =>
+        Assert.Same(AvaloniaProperty.UnsetValue, Convert(Css.RgbaVar, null, new CssUnset(), null, 0.6));
+
     [Fact]
     public void IsSet_Is_False_For_Null_Unset_And_CssUnset_Only()
     {

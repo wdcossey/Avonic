@@ -519,6 +519,21 @@
         <!-- caret-color and the opacity's 150 ms. Ionic 9: the textarea has no padding; .textarea-control has it. -->
         <Style Selector="^ /template/ TextBox#PART_NativeInput">
             <Setter Property="CaretBrush" Value="{Binding $parent[c:AvonicTextarea].HighlightBrush}" />
+            <!-- Selected text: the colour of the caret when focused (a known colour's base, or highlight-color-focused), at
+                 Avonic.TextSelectionOpacity; see Tokens/Global.axaml -->
+            <Setter Property="SelectionBrush">
+                <MultiBinding Converter="{x:Static b:Css.RgbaVar}">
+                    <Binding Path="$parent[c:AvonicTextarea].(b:ColorPalette.Base)" />
+                    <DynamicResource ResourceKey="Avonic.Textarea.HighlightColorFocused" />
+                    <DynamicResource ResourceKey="Avonic.Color.PrimaryBrush" />
+                    <DynamicResource ResourceKey="Avonic.TextSelectionOpacity" />
+                </MultiBinding>
+            </Setter>
+            <Setter Property="SelectionForegroundBrush">
+                <MultiBinding Converter="{x:Static b:Css.Var}">
+                    <DynamicResource ResourceKey="Avonic.TextSelectionColorBrush" />
+                </MultiBinding>
+            </Setter>
             <Setter Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="{a:CubicBezier 0.4, 0, 0.2, 1}" />

@@ -195,6 +195,22 @@
         <Style Selector="^:ion-color">
             <Setter Property="Foreground" Value="{Binding (b:ColorPalette.Contrast), RelativeSource={RelativeSource Self}}" />
         </Style>
+        <!-- Selected text: primary at Avonic.TextSelectionOpacity (Tokens/Global.axaml); in a coloured searchbar, whose field is
+             the colour, its contrast instead -->
+        <Style Selector="^ /template/ TextBox#PART_NativeInput">
+            <Setter Property="SelectionBrush">
+                <MultiBinding Converter="{x:Static b:Css.RgbaVar}">
+                    <Binding Path="$parent[c:AvonicSearchbar].(b:ColorPalette.Contrast)" />
+                    <DynamicResource ResourceKey="Avonic.Color.PrimaryBrush" />
+                    <DynamicResource ResourceKey="Avonic.TextSelectionOpacity" />
+                </MultiBinding>
+            </Setter>
+            <Setter Property="SelectionForegroundBrush">
+                <MultiBinding Converter="{x:Static b:Css.Var}">
+                    <DynamicResource ResourceKey="Avonic.TextSelectionColorBrush" />
+                </MultiBinding>
+            </Setter>
+        </Style>
         <Style Selector="^:ion-color /template/ TextBox#PART_NativeInput">
             <Setter Property="Background" Value="{Binding $parent[c:AvonicSearchbar].(b:ColorPalette.Base)}" />
         </Style>

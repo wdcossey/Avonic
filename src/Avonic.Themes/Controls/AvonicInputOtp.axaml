@@ -212,6 +212,21 @@
             </Setter>
         </Style>
 
+        <!-- Selected text: the colour of the caret when focused (a known colour's base, or highlight-color-focused), at
+             Avonic.TextSelectionOpacity; see Tokens/Global.axaml -->
+        <Setter Property="SelectionBrush">
+            <MultiBinding Converter="{x:Static b:Css.RgbaVar}">
+                <Binding Path="$parent[c:AvonicInputOtp].(b:ColorPalette.Base)" />
+                <DynamicResource ResourceKey="Avonic.InputOtp.HighlightColorFocused" />
+                <DynamicResource ResourceKey="Avonic.Color.PrimaryBrush" />
+                <DynamicResource ResourceKey="Avonic.TextSelectionOpacity" />
+            </MultiBinding>
+        </Setter>
+        <Setter Property="SelectionForegroundBrush">
+            <MultiBinding Converter="{x:Static b:Css.Var}">
+                <DynamicResource ResourceKey="Avonic.TextSelectionColorBrush" />
+            </MultiBinding>
+        </Setter>
         <!-- :host(.has-focus) .native-input: caret-color highlight-color -->
         <Style Selector="^:has-focus">
             <Setter Property="CaretBrush" Value="{Binding $parent[c:AvonicInputOtp].HighlightBrush}" />
