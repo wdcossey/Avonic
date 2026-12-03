@@ -7,10 +7,11 @@ namespace Avonic.Components.Controls;
 
 /// <summary>
 /// <c>--ion-safe-area-*</c>, which a page gets from <c>env(safe-area-inset-*)</c> once its viewport is <c>viewport-fit=cover</c>,
-/// and is 0 otherwise. Avalonia's version of <c>cover</c> is the top level's content with <see cref="TopLevel.AutoSafeAreaPaddingProperty">TopLevel.AutoSafeAreaPadding</see>
-/// off: then Avalonia doesn't pad the root by the insets, and the four <c>Avonic.SafeArea*</c> keys are filled from
-/// <see cref="IInsetsManager.SafeAreaPadding"/>, merged into the top level's resources, so that they reach its overlays too, which
-/// are outside the app, and an app's own key there still wins. While Avalonia pads the root, they stay the theme's 0, so nothing is padded twice. Started by
+/// and is 0 otherwise. Avalonia's version of <c>cover</c> is the top level's content with
+/// <see cref="TopLevel.AutoSafeAreaPaddingProperty">TopLevel.AutoSafeAreaPadding</see> off: then Avalonia doesn't pad the root
+/// by the insets, and the four <c>Avonic.SafeArea*</c> keys are filled from <see cref="IInsetsManager.SafeAreaPadding"/>, merged
+/// into the top level's resources, so that they reach its overlays too, which are outside the app, and an app's own key there
+/// still wins. While Avalonia pads the root, they stay the theme's 0, so nothing is padded twice. Started by
 /// <see cref="AvonicApp"/>.
 /// </summary>
 internal static class AppSafeArea

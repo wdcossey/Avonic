@@ -74,6 +74,9 @@ public class AvonicImg : TemplatedControl
         RoutedEvent.Register<AvonicImg, RoutedEventArgs>(nameof(IonError), RoutingStrategies.Bubble);
 
     /// <summary>Emitted when the img src has been set</summary>
+    /// <remarks>
+    /// When the control has come into the viewport, and starts to load <see cref="Src"/>.
+    /// </remarks>
     public event EventHandler<RoutedEventArgs>? IonImgWillLoad
     {
         add => AddHandler(IonImgWillLoadEvent, value);

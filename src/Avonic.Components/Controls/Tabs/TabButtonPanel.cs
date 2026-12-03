@@ -85,6 +85,7 @@ public sealed class TabButtonPanel : Panel
         AffectsArrange<TabButtonPanel>(BadgeTopProperty, BadgeStartProperty, BadgeStartOffsetProperty);
     }
 
+    /// <summary>The button's <see cref="AvonicTabButton.Layout"/>, which sets the direction of the box.</summary>
     public TabButtonLayout Layout
     {
         get => GetValue(LayoutProperty);
@@ -181,6 +182,7 @@ public sealed class TabButtonPanel : Panel
         return ordered;
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         foreach (var child in Children.Where(child => child.IsVisible && IsAbsolute(child)))
@@ -225,6 +227,7 @@ public sealed class TabButtonPanel : Panel
         return new Size(_widths.Sum(), _flow.Count == 0 ? 0 : _flow.Max(child => child.DesiredSize.Height));
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (!IsRow)

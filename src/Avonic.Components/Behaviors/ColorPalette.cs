@@ -38,6 +38,7 @@ namespace Avonic.Components.Behaviors;
 /// </example>
 public static class ColorPalette
 {
+    /// <summary>Ionic class <c>ion-color</c>: the element has a <see cref="ColorProperty"/> that isn't empty.</summary>
     public const string IonColorPseudoClass = ":ion-color";
 
     private const string KeyPrefix = "Avonic.Color.";

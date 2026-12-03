@@ -17,5 +17,6 @@ public sealed class AccordionHeaderPresenter : ContentPresenter
     /// <summary><c>:host(.accordion-readonly) #header { pointer-events: none }</c>.</summary>
     internal StyleValue<bool> NoHit { get; } = new();
 
+    /// <inheritdoc/>
     protected override Type StyleKeyOverride => typeof(ContentPresenter);
 }

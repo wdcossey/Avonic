@@ -99,7 +99,7 @@ public class AvonicAccordion : TemplatedControl
 
     /// <summary>The toggle icon to use. This icon will be rotated when the accordion is expanded or collapsed.</summary>
     /// <remarks>
-    /// Read when it first loads.
+    /// A name or a source, as <see cref="AvonicIcon.Icon"/> takes. Read when it first loads.
     /// </remarks>
     public string ToggleIcon
     {
@@ -127,6 +127,7 @@ public class AvonicAccordion : TemplatedControl
         set => SetValue(HeaderContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="HeaderContent"/>.</summary>
     public IDataTemplate? HeaderContentTemplate
     {
         get => GetValue(HeaderContentTemplateProperty);
@@ -140,6 +141,7 @@ public class AvonicAccordion : TemplatedControl
         set => SetValue(ContentContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="ContentContent"/>.</summary>
     public IDataTemplate? ContentContentTemplate
     {
         get => GetValue(ContentContentTemplateProperty);

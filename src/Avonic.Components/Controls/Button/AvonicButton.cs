@@ -124,8 +124,8 @@ public class AvonicButton : TemplatedControl, IItemControl
     /// the default is <see cref="ButtonFill.Clear"/>.
     /// </summary>
     /// <remarks>
-    /// Null is <see cref="ButtonFill.Solid"/>, or <see cref="ButtonFill.Clear"/> in a list header; <c>AvonicButtons</c> sets
-    /// <c>Clear</c> itself.
+    /// Null is <see cref="ButtonFill.Solid"/>, or <see cref="ButtonFill.Clear"/> inside an <see cref="AvonicButtons"/> or an
+    /// <see cref="AvonicListHeader"/>, as Ionic's code has it: its toolbar is <c>ion-buttons</c>.
     /// </remarks>
     public ButtonFill? Fill
     {
@@ -171,6 +171,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
@@ -184,6 +185,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
@@ -197,6 +199,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
@@ -210,6 +213,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         set => SetValue(IconOnlyContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="IconOnlyContent"/>.</summary>
     public IDataTemplate? IconOnlyContentTemplate
     {
         get => GetValue(IconOnlyContentTemplateProperty);
@@ -268,24 +272,28 @@ public class AvonicButton : TemplatedControl, IItemControl
     public static readonly StyledProperty<ButtonTextTransform> TextTransformProperty =
         AvaloniaProperty.Register<AvonicButton, ButtonTextTransform>(nameof(TextTransform));
 
+    /// <inheritdoc cref="ClickEvent"/>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => AddHandler(ClickEvent, value);
         remove => RemoveHandler(ClickEvent, value);
     }
 
+    /// <inheritdoc cref="CommandProperty"/>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <inheritdoc cref="CommandParameterProperty"/>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);
         set => SetValue(CommandParameterProperty, value);
     }
 
+    /// <inheritdoc cref="TextTransformProperty"/>
     public ButtonTextTransform TextTransform
     {
         get => GetValue(TextTransformProperty);

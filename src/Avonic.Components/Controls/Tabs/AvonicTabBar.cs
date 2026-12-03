@@ -54,7 +54,7 @@ public class AvonicTabBar : ItemsControl
 
     /// <summary>The selected tab component</summary>
     /// <remarks>
-    /// An <see cref="AvonicTabs"/> writes it.
+    /// The <see cref="AvonicTabButton.Tab"/> of the selected button. An <see cref="AvonicTabs"/> writes it.
     /// </remarks>
     public string? SelectedTab
     {
@@ -63,12 +63,12 @@ public class AvonicTabBar : ItemsControl
     }
 
     /// <summary>
-    /// If <see langword="true"/>, the tab bar will be translucent. Only applies when the mode is <c>"ios"</c> and the device
-    /// supports
-    /// <see href="https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter#Browser_compatibility">`backdrop-filter`</see>.
+    /// If <see langword="true"/>, the tab bar will be translucent.
     /// </summary>
     /// <remarks>
-    /// In md, the buttons' background is transparent; the blur is iOS only.
+    /// Ionic's blur only applies when the mode is <c>"ios"</c> and the device supports
+    /// <see href="https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter#Browser_compatibility"><c>backdrop-filter</c></see>.
+    /// Avonic is md only, where it makes the buttons' background transparent.
     /// </remarks>
     public bool Translucent
     {

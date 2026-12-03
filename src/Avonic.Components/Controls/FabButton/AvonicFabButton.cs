@@ -82,7 +82,7 @@ public class AvonicFabButton : ContentControl
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>If <see langword="true"/>, the fab button will show when in a fab-list.</summary>
+    /// <summary>If <see langword="true"/>, the fab button will show when in a <see cref="AvonicFabList"/>.</summary>
     /// <remarks>
     /// The list sets it. Outside a list it does nothing.
     /// </remarks>
@@ -92,7 +92,9 @@ public class AvonicFabButton : ContentControl
         set => SetValue(ShowProperty, value);
     }
 
-    /// <summary>The size of the button. Set this to <c>small</c> in order to have a mini fab button.</summary>
+    /// <summary>
+    /// The size of the button. Set this to <see cref="FabButtonSize.Small"/> in order to have a mini fab button.
+    /// </summary>
     /// <remarks>
     /// Null is the standard size.
     /// </remarks>
@@ -146,18 +148,21 @@ public class AvonicFabButton : ContentControl
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvonicButton.CommandParameterProperty.AddOwner<AvonicFabButton>();
 
+    /// <inheritdoc cref="ClickEvent"/>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => AddHandler(ClickEvent, value);
         remove => RemoveHandler(ClickEvent, value);
     }
 
+    /// <inheritdoc cref="CommandProperty"/>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <inheritdoc cref="CommandParameterProperty"/>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);

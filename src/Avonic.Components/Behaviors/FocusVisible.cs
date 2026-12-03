@@ -18,6 +18,7 @@ namespace Avonic.Components.Behaviors;
 /// </remarks>
 public static class FocusVisible
 {
+    /// <summary>Ionic class <c>ion-focused</c>: focus reached the surface, or something inside it, by keyboard.</summary>
     public const string FocusedPseudoClass = ":ion-focused";
 
     /// <summary>Ionic class <c>ion-focusable</c>.</summary>

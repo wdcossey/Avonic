@@ -90,6 +90,10 @@ public class AvonicTabButton : ItemsControl
     /// A tab id must be provided for each <see cref="AvonicTab"/>. It's used internally to reference the selected tab or by the
     /// router to switch between them.
     /// </summary>
+    /// <remarks>
+    /// Avonic has no router: <see cref="AvonicTabs.Select(string)"/>, an <see cref="AvonicTabButton"/> and a bar's
+    /// <see cref="AvonicTabBar.SelectedTab"/> name the tab by it.
+    /// </remarks>
     public string? Tab
     {
         get => GetValue(TabProperty);

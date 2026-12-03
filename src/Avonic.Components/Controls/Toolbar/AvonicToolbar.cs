@@ -96,6 +96,7 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
@@ -109,6 +110,7 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
@@ -116,7 +118,7 @@ public class AvonicToolbar : TemplatedControl
     }
 
     /// <summary>
-    /// Content is placed to the left of the toolbar text in <c>ios</c> mode, and directly to the right in <c>md</c> mode.
+    /// Content is placed directly to the right of the toolbar text in LTR, and to the left in RTL, as in Ionic's <c>md</c> mode.
     /// </summary>
     public object? SecondaryContent
     {
@@ -124,6 +126,7 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(SecondaryContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="SecondaryContent"/>.</summary>
     public IDataTemplate? SecondaryContentTemplate
     {
         get => GetValue(SecondaryContentTemplateProperty);
@@ -131,7 +134,8 @@ public class AvonicToolbar : TemplatedControl
     }
 
     /// <summary>
-    /// Content is placed to the right of the toolbar text in <c>ios</c> mode, and to the far right in <c>md</c> mode.
+    /// Content is placed to the far right of the toolbar text in LTR, and to the far left in RTL, as in Ionic's <c>md</c> mode:
+    /// after <see cref="SecondaryContent"/>, before <see cref="EndContent"/>.
     /// </summary>
     public object? PrimaryContent
     {
@@ -139,6 +143,7 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(PrimaryContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="PrimaryContent"/>.</summary>
     public IDataTemplate? PrimaryContentTemplate
     {
         get => GetValue(PrimaryContentTemplateProperty);
@@ -152,6 +157,7 @@ public class AvonicToolbar : TemplatedControl
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);

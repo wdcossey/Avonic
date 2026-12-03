@@ -18,6 +18,14 @@ public sealed class CubicBezierEasing : Easing
     /// <summary>CSS's <c>ease-in-out</c>, <c>cubic-bezier(0.42, 0, 0.58, 1)</c>: Chromium's smooth scroll's, by script and by key.</summary>
     internal static readonly CubicBezierEasing CssEaseInOut = new(0.42, 0, 0.58, 1);
 
+    /// <summary>
+    /// The curve with control points (<paramref name="x1"/>, <paramref name="y1"/>) and (<paramref name="x2"/>,
+    /// <paramref name="y2"/>), as <c>cubic-bezier(x1, y1, x2, y2)</c>.
+    /// </summary>
+    /// <param name="x1">The first control point's x, from 0 to 1.</param>
+    /// <param name="y1">The first control point's y.</param>
+    /// <param name="x2">The second control point's x, from 0 to 1.</param>
+    /// <param name="y2">The second control point's y.</param>
     /// <exception cref="ArgumentOutOfRangeException">An x outside 0..1, which CSS rejects.</exception>
     public CubicBezierEasing(double x1, double y1, double x2, double y2)
     {
@@ -38,12 +46,16 @@ public sealed class CubicBezierEasing : Easing
         _ay = 1 - _cy - _by;
     }
 
+    /// <summary>The first control point's x.</summary>
     public double X1 { get; }
 
+    /// <summary>The first control point's y.</summary>
     public double Y1 { get; }
 
+    /// <summary>The second control point's x.</summary>
     public double X2 { get; }
 
+    /// <summary>The second control point's y.</summary>
     public double Y2 { get; }
 
     /// <summary>The output progress for an input progress in 0..1.</summary>

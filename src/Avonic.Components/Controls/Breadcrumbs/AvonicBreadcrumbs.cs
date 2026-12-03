@@ -104,9 +104,6 @@ public class AvonicBreadcrumbs : ItemsControl
     /// The number of breadcrumbs to show before the collapsed indicator. If <see cref="ItemsBeforeCollapse"/> +
     /// <see cref="ItemsAfterCollapse"/> is greater than <see cref="MaxItems"/>, the breadcrumbs will not be collapsed.
     /// </summary>
-    /// <remarks>
-    /// If it and <see cref="ItemsAfterCollapse"/> come to more than <see cref="MaxItems"/>, nothing collapses.
-    /// </remarks>
     public int ItemsBeforeCollapse
     {
         get => GetValue(ItemsBeforeCollapseProperty);

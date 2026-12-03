@@ -80,6 +80,7 @@ public sealed class RowPanel : Panel
         public double Height { get; init; }
     }
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = availableSize.Width;
@@ -162,6 +163,7 @@ public sealed class RowPanel : Panel
         return new Size(bounded ? width : widest, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (Math.Abs(finalSize.Width - _resolvedFor) > Tolerance && !double.IsInfinity(_resolvedFor))

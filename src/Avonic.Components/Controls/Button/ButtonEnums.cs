@@ -43,6 +43,8 @@ public enum ButtonSize
 /// <summary>Avonic extension: CSS's <c>text-transform</c>, for text given to a button as a string.</summary>
 public enum ButtonTextTransform
 {
+    /// <summary>The text as it's given: <c>text-transform: none</c>.</summary>
     None,
+    /// <summary>The text in capitals, as md's theme sets it: <c>text-transform: uppercase</c>.</summary>
     Uppercase,
 }

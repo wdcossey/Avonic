@@ -38,6 +38,7 @@ public static class Activatable
     internal static readonly TimeSpan AddActivatedDefer = TimeSpan.FromMilliseconds(100);
     internal static readonly TimeSpan ClearStateDefer   = TimeSpan.FromMilliseconds(150);
 
+    /// <summary>Ionic class <c>ion-activated</c>: the surface is pressed.</summary>
     public const string ActivatedPseudoClass = ":activated";
 
     /// <summary>

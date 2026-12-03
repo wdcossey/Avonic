@@ -17,6 +17,7 @@ public sealed class ButtonInner : Panel
 {
     private const string ShrinkingChild = "PART_Content";
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var oneLine = new Size(double.PositiveInfinity, availableSize.Height);
@@ -51,6 +52,7 @@ public sealed class ButtonInner : Panel
         return new Size(width, height);
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var rest = finalSize.Width - Children.Where(child => child.Name != ShrinkingChild).Sum(child => child.DesiredSize.Width);

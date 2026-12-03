@@ -13,6 +13,7 @@ public sealed class TabBarPanel : Panel
     private List<Control> _items = [];
     private double[] _widths = [];
 
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         _items = Children.Where(child => child.IsVisible).ToList();
@@ -94,6 +95,7 @@ public sealed class TabBarPanel : Panel
         }
     }
 
+    /// <inheritdoc/>
     protected override Size ArrangeOverride(Size finalSize)
     {
         // justify-content: center, which overflows on both sides when they don't fit.

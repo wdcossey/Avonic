@@ -28,6 +28,7 @@ public sealed class ProgressBarStream : Control
     public static readonly StyledProperty<IBrush?> FillProperty =
         AvaloniaProperty.Register<ProgressBarStream, IBrush?>(nameof(Fill));
 
+    /// <inheritdoc cref="FillProperty"/>
     public IBrush? Fill
     {
         get => GetValue(FillProperty);

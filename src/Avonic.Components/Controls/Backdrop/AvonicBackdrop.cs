@@ -62,7 +62,8 @@ public class AvonicBackdrop : TemplatedControl
     /// custom background set on <see cref="AvonicBackdrop"/>.
     /// </summary>
     /// <remarks>
-    /// It still takes the tap.
+    /// Unlike Ionic, false hides an app's plain style's background too, as the theme's rule for it beats a plain style; a local
+    /// <see cref="TemplatedControl.Background"/> still wins.
     /// </remarks>
     public bool Visible
     {
@@ -80,6 +81,11 @@ public class AvonicBackdrop : TemplatedControl
     }
 
     /// <summary>If <see langword="true"/>, the backdrop will stop propagation on tap.</summary>
+    /// <remarks>
+    /// The tap goes no further: an <see cref="AvonicButton"/>, item or chip around it doesn't click, and a parent's
+    /// <see cref="InputElement.Tapped"/> isn't raised. A <c>Tapped</c> handler on the backdrop itself needs
+    /// <c>handledEventsToo</c>; <see cref="IonBackdropTap"/> is the event to listen for.
+    /// </remarks>
     public bool StopPropagation
     {
         get => GetValue(StopPropagationProperty);

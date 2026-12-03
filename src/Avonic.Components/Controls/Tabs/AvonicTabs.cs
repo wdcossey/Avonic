@@ -92,6 +92,7 @@ public class AvonicTabs : TemplatedControl
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
@@ -105,6 +106,7 @@ public class AvonicTabs : TemplatedControl
         set => SetValue(TopContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="TopContent"/>.</summary>
     public IDataTemplate? TopContentTemplate
     {
         get => GetValue(TopContentTemplateProperty);
@@ -118,6 +120,7 @@ public class AvonicTabs : TemplatedControl
         set => SetValue(BottomContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="BottomContent"/>.</summary>
     public IDataTemplate? BottomContentTemplate
     {
         get => GetValue(BottomContentTemplateProperty);

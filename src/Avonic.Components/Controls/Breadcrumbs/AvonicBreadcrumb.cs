@@ -113,10 +113,11 @@ public class AvonicBreadcrumb : TemplatedControl
     }
 
     /// <summary>
-    /// Contains a URL or a URL fragment that the hyperlink points to. If this property is set, an anchor tag will be rendered.
+    /// Contains a URL or a URL fragment that the hyperlink points to. If this property is set, the breadcrumb is a link.
     /// </summary>
     /// <remarks>
-    /// Avonic doesn't navigate, as there's no router: follow it from <see cref="Click"/> or <see cref="Command"/>.
+    /// A link takes focus, clicks on Enter, and shows hover and focus. Avonic doesn't navigate, as there's no router: follow it
+    /// from <see cref="Click"/> or <see cref="Command"/>.
     /// </remarks>
     public string? Href
     {
@@ -125,8 +126,8 @@ public class AvonicBreadcrumb : TemplatedControl
     }
 
     /// <summary>
-    /// If true, show a separator between this breadcrumb and the next. Defaults to <see langword="true"/> for all breadcrumbs
-    /// except the last.
+    /// If <see langword="true"/>, show a separator between this breadcrumb and the next. Defaults to <see langword="true"/> for all
+    /// breadcrumbs except the last.
     /// </summary>
     /// <remarks>
     /// Null leaves it to <see cref="AvonicBreadcrumbs"/>, which sets it true on every breadcrumb but the last, as Ionic assigns
@@ -146,42 +147,49 @@ public class AvonicBreadcrumb : TemplatedControl
         set => SetValue(ContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="Content"/>.</summary>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
         set => SetValue(ContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed before the breadcrumb's text: to the left in LTR, and to the right in RTL.</summary>
     public object? StartContent
     {
         get => GetValue(StartContentProperty);
         set => SetValue(StartContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="StartContent"/>.</summary>
     public IDataTemplate? StartContentTemplate
     {
         get => GetValue(StartContentTemplateProperty);
         set => SetValue(StartContentTemplateProperty, value);
     }
 
+    /// <summary>Content is placed after the breadcrumb's text: to the right in LTR, and to the left in RTL.</summary>
     public object? EndContent
     {
         get => GetValue(EndContentProperty);
         set => SetValue(EndContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="EndContent"/>.</summary>
     public IDataTemplate? EndContentTemplate
     {
         get => GetValue(EndContentTemplateProperty);
         set => SetValue(EndContentTemplateProperty, value);
     }
 
+    /// <summary>Content shown as the separator after the breadcrumb, in place of md's <c>/</c>.</summary>
     public object? SeparatorContent
     {
         get => GetValue(SeparatorContentProperty);
         set => SetValue(SeparatorContentProperty, value);
     }
 
+    /// <summary>The template for <see cref="SeparatorContent"/>.</summary>
     public IDataTemplate? SeparatorContentTemplate
     {
         get => GetValue(SeparatorContentTemplateProperty);
@@ -230,6 +238,7 @@ public class AvonicBreadcrumb : TemplatedControl
     public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
         RoutedEvent.Register<AvonicBreadcrumb, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
 
+    /// <inheritdoc cref="ClickEvent"/>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => _native.AddClickHandler(ClickEvent, value);
@@ -247,12 +256,14 @@ public class AvonicBreadcrumb : TemplatedControl
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvonicButton.CommandParameterProperty.AddOwner<AvonicBreadcrumb>();
 
+    /// <inheritdoc cref="CommandProperty"/>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <inheritdoc cref="CommandParameterProperty"/>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);

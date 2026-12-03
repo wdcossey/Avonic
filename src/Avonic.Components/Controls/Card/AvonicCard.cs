@@ -29,7 +29,11 @@ public class AvonicCard : ContentControl
     public static readonly StyledProperty<string?> ColorProperty =
         ColorPalette.ColorProperty.AddOwner<AvonicCard>();
 
-    /// <summary>If <see langword="true"/>, a button tag will be rendered and the card will be tappable.</summary>
+    /// <summary>If <see langword="true"/>, the card will be a button and will be tappable.</summary>
+    /// <remarks>
+    /// A button card raises <see cref="Click"/> and runs <see cref="Command"/>. Ionic's <c>href</c> isn't here, as there's no
+    /// router.
+    /// </remarks>
     public bool Button
     {
         get => GetValue(ButtonProperty);
@@ -57,6 +61,7 @@ public class AvonicCard : ContentControl
     public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
         RoutedEvent.Register<AvonicCard, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
 
+    /// <inheritdoc cref="ClickEvent"/>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => AddHandler(ClickEvent, value);
@@ -71,12 +76,14 @@ public class AvonicCard : ContentControl
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvonicButton.CommandParameterProperty.AddOwner<AvonicCard>();
 
+    /// <inheritdoc cref="CommandProperty"/>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <inheritdoc cref="CommandParameterProperty"/>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);

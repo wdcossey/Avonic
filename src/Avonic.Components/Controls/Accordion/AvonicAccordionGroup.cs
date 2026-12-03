@@ -101,10 +101,10 @@ public class AvonicAccordionGroup : ItemsControl
 
     /// <summary>
     /// The value of the accordion group. This controls which accordions are expanded. This should be an array of strings only
-    /// when <c>multiple="true"</c>
+    /// when <see cref="Multiple"/> is <see langword="true"/>.
     /// </summary>
     /// <remarks>
-    /// A <see cref="string"/>, or an <see cref="IEnumerable{T}"/> of them.
+    /// A <see cref="string"/>, or an <see cref="IEnumerable{T}"/> of them; null for none.
     /// </remarks>
     public object? Value
     {

@@ -53,11 +53,13 @@ public class AvonicChip : ItemsControl, IChildIndexProvider
     /// Avonic extension: the chip was clicked, on the release of every press on it, as the DOM <c>click</c> an Ionic app listens
     /// to on the chip. Not on a key, as a chip has no native button: measured, Enter and Space don't click it. A stock
     /// <see cref="Button"/> inside that clicks, from a key too, clicks the chip after it, as its DOM click bubbles to the host.
-    /// <see cref="Avalonia.Input.InputElement.Tapped"/> misses a second quick tap, which is <see cref="Avalonia.Input.InputElement.DoubleTapped"/> instead.
+    /// <see cref="Avalonia.Input.InputElement.Tapped"/> misses a second quick tap, which is
+    /// <see cref="Avalonia.Input.InputElement.DoubleTapped"/> instead.
     /// </summary>
     public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
         RoutedEvent.Register<AvonicChip, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
 
+    /// <inheritdoc cref="ClickEvent"/>
     public event EventHandler<RoutedEventArgs>? Click
     {
         add => _native.AddClickHandler(ClickEvent, value);
@@ -75,12 +77,14 @@ public class AvonicChip : ItemsControl, IChildIndexProvider
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvonicButton.CommandParameterProperty.AddOwner<AvonicChip>();
 
+    /// <inheritdoc cref="CommandProperty"/>
     public ICommand? Command
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
     }
 
+    /// <inheritdoc cref="CommandParameterProperty"/>
     public object? CommandParameter
     {
         get => GetValue(CommandParameterProperty);

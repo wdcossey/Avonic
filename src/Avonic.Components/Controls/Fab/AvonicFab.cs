@@ -69,7 +69,7 @@ public class AvonicFab : ItemsControl
 
     /// <summary>
     /// If <see langword="true"/>, both the <see cref="AvonicFabButton"/> and all <see cref="AvonicFabList"/> inside
-    /// <see cref="AvonicFab"/> will become active. That means <see cref="AvonicFabButton"/> will become a <see cref="Close"/>
+    /// <see cref="AvonicFab"/> will become active. That means <see cref="AvonicFabButton"/> will become a <c>close</c>
     /// icon and <see cref="AvonicFabList"/> will become visible.
     /// </summary>
     /// <remarks>
@@ -83,8 +83,9 @@ public class AvonicFab : ItemsControl
     }
 
     /// <summary>
-    /// If <see langword="true"/>, the fab will display on the edge of the header if <see cref="Vertical"/> is <c>"top"</c>, and
-    /// on the edge of the footer if it is <c>"bottom"</c>. Should be used with a <c>fixed</c> slot.
+    /// If <see langword="true"/>, the fab will display on the edge of the header if <see cref="Vertical"/> is
+    /// <see cref="FabVertical.Top"/>, and on the edge of the footer if it is <see cref="FabVertical.Bottom"/>. Should be used
+    /// with a <see cref="AvonicContent.FixedContent"/> slot.
     /// </summary>
     public bool Edge
     {
