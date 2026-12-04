@@ -76,14 +76,17 @@ and moved back after its dismiss. `Present()` uses its own top level, or, in a p
 binding to the placeholder's, but not the page's own `Styles` and `Resources`, which it's out of the reach of; a placeholder that leaves the visual tree while it's out dismisses it with `parent-removed`. See
 [ion-modal](../../components/ion-modal/README.md).
 
-**Text** (#301): an overlay inherits its text from the host, which is out of any `AvonicApp`. While an
-[`AvonicApp`](../../components/ion-app/README.md#text) is in the top level, the host follows the app's own font size, family,
-weight, style and stretch, its `Foreground` and its `FlowDirection`, bound to the app's values, so a plain `TextBlock` in an
-overlay is the app's 16 px in `Avonic.FontFamily` and the text colour, as an Ionic overlay inherits the document's. The app
-starts it when it's attached (`OverlayHost.FollowApp`), whether the host exists yet or not, and stops it when it's detached; of
-two apps, the first attached that's still there. With none, the host sets nothing, and overlays keep the top level's. An inline
-overlay in Ionic inherits from its place in the page, so a section's own font or `dir` reaches it; here it gets the app's, as its
-page's `Styles` don't reach it either (Known gaps).
+**Text and resources** (#301): an overlay inherits its text from the host, and looks its resources up through it, and the host is
+out of any `AvonicApp`. While an [`AvonicApp`](../../components/ion-app/README.md#text) is in the top level, the host follows
+the app: its own font size, family, weight, style and stretch, its `Foreground` and its `FlowDirection`, bound to the app's
+values, so a plain `TextBlock` in an overlay is the app's 16 px in `Avonic.FontFamily` and the text colour, as an Ionic overlay
+inherits the document's; and its resources, through a `ResourceProvider` merged into the host's `Resources` that looks a key up
+from the app (`TryFindResource`) and passes the app's resource changes on, so a key an app sets on its `AvonicApp` reaches its
+overlays as a CSS variable on `ion-app` does. The app starts it when it's attached (`OverlayHost.FollowApp`), whether the host
+exists yet or not, and stops it when it's detached; of two apps, the first attached that's still there. A host replaced with a
+new overlay layer stops following. With none, the host sets nothing, and overlays keep the top level's. An inline overlay in
+Ionic inherits from its place in the page, so a section's own font or `dir` reaches it; here it gets the app's, as its page's
+`Styles` don't reach it either (Known gaps).
 
 Per-control events are each overlay's own (`ionAlertWillPresent` → `IonAlertWillPresent`, through `ControlWillPresentEvent`), as
 are controllers: see [PLAN.md](PLAN.md#deferred).

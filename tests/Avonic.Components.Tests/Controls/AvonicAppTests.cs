@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
+using Avonic.Components.Overlays;
 using Avonic.Components.Tests.Overlays;
 
 namespace Avonic.Components.Tests.Controls;
@@ -1637,15 +1638,14 @@ public class AvonicAppTests
     });
 
     [AvaloniaFact]
-    public void T3_The_Apps_Own_Values_And_A_Palettes_Colour_Reach_Its_Overlays_Text() => InTextStage(true, (stage, app) =>
+    public void T3_The_Apps_Own_Values_And_Its_Text_Colour_Reach_Its_Overlays_Text() => InTextStage(true, (stage, app) =>
     {
         var text = PresentTestOverlay(stage);
         Assert.Equal(16, text.FontSize);
         Assert.Same(app!.Foreground, text.Foreground);
         Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, text.FlowDirection);
 
-        // An app that restyles its AvonicApp, and a palette's text colour (the dark palette's is a key of the same name), as
-        // Ionic's overlays follow the page.
+        // An app that restyles its AvonicApp, and a text colour set in its resources, as Ionic's overlays follow the page.
         app.FontSize = 18;
         app.FontWeight = Avalonia.Media.FontWeight.Bold;
         app.FlowDirection = Avalonia.Media.FlowDirection.RightToLeft;
@@ -1692,5 +1692,86 @@ public class AvonicAppTests
         both.Children.Remove(first!);
         AvonicOverlayTests.Stage.Settle();
         Assert.Equal(20, text.FontSize);
+    });
+
+    /// <summary>
+    /// Resources an app sets on its <see cref="AvonicApp"/> reach its overlays, as CSS variables set on <c>ion-app</c> reach the
+    /// overlays in it: with a dark background and a light text colour in the app's <c>Resources</c>, an inline modal's background
+    /// and its text are both the app's, so a light text never lands on the theme's light background; and a later change of the
+    /// app's resources follows (#301, review).
+    /// </summary>
+    [AvaloniaFact]
+    public void T6_The_Apps_Resources_Reach_Its_Overlays() => InTextStage(true, (stage, app) =>
+    {
+        static Avalonia.Media.Color ColorOf(Avalonia.Media.IBrush? brush) => Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(brush).Color;
+        var darkBackground = Avalonia.Media.Color.Parse("#121212");
+        var lightText = Avalonia.Media.Colors.White;
+        app!.Resources["Avonic.BackgroundColorBrush"] = new Avalonia.Media.SolidColorBrush(darkBackground);
+        app.Resources["Avonic.TextColorBrush"] = new Avalonia.Media.SolidColorBrush(lightText);
+        AvonicOverlayTests.Stage.Settle();
+
+        var text = new TextBlock { Text = "In the modal" };
+        var modal = new AvonicModal { Content = text };
+        PageOf(stage).Children.Add(modal);
+        AvonicOverlayTests.Stage.Settle();
+        _ = modal.Present();
+        stage.At(1000);
+        var wrapper = modal.GetVisualDescendants().OfType<ModalWrapper>().Single(w => w.Name == "PART_Content");
+        Assert.NotNull(text.FindAncestorOfType<OverlayLayer>());
+        Assert.Equal(darkBackground, ColorOf(wrapper.Background));
+        Assert.Equal(lightText, ColorOf(text.Foreground));
+
+        // A text with no colour of its own, in an overlay that sets none, is the app's too.
+        var plain = PresentTestOverlay(stage);
+        Assert.Equal(lightText, ColorOf(plain.Foreground));
+
+        // The app's resources changing: a new background, then the keys taken out, and the theme's values come back.
+        var other = Avalonia.Media.Color.Parse("#202020");
+        app.Resources["Avonic.BackgroundColorBrush"] = new Avalonia.Media.SolidColorBrush(other);
+        AvonicOverlayTests.Stage.Settle();
+        Assert.Equal(other, ColorOf(wrapper.Background));
+        app.Resources.Remove("Avonic.BackgroundColorBrush");
+        app.Resources.Remove("Avonic.TextColorBrush");
+        AvonicOverlayTests.Stage.Settle();
+        Assert.Equal(Avalonia.Media.Colors.White, ColorOf(wrapper.Background));
+        Assert.NotEqual(lightText, ColorOf(text.Foreground));
+        Assert.NotEqual(lightText, ColorOf(plain.Foreground));
+    });
+
+    /// <summary>
+    /// A host left on a layer the top level no longer has (its template applied again, as for a new theme) stops following the
+    /// app once the new host is made, and the new one follows it (#301, review). An app in the window is detached by the new
+    /// template and stops on its own, so this follows one that stays followed while the layer changes.
+    /// </summary>
+    [AvaloniaFact]
+    public void T7_A_Host_Replaced_With_A_New_Layer_Stops_Following_The_App() => InTextStage(false, (stage, _) =>
+    {
+        var text = PresentTestOverlay(stage);
+        var old = text.FindAncestorOfType<OverlayHost>()!;
+        var app = new AvonicApp { FontSize = 20 };
+        using var following = OverlayHost.FollowApp(stage.Window, app);
+        Assert.Equal(20, old.GetValue(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
+
+        stage.Window.Template = new Avalonia.Controls.Templates.FuncControlTemplate<Window>((window, scope) =>
+        {
+            var presenter = new Avalonia.Controls.Presenters.ContentPresenter
+            {
+                Name = "PART_ContentPresenter",
+                [!Avalonia.Controls.Presenters.ContentPresenter.ContentProperty] = window[!ContentControl.ContentProperty],
+            };
+            var layers = new VisualLayerManager { Name = "PART_VisualLayerManager", Child = presenter };
+            scope.Register(presenter.Name, presenter);
+            scope.Register(layers.Name, layers);
+            return layers;
+        });
+        stage.Window.ApplyTemplate();
+        stage.Window.UpdateLayout();
+        AvonicOverlayTests.Stage.Settle();
+        Assert.NotNull(OverlayLayer.GetOverlayLayer(stage.Window));
+
+        var host = OverlayHost.For(stage.Window);
+        Assert.NotSame(old, host);
+        Assert.False(old.IsSet(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
+        Assert.Equal(20, host.GetValue(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
     });
 }

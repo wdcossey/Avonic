@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
@@ -17,8 +18,8 @@ namespace Avonic.Components.Overlays;
 /// Where a <see cref="TopLevel"/>'s overlays are, as Ionic appends them to <c>ion-app</c>: a panel in its
 /// <see cref="OverlayLayer"/>, the layer's size, holding them in the order they were attached, which is Ionic's document order.
 /// It has Ionic's three document listeners: Escape, the hardware back button and the focus trap. While an <see cref="AvonicApp"/>
-/// is in the top level, the host takes its font, text colour and direction, which an overlay inherits, as Ionic's inherit the
-/// document's; with none, the top level's, Avalonia's defaults. See
+/// is in the top level, the host takes its font, text colour and direction, which an overlay inherits, and its resources, as
+/// Ionic's inherit the document's text and <c>ion-app</c>'s variables; with none, the top level's, Avalonia's defaults. See
 /// <c>docs/infra/overlays/PLAN.md</c>.
 /// </summary>
 internal sealed class OverlayHost : Panel
@@ -74,6 +75,8 @@ internal sealed class OverlayHost : Panel
             return host;
         }
 
+        // A host left on a layer the top level no longer has (its template applied again) stops following the app.
+        host?.Follow(null);
         host = new OverlayHost(topLevel, layer);
         s_hosts.AddOrUpdate(topLevel, host);
         host.Follow(s_apps.TryGetValue(topLevel, out var apps) ? apps.FirstOrDefault() : null);
@@ -167,7 +170,66 @@ internal sealed class OverlayHost : Panel
         _app = app;
         if (app is not null)
         {
-            _following = new Subscriptions(s_inherited.Select(p => Bind(p, app.GetObservable(p))).ToList());
+            var resources = new AppResources(app);
+            Resources.MergedDictionaries.Add(resources);
+            _following = new Subscriptions(
+            [
+                .. s_inherited.Select(p => Bind(p, app.GetObservable(p))),
+                new Unmerge(Resources, resources),
+            ]);
+        }
+    }
+
+    /// <summary>
+    /// The app's resources, as the host's, so that a variable an app sets on its <see cref="AvonicApp"/> (a palette merged into its
+    /// <c>Resources</c>) reaches its overlays, as CSS variables set on <c>ion-app</c> reach the overlays in it. A lookup is the
+    /// app's own, through its ancestors; what it doesn't find, the host's own ancestors still look for. A change of the app's
+    /// resources is the host's.
+    /// </summary>
+    private sealed class AppResources : ResourceProvider, IDisposable
+    {
+        private readonly AvonicApp _app;
+        private bool _looking;
+
+        public AppResources(AvonicApp app)
+        {
+            _app = app;
+            _app.ResourcesChanged += OnAppResourcesChanged;
+        }
+
+        public override bool HasResources => true;
+
+        public override bool TryGetResource(object key, ThemeVariant? theme, out object? value)
+        {
+            // An app inside an overlay would look through the host again.
+            if (_looking)
+            {
+                value = null;
+                return false;
+            }
+
+            _looking = true;
+            try
+            {
+                return _app.TryFindResource(key, theme, out value);
+            }
+            finally
+            {
+                _looking = false;
+            }
+        }
+
+        public void Dispose() => _app.ResourcesChanged -= OnAppResourcesChanged;
+
+        private void OnAppResourcesChanged(object? sender, ResourcesChangedEventArgs e) => RaiseResourcesChanged();
+    }
+
+    private sealed class Unmerge(IResourceDictionary resources, AppResources provider) : IDisposable
+    {
+        public void Dispose()
+        {
+            resources.MergedDictionaries.Remove(provider);
+            provider.Dispose();
         }
     }
 

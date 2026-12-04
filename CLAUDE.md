@@ -37,7 +37,7 @@ src/Avonic.Components/   controls: behaviour, properties, events, structure — 
                          inside a wrapper in a slot
   Controls/App/          AvonicApp, and what it starts for its TopLevel: HardwareBackButton (ionBackButton's registry),
                          KeyboardAssist (ionKeyboardDidShow, ionKeyboardDidHide), InputShims (scroll assist and padding),
-                         AppSafeArea
+                         AppSafeArea, and OverlayHost.FollowApp (the overlays take the app's text, direction and resources, #301)
   Controls/Alert/        AvonicAlert, and AlertClasses (cssClass, and the attribute values Ionic reads), which the action sheet and
                          the loading use too
   Controls/SplitPane/    AvonicSplitPane, and MediaQuery (window.matchMedia: a media query list against the TopLevel's
