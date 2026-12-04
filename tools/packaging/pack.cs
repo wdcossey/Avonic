@@ -180,34 +180,11 @@ foreach (var old in Directory.GetDirectories(tempRoot, "avonic-smoke-*"))
     {
     }
 }
-var temp = Directory.CreateTempSubdirectory("avonic-smoke-").FullName;
-var app = Path.Combine(temp, "app");
-CopyTree(Path.Combine(repo, "tools", "packaging", "smoke"), app);
-File.Copy(Path.Combine(repo, "global.json"), Path.Combine(app, "global.json"));
-File.WriteAllText(Path.Combine(app, "nuget.config"), $"""
-    <?xml version="1.0" encoding="utf-8"?>
-    <configuration>
-      <packageSources>
-        <clear />
-        <add key="local" value="{SecurityElement.Escape(output)}" />
-        <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-      </packageSources>
-      <packageSourceMapping>
-        <packageSource key="local">
-          <package pattern="Avonic" />
-          <package pattern="Avonic.*" />
-        </packageSource>
-        <packageSource key="nuget.org">
-          <package pattern="*" />
-        </packageSource>
-      </packageSourceMapping>
-    </configuration>
-
-    """);
 
 // A Ctrl-C or a CI cancel signals the whole process group: dotnet stops, and with these handlers this app outlives it to
 // delete the folder below. A signal to this app alone (a kill of the `dotnet run` around it, which passes it on to this app
-// only) stops the smoke run too.
+// only) stops the smoke run too. The handlers go before the folder is deleted, so a Ctrl-C then is an ordinary one, and a run
+// that passed isn't reported as interrupted.
 var interrupted = false;
 void OnSignal(PosixSignalContext context)
 {
@@ -215,20 +192,55 @@ void OnSignal(PosixSignalContext context)
     interrupted = true;
     try { running?.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
 }
-using var onInt = PosixSignalRegistration.Create(PosixSignal.SIGINT, OnSignal);
-using var onTerm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnSignal);
-var smoke = Run("dotnet", ["run", "--project", app, "--configuration", "Release",
-    $"-p:AvonicVersion={version}", $"-p:AvaloniaVersion={avalonia}"],
-    app, new Dictionary<string, string> { ["NUGET_PACKAGES"] = Path.Combine(temp, "packages") });
+var temp = Directory.CreateTempSubdirectory("avonic-smoke-").FullName;
+var signals = new List<PosixSignalRegistration>();
 var deleted = false;
-if (Flag("--keep")) Console.WriteLine($"Kept {temp}");
-else
+int smoke;
+try
 {
-    // A file a build server or a scanner still holds (Windows) keeps the folder: say so, and still give the smoke run's result.
-    try { Directory.Delete(temp, recursive: true); deleted = true; }
-    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    var app = Path.Combine(temp, "app");
+    CopyTree(Path.Combine(repo, "tools", "packaging", "smoke"), app);
+    File.Copy(Path.Combine(repo, "global.json"), Path.Combine(app, "global.json"));
+    File.WriteAllText(Path.Combine(app, "nuget.config"), $"""
+        <?xml version="1.0" encoding="utf-8"?>
+        <configuration>
+          <packageSources>
+            <clear />
+            <add key="local" value="{SecurityElement.Escape(output)}" />
+            <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+          </packageSources>
+          <packageSourceMapping>
+            <packageSource key="local">
+              <package pattern="Avonic" />
+              <package pattern="Avonic.*" />
+            </packageSource>
+            <packageSource key="nuget.org">
+              <package pattern="*" />
+            </packageSource>
+          </packageSourceMapping>
+        </configuration>
+
+        """);
+
+    signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGINT, OnSignal));
+    signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnSignal));
+    smoke = Run("dotnet", ["run", "--project", app, "--configuration", "Release",
+        $"-p:AvonicVersion={version}", $"-p:AvaloniaVersion={avalonia}"],
+        app, new Dictionary<string, string> { ["NUGET_PACKAGES"] = Path.Combine(temp, "packages") });
+}
+finally
+{
+    foreach (var signal in signals) signal.Dispose();
+    // Whatever happened, even a smoke run that couldn't start. A file a build server or a scanner still holds (Windows) keeps
+    // the folder: say so, and still give the smoke run's result.
+    if (Flag("--keep")) Console.WriteLine($"Kept {temp}");
+    else
     {
-        Console.Error.WriteLine($"Warning: couldn't delete {temp} ({e.Message}); delete it by hand, or the next run will once it's a day old.");
+        try { Directory.Delete(temp, recursive: true); deleted = true; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"Warning: couldn't delete {temp} ({e.Message}); delete it by hand, or the next run will once it's a day old.");
+        }
     }
 }
 if (interrupted)
