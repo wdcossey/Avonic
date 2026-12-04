@@ -76,6 +76,15 @@ and moved back after its dismiss. `Present()` uses its own top level, or, in a p
 binding to the placeholder's, but not the page's own `Styles` and `Resources`, which it's out of the reach of; a placeholder that leaves the visual tree while it's out dismisses it with `parent-removed`. See
 [ion-modal](../../components/ion-modal/README.md).
 
+**Text** (#301): an overlay inherits its text from the host, which is out of any `AvonicApp`. While an
+[`AvonicApp`](../../components/ion-app/README.md#text) is in the top level, the host follows the app's own font size, family,
+weight, style and stretch, its `Foreground` and its `FlowDirection`, bound to the app's values, so a plain `TextBlock` in an
+overlay is the app's 16 px in `Avonic.FontFamily` and the text colour, as an Ionic overlay inherits the document's. The app
+starts it when it's attached (`OverlayHost.FollowApp`), whether the host exists yet or not, and stops it when it's detached; of
+two apps, the first attached that's still there. With none, the host sets nothing, and overlays keep the top level's. An inline
+overlay in Ionic inherits from its place in the page, so a section's own font or `dir` reaches it; here it gets the app's, as its
+page's `Styles` don't reach it either (Known gaps).
+
 Per-control events are each overlay's own (`ionAlertWillPresent` → `IonAlertWillPresent`, through `ControlWillPresentEvent`), as
 are controllers: see [PLAN.md](PLAN.md#deferred).
 
@@ -191,4 +200,7 @@ Avonic additions, which shadow no Ionic name:
   is one, which `AvonicModal` gives as `PresentFocusTarget` (#42). Whether focusing it scrolls a sheet that's partly off screen is
   for the sheet. The modal's padding of its content's end by the bottom safe area is a gap of `AvonicContent`'s, in
   [ion-modal](../../components/ion-modal/README.md#known-gaps).
+- **An inline overlay's text** is the app's (above), not what its place in the page would give it: Ionic's stays in the page and
+  inherits from its ancestors there, so a modal in a section with its own `font-size`, `color` or `dir` takes them. Avonic's is
+  moved to the overlay layer, out of the page's inheritance, as it's out of the page's `Styles`.
 - Not tried in a real window: `tools/real-window/drive.ps1` has a section for the sample page, which the batch's runner runs.

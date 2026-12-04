@@ -2,11 +2,13 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
 
 namespace Avonic.Components.Overlays;
@@ -14,7 +16,9 @@ namespace Avonic.Components.Overlays;
 /// <summary>
 /// Where a <see cref="TopLevel"/>'s overlays are, as Ionic appends them to <c>ion-app</c>: a panel in its
 /// <see cref="OverlayLayer"/>, the layer's size, holding them in the order they were attached, which is Ionic's document order.
-/// It has Ionic's three document listeners: Escape, the hardware back button and the focus trap. See
+/// It has Ionic's three document listeners: Escape, the hardware back button and the focus trap. While an <see cref="AvonicApp"/>
+/// is in the top level, the host takes its font, text colour and direction, which an overlay inherits, as Ionic's inherit the
+/// document's; with none, the top level's, Avalonia's defaults. See
 /// <c>docs/infra/overlays/PLAN.md</c>.
 /// </summary>
 internal sealed class OverlayHost : Panel
@@ -72,6 +76,7 @@ internal sealed class OverlayHost : Panel
 
         host = new OverlayHost(topLevel, layer);
         s_hosts.AddOrUpdate(topLevel, host);
+        host.Follow(s_apps.TryGetValue(topLevel, out var apps) ? apps.FirstOrDefault() : null);
         layer.Children.Add(host);
         return host;
     }
@@ -109,6 +114,77 @@ internal sealed class OverlayHost : Panel
     /// </summary>
     internal AvonicOverlay? GetPresentedOverlay(Func<AvonicOverlay, bool>? filter = null) =>
         Children.OfType<AvonicOverlay>().LastOrDefault(o => o.IsShown && (filter is null || filter(o)));
+
+    // ── The app's text: what an Ionic overlay inherits from ion-app and the document (#301) ─────────
+
+    /// <summary>The apps attached in each top level, in the order they were attached.</summary>
+    private static readonly ConditionalWeakTable<TopLevel, List<AvonicApp>> s_apps = new();
+
+    /// <summary>
+    /// What a page's text inherits, which the host takes from the app: the font, the text colour and the direction, as an Ionic
+    /// overlay, appended to <c>ion-app</c> or left in its page, inherits them from the document.
+    /// </summary>
+    private static readonly AvaloniaProperty[] s_inherited =
+    [
+        TextElement.FontSizeProperty,
+        TextElement.FontFamilyProperty,
+        TextElement.FontWeightProperty,
+        TextElement.FontStyleProperty,
+        TextElement.FontStretchProperty,
+        TextElement.ForegroundProperty,
+        FlowDirectionProperty,
+    ];
+
+    private AvonicApp? _app;
+    private IDisposable? _following;
+
+    /// <summary>
+    /// Called by <see cref="AvonicApp"/> while it's in <paramref name="topLevel"/>: the overlay host there, now or once it's made,
+    /// follows the first app attached that's still there, so that an overlay's text is the app's, as Ionic's overlays are in
+    /// <c>ion-app</c> or its document. Disposing it lets the host follow the next, or nothing, which leaves it the top level's.
+    /// </summary>
+    internal static IDisposable FollowApp(TopLevel topLevel, AvonicApp app)
+    {
+        var apps = s_apps.GetValue(topLevel, _ => []);
+        apps.Add(app);
+        Existing(topLevel)?.Follow(apps[0]);
+        return new AppFollowed(topLevel, apps, app);
+    }
+
+    /// <summary>The top level's host, if it has one in its current layer, without making one.</summary>
+    private static OverlayHost? Existing(TopLevel topLevel) =>
+        s_hosts.TryGetValue(topLevel, out var host) && host._layer == OverlayLayer.GetOverlayLayer(topLevel) ? host : null;
+
+    private void Follow(AvonicApp? app)
+    {
+        if (ReferenceEquals(app, _app))
+        {
+            return;
+        }
+
+        _following?.Dispose();
+        _following = null;
+        _app = app;
+        if (app is not null)
+        {
+            _following = new Subscriptions(s_inherited.Select(p => Bind(p, app.GetObservable(p))).ToList());
+        }
+    }
+
+    private sealed class AppFollowed(TopLevel topLevel, List<AvonicApp> apps, AvonicApp app) : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (!_disposed)
+            {
+                _disposed = true;
+                apps.Remove(app);
+                Existing(topLevel)?.Follow(apps.FirstOrDefault());
+            }
+        }
+    }
 
     /// <summary>The layer is a <c>Canvas</c>, which measures a child with no limit and gives it its desired size: the layer's.</summary>
     protected override Size MeasureOverride(Size availableSize)

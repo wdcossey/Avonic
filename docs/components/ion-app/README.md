@@ -131,6 +131,14 @@ The theme gives what's in the app a font size of 16, `Avonic.FontFamily`, `Avoni
 background, as `html` and `body` give an Ionic page. They're the theme's, so an app's own style wins. Outside an `AvonicApp`,
 Avalonia's defaults stay. Typography for `h1` to `h6` is still opt in: [typography](../../infra/typography/README.md).
 
+A presented overlay is out of the app, in the top level's overlay layer, where an Ionic overlay is in `ion-app` (a controller's)
+or in its page (an inline one), and inherits the document's text. So while an `AvonicApp` is in the top level, the overlay host
+there follows the app's own values: its font size, family, weight, style and stretch, its `Foreground` and its `FlowDirection`
+(#301). An app that restyles its `AvonicApp`, sets `FontSize` 18 or `FlowDirection` on it, or merges the dark palette, sees it in
+its overlays too, and an app attached after an overlay is presented gives it its text then. With two apps in one top level,
+which Ionic doesn't have, the first attached that's still there gives it, as `getAppRoot` takes the first `ion-app`. With none,
+the overlays keep the top level's, Avalonia's defaults.
+
 ## `SetFocus`
 
 Shows the focus ring, `:ion-focused`, on exactly the elements given, and takes it off everything else, without moving focus: for

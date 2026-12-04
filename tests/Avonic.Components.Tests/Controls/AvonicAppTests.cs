@@ -1566,4 +1566,131 @@ public class AvonicAppTests
         Assert.Equal(new Rect(0, 0, 390, 844), child.Bounds);
         Assert.False(app.ClipToBounds);
     }
+
+    // ── T: an overlay's text is the app's (#301) ─────────────────────────────────────────────────────────────────────
+    // An Ionic overlay is in ion-app (a controller's is appended there) or in its page (an inline one), so its text inherits the
+    // document's: the browser's 16, html's font-family, body's colour and the dir. Avonic's are in the overlay layer, out of the app.
+
+    /// <summary>
+    /// The overlay stage with <see cref="Themes.AvonicTheme"/>, its page (an <see cref="AvonicContent"/> around a
+    /// <see cref="StackPanel"/>) in an <see cref="AvonicApp"/> or not.
+    /// </summary>
+    private static void InTextStage(bool inApp, Action<AvonicOverlayTests.Stage, AvonicApp?> test) => InstalledTheme.Run(_ =>
+    {
+        using var stage = new AvonicOverlayTests.Stage();
+        AvonicApp? app = null;
+        if (inApp)
+        {
+            app = WrapInApp(stage);
+        }
+
+        test(stage, app);
+    });
+
+    private static AvonicApp WrapInApp(AvonicOverlayTests.Stage stage)
+    {
+        var content = stage.Window.Content;
+        stage.Window.Content = null;
+        var app = new AvonicApp { Content = content };
+        stage.Window.Content = app;
+        AvonicOverlayTests.Stage.Settle();
+        return app;
+    }
+
+    private static StackPanel PageOf(AvonicOverlayTests.Stage stage) =>
+        (StackPanel)stage.Window.GetVisualDescendants().OfType<AvonicContent>().First().Content!;
+
+    /// <summary>A plain <see cref="TextBlock"/> in a <see cref="TestOverlay"/>, which sets no text of its own, presented.</summary>
+    private static TextBlock PresentTestOverlay(AvonicOverlayTests.Stage stage)
+    {
+        var text = new TextBlock { Text = "In the overlay" };
+        _ = new TestOverlay(text).Present(stage.Window);
+        stage.At(stage.Clock.Now.TotalMilliseconds + 200);
+        Assert.NotNull(text.FindAncestorOfType<OverlayLayer>());
+        return text;
+    }
+
+    [AvaloniaFact]
+    public void T1_Text_In_An_Inline_Modal_Presented_In_An_App_Is_16_In_The_Apps_Font() => InTextStage(true, (stage, app) =>
+    {
+        var text = new TextBlock { Text = "In the modal" };
+        var modal = new AvonicModal { Content = text };
+        PageOf(stage).Children.Add(modal);
+        AvonicOverlayTests.Stage.Settle();
+        _ = modal.Present();
+        stage.At(1000);
+        Assert.NotNull(text.FindAncestorOfType<OverlayLayer>());
+
+        Assert.Equal(16, text.FontSize);
+        Assert.Same(app!.FontFamily, text.FontFamily);
+        Assert.Equal("Roboto", text.FontFamily.FamilyNames[0]);
+    });
+
+    [AvaloniaFact]
+    public void T2_Without_An_App_An_Overlays_Text_Keeps_The_Top_Levels() => InTextStage(false, (stage, _) =>
+    {
+        var text = PresentTestOverlay(stage);
+        Assert.NotEqual(16, text.FontSize);
+        Assert.Equal(stage.Window.FontSize, text.FontSize);
+        Assert.Equal(stage.Window.FontFamily, text.FontFamily);
+        Assert.Equal(stage.Window.Foreground, text.Foreground);
+    });
+
+    [AvaloniaFact]
+    public void T3_The_Apps_Own_Values_And_A_Palettes_Colour_Reach_Its_Overlays_Text() => InTextStage(true, (stage, app) =>
+    {
+        var text = PresentTestOverlay(stage);
+        Assert.Equal(16, text.FontSize);
+        Assert.Same(app!.Foreground, text.Foreground);
+        Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, text.FlowDirection);
+
+        // An app that restyles its AvonicApp, and a palette's text colour (the dark palette's is a key of the same name), as
+        // Ionic's overlays follow the page.
+        app.FontSize = 18;
+        app.FontWeight = Avalonia.Media.FontWeight.Bold;
+        app.FlowDirection = Avalonia.Media.FlowDirection.RightToLeft;
+        var dark = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.White);
+        app.Resources["Avonic.TextColorBrush"] = dark;
+        AvonicOverlayTests.Stage.Settle();
+        Assert.Equal(18, text.FontSize);
+        Assert.Equal(Avalonia.Media.FontWeight.Bold, text.FontWeight);
+        Assert.Equal(Avalonia.Media.FlowDirection.RightToLeft, text.FlowDirection);
+        Assert.Same(dark, text.Foreground);
+    });
+
+    [AvaloniaFact]
+    public void T4_An_App_Attached_After_The_Overlay_Gives_It_Its_Text_And_Taken_Out_Takes_It_Back() => InTextStage(false, (stage, _) =>
+    {
+        var text = PresentTestOverlay(stage);
+        var before = text.FontSize;
+        Assert.NotEqual(16, before);
+
+        var app = WrapInApp(stage);
+        Assert.Equal(16, text.FontSize);
+        Assert.Same(app.FontFamily, text.FontFamily);
+
+        stage.Window.Content = null;
+        AvonicOverlayTests.Stage.Settle();
+        Assert.Equal(before, text.FontSize);
+    });
+
+    [AvaloniaFact]
+    public void T5_Of_Two_Apps_The_First_Attached_Gives_It_Then_The_Other_Once_It_Goes() => InTextStage(true, (stage, first) =>
+    {
+        // Two apps side by side in the window, the page's first.
+        var second = new AvonicApp { FontSize = 20 };
+        stage.Window.Content = null;
+        var both = new Panel();
+        both.Children.Add(first!);
+        both.Children.Add(second);
+        stage.Window.Content = both;
+        AvonicOverlayTests.Stage.Settle();
+        var text = PresentTestOverlay(stage);
+        Assert.Equal(16, text.FontSize);
+
+        // The first goes, and the second, still there, gives it.
+        both.Children.Remove(first!);
+        AvonicOverlayTests.Stage.Settle();
+        Assert.Equal(20, text.FontSize);
+    });
 }
