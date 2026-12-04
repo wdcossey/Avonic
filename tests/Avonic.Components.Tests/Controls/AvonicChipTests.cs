@@ -1106,6 +1106,14 @@ public class AvonicChipTests
         var box = Bounds(chip, scene.Window);
         Assert.InRange(box.Width, 101.28 - 1, 101.28 + 1);
         Assert.InRange(box.Height, 38.28 - 1, 38.28 + 1);
+
+        // The avatar at 16 16 in the reference's page: 12 in and 6 down, less its -8 and -4.
+        Assert.Equal(new Thickness(-8, -4, 8, -4), avatar.Margin);
+        var face = Bounds(avatar, scene.Window);
+        Assert.Equal(8, face.X, 0.5);
+        Assert.Equal(6, face.Y, 0.5);
+        Assert.InRange(face.Width, 34.29 - 1, 34.29 + 1);
+        Assert.InRange(face.Height, 34.29 - 1, 34.29 + 1);
     });
 
     [AvaloniaFact]
@@ -1130,11 +1138,30 @@ public class AvonicChipTests
         var holder = new StackPanel { Width = 150, HorizontalAlignment = HorizontalAlignment.Left, Children = { chip } };
         using var scene = Themed(holder);
 
-        // Measured a6: flex-shrink: 0 keeps the avatar 24 in a chip 142 wide, and the label wraps in the 94 left.
-        AssertBox(4, Bounds(chip, scene.Window).Y, 142, Bounds(chip, scene.Window).Height, Bounds(chip, scene.Window));
-        Assert.Equal(24, Bounds(avatar, scene.Window).Width, 0.5);
-        Assert.Equal(24, Bounds(avatar, scene.Window).Height, 0.5);
+        // Measured a6: flex-shrink: 0 keeps the avatar 24 in a chip 142 by 76, centred down it, 26 from its top, and the label
+        // wraps in the 94 left, 4 lines of 16. A line of 14 px Roboto is 16.4 high here, where Chromium rounds it to 16, so the
+        // chip is a little taller (as the long chip in Frames).
+        var box = Bounds(chip, scene.Window);
+        Assert.Equal(4, box.X, 0.5);
+        Assert.Equal(142, box.Width, 0.5);
+        Assert.InRange(box.Height, 76, 76 + 4 * 0.4 + 1);
+        var face = Bounds(avatar, scene.Window);
+        Assert.Equal(24, face.Width, 0.5);
+        Assert.Equal(24, face.Height, 0.5);
+        Assert.Equal(box.Y + (box.Height - 24) / 2, face.Y, 0.5);
         Assert.Equal(94, Bounds(label, scene.Window).Width, 0.5);
+    });
+
+    [AvaloniaFact]
+    public void B12_An_Avatar_Nested_Deeper_Gets_None_Of_It() => InstalledTheme.Run(_ =>
+    {
+        // ::slotted reaches the chip's own children only: an avatar in a panel in the chip keeps its own size and no margin.
+        var nested = Avatar();
+        var chip = Chip(new StackPanel { Children = { nested } }, Box());
+        using var scene = Themed(chip);
+
+        Assert.Equal(64, nested.Bounds.Width, 0.5);
+        Assert.Equal(default, nested.Margin);
     });
 
     [AvaloniaFact]

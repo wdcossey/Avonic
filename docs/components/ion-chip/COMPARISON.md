@@ -190,10 +190,11 @@ The numbers are from [PLAN.md](PLAN.md#behaviours). Each has tests in `AvonicChi
 | Beside a stacked or floating label, an app's plain `Margin` style loses to the slot's `16,7,4,7` | `c-appstacked`: a page's `margin: 3px` is 3 | The slot's rule depends on the item's state, a pseudoclass, which is an activator, and that beats a plain style. As for every control in that slot |
 | The icon's factor is `1.42857142857` | Chromium: 20 | 14 × `1.4285714286` rounds up to 21 in Avalonia's layout |
 | The avatar's factor is `1.71428571428` | Chromium: 24 | The same rounding, for 14 × `1.7142857143` = 24.0000000002 |
-| An app's plain `Margin` style for an avatar loses to the chip's first and last child's margins | A page's `ion-avatar` rule beats `::slotted`, as the cascade puts the outer tree's rules first | The rules need `:nth-child(1)` and `:nth-last-child(1)`, activators, which beat a plain style. The size rule has none, so an app's plain `Width` and `Height` win, as in CSS. `B12_An_Apps_Plain_Size_Style_Beats_The_Avatars_Size_But_Not_Its_Place_Margins`. A value set on the avatar still wins. The icon's first and last margins are built the same way |
+| An app's plain `Margin` style for an avatar loses to the chip's first and last child's margins | A page's `ion-avatar` rule beats `::slotted`, as the cascade puts the outer tree's rules first | Avalonia has no `:first-child` without an activator, and an activator beats a plain style: the rules need `:nth-child(1)` and `:nth-last-child(1)`, as the `::slotted([slot=start])` row in CLAUDE.md records for a stacked label. The size rule has none, so an app's plain `Width` and `Height` win, as in CSS. `B12_An_Apps_Plain_Size_Style_Beats_The_Avatars_Size_But_Not_Its_Place_Margins`. A value set on the avatar still wins. The icon's first and last margins are built the same way |
 
 ## Gaps
 
 | Gap | Measured | Why |
 |---|---|---|
 | Content that can't shrink, such as a label with `ion-text-nowrap`, is clipped at the container's width | `nw`: 308.84 wide in a 200 px container, past its edge | Avalonia arranges a child within the space it has, so the chip can't overflow its parent. Letting its measure overflow changed nothing, as deliberate breakage showed |
+| An avatar in a chip narrower than it keeps its 24 and goes past the chip, which is the container's width | Headless: an avatar alone in a 30 px box, the chip 22 wide and the avatar 24 at 20 in it; Chromium's chip is 48 and overflows the box | The same: Avalonia arranges the chip within the space it has |
