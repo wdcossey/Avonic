@@ -13,6 +13,7 @@
 //   dotnet run tools/packaging/pack.cs -- --no-smoke              pack only
 //   dotnet run tools/packaging/pack.cs -- --keep                  keep the smoke run's temporary folder, and say where it is
 //   dotnet run tools/packaging/pack.cs -- --allow-dirty           pack a working tree with changes (never for a push: see below)
+//   dotnet run tools/packaging/pack.cs -- --release               a commit not known to be on origin is an error, not a warning
 //
 // The smoke run's package cache is about 1.5 GB in the temporary folder; TMPDIR moves it.
 
@@ -83,8 +84,15 @@ if (dirty != "" && !Flag("--allow-dirty"))
 // Asked of GitHub, not of the local remote-tracking refs, which can still hold a branch deleted or force-pushed there.
 var head = Git(["rev-parse", "HEAD"]).Output.Trim();
 var remote = Git(["ls-remote", "--heads", "origin"], allowFailure: true);
+// --release (the release workflow) makes either a failure: those packages go to nuget.org.
+var unpushed = Flag("--release") ? "Error" : "Warning";
 if (remote.Status != 0)
 {
+    if (Flag("--release"))
+    {
+        Console.Error.WriteLine($"Error: couldn't ask origin whether HEAD is pushed (git ls-remote exited {remote.Status}), so nothing is packed.");
+        return 1;
+    }
     Console.Error.WriteLine("Warning: couldn't ask origin whether HEAD is pushed. Check it is before pushing these packages.");
 }
 else
@@ -92,7 +100,10 @@ else
     var tips = remote.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.Split('\t')[0]);
     var pushed = tips.Any(tip => tip == head || Git(["merge-base", "--is-ancestor", head, tip], allowFailure: true).Status == 0);
     if (!pushed)
-        Console.Error.WriteLine("Warning: HEAD isn't on any branch on origin. Push it before pushing these packages, or their source links won't resolve.");
+    {
+        Console.Error.WriteLine($"{unpushed}: HEAD isn't on any branch on origin. Push it before pushing these packages, or their source links won't resolve.");
+        if (Flag("--release")) return 1;
+    }
 }
 var avalonia = PropsValue("Directory.Packages.props", "AvaloniaVersion");
 
@@ -162,7 +173,11 @@ foreach (var (id, entries) in required)
 if (isShort) return 1;
 Console.WriteLine("Each package holds its XML docs, its licences and its icon.");
 
-if (Flag("--no-smoke")) return 0;
+if (Flag("--no-smoke"))
+{
+    WriteVersionOutput();
+    return 0;
+}
 
 // The smoke app, outside the repository, so that none of its Directory.Build.props, Directory.Packages.props or project
 // references reach it: only the packages, from the folder above and nuget.org, through a package cache of its own, so that a
@@ -253,7 +268,16 @@ if (smoke != 0)
     Console.Error.WriteLine($"The smoke run failed (exit {smoke}): don't push these packages.");
     return smoke;
 }
+WriteVersionOutput();
 return 0;
+
+// On GitHub Actions, the version as the step's output, once every check has passed, for the release workflow
+// (.github/workflows/release.yml). CI's packages job writes it too, and doesn't read it.
+void WriteVersionOutput()
+{
+    if (Environment.GetEnvironmentVariable("GITHUB_OUTPUT") is { Length: > 0 } githubOutput)
+        File.AppendAllText(githubOutput, $"version={version}\n");
+}
 
 // The repository's root: this file's folder two up, as `dotnet run` gives it, or the first folder up from here with Avonic.slnx.
 string FindRoot()
