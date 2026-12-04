@@ -394,6 +394,11 @@ public partial class AvonicMenu : ContentControl
         _root = _panel?.GetVisualParent() as Panel;
         DropAnimation();
         UpdateSideParts();
+        if (_panel is not null)
+        {
+            _panel.IsPaneVisible = _isPaneVisible;
+        }
+
         ShowContentShadowPart();
     }
 
@@ -824,6 +829,11 @@ public partial class AvonicMenu : ContentControl
     private void UpdatePaneState()
     {
         PseudoClasses.Set(MenuPaneVisible, _isPaneVisible);
+        if (_panel is not null)
+        {
+            _panel.IsPaneVisible = _isPaneVisible;
+        }
+
         _shown.Set(PseudoClasses.Contains(ShowMenu) || IsPaneShown);
         UpdateZIndex();
         _splitPane?.SidesChanged();

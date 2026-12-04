@@ -482,6 +482,124 @@ public class AvonicMenuTests
         Assert.Equal(new Rect(0, 0, 300, 844), stage.Container.Bounds);
     }
 
+    /// <summary>
+    /// The host is <c>position: absolute</c>, so it adds nothing to its container: a menu of 30 items of 40, 1200 high, beside 400 of
+    /// main content in a scroller leaves the section 400 high, and the menu is 400 too (#302, review). Its content is laid out for
+    /// the 400 it's shown in, not the 1200 it would be.
+    /// </summary>
+    [AvaloniaFact]
+    public void B5_In_A_Scroller_A_Long_Menu_Adds_Nothing_To_The_Containers_Height()
+    {
+        var items = new StackPanel();
+        for (var i = 0; i < 30; i++)
+        {
+            items.Children.Add(new Button { Content = $"Item {i}", Height = 40 });
+        }
+
+        var scroller = new ScrollViewer { Content = items };
+        using var stage = new Stage(m => m.Content = scroller, attach: false);
+        stage.Main.Height = 400;
+        stage.Root.VerticalAlignment = VerticalAlignment.Top;
+        ((Panel)stage.Window.Content!).Children.Add(new ScrollViewer { Content = stage.Root });
+        stage.Render();
+        Assert.Equal(400, stage.Root.Bounds.Height);
+
+        stage.Opened();
+        stage.Render();
+        Assert.Equal(400, stage.Root.Bounds.Height);
+        Assert.Equal(new Rect(0, 0, 304, 400), stage.Container.Bounds);
+        Assert.Equal(400, scroller.Viewport.Height);
+        Assert.Equal(1200, scroller.Extent.Height);
+    }
+
+    /// <summary>
+    /// Content laid out from its measure fits the box it's shown in: wrapping text in a menu 50% of 600 wide, in a horizontal
+    /// scroller, which measures it with no width, wraps at 300, and what's under it starts below it, not over it (#302, review).
+    /// </summary>
+    [AvaloniaFact]
+    public void B5_Content_Is_Laid_Out_For_The_Box_It_Is_Shown_In()
+    {
+        var text = new TextBlock
+        {
+            Text = "A line of text that is a good deal longer than the three hundred pixels the menu is given, so that it wraps.",
+            TextWrapping = TextWrapping.Wrap,
+        };
+        var after = new Button { Content = "After", Height = 40 };
+        using var stage = new Stage(m => m.Content = new StackPanel { Children = { text, after } }, attach: false);
+        stage.Main.Width = 600;
+        stage.Root.HorizontalAlignment = HorizontalAlignment.Left;
+        ((Panel)stage.Window.Content!).Children.Add(new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            Content = stage.Root,
+        });
+        stage.Menu.Resources["Avonic.Menu.Width"] = "50%";
+        stage.Render();
+        stage.Opened();
+        stage.Render();
+
+        Assert.Equal(300, stage.Container.Bounds.Width);
+        Assert.True(text.Bounds.Width <= 300, $"text {text.Bounds}");
+        Assert.True(text.DesiredSize.Height > 2 * text.FontSize, $"one line: {text.DesiredSize}");
+        Assert.True(after.Bounds.Y >= text.Bounds.Bottom, $"text {text.Bounds}, after {after.Bounds}");
+    }
+
+    /// <summary>
+    /// Measuring the content again in the arrange doesn't loop: once open in a scroller, more frames measure nothing again.
+    /// </summary>
+    [AvaloniaFact]
+    public void B5_In_A_Scroller_The_Layout_Settles()
+    {
+        var counter = new MeasureCounter();
+        using var stage = new Stage(m => m.Content = counter, attach: false);
+        stage.Main.Height = 400;
+        stage.Root.VerticalAlignment = VerticalAlignment.Top;
+        ((Panel)stage.Window.Content!).Children.Add(new ScrollViewer { Content = stage.Root });
+        stage.Render();
+        stage.Opened();
+        stage.Render();
+        Assert.Equal(400, counter.Bounds.Height);
+        var measures = counter.Measures;
+        var panel = stage.Menu.GetVisualDescendants().OfType<MenuPanel>().Single();
+        Assert.True(panel.IsMeasureValid && panel.IsArrangeValid);
+
+        for (var i = 0; i < 5; i++)
+        {
+            stage.Render();
+        }
+
+        Assert.Equal(measures, counter.Measures);
+        Assert.True(panel.IsMeasureValid && panel.IsArrangeValid);
+
+        // A change of the room is a new box, measured once more, and settled again.
+        stage.Main.Height = 500;
+        stage.Render();
+        Assert.Equal(500, counter.Bounds.Height);
+        measures = counter.Measures;
+        for (var i = 0; i < 5; i++)
+        {
+            stage.Render();
+        }
+
+        Assert.Equal(measures, counter.Measures);
+    }
+
+    /// <summary>
+    /// A control that asks for all the height it's given, or 100 with no limit, as a scroller does, so that a measure at another
+    /// height changes its desired size; it counts its measures.
+    /// </summary>
+    private sealed class MeasureCounter : Control
+    {
+        public int Measures { get; private set; }
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            Measures++;
+            return new Size(100, double.IsInfinity(availableSize.Height) ? 100 : availableSize.Height);
+        }
+    }
+
     // ── B6: roles ────────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

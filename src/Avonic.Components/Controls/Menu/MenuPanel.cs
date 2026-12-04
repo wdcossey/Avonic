@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
@@ -10,11 +11,17 @@ namespace Avonic.Components.Controls;
 /// size is a number (px) or a CSS string, read by <see cref="CssLength.Read(object?, double, Size)"/>: a
 /// percentage of the host, <c>px</c>, <c>vw</c> and <c>vh</c> of the top level, <c>calc()</c>, <c>min()</c>, or <c>auto</c>. A width of
 /// <c>auto</c> is shrink-to-fit, the content's max-content at most the host's width; a height of <c>auto</c> is the host's, as
-/// <c>top: 0; bottom: 0</c> makes it. The maximum applies and then the minimum, which wins, as in CSS. Measured with no height or
-/// no width (in a scroller), it asks for its content's, and it's arranged at the sizes read against the box it's given, so it fills
-/// its container as Ionic's does. It's laid out left to right,
+/// <c>top: 0; bottom: 0</c> makes it. The maximum applies and then the minimum, which wins, as in CSS. It's laid out left to right,
 /// so its side is physical, as <c>isEndSide</c> is.
 /// </summary>
+/// <remarks>
+/// The host is <c>position: absolute</c>, so it adds nothing to its container's size: measured with no limit on an axis (in a
+/// scroller), it asks for nothing on that axis, and only the main content sizes the container (#302). It's arranged at the sizes
+/// read against the box it's given, and the content is measured again at that size there, so that what it lays out from its
+/// measure (text that wraps, a grid's columns) fits the box it's shown in. On such an axis the panel measures the content at the
+/// box it was last arranged in, so that the arrange's measure changes nothing and the layout settles. Beside the main content in
+/// a split pane (<see cref="IsPaneVisible"/>, <c>position: relative</c>), it's in the row, and asks for its content's size.
+/// </remarks>
 public class MenuPanel : Panel
 {
     /// <summary>Defines the <see cref="ContentWidth"/> property.</summary>
@@ -45,13 +52,24 @@ public class MenuPanel : Panel
     public static readonly StyledProperty<bool> IsEndSideProperty =
         AvaloniaProperty.Register<MenuPanel, bool>(nameof(IsEndSide));
 
+    /// <summary>
+    /// Shown beside the main content by a split pane (Ionic's <c>menu-pane-visible</c>, where the host is <c>position: relative</c>,
+    /// a flex item): it asks for its content's size on an axis it's measured with no limit, where an absolute menu asks for none.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsPaneVisibleProperty =
+        AvaloniaProperty.Register<MenuPanel, bool>(nameof(IsPaneVisible));
+
     // The widest child's max-content, from the last measure: a width of auto in the arrange.
     private double _maxContentWidth;
+
+    // The box the content was last arranged in: what it's measured at on an axis the panel is measured with no limit, so that the
+    // arrange, which measures it at its box, finds it already measured there and the layout settles (#302).
+    private Size? _arranged;
 
     static MenuPanel()
     {
         AffectsMeasure<MenuPanel>(ContentWidthProperty, ContentMinWidthProperty, ContentMaxWidthProperty, ContentHeightProperty,
-            ContentMinHeightProperty, ContentMaxHeightProperty);
+            ContentMinHeightProperty, ContentMaxHeightProperty, IsPaneVisibleProperty);
         AffectsArrange<MenuPanel>(IsEndSideProperty);
     }
 
@@ -75,6 +93,9 @@ public class MenuPanel : Panel
 
     /// <inheritdoc cref="IsEndSideProperty"/>
     public bool IsEndSide { get => GetValue(IsEndSideProperty); set => SetValue(IsEndSideProperty, value); }
+
+    /// <inheritdoc cref="IsPaneVisibleProperty"/>
+    public bool IsPaneVisible { get => GetValue(IsPaneVisibleProperty); set => SetValue(IsPaneVisibleProperty, value); }
 
     private IDisposable? _viewport;
 
@@ -127,17 +148,27 @@ public class MenuPanel : Panel
                 h = Clamp(child.DesiredSize.Height, minHeight, maxHeight);
             }
 
-            child.Measure(new Size(w, h));
             desired = new Size(Math.Max(desired.Width, w), Math.Max(desired.Height, h));
+
+            // On an axis with no limit, the box it was arranged in last time, which the arrange will measure it at again unless the
+            // room has changed: a measure there now would change its desired size in the arrange, and measure the panel again.
+            child.Measure(new Size(
+                double.IsInfinity(width) && _arranged is { } byWidth ? byWidth.Width : w,
+                double.IsInfinity(height) && _arranged is { } byHeight ? byHeight.Height : h));
         }
 
-        return new Size(double.IsInfinity(width) ? desired.Width : width, double.IsInfinity(height) ? desired.Height : height);
+        // position: absolute adds nothing to the container on an axis with no limit; beside the content in a pane, its own size.
+        var inFlow = IsPaneVisible;
+        return new Size(
+            double.IsInfinity(width) ? (inFlow ? desired.Width : 0) : width,
+            double.IsInfinity(height) ? (inFlow ? desired.Height : 0) : height);
     }
 
     /// <summary>
     /// Arranges the content at the sizes read against <paramref name="finalSize"/>, the host's box, which is what CSS reads them
     /// against: in a scroller, measured with no height (or no width), a percentage or no height is the host's, not the content's
-    /// (#302).
+    /// (#302). The content is measured at that size first, when it was last measured at another, so that it's laid out for the box
+    /// it's shown in.
     /// </summary>
     protected override Size ArrangeOverride(Size finalSize)
     {
@@ -147,8 +178,19 @@ public class MenuPanel : Panel
             minWidth, maxWidth);
         var height = Clamp(CssLength.Read(ContentHeight, finalSize.Height, viewport) ?? finalSize.Height, minHeight, maxHeight);
         var rect = new Rect(IsEndSide ? finalSize.Width - width : 0, 0, width, height);
+        _arranged = rect.Size;
         foreach (var child in Children)
         {
+            // Measured at another size, as on an axis with no limit the first time or after the room changed: measured at its box,
+            // which measures the panel once more (Avalonia's ChildDesiredSizeChanged), at that box too, and then it's settled.
+            if (LayoutInformation.GetPreviousMeasureConstraint(child) != rect.Size)
+            {
+                child.Measure(rect.Size);
+
+                // Its arrange may be at the same box as last time, which it would skip, laid out for the other measure.
+                child.InvalidateArrange();
+            }
+
             child.Arrange(rect);
         }
 
