@@ -183,7 +183,7 @@ These are mistakes this project has already made, so don't repeat them.
 - **A clean clone:** before the PR, clone your branch to your temp folder, `npm ci`, and run a Release build and test. Nothing may be skipped.
 - **Commits** end with exactly this line: `Co-Authored-By: <the model's name> <noreply@anthropic.com>`, as the session's instructions give it.
 - **Push, and open the PR into `main`,** titled `feat: <ion-tag>`, using `.github/PULL_REQUEST_TEMPLATE.md`, with `Closes #<issue>`, and **a screenshot:** Ionic's frame beside Avonic's, through URLs pinned to your commit.
-- **The README's `Status:` line** goes in with the PR. Don't edit the `CLAUDE.md` or `ROADMAP.md` tables, whatever the issue says. PROCESS wins.
+- **The README's `Status:` line** goes in with the PR. Don't edit the `CLAUDE.md` table, whatever the issue says. PROCESS wins.
 - **CI must be green on your exact commit.** Wait on `gh run list --commit <sha>`, not `gh pr checks` without one, which can report an old run. Fix it if it's red.
 - **Be honest in the PR:** the true test count, what wasn't tried, every known gap, and every deliberate difference with its measurement. Don't tick a checklist item that isn't true.
 

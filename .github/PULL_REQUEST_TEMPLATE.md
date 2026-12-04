@@ -33,5 +33,5 @@ Ionic beside Avonic, through URLs pinned to the commit. Say if it's headless or 
 - [ ] No declared property without a working implementation and a test
 - [ ] No emoji / Unicode glyphs as icons; no hex colours in Themes outside `Tokens/`
 - [ ] Style budget: no limit raised, or raised on purpose, with the new total here:
-- [ ] Only this control's files touched (shared files are auto-discovered; the `CLAUDE.md` and `docs/ROADMAP.md` tables are rolled up separately)
+- [ ] Only this control's files touched (shared files are auto-discovered; the `CLAUDE.md` table is rolled up separately)
 - [ ] `Status:` line added under the heading of the control's README

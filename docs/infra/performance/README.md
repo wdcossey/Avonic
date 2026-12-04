@@ -162,8 +162,8 @@ first use; the later rounds are what a user pays each time.
 After the sample's pages, each round opens three pages that only this build has (`Diagnostics/PageCostSet.cs`), for the
 cost of one datetime (#248): `datetime-x1`, `datetime-x2` and `datetime-x4`, with 1, 2 and 4 plain `AvonicDatetime`s
 (`Diagnostics/DatetimeCostView.cs`), the default calendar and time, with `Locale="en-US"` and `Value="2023-06-15T13:47:00"`
-pinned, so that every run shows June 2023. Then the same three as single grids (`CalendarRendering="SingleGrid"`, #248's spike
-A): `datetime-x1-grid`, `datetime-x2-grid` and `datetime-x4-grid`. The sample's own list doesn't show them.
+pinned, so that every run shows June 2023. Then the same three as single grids (`CalendarRendering="SingleGrid"`,
+[the opt-in](#the-datetimes-calendar)): `datetime-x1-grid`, `datetime-x2-grid` and `datetime-x4-grid`. The sample's own list doesn't show them.
 
 ```
 dotnet build samples/Avonic.Sample.Android -c Release -p:AvonicPerf=true
@@ -309,54 +309,27 @@ conservatively, so a reference left in a stack slot keeps a page until the slot 
 of the dispatcher, several times over 400 ms, and the busy window collects again at its end; a page that survives both is held.
 Headless (CoreCLR, precise), every timed page goes.
 
-### The single grid
+### The datetime's calendar
 
-#248's spike A ([#258](https://github.com/wdcossey/Avonic/pull/258)) measured a calendar of one 7x6 grid, drawn again in place, against
-Ionic's three scrolled months, on the Pixel 8 (`page-costs/2026-11-20-pixel8-release-datetime-spike-a-a119279.txt`, rounds 2 and 3):
+**Avonic ships Ionic's scrolled calendar by default, with the months either side made later, and a single grid opt-in.** #248 tried
+both on the Pixel 8 (Release, the screen kept on, rounds 2 and 3, medians); once they had decided, their runs were removed, and
+their numbers are here and in the PRs.
 
-| | Scrolled | Single grid |
-|---|---:|---:|
-| `datetime-x1`, `-x2`, `-x4` to open | 159, 300, 513 ms | 82, 148, 264 ms |
-| A month change: the heading shows the new month, median | 389 ms | 119 ms |
-| A month change: frames over 33 ms, per round of 20 | 4.5 | 9.5 |
-
-**Decided: the default stays Ionic's `ScrolledMonths`, and `SingleGrid` is opt-in**, for every datetime through
-`AvonicConfig.DatetimeCalendarRendering` or for one through its `CalendarRendering` (`docs/components/ion-datetime/README.md`,
-Extensions). The single grid halves the open and shows a new month 3 times sooner, but isn't Ionic's (it fades, and its swipe doesn't
-follow the finger), and its fade has twice the long frames. The fade's timing stays md's fade through, 90 ms out and 210 ms in, as a
-group (`AnimationGroupOpacity`); making it and the swipe's threshold settable is on the roadmap.
-
-### The months either side
-
-#248's spike B ([#259](https://github.com/wdcossey/Avonic/pull/259)) keeps Ionic's scrolled calendar and makes less of it up front:
-only the working month's 42 days at the first layout, and the months either side's before they can be seen (a touch or a pen on the
-calendar, the next or previous month, a value in another month, an offset toward one) and in any case after the calendar's first two
-frames, two weeks of days a frame, one datetime at a time (`docs/components/ion-datetime/COMPARISON.md`, "The months either side,
-made later"). It's the scrolled calendar itself, with no option: nothing on screen differs from Ionic's.
-
-Two variants were measured against Ionic's three months at once (`-eager`): **variant 1** made the months either side only when
-needed (`-press`), **variant 2** also after the first frames (`-idle`, and the plain pages), each with a timed first swipe after
-opening (a touch pressed on the scroller, its offset moved a month over 12 frames, then lifted). On the Pixel 8, Release, the screen
-kept on, every round `/top-app` and every page collected (`page-costs/2026-11-21-pixel8-release-datetime-spike-b-e1f2a5b.txt`,
-rounds 2 and 3, the medians over their lines together, as `table.js` gives them):
-
-| | Ionic's, at once | Variant 1, when needed | Variant 2, kept | Single grid |
-|---|---:|---:|---:|---:|
-| `datetime-x1`, `-x2`, `-x4` to open | 149, 254, 502 ms | 53, 121, 204 ms | 63, 162, 224 ms | 57, 157, 228 ms |
-| First swipe: first frame drawn, median | 34 ms | 90 ms (most 149) | 38 ms | |
-| First swipe: longest gap, median | 23 ms | 60 ms (most 103) | 29 ms | |
-
-- **Opening costs 36 to 58% less** than Ionic's three months, about the single grid's, with Ionic's behaviour kept.
-- **Variant 1 is cheapest to open but hitches the first swipe**: the finger's first frame comes 90 ms after it lands, as the press
-  makes both months. **Variant 2 keeps the first swipe as Ionic's** (38 against 34 ms) for a few more milliseconds at the open. So
-  variant 2 is kept.
-- **The month changes are as before** (`datetime-month`: first frame 12 ms, heading 389 ms), as the months are made by then.
-- **One frame of 36 to 40 ms** shows in `datetime-x4`'s busy window after its open in rounds 2 and 3, the four calendars' parts; `x1`
-  and `x2` stay at about 16 ms.
-
-The comparison pages (`-eager`, `-press`, `-idle`), their swipe timings, the switch that picked a variant and the headless benchmark
-were removed once this run had decided; the file keeps their numbers. Headless, the same ranking held: x1 opened in 29 ms at once, 13
-ms either way deferred, the first press cost 17 ms in variant 1 and nothing in variant 2, whose parts cost 2 to 5 ms a frame.
+- **The months either side, made later** ([#259](https://github.com/wdcossey/Avonic/pull/259)): only the working month's 42 days
+  at the first layout, the months either side's before they can be seen (a touch or a pen on the calendar, the next or previous
+  month, a value in another month, an offset toward one) and in any case after the first two frames, two weeks of days a frame
+  (`docs/components/ion-datetime/COMPARISON.md`, "The months either side, made later"). It's Ionic's calendar, with no option.
+  Against Ionic's three months at once, `datetime-x1`, `-x2` and `-x4` open in 63, 162 and 224 ms instead of 149, 254 and
+  502, 36 to 58% less, and a first swipe's first frame is drawn in 38 ms instead of 34. Making them only when needed opened in
+  53, 121 and 204 ms, but a first swipe waited 90 ms for its first frame, so it wasn't kept. The month changes are as before.
+- **The single grid** ([#258](https://github.com/wdcossey/Avonic/pull/258)): one 7x6 grid, drawn again in place. Against the
+  scrolled calendar of the time it opened in 82, 148 and 264 ms instead of 159, 300 and 513, and showed a new month's heading in
+  119 ms instead of 389. But it isn't Ionic's (it fades, and its swipe doesn't follow the finger), and its fade has twice the long
+  frames: 9.5 over 33 ms per round of 20 month changes, against 4.5. So it's opt-in, for every datetime through
+  `AvonicConfig.DatetimeCalendarRendering` or for one through its `CalendarRendering` (`docs/components/ion-datetime/README.md`,
+  Extensions). With the months made later, the scrolled calendar opens about as fast (the grid's 57, 157 and 228 ms in #259's
+  run). The fade stays md's fade through, 90 ms out and 210 ms in, as a group (`AnimationGroupOpacity`); making it and the
+  swipe's threshold settable is on the roadmap.
 
 ### Keeping a run
 
