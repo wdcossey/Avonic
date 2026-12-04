@@ -890,16 +890,19 @@ public class AvonicCheckboxTests
     private static Color MarkPixel(Scene scene, AvonicCheckbox box, double x, double y)
     {
         Dispatcher.UIThread.RunJobs();
+        // As the mark fits its view box: min(width, height) / 24, centred (xMidYMid meet).
         var mark = Bounds(Mark(box), scene.Window);
-        return Frames.PixelAt(scene.Window.CaptureRenderedFrame()!,
-            (int)((mark.X + x * mark.Width / 24) * 2), (int)((mark.Y + y * mark.Height / 24) * 2));
+        var scale = Math.Min(mark.Width, mark.Height) / 24;
+        var left = mark.X + (mark.Width - 24 * scale) / 2;
+        var top = mark.Y + (mark.Height - 24 * scale) / 2;
+        return Frames.PixelAt(scene.Window.CaptureRenderedFrame()!, (int)((left + x * scale) * 2), (int)((top + y * scale) * 2));
     }
 
     [AvaloniaFact]
     public void B14_In_RTL_The_Mark_Is_Drawn_The_Same_Way_Round() => InstalledTheme.Run(_ =>
     {
         // Ionic's mark is an SVG path, which dir="rtl" doesn't mirror: the long stroke is on the right either way. Only the box's
-        // place follows the direction. Both boxes start on a whole pixel (0 and 390 - 18), so their pixels line up.
+        // place follows the direction. Both boxes start on a whole pixel (0 and the window's width - 18), so their pixels line up.
         var ltr = new AvonicCheckbox { Content = "a", Checked = true, LabelPlacement = CheckboxLabelPlacement.End, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
         var rtl = new AvonicCheckbox { Content = "a", Checked = true, LabelPlacement = CheckboxLabelPlacement.End, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, FlowDirection = FlowDirection.RightToLeft };
         using var scene = Themed(ltr, rtl);
@@ -907,7 +910,7 @@ public class AvonicCheckboxTests
 
         var left = Bounds(Mark(ltr), scene.Window);
         var right = Bounds(Mark(rtl), scene.Window);
-        Assert.Equal(372 + 2, right.X, 0.01);
+        Assert.Equal(scene.Window.Bounds.Width - 18 + 2, right.X, 0.01);
         Assert.Equal(left.Size, right.Size);
 
         var frame = scene.Window.CaptureRenderedFrame()!;
