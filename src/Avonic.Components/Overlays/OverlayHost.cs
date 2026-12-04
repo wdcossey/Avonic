@@ -79,8 +79,8 @@ internal sealed class OverlayHost : Panel
         host?.Follow(null);
         host = new OverlayHost(topLevel, layer);
         s_hosts.AddOrUpdate(topLevel, host);
-        host.Follow(s_apps.TryGetValue(topLevel, out var apps) ? apps.FirstOrDefault() : null);
         layer.Children.Add(host);
+        host.FollowFirst(s_apps.TryGetValue(topLevel, out var apps) ? apps : null);
         return host;
     }
 
@@ -150,9 +150,16 @@ internal sealed class OverlayHost : Panel
     {
         var apps = s_apps.GetValue(topLevel, _ => []);
         apps.Add(app);
-        Existing(topLevel)?.Follow(apps[0]);
+        Existing(topLevel)?.FollowFirst(apps);
         return new AppFollowed(topLevel, apps, app);
     }
+
+    /// <summary>
+    /// Follows the first of <paramref name="apps"/> that isn't in one of this host's overlays: an app in a presented overlay (with
+    /// none in the window, or a second one) takes what it inherits from the host, so following it would go round, in its text and
+    /// in each change of its resources.
+    /// </summary>
+    private void FollowFirst(IEnumerable<AvonicApp>? apps) => Follow(apps?.FirstOrDefault(a => !this.IsVisualAncestorOf(a)));
 
     /// <summary>The top level's host, if it has one in its current layer, without making one.</summary>
     private static OverlayHost? Existing(TopLevel topLevel) =>
@@ -170,7 +177,7 @@ internal sealed class OverlayHost : Panel
         _app = app;
         if (app is not null)
         {
-            var resources = new AppResources(app);
+            var resources = new AppResources(this, app);
             Resources.MergedDictionaries.Add(resources);
             _following = new Subscriptions(
             [
@@ -181,18 +188,21 @@ internal sealed class OverlayHost : Panel
     }
 
     /// <summary>
-    /// The app's resources, as the host's, so that a variable an app sets on its <see cref="AvonicApp"/> (a palette merged into its
+    /// The app's resources, as the host's, so that a key an app sets on its <see cref="AvonicApp"/> (a brush in its
     /// <c>Resources</c>) reaches its overlays, as CSS variables set on <c>ion-app</c> reach the overlays in it. A lookup is the
     /// app's own, through its ancestors; what it doesn't find, the host's own ancestors still look for. A change of the app's
     /// resources is the host's.
     /// </summary>
     private sealed class AppResources : ResourceProvider, IDisposable
     {
+        private readonly IResourceHost _host;
         private readonly AvonicApp _app;
         private bool _looking;
+        private bool _passing;
 
-        public AppResources(AvonicApp app)
+        public AppResources(OverlayHost host, AvonicApp app)
         {
+            _host = host;
             _app = app;
             _app.ResourcesChanged += OnAppResourcesChanged;
         }
@@ -221,7 +231,29 @@ internal sealed class OverlayHost : Panel
 
         public void Dispose() => _app.ResourcesChanged -= OnAppResourcesChanged;
 
-        private void OnAppResourcesChanged(object? sender, ResourcesChangedEventArgs e) => RaiseResourcesChanged();
+        /// <summary>
+        /// Passes the app's change on to the host as the same change, its sequence number, not a new one: Avalonia's elements take a
+        /// change once, so one from the window or the application, which reaches the host anyway, isn't taken twice by every
+        /// overlay; only one that starts at the app (its own <c>Resources</c> or <c>Styles</c>) is new to the host. Not while it's
+        /// passing one on: an app in the host would hear it again.
+        /// </summary>
+        private void OnAppResourcesChanged(object? sender, ResourcesChangedEventArgs e)
+        {
+            if (_passing)
+            {
+                return;
+            }
+
+            _passing = true;
+            try
+            {
+                _host.NotifyHostedResourcesChanged(e);
+            }
+            finally
+            {
+                _passing = false;
+            }
+        }
     }
 
     private sealed class Unmerge(IResourceDictionary resources, AppResources provider) : IDisposable
@@ -243,7 +275,19 @@ internal sealed class OverlayHost : Panel
             {
                 _disposed = true;
                 apps.Remove(app);
-                Existing(topLevel)?.Follow(apps.FirstOrDefault());
+
+                // A host on a layer the top level no longer has follows nothing, whichever app is next.
+                if (s_hosts.TryGetValue(topLevel, out var host))
+                {
+                    if (host == Existing(topLevel))
+                    {
+                        host.FollowFirst(apps);
+                    }
+                    else
+                    {
+                        host.Follow(null);
+                    }
+                }
             }
         }
     }

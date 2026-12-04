@@ -37,7 +37,7 @@ src/Avonic.Components/   controls: behaviour, properties, events, structure — 
                          inside a wrapper in a slot
   Controls/App/          AvonicApp, and what it starts for its TopLevel: HardwareBackButton (ionBackButton's registry),
                          KeyboardAssist (ionKeyboardDidShow, ionKeyboardDidHide), InputShims (scroll assist and padding),
-                         AppSafeArea, and OverlayHost.FollowApp (the overlays take the app's text, direction and resources, #301)
+                         AppSafeArea, and the overlay host following it (Overlays/)
   Controls/Alert/        AvonicAlert, and AlertClasses (cssClass, and the attribute values Ionic reads), which the action sheet and
                          the loading use too
   Controls/SplitPane/    AvonicSplitPane, and MediaQuery (window.matchMedia: a media query list against the TopLevel's
@@ -69,7 +69,9 @@ src/Avonic.Components/   controls: behaviour, properties, events, structure — 
                          with no TopLevel finds the current activity's under Android's MainViewFactory (OpenTopLevels, the
                          last one still open); OverlayHandler, what the overlays share: a button's handler run and awaited
                          (safeCall), and var(--backdrop-opacity); OverlayAttributes, htmlAttributes and attributes read as
-                         Stencil's spread writes them: id and aria-label for automation, role and aria-checked as the values
+                         Stencil's spread writes them: id and aria-label for automation, role and aria-checked as the values;
+                         OverlayHost.FollowApp, which AvonicApp starts: the host takes the app's text, direction and resources,
+                         so its overlays do (#301)
   Animation/             Ionic's createAnimation: AvonicAnimation on AvonicConfig's clock, with progressStart, progressStep and
                          progressEnd for a gesture to drive; CubicBezierEasing, CSS's cubic-bezier
                          as Chromium solves it, and {a:CubicBezier} for it in XAML; CubicBezier, Ionic's cubic-bezier.js;

@@ -1612,7 +1612,7 @@ public class AvonicAppTests
     }
 
     [AvaloniaFact]
-    public void T1_Text_In_An_Inline_Modal_Presented_In_An_App_Is_16_In_The_Apps_Font() => InTextStage(true, (stage, app) =>
+    public void T2a_Text_In_An_Inline_Modal_Presented_In_An_App_Is_16_In_The_Apps_Font() => InTextStage(true, (stage, app) =>
     {
         var text = new TextBlock { Text = "In the modal" };
         var modal = new AvonicModal { Content = text };
@@ -1628,7 +1628,7 @@ public class AvonicAppTests
     });
 
     [AvaloniaFact]
-    public void T2_Without_An_App_An_Overlays_Text_Keeps_The_Top_Levels() => InTextStage(false, (stage, _) =>
+    public void T2b_Without_An_App_An_Overlays_Text_Keeps_The_Top_Levels() => InTextStage(false, (stage, _) =>
     {
         var text = PresentTestOverlay(stage);
         Assert.NotEqual(16, text.FontSize);
@@ -1638,7 +1638,7 @@ public class AvonicAppTests
     });
 
     [AvaloniaFact]
-    public void T3_The_Apps_Own_Values_And_Its_Text_Colour_Reach_Its_Overlays_Text() => InTextStage(true, (stage, app) =>
+    public void T2c_The_Apps_Own_Values_And_Its_Text_Colour_Reach_Its_Overlays_Text() => InTextStage(true, (stage, app) =>
     {
         var text = PresentTestOverlay(stage);
         Assert.Equal(16, text.FontSize);
@@ -1659,7 +1659,7 @@ public class AvonicAppTests
     });
 
     [AvaloniaFact]
-    public void T4_An_App_Attached_After_The_Overlay_Gives_It_Its_Text_And_Taken_Out_Takes_It_Back() => InTextStage(false, (stage, _) =>
+    public void T2d_An_App_Attached_After_The_Overlay_Gives_It_Its_Text_And_Taken_Out_Takes_It_Back() => InTextStage(false, (stage, _) =>
     {
         var text = PresentTestOverlay(stage);
         var before = text.FontSize;
@@ -1675,7 +1675,7 @@ public class AvonicAppTests
     });
 
     [AvaloniaFact]
-    public void T5_Of_Two_Apps_The_First_Attached_Gives_It_Then_The_Other_Once_It_Goes() => InTextStage(true, (stage, first) =>
+    public void T2e_Of_Two_Apps_The_First_Attached_Gives_It_Then_The_Other_Once_It_Goes() => InTextStage(true, (stage, first) =>
     {
         // Two apps side by side in the window, the page's first.
         var second = new AvonicApp { FontSize = 20 };
@@ -1701,7 +1701,7 @@ public class AvonicAppTests
     /// app's resources follows (#301, review).
     /// </summary>
     [AvaloniaFact]
-    public void T6_The_Apps_Resources_Reach_Its_Overlays() => InTextStage(true, (stage, app) =>
+    public void T2f_The_Apps_Resources_Reach_Its_Overlays() => InTextStage(true, (stage, app) =>
     {
         static Avalonia.Media.Color ColorOf(Avalonia.Media.IBrush? brush) => Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(brush).Color;
         var darkBackground = Avalonia.Media.Color.Parse("#121212");
@@ -1744,7 +1744,7 @@ public class AvonicAppTests
     /// template and stops on its own, so this follows one that stays followed while the layer changes.
     /// </summary>
     [AvaloniaFact]
-    public void T7_A_Host_Replaced_With_A_New_Layer_Stops_Following_The_App() => InTextStage(false, (stage, _) =>
+    public void T2g_A_Host_Replaced_With_A_New_Layer_Stops_Following_The_App() => InTextStage(false, (stage, _) =>
     {
         var text = PresentTestOverlay(stage);
         var old = text.FindAncestorOfType<OverlayHost>()!;
@@ -1752,6 +1752,89 @@ public class AvonicAppTests
         using var following = OverlayHost.FollowApp(stage.Window, app);
         Assert.Equal(20, old.GetValue(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
 
+        ApplyANewTemplate(stage);
+
+        var host = OverlayHost.For(stage.Window);
+        Assert.NotSame(old, host);
+        Assert.False(old.IsSet(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
+        Assert.Equal(20, host.GetValue(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
+    });
+
+    /// <summary>
+    /// An app in a presented overlay, with none in the window, isn't followed: it inherits from the host, so following it would go
+    /// round, in its text and in each change of its resources, which ends (#301, second review).
+    /// </summary>
+    [AvaloniaFact]
+    public void T2h_An_App_In_An_Overlay_Is_Not_Followed() => InTextStage(false, (stage, none) =>
+    {
+        Assert.Null(none);
+        var text = new TextBlock { Text = "In the app in the overlay" };
+        var inner = new AvonicApp { FontSize = 20, Content = text };
+        _ = new TestOverlay(inner).Present(stage.Window);
+        stage.At(stage.Clock.Now.TotalMilliseconds + 200);
+        var host = inner.FindAncestorOfType<OverlayHost>()!;
+        Assert.NotNull(host);
+
+        Assert.False(host.IsSet(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
+        Assert.Equal(20, text.FontSize);
+
+        var brush = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.Red);
+        inner.Resources["Avonic.TextColorBrush"] = brush;
+        AvonicOverlayTests.Stage.Settle();
+        Assert.Same(brush, text.Foreground);
+        Assert.False(host.IsSet(Avalonia.Controls.Documents.TextElement.ForegroundProperty));
+    });
+
+    /// <summary>
+    /// A change of resources that comes down from the application reaches the host and its overlays once, as it reaches the app
+    /// too; one that starts at the app reaches them once as well (#301, second review).
+    /// </summary>
+    [AvaloniaFact]
+    public void T2i_A_Change_Of_Resources_Reaches_The_Overlays_Once() => InTextStage(true, (stage, app) =>
+    {
+        var text = PresentTestOverlay(stage);
+        var changes = 0;
+        text.ResourcesChanged += (_, _) => changes++;
+
+        const string key = "Avonic.Test.T2i";
+        try
+        {
+            Application.Current!.Resources[key] = 1d;
+            AvonicOverlayTests.Stage.Settle();
+            Assert.Equal(1, changes);
+
+            app!.Resources[key] = 2d;
+            AvonicOverlayTests.Stage.Settle();
+            Assert.Equal(2, changes);
+            Assert.Equal(2d, text.FindResource(key));
+        }
+        finally
+        {
+            Application.Current!.Resources.Remove(key);
+        }
+    });
+
+    /// <summary>
+    /// An app that goes while the host is on a layer the top level no longer has (its template applied again, and no overlay
+    /// presented since) leaves that host following nothing (#301, second review).
+    /// </summary>
+    [AvaloniaFact]
+    public void T2j_An_App_That_Goes_Leaves_A_Host_On_An_Old_Layer_Following_Nothing() => InTextStage(false, (stage, _) =>
+    {
+        var text = PresentTestOverlay(stage);
+        var old = text.FindAncestorOfType<OverlayHost>()!;
+        var app = new AvonicApp { FontSize = 20 };
+        var following = OverlayHost.FollowApp(stage.Window, app);
+        Assert.Equal(20, old.GetValue(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
+
+        ApplyANewTemplate(stage);
+        following.Dispose();
+        Assert.False(old.IsSet(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
+    });
+
+    /// <summary>The window's template applied again, with a new <see cref="VisualLayerManager"/>, as for a new theme.</summary>
+    private static void ApplyANewTemplate(AvonicOverlayTests.Stage stage)
+    {
         stage.Window.Template = new Avalonia.Controls.Templates.FuncControlTemplate<Window>((window, scope) =>
         {
             var presenter = new Avalonia.Controls.Presenters.ContentPresenter
@@ -1768,10 +1851,5 @@ public class AvonicAppTests
         stage.Window.UpdateLayout();
         AvonicOverlayTests.Stage.Settle();
         Assert.NotNull(OverlayLayer.GetOverlayLayer(stage.Window));
-
-        var host = OverlayHost.For(stage.Window);
-        Assert.NotSame(old, host);
-        Assert.False(old.IsSet(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
-        Assert.Equal(20, host.GetValue(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
-    });
+    }
 }

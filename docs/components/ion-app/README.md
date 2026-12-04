@@ -141,8 +141,9 @@ the top level, the overlay host there follows the app (#301):
   `ion-app` does, and a change to them follows.
 
 An app attached after an overlay is presented gives it these then. With two apps in one top level, which Ionic doesn't have,
-the first attached that's still there gives them, as `getAppRoot` takes the first `ion-app`. With none, the overlays keep the
-top level's, Avalonia's defaults.
+the first attached that's still there gives them, as `getAppRoot` takes the first `ion-app`; an app inside a presented overlay
+isn't followed, as it takes what it inherits from the overlays' host. With none, the overlays keep the top level's, Avalonia's
+defaults.
 
 The dark palette belongs in `Application.Resources`, as the sample's kitchen sink and the starter merge it, not in the
 `AvonicApp`'s: Avonic's brushes (`Avonic.BackgroundColorBrush` and the rest) are the theme's, one each, and follow the palette's
