@@ -32,6 +32,9 @@ jobs:
   # Then a check that neither the version nor its tag exists yet, so the approval below is asked only for one that can go out.
   pack:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # this run's earlier attempts, to tell a re-run of a push that stopped part way
     outputs:
       version: ${{ steps.pack.outputs.version }}
     steps:
@@ -61,18 +64,34 @@ jobs:
             dotnet run tools/packaging/pack.cs -- --suffix "$CHANNEL.$GITHUB_RUN_NUMBER"
           fi
 
+      # Ahead of everything on nuget.org (by SemVer: 0.0.1-alpha.9 < 0.0.1-beta.8 < 0.0.1 < 0.0.2-alpha.10), so it's the one an
+      # update finds, and no tag of it yet. Skipped when an earlier attempt of this run got as far as the push: the version is then
+      # this run's own, part of it maybe on nuget.org, and the publish job finishes it. The flat container lists a push only once
+      # nuget.org has indexed it, some minutes on: a version pushed just now passes here and fails at the push.
       - name: The version is new
         env:
           VERSION: ${{ steps.pack.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$VERSION" ]; then echo "::error::pack.cs gave no version."; exit 1; fi
+          for ((attempt = 1; attempt < GITHUB_RUN_ATTEMPT; attempt++)); do
+            pushed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$attempt/jobs" --jq '[.jobs[]
+              | select(.name == "publish") | .steps[]? | select(.name == "Push to nuget.org" and .conclusion != null
+              and .conclusion != "skipped")] | length')
+            if [ "$pushed" != 0 ]; then
+              echo "Attempt $attempt of this run pushed $VERSION, or part of it: the publish job finishes it."
+              exit 0
+            fi
+          done
           status=0
           git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null || status=$?
           if [ "$status" = 0 ]; then echo "::error::The tag v$VERSION already exists."; exit 1; fi
           if [ "$status" != 2 ]; then echo "::error::Couldn't ask origin for its tags (git exited $status)."; exit 1; fi
           lower=$(echo "$VERSION" | tr '[:upper:]' '[:lower:]')
-          # A prerelease of a prefix already released would sort below that release: VersionPrefix goes up after a release.
-          stable=${lower%%-*}
+          # A version as a SemVer sort key: [major, minor, patch, 0 for a prerelease and 1 for none, its identifiers], numbers as
+          # numbers, which jq puts before strings and a shorter array before a longer one it begins, as SemVer orders them.
+          key='def key: split("+")[0] | (index("-") // length) as $i | (.[:$i] | split(".") | map(tonumber))
+            + (if $i < length then [0] + (.[$i + 1:] | split(".") | map(if test("^[0-9]+$") then tonumber else . end)) else [1] end);'
           for id in avonic avonic.components avonic.themes; do
             code=$(curl -sS -o "$RUNNER_TEMP/versions.json" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/index.json")
             if [ "$code" = 200 ]; then
@@ -80,8 +99,9 @@ jobs:
                 echo "::error::$id $VERSION is already on nuget.org."
                 exit 1
               fi
-              if [ "$stable" != "$lower" ] && jq -e --arg v "$stable" '.versions | index($v)' "$RUNNER_TEMP/versions.json" > /dev/null; then
-                echo "::error::$id $stable is released, and $VERSION would sort below it: raise VersionPrefix in Directory.Build.props."
+              highest=$(jq -r "$key"' .versions | max_by(key) // empty' "$RUNNER_TEMP/versions.json")
+              if [ -n "$highest" ] && jq -en --arg v "$lower" --arg h "$highest" "$key"' ($v | key) < ($h | key)' > /dev/null; then
+                echo "::error::$id $highest is on nuget.org, and $VERSION would sort below it: raise VersionPrefix in Directory.Build.props, or choose a later channel."
                 exit 1
               fi
             elif [ "$code" != 404 ]; then
@@ -109,6 +129,7 @@ jobs:
     permissions:
       contents: write # the tag v<version>, made through the API once the packages are on nuget.org
       id-token: write # nuget.org's trusted publishing: GitHub's OIDC token, swapped for a key that lasts an hour
+      actions: read # this run's earlier attempts, to tell a re-run of a push that stopped part way
     env:
       VERSION: ${{ needs.pack.outputs.version }}
       # The nuget.org account the trusted publishing policy belongs to.
@@ -126,9 +147,11 @@ jobs:
       # Trusted publishing, the swap NuGet/login does, done here so that no action outside actions/* runs with this job's
       # permissions (https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). The steps run with `-e -o pipefail`, so a
       # failed curl ends the substitution with `|| true`, for the messages below. A version already there fails the push, as it
-      # may be one pushed some other way since the pack job looked; only when this job is run again after a failure part way is it
-      # skipped, as this job's own. Each .snupkg goes with its .nupkg, to the symbol server. Dependencies first.
+      # may be one pushed some other way since the pack job looked, unless an earlier attempt of this run got to this step: then
+      # it's that attempt's own, and skipped. Each .snupkg goes with its .nupkg, to the symbol server. Dependencies first.
       - name: Push to nuget.org
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https%3A%2F%2Fwww.nuget.org" | jq -r '.value // empty') || true
@@ -143,7 +166,12 @@ jobs:
           fi
           echo "::add-mask::$key"
           again=()
-          if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then again=(--skip-duplicate); fi
+          for ((attempt = 1; attempt < GITHUB_RUN_ATTEMPT; attempt++)); do
+            pushed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$attempt/jobs" --jq '[.jobs[]
+              | select(.name == "publish") | .steps[]? | select(.name == "Push to nuget.org" and .conclusion != null
+              and .conclusion != "skipped")] | length')
+            if [ "$pushed" != 0 ]; then again=(--skip-duplicate); fi
+          done
           for id in Avonic.Components Avonic.Themes Avonic; do
             dotnet nuget push "packages/$id.$VERSION.nupkg" --api-key "$key" \
               --source https://api.nuget.org/v3/index.json "${again[@]}"
@@ -153,7 +181,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq .object.sha 2> /dev/null); then
+          # A tag made by hand may be annotated: its ref names the tag object, which names the commit.
+          if ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq '.object.type + " " + .object.sha' 2> /dev/null); then
+            sha=${ref#* }
+            if [ "${ref%% *}" = tag ]; then sha=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq .object.sha); fi
             if [ "$sha" != "$GITHUB_SHA" ]; then echo "::error::v$VERSION already tags $sha, not $GITHUB_SHA."; exit 1; fi
           else
             gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" > /dev/null

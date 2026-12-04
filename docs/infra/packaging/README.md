@@ -120,13 +120,17 @@ approves (the human's choices, 2026-12-04):
    0.1.0 is an edit of `VersionPrefix`, and `-alpha` to `-beta` is only the choice here: the props' `VersionSuffix` is what a pack
    by hand uses.
 2. The **pack** job, read-only, runs `pack.cs` at that version: the checks and the smoke run, as on every pull request. It fails if
-   the tag `v<version>` or the version on nuget.org already exists, or a prerelease's prefix is already released (it would sort
-   below it: raise `VersionPrefix` after a release), and keeps the packages as the run's artifact.
+   the tag `v<version>` exists, or if the version isn't ahead of every version on nuget.org by SemVer's order (`0.0.1-alpha.9` <
+   `0.0.1-beta.8` < `0.0.1` < `0.0.2-alpha.10`): raise `VersionPrefix` after a release, and don't go back a channel. nuget.org
+   lists a push only once it has indexed it, some minutes on, so a version pushed just before passes here and fails at the push.
+   It keeps the packages as the run's artifact.
 3. The **publish** job waits on the `nuget` environment, which only the owner approves and which takes only `main`; the run's
    summary names the version. Approved, it pushes the artifact's packages (not packed again), dependencies first, each
-   `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. A version already on nuget.org fails the push, unless the job
-   is being run again after a failure part way: then what's there is this job's own, and skipped. Only one run waits behind one
-   waiting for approval; a third cancels it. Update the README's packages section if it names a version.
+   `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. A version already on nuget.org fails the push, unless an
+   earlier attempt of the same run got as far as the push: then it's that attempt's own, and skipped. So a run that stops part
+   way is finished by running it again, **Re-run failed jobs** or **Re-run all jobs** (which packs again, and lets the version
+   through as the run's own). Only one run waits behind one waiting for approval; a third cancels it. Update the README's
+   packages section if it names a version.
 
 It holds no secret: nuget.org's [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) gives the
 approved job a key that lasts an hour, for GitHub's OIDC token. The swap is a `curl` in the job, as the docs show it, rather than
