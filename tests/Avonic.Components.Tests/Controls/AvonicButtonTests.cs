@@ -139,6 +139,15 @@ public class AvonicButtonTests
         Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
     }
 
+    /// <summary>The alpha of a solid <c>OpacityMask</c>, which fades a visual as a group, as CSS's <c>opacity</c> does; 1 with none.</summary>
+    private static double Mask(Visual visual) =>
+        visual.OpacityMask is ISolidColorBrush mask ? mask.Opacity * mask.Color.A / 255 : 1;
+
+    private static Color OverWhite(Color color, double alpha) => Color.FromRgb(
+        (byte)Math.Round(color.R * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.G * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.B * alpha + 255 * (1 - alpha)));
+
     /// <summary>A button at a known place in a themed window, with room around it for its shadow.</summary>
     private static (AvonicButton Button, Scene Scene, Point Centre) Themed(AvonicButton? button = null, bool transitions = false)
     {
@@ -2246,8 +2255,27 @@ public class AvonicButtonTests
         var (button, scene, _) = Themed(new AvonicButton { Content = "Text", IsEnabled = false });
         using (scene)
         {
-            Assert.Equal(0.5, button.Opacity);
+            Assert.Equal(0.5, Mask(button), 3);
+            Assert.Equal(1, button.Opacity);
             Assert.Equal(1, Native(button).Opacity);
+        }
+    });
+
+    [AvaloniaFact]
+    public void B26_Disabled_Fades_As_A_Group_So_The_White_Label_Stays_White() => InstalledTheme.Run(_ =>
+    {
+        // A white block where the label would be, as a glyph's pixels are only partly ink.
+        var label = new Border { Width = 20, Height = 10, Background = Brushes.White };
+        var (_, scene, _) = Themed(new AvonicButton { Content = label, IsEnabled = false });
+        using (scene)
+        {
+            var box = Box(label, scene.Window);
+
+            // CSS's opacity fades the button as one picture: the white label over the primary background is white at 0.5 over
+            // the white page, white. Faded each on its own, the background would show through the label, pale blue.
+            AssertClose(Colors.White, Pixel(scene, (int)box.Center.X, (int)box.Center.Y));
+            // The background beside it: primary at 0.5.
+            AssertClose(OverWhite(Primary, 0.5), Pixel(scene, (int)box.X - 4, (int)box.Center.Y));
         }
     });
 
@@ -2268,10 +2296,11 @@ public class AvonicButtonTests
         }));
 
         // Measured: 1 and 0.5, inside an item at 0.3
+        Assert.Equal(1, Mask(inside));
         Assert.Equal(1, inside.Opacity);
         Assert.False(inside.IsEffectivelyEnabled);
-        Assert.Equal(0.5, both.Opacity);
-        Assert.Equal(0.5, plain.Opacity);
+        Assert.Equal(0.5, Mask(both), 3);
+        Assert.Equal(0.5, Mask(plain), 3);
     });
 
     [AvaloniaFact]
@@ -2280,7 +2309,7 @@ public class AvonicButtonTests
         var button = new AvonicButton { Content = "Text" };
         using var scene = new Scene(NoTransitions(new StackPanel { IsEnabled = false, Children = { button } }));
 
-        Assert.Equal(0.5, button.Opacity);
+        Assert.Equal(0.5, Mask(button), 3);
     });
 
     [AvaloniaFact]
@@ -3221,7 +3250,7 @@ public class AvonicButtonTests
         var (button, scene, _) = Themed(new AvonicButton { Content = "Text", Command = new TestCommand { Allowed = false } });
         using (scene)
         {
-            Assert.Equal(0.5, button.Opacity);
+            Assert.Equal(0.5, Mask(button), 3);
         }
     });
 

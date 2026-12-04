@@ -91,7 +91,8 @@ first frame, for the transition. `PART_NativeWrapper` holds the box and `PART_Fo
 
 - A click anywhere on it toggles it once and raises `IonChange`; Space does on every key down, repeats too; Enter doesn't.
 - Clicking an indeterminate checkbox checks it, and clears `Indeterminate` after `IonChange`.
-- A tab stop. Disabled: no click, no Space, no focus, label 0.38 and box 0.63.
+- A tab stop. Disabled: no click, no Space, no focus, label 0.38 and box 0.63, the box as one, through an `OpacityMask`
+  (`Avonic.Checkbox.Md.DisabledMask`), as its parts overlap.
 - **Keyboard focus** (Ionic 8.8.17): `ion-focusable` (`FocusVisible.IsEnabled`, at style priority, so an app's style wins) alone or
   in a multi-input item, and not in a single-input item, whose cover draws the row's focus instead. Focused by keyboard, a 36 px
   circle of the primary tint at 0.2 is drawn over the box, centred on it and past the checkbox's own bounds, whatever its colour.

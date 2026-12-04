@@ -54,4 +54,7 @@
         <DoubleTransition Property="{x:Static Visual.OpacityProperty}" Duration="0:0:0.3" Easing="{a:CubicBezier 0.42, 0, 0.58, 1}" />
     </Transitions>
 
+    <!-- :host(.fab-button-disabled): opacity: 0.5, as a group, so a mask: the icon stays its colour over the faded background,
+         where Opacity would fade each part on its own. Not an Ionic variable. -->
+    <SolidColorBrush x:Key="Avonic.FabButton.Md.DisabledMask" Color="#000000" Opacity="0.5" />
 </ResourceDictionary>

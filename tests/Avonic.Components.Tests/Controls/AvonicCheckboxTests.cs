@@ -67,6 +67,15 @@ public class AvonicCheckboxTests
         Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
     }
 
+    /// <summary>The alpha of a solid <c>OpacityMask</c>, which fades a visual as a group, as CSS's <c>opacity</c> does; 1 with none.</summary>
+    private static double Mask(Visual visual) =>
+        visual.OpacityMask is ISolidColorBrush mask ? mask.Opacity * mask.Color.A / 255 : 1;
+
+    private static Color OverWhite(Color color, double alpha) => Color.FromRgb(
+        (byte)Math.Round(color.R * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.G * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.B * alpha + 255 * (1 - alpha)));
+
     /// <summary>Controls in a column on white, at a scale of 2, as the reference is.</summary>
     private static Scene Themed(params Control[] controls)
     {
@@ -339,7 +348,23 @@ public class AvonicCheckboxTests
         using var scene = Themed(box);
 
         Assert.Equal(0.38, Label(box).Opacity);
-        Assert.Equal(0.63, Part<Control>(box, "PART_NativeWrapper").Opacity);
+        Assert.Equal(0.63, Mask(Part<Control>(box, "PART_NativeWrapper")), 3);
+        Assert.Equal(1, Part<Control>(box, "PART_NativeWrapper").Opacity);
+    });
+
+    [AvaloniaFact]
+    public void B6_Disabled_And_Checked_The_Box_Fades_As_A_Group() => InstalledTheme.Run(_ =>
+    {
+        var box = new AvonicCheckbox { Content = "Label", Checked = true, IsEnabled = false };
+        using var scene = Themed(box);
+        static Point In(double x, double y) => new(2 + x * 14 / 24, 2 + y * 14 / 24);
+
+        // CSS's opacity fades .native-wrapper as one picture: the box, border and background, is primary at 0.63, and the white
+        // mark over it is white at 0.63 over the white page, white. Faded each on its own, the background would show through the
+        // mark, pale blue (measured 195, 214, 250).
+        AssertClose(OverWhite(Primary, 0.63), Pixel(scene, Box(box), 0.75, 9));
+        AssertClose(OverWhite(Primary, 0.63), Pixel(scene, Box(box), 5, 4));
+        AssertClose(Colors.White, Pixel(scene, Box(box), In(19.5, 7.9).X, In(19.5, 7.9).Y), 6);
     });
 
     // ── B7 to B12: layout ────────────────────────────────────────────────────────────────────
@@ -1173,6 +1198,7 @@ public class AvonicCheckboxTests
 
         Assert.Equal(1, Label(box).Opacity);
         Assert.Equal(1, Part<Control>(box, "PART_NativeWrapper").Opacity);
+        Assert.Equal(1, Mask(Part<Control>(box, "PART_NativeWrapper")));
     });
 
     [AvaloniaFact]

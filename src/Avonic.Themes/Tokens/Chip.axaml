@@ -21,4 +21,7 @@
     <SolidColorBrush x:Key="Avonic.Chip.Md.OutlineBackgroundHover" Color="{DynamicResource Avonic.TextColor}" Opacity="0.04" />
     <SolidColorBrush x:Key="Avonic.Chip.Md.IconColor" Color="{DynamicResource Avonic.TextColor}" Opacity="0.54" />
 
+    <!-- :host(.chip-disabled): opacity: 0.4, as a group, so a mask: the text and the icons lie over the chip's background,
+         which Opacity would fade each on its own. Not an Ionic variable. -->
+    <SolidColorBrush x:Key="Avonic.Chip.Md.DisabledMask" Color="#000000" Opacity="0.4" />
 </ResourceDictionary>

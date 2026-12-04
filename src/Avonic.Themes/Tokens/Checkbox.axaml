@@ -29,4 +29,8 @@
         <BrushTransition Property="{x:Static Border.BackgroundProperty}" Duration="0:0:0.18" Easing="{a:CubicBezier 0.4, 0, 0.2, 1}" />
     </Transitions>
 
+    <!-- :host(.checkbox-disabled) .native-wrapper: opacity: 0.63, which CSS applies to the wrapper as a group: the white checkmark
+         stays white over the faded box. Avalonia's Opacity fades each part on its own, so the box shows through the mark, measured.
+         A mask is a group, and only its alpha counts. Not an Ionic variable. -->
+    <SolidColorBrush x:Key="Avonic.Checkbox.Md.DisabledMask" Color="#000000" Opacity="0.63" />
 </ResourceDictionary>

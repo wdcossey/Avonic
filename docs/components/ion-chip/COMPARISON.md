@@ -164,7 +164,7 @@ The numbers are from [PLAN.md](PLAN.md#behaviours). Each has tests in `AvonicChi
 | 3 | Outline | Transparent, `1px solid rgba(0, 0, 0, 0.32)`, 70.36 by 32 | match |
 | 4 | `Color` | `rgba(0, 84, 233, 0.08)` behind `rgb(0, 74, 205)`; outline transparent with `rgba(0, 84, 233, 0.32)`; danger icon `rgb(173, 0, 13)` | match |
 | 5 | Unknown `Color` | Transparent, the text inherited, an outline's border the current colour; inside a coloured ancestor, its base and shade | match |
-| 6 | Disabled | 0.4; a tap reaches what's behind it; not activated | match. A disabled panel fades it too: deliberate, as the button |
+| 6 | Disabled | 0.4 as a group: the background doesn't show through the text; a tap reaches what's behind it; not activated | match. A disabled panel fades it too: deliberate, as the button. Faded part by part until #296, the text a little darker; an `OpacityMask` now (`Avonic.Chip.Md.DisabledMask`) |
 | 7 | Activatable, with a ripple | `ion-activated` after 100 ms, or at once on a quick tap; a bounded ripple in the current colour, the padding box, clipped by the radius | match |
 | 8 | Activated, with a finger | Plain 0.2, outline 0.08, colour 0.16 with or without outline | match |
 | 9 | Hover, with a mouse | Plain 0.16, outline 0.04, colour 0.12; a mouse press shows hover's | match |

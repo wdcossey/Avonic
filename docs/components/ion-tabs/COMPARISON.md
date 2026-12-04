@@ -57,7 +57,7 @@ takes focus, and Tab pressed once) beside Avonic (right: `AvonicTabsCaptureTests
 | A colour | the bar `rgb(0, 84, 233)`, its text `rgba(255, 255, 255, 0.7)`; a selected button white; the ripple white | the same |
 | `translucent`, with `--background: red` on a button | the button's background `rgba(0, 0, 0, 0)` | transparent |
 | A selected button | `rgb(0, 84, 233)`; others `rgb(89, 89, 89)` | the same |
-| Disabled | opacity 0.4 | 0.4 |
+| Disabled | opacity 0.4, as a group | 0.4, an `OpacityMask` since #296 (`Avonic.TabButton.Md.DisabledMask`): faded part by part, a coloured background or a badge showed through what's over it |
 | The page in `ion-tabs` | 787 high over a bar at y 787 | 787, 787 |
 
 ## Behaviours

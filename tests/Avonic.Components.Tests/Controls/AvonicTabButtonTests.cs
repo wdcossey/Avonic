@@ -41,6 +41,15 @@ public class AvonicTabButtonTests
 
     private static T Child<T>(AvonicTabButton button) => button.Items.OfType<T>().Single();
 
+    /// <summary>The alpha of a solid <c>OpacityMask</c>, which fades a visual as a group, as CSS's <c>opacity</c> does; 1 with none.</summary>
+    private static double Mask(Visual visual) =>
+        visual.OpacityMask is ISolidColorBrush mask ? mask.Opacity * mask.Color.A / 255 : 1;
+
+    private static Color OverWhite(Color color, double alpha) => Color.FromRgb(
+        (byte)Math.Round(color.R * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.G * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.B * alpha + 255 * (1 - alpha)));
+
     // ── The click ────────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]
@@ -102,14 +111,41 @@ public class AvonicTabButtonTests
         var bar = Bar("a", a, b);
         using var scene = new Scene(new StackPanel { Children = { bar } });
 
-        Assert.Equal(1, a.Opacity);
-        Assert.Equal(0.4, b.Opacity);
+        Assert.Equal(1, Mask(a));
+        Assert.Equal(0.4, Mask(b), 3);
+        Assert.Equal(1, b.Opacity);
         Assert.Equal(Primary, ColorOf(a.Foreground));
         Assert.Equal(Grey, ColorOf(b.Foreground));
         Assert.Equal(Primary, ColorOf(Child<AvonicIcon>(a).Foreground));
 
         bar.SelectedTab = "b";
         Assert.Equal(Grey, ColorOf(a.Foreground));
+    });
+
+    [AvaloniaFact]
+    public void N3_Disabled_Fades_As_A_Group_So_Its_Background_Does_Not_Show_Through() => InstalledTheme.Run(_ =>
+    {
+        // A white block where a white icon would be, on a button with a primary background (as in a bar with a colour), as a
+        // glyph's pixels are only partly ink.
+        var icon = new Border { Width = 20, Height = 20, Background = Brushes.White };
+        var button = new AvonicTabButton { Tab = "a", IsEnabled = false, Items = { icon } };
+        button.Resources["Avonic.TabButton.Background"] = new SolidColorBrush(Primary);
+        using var scene = new Scene(new StackPanel { Children = { Bar(null, button) } });
+        scene.Window.Background = Brushes.White;
+        Settle();
+        var box = new Rect(icon.Bounds.Size).TransformToAABB(icon.TransformToVisual(scene.Window)!.Value);
+        var frame = scene.Window.CaptureRenderedFrame()!;
+
+        // CSS's opacity fades the button as one picture: the white icon over the primary background is white at 0.4 over the
+        // white page, white. Faded each on its own, the background would show through the icon, pale blue.
+        var inside = Frames.PixelAt(frame, (int)box.Center.X, (int)box.Center.Y);
+        Assert.Equal((255, 255, 255), (inside.R, inside.G, inside.B));
+        // The background beside it: primary at 0.4.
+        var beside = Frames.PixelAt(frame, (int)box.X - 6, (int)box.Center.Y);
+        var expected = OverWhite(Primary, 0.4);
+        Assert.InRange(beside.R, expected.R - 2, expected.R + 2);
+        Assert.InRange(beside.G, expected.G - 2, expected.G + 2);
+        Assert.InRange(beside.B, expected.B - 2, expected.B + 2);
     });
 
     [AvaloniaFact]

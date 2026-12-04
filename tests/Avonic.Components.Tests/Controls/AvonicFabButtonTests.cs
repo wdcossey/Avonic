@@ -46,6 +46,28 @@ public class AvonicFabButtonTests
         return Color.FromArgb((byte)Math.Round(solid.Color.A * solid.Opacity), solid.Color.R, solid.Color.G, solid.Color.B);
     }
 
+    /// <summary>The alpha of a solid <c>OpacityMask</c>, which fades a visual as a group, as CSS's <c>opacity</c> does; 1 with none.</summary>
+    private static double Mask(Visual visual) =>
+        visual.OpacityMask is ISolidColorBrush mask ? mask.Opacity * mask.Color.A / 255 : 1;
+
+    private static Color OverWhite(Color color, double alpha) => Color.FromRgb(
+        (byte)Math.Round(color.R * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.G * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.B * alpha + 255 * (1 - alpha)));
+
+    private static Color Pixel(Scene scene, int x, int y)
+    {
+        Dispatcher.UIThread.RunJobs();
+        return Frames.PixelAt(scene.Window.CaptureRenderedFrame()!, x, y);
+    }
+
+    private static void AssertClose(Color expected, Color actual, int tolerance = 2)
+    {
+        Assert.InRange(actual.R, expected.R - tolerance, expected.R + tolerance);
+        Assert.InRange(actual.G, expected.G - tolerance, expected.G + tolerance);
+        Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
+    }
+
     private static Color TextColour(AvonicFabButton button) => Rgba(Native(button).GetValue(TextElement.ForegroundProperty));
 
     private static void AssertTransform(string expected, ITransform? actual)
@@ -534,10 +556,29 @@ public class AvonicFabButtonTests
         button.Click += (_, _) => clicks++;
         using (scene)
         {
-            Assert.Equal(0.5, button.Opacity);
+            Assert.Equal(0.5, Mask(button), 3);
+            Assert.Equal(1, button.Opacity);
 
             Tap(scene, Box(button, scene.Window).Center);
             Assert.Equal(0, clicks);
+        }
+    });
+
+    [AvaloniaFact]
+    public void B11_Disabled_Fades_As_A_Group_So_The_White_Icon_Stays_White() => InstalledTheme.Run(_ =>
+    {
+        // A white block where the icon would be, as a glyph's pixels are only partly ink.
+        var icon = new Border { Width = 20, Height = 20, Background = Brushes.White };
+        var (_, scene) = Themed(new AvonicFabButton { Content = icon, IsEnabled = false });
+        using (scene)
+        {
+            var box = Box(icon, scene.Window);
+
+            // CSS's opacity fades the button as one picture: the white icon over the primary background is white at 0.5 over the
+            // white page, white. Faded each on its own, the background would show through the icon, pale blue.
+            AssertClose(Colors.White, Pixel(scene, (int)box.Center.X, (int)box.Center.Y));
+            // The background beside it: primary at 0.5.
+            AssertClose(OverWhite(Primary, 0.5), Pixel(scene, (int)box.X - 6, (int)box.Center.Y));
         }
     });
 
@@ -552,6 +593,7 @@ public class AvonicFabButtonTests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(1, button.Opacity);
+            Assert.Equal(1, Mask(button));
         }
     });
 

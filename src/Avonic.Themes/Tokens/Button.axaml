@@ -53,4 +53,8 @@
     <b:CssShadow x:Key="Avonic.Button.Md.BoxShadowSolid">0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12)</b:CssShadow>
     <b:CssShadow x:Key="Avonic.Button.Md.BoxShadowSolidActivated">0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12)</b:CssShadow>
 
+    <!-- :host(.button-disabled): opacity: 0.5, which CSS applies to the button as a group: its white text stays white over the
+         faded background. Avalonia's Opacity fades each part on its own, so the background shows through the text. A mask is a
+         group, and only its alpha counts. Not an Ionic variable. -->
+    <SolidColorBrush x:Key="Avonic.Button.Md.DisabledMask" Color="#000000" Opacity="0.5" />
 </ResourceDictionary>

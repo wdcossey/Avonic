@@ -115,6 +115,15 @@ public class AvonicChipTests
         Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
     }
 
+    /// <summary>The alpha of a solid <c>OpacityMask</c>, which fades a visual as a group, as CSS's <c>opacity</c> does; 1 with none.</summary>
+    private static double Mask(Visual visual) =>
+        visual.OpacityMask is ISolidColorBrush mask ? mask.Opacity * mask.Color.A / 255 : 1;
+
+    private static Color OverWhite(Color color, double alpha) => Color.FromRgb(
+        (byte)Math.Round(color.R * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.G * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.B * alpha + 255 * (1 - alpha)));
+
     /// <summary>Controls in a column on white, from the top left of the window.</summary>
     private static Scene Themed(params Control[] controls)
     {
@@ -384,12 +393,30 @@ public class AvonicChipTests
         var holder = new StackPanel { IsEnabled = false, Children = { inside } };
         using var scene = Themed(chip, holder);
 
-        Assert.Equal(0.4, chip.Opacity, 3);
-        Assert.Equal(0.4, inside.Opacity, 3);
+        Assert.Equal(0.4, Mask(chip), 3);
+        Assert.Equal(0.4, Mask(inside), 3);
+        Assert.Equal(1, chip.Opacity, 3);
 
         chip.IsEnabled = true;
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(1, chip.Opacity, 3);
+        Assert.Equal(1, Mask(chip), 3);
+    });
+
+    [AvaloniaFact]
+    public void B6_Disabled_Fades_As_A_Group_So_The_Background_Does_Not_Show_Through_The_Text() => InstalledTheme.Run(_ =>
+    {
+        // A black block where the text would be, as a glyph's pixels are only partly ink.
+        var text = new Border { Width = 40, Height = 16, Background = Brushes.Black };
+        var chip = Chip(text);
+        chip.IsEnabled = false;
+        using var scene = Themed(chip);
+        var box = Bounds(text, scene.Window);
+
+        // CSS's opacity fades the chip as one picture: the black text over the chip's background is black at 0.4 over the white
+        // page. Faded each on its own, the background would show through the text, darker.
+        AssertClose(OverWhite(Colors.Black, 0.4), Pixel(scene, (int)box.Center.X, (int)box.Center.Y));
+        // The background beside it: black at 0.12, then at 0.4.
+        AssertClose(OverWhite(Colors.Black, 0.12 * 0.4), Pixel(scene, (int)box.X - 4, (int)box.Center.Y));
     });
 
     [AvaloniaFact]
@@ -1639,7 +1666,7 @@ public class AvonicChipTests
         using var scene = Themed(chip);
 
         Assert.False(chip.IsEffectivelyEnabled);
-        Assert.Equal(0.4, chip.Opacity, 3);
+        Assert.Equal(0.4, Mask(chip), 3);
 
         command.Can = true;
         Assert.True(chip.IsEffectivelyEnabled);

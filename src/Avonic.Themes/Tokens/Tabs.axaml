@@ -52,4 +52,7 @@
     <!-- var(color-selected) -->
     <b:CssUnset x:Key="Avonic.TabButton.RippleColor" />
 
+    <!-- :host(.tab-disabled): opacity: 0.4, as a group, so a mask: the icon, the label and a badge lie over the button's
+         background, and the badge over the icon, which Opacity would fade each on its own. Not an Ionic variable. -->
+    <SolidColorBrush x:Key="Avonic.TabButton.Md.DisabledMask" Color="#000000" Opacity="0.4" />
 </ResourceDictionary>
