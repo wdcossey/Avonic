@@ -1,5 +1,5 @@
 <Project>
   <!-- Stops the repository's Directory.Build.props (central package versions, the libraries' settings) from reaching this app,
-       which installs Avonic from packages only. tools/packaging/pack.js runs it from a copy outside the repository; a build here
+       which installs Avonic from packages only. tools/packaging/pack.cs runs it from a copy outside the repository; a build here
        needs -p:AvonicVersion and -p:AvaloniaVersion, and a feed with the packages. -->
 </Project>

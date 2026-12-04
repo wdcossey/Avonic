@@ -1,6 +1,6 @@
 # Packaging
 
-Status: packed and checked by `tools/packaging/pack.js`; nothing is on nuget.org yet. The first push, 0.0.1-alpha, is by hand.
+Status: packed and checked by `tools/packaging/pack.cs`; nothing is on nuget.org yet. The first push, 0.0.1-alpha, is by hand.
 
 Three packages, one version for all three, from `Directory.Build.props`:
 
@@ -11,7 +11,7 @@ Three packages, one version for all three, from `Directory.Build.props`:
 | `Avonic.Themes` | The md theme, its XML docs, its resource keys, the dark palette and `Css/Typography.axaml` | `Avonic.Components`, `Avalonia` |
 
 Each is `net8.0`, with a `.snupkg` of its symbols beside it. Source Link (in the .NET SDK) points the symbols at the commit on
-GitHub, and a pack by `pack.js` or a build on GitHub Actions is deterministic (`ContinuousIntegrationBuild`), its paths relative to
+GitHub, and a pack by `pack.cs` or a build on GitHub Actions is deterministic (`ContinuousIntegrationBuild`), its paths relative to
 the repository. `Avonic.Components` and `Avonic.Themes` are `Apache-2.0 AND MIT`: both carry what Avonic ports from Ionic
 Framework (its code's logic, its md values, and its docs as theirs, below), and Components ionicons' artwork too; Ionic's
 notice ships in both at `licenses/ionic-framework/LICENSE`, ionicons' at `licenses/ionicons/LICENSE`. `Avonic` is `Apache-2.0`. Every
@@ -27,7 +27,7 @@ and which nuget.org and Visual Studio scale down. Draw it again from the SVG if 
 The two libraries' XML doc files give an app IntelliSense: Ionic's own docs on Ionic's members, and a comment on every other
 public member, as a missing one fails the build. [`tools/xmldocs`](../../../tools/xmldocs/README.md) fills them.
 
-`pack.js` fails unless each library's package holds its XML doc file and its licences, and each of the three holds `avonic.png` and
+`pack.cs` fails unless each library's package holds its XML doc file and its licences, and each of the three holds `avonic.png` and
 names it as its icon.
 
 ## Versions
@@ -45,10 +45,13 @@ A version on nuget.org can be unlisted but never replaced, so each push is a new
 ## Packing
 
 ```sh
-node tools/packaging/pack.js                    # 0.0.1-alpha, as the props say
-node tools/packaging/pack.js --suffix alpha.2   # another suffix, without editing the props
-node tools/packaging/pack.js --stable           # no suffix: 0.0.1
+dotnet run tools/packaging/pack.cs                       # 0.0.1-alpha, as the props say
+dotnet run tools/packaging/pack.cs -- --suffix alpha.2   # another suffix, without editing the props
+dotnet run tools/packaging/pack.cs -- --stable           # no suffix: 0.0.1
 ```
+
+`pack.cs` is a C# file-based app, so it needs only the .NET 10 SDK that the packing needs anyway; on Linux and macOS
+`./tools/packaging/pack.cs` runs it too. `--no-smoke` packs only, and `--keep` keeps the smoke run's folder.
 
 It refuses a working tree with changes, untracked files included (a new file under `src/` would be compiled in), as the packages name the commit and Source Link sends a debugger to
 it on GitHub (`--allow-dirty` packs anyway, for packages that won't be pushed), and warns when the commit isn't on a branch on
@@ -69,10 +72,10 @@ example and an icon in a headless Skia window, and checks:
 
 The run restores Avalonia and Skia into its own cache, about 1.5 GB in the temporary folder, deleted after, on a Ctrl-C too; a
 folder a killed run left is deleted by the next run once it's a day old. Where that folder is
-a small RAM disk (CT 109's `/tmp` is 4 GB, shared), point it at a disk: `TMPDIR=~/.cache/avonic-smoke node tools/packaging/pack.js`.
+a small RAM disk, point it at a disk: `TMPDIR=~/.cache/avonic-smoke dotnet run tools/packaging/pack.cs`.
 
 Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight fail (checked 2026-12-01). CI runs
-`pack.js` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the
+`pack.cs` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the
 job's artifact name a commit Source Link can reach.
 
 ## Pushing, by hand
@@ -81,7 +84,7 @@ Only the owner pushes, with their own key; CI doesn't, for now (a release workfl
 
 1. On nuget.org, **API keys**: a key with *Push new packages and package versions*, the glob pattern `Avonic*`, and a short
    expiry.
-2. `node tools/packaging/pack.js`, and check it ends with `smoke: all checks passed`.
+2. `dotnet run tools/packaging/pack.cs`, and check it ends with `smoke: all checks passed`.
 3. Push the three, dependencies first. Each `.snupkg` beside its `.nupkg` goes with it, to the symbol server:
 
    ```sh

@@ -11,7 +11,7 @@ using Avonic.Components.Controls;
 namespace Smoke;
 
 /// <summary>
-/// Installs nothing itself: tools/packaging/pack.js restores this app from the packed packages only, then runs it. Each check
+/// Installs nothing itself: tools/packaging/pack.cs restores this app from the packed packages only, then runs it. Each check
 /// is something a package can lose without its own build noticing: the theme's templates and keys, the icons' embedded
 /// artwork, and the files an app merges by URI.
 /// </summary>

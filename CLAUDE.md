@@ -123,7 +123,7 @@ tools/fonts/roboto/      Roboto 400, 500 and 700 (OFL): the sample and the tests
 tools/breakage/          breaks each behaviour in a copy of the repo, and checks that a test notices
 tools/page-costs/        table.js: a page-cost run as a table, or two side by side; the kept runs are in
                          docs/infra/performance/page-costs/
-tools/packaging/         pack.js: the three packages into artifacts/packages, then smoke/, an app outside the repo that installs
+tools/packaging/         pack.cs, a C# file-based app: the three packages into artifacts/packages, then smoke/, an app outside the repo that installs
                          them from there and checks the theme, the icons and the merged files work (docs/infra/packaging/README.md)
 tools/xmldocs/           fill.cs: the XML doc comments of Ionic's members from Ionic's docs (core.json), word for word, and the
                          .NET and Avalonia forms (inheritdoc, property fields); every public member needs a comment (README.md)
