@@ -1,9 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
+using System.Text.RegularExpressions;
 using Avonic.Components.Controls;
+using Avonic.Components.Overlays;
 using Avonic.Sample.Pages.KitchenSink;
 
 namespace Avonic.Components.Tests.Sample;
@@ -12,9 +17,11 @@ namespace Avonic.Components.Tests.Sample;
 /// Each section of the sample's kitchen sink (#293) alone, 390 wide and as tall as it is, at a scale of 2, in light, dark and
 /// right to left, each in an <see cref="AvonicApp"/> and an <see cref="AvonicContent"/>, as <c>tools/kitchen-sink/compare.js</c> puts beside Ionic's. With <c>AVONIC_KITCHEN_SINK_DIR</c> set they're
 /// saved there as <c>&lt;section&gt;-&lt;light|dark|rtl&gt;.png</c>; without it, each still has to render, and to have its
-/// Ionic markup in <c>tools/kitchen-sink/sections/</c>.
+/// Ionic markup in <c>tools/kitchen-sink/sections/</c>. A section's openers (<see cref="KitchenSinkSection.OpensProperty"/>,
+/// <c>data-opens</c> in its markup) are each clicked on the page at the phone's size, 390 × 844, and saved as
+/// <c>&lt;section&gt;-&lt;opens&gt;-&lt;variant&gt;.png</c> once what opened has settled.
 /// </summary>
-public class KitchenSinkCaptureTests
+public partial class KitchenSinkCaptureTests
 {
     private const double Width = 390;
 
@@ -60,6 +67,79 @@ public class KitchenSinkCaptureTests
         Assert.Equal(Width, section.Bounds.Width);
         Save(frame, $"{section.Key}-{variant}.png");
     });
+
+    /// <summary>Every opener in a section's Ionic markup (<c>data-opens</c>), with each variant.</summary>
+    public static TheoryData<string, string, string> Openers()
+    {
+        var data = new TheoryData<string, string, string>();
+        foreach (var type in SectionTypes())
+            foreach (var opens in IonicOpeners(type))
+                foreach (var variant in Variants)
+                    data.Add(type.Name, opens, variant);
+        return data;
+    }
+
+    /// <summary>
+    /// The opener clicked, on the page at the phone's size with the section at the top of its content, as compare.js clicks
+    /// Ionic's: an overlay is presented, or the menu is open, and the frame is saved once it has settled.
+    /// </summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Openers))]
+    public void Opened(string typeName, string opens, string variant) => PreviewCaptureTests.Staged(dark: variant == "dark", clock =>
+    {
+        var section = (KitchenSinkSection)Activator.CreateInstance(SectionTypes().Single(t => t.Name == typeName))!;
+        var root = new AvonicApp
+        {
+            Content = new AvonicContent { Content = section },
+            FlowDirection = variant == "rtl" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
+        };
+        var pictures = new PreviewCaptureTests.Pictures(root);
+        using var scene = new Scene(root, Width, 844);
+        // At the capture's scale before the click, as the pointer stays at its pixel when the scale changes.
+        scene.Window.SetRenderScaling(2);
+        PreviewCaptureTests.Settle(scene, clock, pictures);
+
+        var opener = Assert.Single(Openers(section), c => KitchenSinkSection.GetOpens(c) == opens);
+        var centre = opener.TranslatePoint(new Point(opener.Bounds.Width / 2, opener.Bounds.Height / 2), scene.Window)!.Value;
+        scene.Window.MouseDown(centre, MouseButton.Left);
+        scene.Window.MouseUp(centre, MouseButton.Left);
+        // Then away to the corner, over no control: Chromium's phone has no hover (any-hover: none), and a mouse left on the
+        // opener would hover it.
+        scene.Window.MouseMove(default);
+
+        var frame = PreviewCaptureTests.Capture(scene, clock, pictures);
+
+        var shown = scene.Window.GetVisualDescendants().OfType<AvonicOverlay>().Any(o => o.Parent is OverlayHost && o.IsShown);
+        var menuOpen = section.GetVisualDescendants().OfType<AvonicMenu>().Any(m => m.IsOpen());
+        Assert.True(shown || menuOpen, $"A click on {opens} opened nothing");
+        Save(frame, $"{section.Key}-{opens}-{variant}.png");
+    });
+
+    /// <summary>A section's openers in its XAML are the same, in the same order, as those in its Ionic markup.</summary>
+    [AvaloniaFact]
+    public void Openers_match_the_Ionic_markup() => PreviewCaptureTests.Staged(dark: false, _ =>
+    {
+        foreach (var type in SectionTypes())
+        {
+            var section = (KitchenSinkSection)Activator.CreateInstance(type)!;
+            using var scene = new Scene(new AvonicApp { Content = new AvonicContent { Content = section } }, Width, 844);
+            Assert.Equal(IonicOpeners(type), Openers(section).Select(c => KitchenSinkSection.GetOpens(c)!).ToList());
+        }
+    });
+
+    /// <summary>The controls in a laid out section that open an overlay, in visual order.</summary>
+    private static List<Control> Openers(KitchenSinkSection section) =>
+        section.GetVisualDescendants().OfType<Control>().Where(c => KitchenSinkSection.GetOpens(c) is not null).ToList();
+
+    private static List<string> IonicOpeners(Type type)
+    {
+        var key = type.Name.Replace("Section", "").ToLowerInvariant();
+        var file = Path.Combine(RepoRoot.Path, "tools", "kitchen-sink", "sections", key + ".html");
+        return File.Exists(file) ? DataOpens().Matches(File.ReadAllText(file)).Select(m => m.Groups[1].Value).ToList() : [];
+    }
+
+    [GeneratedRegex("data-opens=\"([^\"]+)\"")]
+    private static partial Regex DataOpens();
 
     /// <summary>Every section in the page is one of the sample's section types, and every type is in the page.</summary>
     [AvaloniaFact]

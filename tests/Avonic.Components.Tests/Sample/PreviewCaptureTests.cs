@@ -282,7 +282,7 @@ public class PreviewCaptureTests
     /// transitions run on real time, so it's also at least <see cref="TransitionsEnd"/> of that: a value that arrives after a
     /// control's first style, such as a toolbar's colour, eases in.
     /// </summary>
-    private static void Settle(Scene scene, TestClock clock, Pictures pictures)
+    internal static void Settle(Scene scene, TestClock clock, Pictures pictures)
     {
         scene.Window.Background = Application.Current!.FindResource("Avonic.BackgroundColorBrush") as IBrush;
         var settled = DateTime.UtcNow + TransitionsEnd;

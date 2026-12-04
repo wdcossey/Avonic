@@ -1,0 +1,155 @@
+<!-- The kitchen sink's "Overlays" section, in Ionic: the same content as
+     samples/Avonic.Sample/Pages/KitchenSink/Sections/OverlaysSection.axaml. Each opener has data-opens, as its counterpart there
+     has ks:Opens: compare.js clicks each and takes the frame of what opens. Every overlay is inline, opened by its trigger. The
+     menu covers this section only, as in the XAML, where its content has to be in its name scope: the wrapper is its positioned
+     ancestor. What Ionic takes only as a property (an alert's buttons, a sheet's breakpoints) is set by the script at the end. -->
+<div style="position: relative">
+  <!-- A column, as the XAML's StackPanel. -->
+  <div id="ks-overlays-main" style="display: flex; flex-direction: column">
+    <div style="margin: 8px 12px; display: flex; flex-wrap: wrap; align-items: center">
+      <ion-button id="ks-open-alert" data-opens="alert">Alert</ion-button>
+      <ion-button id="ks-open-action-sheet" data-opens="action-sheet">Action sheet</ion-button>
+      <ion-button id="ks-open-modal" data-opens="modal">Modal</ion-button>
+      <ion-button id="ks-open-sheet-modal" data-opens="sheet-modal">Sheet modal</ion-button>
+      <ion-button id="ks-open-popover" data-opens="popover">Popover</ion-button>
+      <ion-button id="ks-open-toast" data-opens="toast">Toast</ion-button>
+      <ion-button id="ks-open-loading" data-opens="loading">Loading</ion-button>
+      <ion-button id="ks-open-picker" data-opens="picker">Picker</ion-button>
+      <ion-menu-toggle menu="ks-menu" auto-hide="false">
+        <ion-button data-opens="menu">Menu</ion-button>
+      </ion-menu-toggle>
+    </div>
+
+    <ion-list>
+      <ion-item>
+        <ion-select data-opens="select-alert" label="Alert" value="apple">
+          <ion-select-option value="apple">Apple</ion-select-option>
+          <ion-select-option value="banana">Banana</ion-select-option>
+          <ion-select-option value="cherry">Cherry</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select data-opens="select-action-sheet" label="Action sheet" value="apple" interface="action-sheet">
+          <ion-select-option value="apple">Apple</ion-select-option>
+          <ion-select-option value="banana">Banana</ion-select-option>
+          <ion-select-option value="cherry">Cherry</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select data-opens="select-popover" label="Popover" value="apple" interface="popover">
+          <ion-select-option value="apple">Apple</ion-select-option>
+          <ion-select-option value="banana">Banana</ion-select-option>
+          <ion-select-option value="cherry">Cherry</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select data-opens="select-modal" label="Modal" value="apple" interface="modal">
+          <ion-select-option value="apple">Apple</ion-select-option>
+          <ion-select-option value="banana">Banana</ion-select-option>
+          <ion-select-option value="cherry">Cherry</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-label>Date</ion-label>
+        <ion-datetime-button slot="end" data-opens="datetime-button" datetime="ks-datetime"></ion-datetime-button>
+      </ion-item>
+    </ion-list>
+  </div>
+
+  <ion-menu menu-id="ks-menu" content-id="ks-overlays-main">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Menu</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-list>
+        <ion-item button="true">
+          <ion-icon slot="start" name="mail-outline"></ion-icon>
+          <ion-label>Inbox</ion-label>
+        </ion-item>
+        <ion-item button="true">
+          <ion-icon slot="start" name="paper-plane-outline"></ion-icon>
+          <ion-label>Outbox</ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-content>
+  </ion-menu>
+
+  <ion-alert id="ks-alert" trigger="ks-open-alert" header="Alert" sub-header="Important message" message="This is an alert."></ion-alert>
+
+  <ion-action-sheet id="ks-action-sheet" trigger="ks-open-action-sheet" header="Albums"></ion-action-sheet>
+
+  <ion-modal trigger="ks-open-modal">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Modal</ion-title>
+        <ion-buttons slot="end">
+          <ion-button>Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <div>A full-screen modal on a phone.</div>
+    </ion-content>
+  </ion-modal>
+
+  <ion-modal id="ks-sheet-modal" trigger="ks-open-sheet-modal" initial-breakpoint="0.5">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Sheet</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <div>A sheet at half the height.</div>
+    </ion-content>
+  </ion-modal>
+
+  <ion-popover trigger="ks-open-popover">
+    <ion-list>
+      <ion-item button="true" detail="false">Copy</ion-item>
+      <ion-item button="true" detail="false">Paste</ion-item>
+      <ion-item button="true" detail="false" disabled="true">Delete</ion-item>
+    </ion-list>
+  </ion-popover>
+
+  <ion-toast trigger="ks-open-toast" message="Saved to your library."></ion-toast>
+
+  <ion-loading trigger="ks-open-loading" message="Loading..."></ion-loading>
+
+  <ion-modal id="ks-picker-modal" trigger="ks-open-picker" initial-breakpoint="0.5">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Picker</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-picker>
+        <ion-picker-column value="green">
+          <ion-picker-column-option value="red">Red</ion-picker-column-option>
+          <ion-picker-column-option value="orange">Orange</ion-picker-column-option>
+          <ion-picker-column-option value="yellow">Yellow</ion-picker-column-option>
+          <ion-picker-column-option value="green">Green</ion-picker-column-option>
+          <ion-picker-column-option value="blue">Blue</ion-picker-column-option>
+          <ion-picker-column-option value="indigo">Indigo</ion-picker-column-option>
+          <ion-picker-column-option value="violet">Violet</ion-picker-column-option>
+        </ion-picker-column>
+      </ion-picker>
+    </ion-content>
+  </ion-modal>
+
+  <!-- A date in June 2026, so that today, which the calendar marks, isn't in the month shown. -->
+  <ion-modal keep-contents-mounted="true">
+    <ion-datetime id="ks-datetime" presentation="date" value="2026-06-15" locale="en-US"></ion-datetime>
+  </ion-modal>
+</div>
+<script>
+  document.getElementById('ks-alert').buttons = [{ text: 'Cancel', role: 'cancel' }, { text: 'OK', role: 'confirm' }];
+  document.getElementById('ks-action-sheet').buttons = [
+    { text: 'Delete', role: 'destructive', icon: 'trash' },
+    { text: 'Share', icon: 'share' },
+    { text: 'Cancel', role: 'cancel', icon: 'close' },
+  ];
+  document.getElementById('ks-sheet-modal').breakpoints = [0, 0.5, 1];
+  document.getElementById('ks-picker-modal').breakpoints = [0, 0.5];
+</script>
