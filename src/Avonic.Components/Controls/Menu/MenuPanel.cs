@@ -15,12 +15,23 @@ namespace Avonic.Components.Controls;
 /// so its side is physical, as <c>isEndSide</c> is.
 /// </summary>
 /// <remarks>
-/// The host is <c>position: absolute</c>, so it adds nothing to its container's size: measured with no limit on an axis (in a
-/// scroller), it asks for nothing on that axis, and only the main content sizes the container (#302). It's arranged at the sizes
-/// read against the box it's given, and the content is measured again at that size there, so that what it lays out from its
-/// measure (text that wraps, a grid's columns) fits the box it's shown in. On such an axis the panel measures the content at the
-/// box it was last arranged in, so that the arrange's measure changes nothing and the layout settles. Beside the main content in
-/// a split pane (<see cref="IsPaneVisible"/>, <c>position: relative</c>), it's in the row, and asks for its content's size.
+/// <para>
+/// On an axis it's measured with a limit, the content is measured at the sizes read against that limit and arranged at them,
+/// every child at the same box. On an axis it's measured with no limit (in a scroller, #302):
+/// </para>
+/// <list type="bullet">
+/// <item>The host is <c>position: absolute</c>, so it adds nothing to its container's size: it asks for nothing on that axis, and
+/// only the main content sizes the container. Beside the main content in a split pane (<see cref="IsPaneVisible"/>,
+/// <c>position: relative</c>), it's in the row, and asks for its content's size.</item>
+/// <item>The sizes are read against the box it's arranged in, and the content is measured again at that box there, so that what it
+/// lays out from its measure (text that wraps, a grid's columns) fits the box it's shown in. The measure then measures the
+/// content at the box it was last arranged in, so that the arrange's measure changes nothing and the layout settles.</item>
+/// </list>
+/// <para>
+/// So a box arranged larger than it was measured, on an axis measured with a limit (an ancestor's <c>MinHeight</c>, a
+/// <c>Viewbox</c>), keeps the measured size there, as the menu did before #302: measuring the content again at the larger box
+/// would measure the panel again at the smaller limit, every pass.
+/// </para>
 /// </remarks>
 public class MenuPanel : Panel
 {
@@ -61,6 +72,12 @@ public class MenuPanel : Panel
 
     // The widest child's max-content, from the last measure: a width of auto in the arrange.
     private double _maxContentWidth;
+
+    // The box every child was measured at in the last measure, and whether that measure had no limit on each axis: on an axis with
+    // a limit, the arrange keeps this box; on one with none, it reads the sizes against the box it's given.
+    private Size _measured;
+    private bool _noWidthLimit;
+    private bool _noHeightLimit;
 
     // The box the content was last arranged in: what it's measured at on an axis the panel is measured with no limit, so that the
     // arrange, which measures it at its box, finds it already measured there and the layout settles (#302).
@@ -115,74 +132,100 @@ public class MenuPanel : Panel
     }
 
     /// <inheritdoc/>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        // In a pane or out of one is another layout: the box from before isn't the one it'll be shown in.
+        if (change.Property == IsPaneVisibleProperty)
+        {
+            _arranged = null;
+        }
+    }
+
+    /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = availableSize.Width;
         var height = availableSize.Height;
+        _noWidthLimit = double.IsInfinity(width);
+        _noHeightLimit = double.IsInfinity(height);
         var viewport = Viewport(availableSize);
         var (minWidth, maxWidth, minHeight, maxHeight) = Limits(availableSize, viewport);
         var fixedWidth = CssLength.Read(ContentWidth, width, viewport);
         var fixedHeight = CssLength.Read(ContentHeight, height, viewport);
 
-        var desired = default(Size);
+        // One width for every child, as the arrange gives them one box: --width, or shrink-to-fit, the widest max-content at most
+        // the room, then the maximum and the minimum.
         _maxContentWidth = 0;
-        foreach (var child in Children)
+        if (fixedWidth is null)
         {
-            double w;
-            if (fixedWidth is { } fw)
+            foreach (var child in Children)
             {
-                w = Clamp(fw, minWidth, maxWidth);
-            }
-            else
-            {
-                // Shrink-to-fit: the max-content, at most the room, then the maximum and the minimum.
                 child.Measure(Size.Infinity);
                 _maxContentWidth = Math.Max(_maxContentWidth, child.DesiredSize.Width);
-                w = Clamp(Math.Min(child.DesiredSize.Width, width), minWidth, maxWidth);
             }
+        }
 
-            var h = Clamp(fixedHeight ?? (double.IsInfinity(height) ? 0 : height), minHeight, maxHeight);
-            if (fixedHeight is null && double.IsInfinity(height))
+        var w = Clamp(fixedWidth ?? Math.Min(_maxContentWidth, width), minWidth, maxWidth);
+
+        // One height: --height, the room, or with neither the tallest child at that width.
+        double h;
+        if (fixedHeight is null && _noHeightLimit)
+        {
+            var tallest = 0d;
+            foreach (var child in Children)
             {
                 child.Measure(new Size(w, double.PositiveInfinity));
-                h = Clamp(child.DesiredSize.Height, minHeight, maxHeight);
+                tallest = Math.Max(tallest, child.DesiredSize.Height);
             }
 
-            desired = new Size(Math.Max(desired.Width, w), Math.Max(desired.Height, h));
+            h = Clamp(tallest, minHeight, maxHeight);
+        }
+        else
+        {
+            h = Clamp(fixedHeight ?? height, minHeight, maxHeight);
+        }
 
-            // On an axis with no limit, the box it was arranged in last time, which the arrange will measure it at again unless the
-            // room has changed: a measure there now would change its desired size in the arrange, and measure the panel again.
-            child.Measure(new Size(
-                double.IsInfinity(width) && _arranged is { } byWidth ? byWidth.Width : w,
-                double.IsInfinity(height) && _arranged is { } byHeight ? byHeight.Height : h));
+        // On an axis with no limit, the box it was arranged in last time, which the arrange will measure it at again unless the
+        // room has changed: a measure at another size now would change its desired size in the arrange, and measure the panel again.
+        _measured = new Size(
+            _noWidthLimit && _arranged is { } byWidth ? byWidth.Width : w,
+            _noHeightLimit && _arranged is { } byHeight ? byHeight.Height : h);
+        foreach (var child in Children)
+        {
+            child.Measure(_measured);
         }
 
         // position: absolute adds nothing to the container on an axis with no limit; beside the content in a pane, its own size.
         var inFlow = IsPaneVisible;
         return new Size(
-            double.IsInfinity(width) ? (inFlow ? desired.Width : 0) : width,
-            double.IsInfinity(height) ? (inFlow ? desired.Height : 0) : height);
+            _noWidthLimit ? (inFlow ? w : 0) : width,
+            _noHeightLimit ? (inFlow ? h : 0) : height);
     }
 
     /// <summary>
-    /// Arranges the content at the sizes read against <paramref name="finalSize"/>, the host's box, which is what CSS reads them
-    /// against: in a scroller, measured with no height (or no width), a percentage or no height is the host's, not the content's
-    /// (#302). The content is measured at that size first, when it was last measured at another, so that it's laid out for the box
-    /// it's shown in.
+    /// Arranges the content. On an axis measured with a limit, at the size it was measured at. On one measured with no limit, at the
+    /// size read against <paramref name="finalSize"/>, the host's box, which is what CSS reads it against: in a scroller, a
+    /// percentage or no height is the host's, not the content's (#302); and the content is measured at that size first, when it was
+    /// last measured at another, so that it's laid out for the box it's shown in.
     /// </summary>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var viewport = Viewport(finalSize);
         var (minWidth, maxWidth, minHeight, maxHeight) = Limits(finalSize, viewport);
-        var width = Clamp(CssLength.Read(ContentWidth, finalSize.Width, viewport) ?? Math.Min(_maxContentWidth, finalSize.Width),
-            minWidth, maxWidth);
-        var height = Clamp(CssLength.Read(ContentHeight, finalSize.Height, viewport) ?? finalSize.Height, minHeight, maxHeight);
+        var width = _noWidthLimit
+            ? Clamp(CssLength.Read(ContentWidth, finalSize.Width, viewport) ?? Math.Min(_maxContentWidth, finalSize.Width), minWidth, maxWidth)
+            : _measured.Width;
+        var height = _noHeightLimit
+            ? Clamp(CssLength.Read(ContentHeight, finalSize.Height, viewport) ?? finalSize.Height, minHeight, maxHeight)
+            : _measured.Height;
         var rect = new Rect(IsEndSide ? finalSize.Width - width : 0, 0, width, height);
         _arranged = rect.Size;
         foreach (var child in Children)
         {
-            // Measured at another size, as on an axis with no limit the first time or after the room changed: measured at its box,
-            // which measures the panel once more (Avalonia's ChildDesiredSizeChanged), at that box too, and then it's settled.
+            // Measured at another size, which is only on an axis with no limit, the first time or after the room changed: measured
+            // at its box, which measures the panel once more (Avalonia's ChildDesiredSizeChanged), at that box too, and settles.
             if (LayoutInformation.GetPreviousMeasureConstraint(child) != rect.Size)
             {
                 child.Measure(rect.Size);

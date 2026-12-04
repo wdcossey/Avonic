@@ -600,6 +600,112 @@ public class AvonicMenuTests
         }
     }
 
+    /// <summary>
+    /// A parent that arranges the menu in a taller box than it measured it in (an ancestor's <c>MinHeight</c>, a <c>Viewbox</c>):
+    /// on that axis, measured with a limit, the content keeps the measured box and isn't measured again, so the layout settles
+    /// (#302, review).
+    /// </summary>
+    [AvaloniaFact]
+    public void B5_Arranged_Taller_Than_Measured_The_Layout_Settles()
+    {
+        var counter = new MeasureCounter();
+        using var stage = new Stage(m => m.Content = counter, attach: false);
+        ((Panel)stage.Window.Content!).Children.Add(new ArrangesTaller(400, 500) { Children = { stage.Root } });
+        stage.Render();
+        stage.Opened();
+        stage.Render();
+        Assert.Equal(400, counter.Bounds.Height);
+        var panel = stage.Menu.GetVisualDescendants().OfType<MenuPanel>().Single();
+        Assert.True(panel.IsMeasureValid && panel.IsArrangeValid);
+        var measures = counter.Measures;
+
+        for (var i = 0; i < 5; i++)
+        {
+            stage.Render();
+        }
+
+        Assert.Equal(measures, counter.Measures);
+        Assert.True(panel.IsMeasureValid && panel.IsArrangeValid);
+    }
+
+    /// <summary>
+    /// Several children, of different max-content widths (wrapping text, and one that takes the width it's given), are measured at
+    /// the one width they're arranged at, the widest's at most the room, so none is measured again in the arrange and the layout
+    /// settles (#302, review).
+    /// </summary>
+    [AvaloniaFact]
+    public void B5_Children_Of_Different_Widths_Are_Measured_At_The_One_Box_And_Settle()
+    {
+        using var stage = new Stage(attach: false);
+        var text = new TextBlock
+        {
+            Text = "A line of text long enough to wrap in the room it is given, at the menu's width",
+            TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+        };
+        var narrow = new WidthCounter(100);
+        var panel = new MenuPanel { Children = { text, narrow } };
+        ((Panel)stage.Window.Content!).Children.Add(new Border { Width = 300, Child = panel });
+        stage.Render();
+        stage.Render();
+
+        Assert.Equal(300, text.Bounds.Width);
+        Assert.Equal(300, narrow.Bounds.Width);
+        Assert.Equal(300, LayoutInformation.GetPreviousMeasureConstraint(narrow)!.Value.Width);
+        Assert.True(text.DesiredSize.Height > 2 * text.FontSize);
+        Assert.True(panel.IsMeasureValid && panel.IsArrangeValid);
+        var measures = narrow.Measures;
+
+        for (var i = 0; i < 5; i++)
+        {
+            stage.Render();
+        }
+
+        Assert.Equal(measures, narrow.Measures);
+        Assert.True(panel.IsMeasureValid && panel.IsArrangeValid);
+    }
+
+    /// <summary>
+    /// A parent that measures its children at one height and arranges them at another, as an ancestor's <c>MinHeight</c> or a
+    /// <c>Viewbox</c> can.
+    /// </summary>
+    private sealed class ArrangesTaller(double measured, double arranged) : Panel
+    {
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            foreach (var child in Children)
+            {
+                child.Measure(new Size(availableSize.Width, measured));
+            }
+
+            return new Size(availableSize.Width, measured);
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            foreach (var child in Children)
+            {
+                child.Arrange(new Rect(0, 0, finalSize.Width, arranged));
+            }
+
+            return finalSize;
+        }
+    }
+
+    /// <summary>
+    /// A control whose max-content width is <c>maxContent</c> and that takes all the width it's given, so that a measure at another
+    /// width changes its desired size; it counts its measures.
+    /// </summary>
+    private sealed class WidthCounter(double maxContent) : Control
+    {
+        public int Measures { get; private set; }
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            Measures++;
+            return new Size(double.IsInfinity(availableSize.Width) ? maxContent : availableSize.Width, 40);
+        }
+    }
+
     // ── B6: roles ────────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]
