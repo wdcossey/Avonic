@@ -303,7 +303,7 @@ which was the bookkeeping. A local `Top` is now `align-self`, as it is on the we
 
 ## Shared press handling, `Command` and the rest (#72)
 
-What the first swarm proposed for shared files, which the human accepted. It's a list rather than one feature, so each part is on its own below.
+What the first swarm proposed for shared files, which the maintainer accepted. It's a list rather than one feature, so each part is on its own below.
 
 ### What Ionic does
 

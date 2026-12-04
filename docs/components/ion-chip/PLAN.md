@@ -158,7 +158,7 @@ chip has its own, a `Group` that isn't a content element, as a plain `AvonicCard
 
 ## Extensions
 
-Added in #88, which the human decided on 2026-11-08.
+Added in #88, which the maintainer decided on 2026-11-08.
 
 **`Click`.** Ionic's chip has no click of its own: an app listens to the host's DOM `click`. Avalonia's `Tapped` is the nearest
 built-in, but a second quick tap raises `DoubleTapped` and no `Tapped`, so a filter chip tapped twice quickly loses the second.

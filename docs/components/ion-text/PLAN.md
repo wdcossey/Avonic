@@ -56,7 +56,7 @@ Each becomes a test, for both shapes where both apply.
 | `AvonicTextSpan : Span`, with `Inlines` | The only way to flow with the words around it and wrap with them, which is what `display: inline` measures as | An inline can only go in a `TextBlock`. It isn't a `Control`, so a slot shows it as its type's name |
 
 Neither can stand in for the other, and a sentence is what `ion-text` is mostly for. The two share everything else:
-`ColorPalette.ColorProperty.AddOwner`, and the one rule. This is flagged for the human in the PR.
+`ColorPalette.ColorProperty.AddOwner`, and the one rule. This is flagged for the maintainer in the PR.
 
 **`AvonicText` is as wide as its content,** with `HorizontalAlignment` `Left` in the stub, the same as a note. `display:
 inline` hugs its text, and so does a flex item. Measured `t-block` is 390 wide around a block, which is a case where

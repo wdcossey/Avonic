@@ -21,7 +21,7 @@ nuget.org: [`PACKAGE.md`](PACKAGE.md), which `Directory.Build.targets` packs as 
 same icon, [`assets/icon/avonic.png`](../../../assets/icon/avonic.png) (512 by 512, `PackageIcon`), packed at the root. Only the
 three projects under `src/` are packable: `Directory.Build.props` sets `IsPackable` false for the rest.
 
-The icon is an A, its right leg's foot a dot, on a rounded purple tile. The human designed it (2026-12-04), and chose the letter at 1.5 times its drawn size, about half the tile's height, for 32 and 16 px. Its source is [`assets/icon/avonic.svg`](../../../assets/icon/avonic.svg). The PNG is that SVG drawn at 512 by 512 by
+The icon is an A, its right leg's foot a dot, on a rounded purple tile. The maintainer designed it (2026-12-04), and chose the letter at 1.5 times its drawn size, about half the tile's height, for 32 and 16 px. Its source is [`assets/icon/avonic.svg`](../../../assets/icon/avonic.svg). The PNG is that SVG drawn at 512 by 512 by
 headless Chromium, transparent outside the tile: larger than nuget.org's suggested 128, which a high-density screen shows blurred,
 and which nuget.org and Visual Studio scale down. Draw it again from the SVG if the SVG changes.
 
@@ -33,7 +33,7 @@ names it as its icon.
 
 ## Versions
 
-`VersionPrefix` and `VersionSuffix` in `Directory.Build.props`. The plan (the human's, 2026-12-01):
+`VersionPrefix` and `VersionSuffix` in `Directory.Build.props`. The plan (the maintainer's, 2026-12-01):
 
 | Version | What it is |
 |---|---|
@@ -106,7 +106,7 @@ the cache (`dotnet nuget locals global-packages --clear`) to see a later one.
 ## Releasing
 
 Every version after the first goes through [`release.yml`](../../../.github/workflows/release.yml), which the owner starts and
-approves (the human's choices, 2026-12-04):
+approves (the maintainer's choices, 2026-12-04):
 
 1. On GitHub, **Actions → Release → Run workflow**, on `main`, choosing the channel:
 
@@ -158,13 +158,13 @@ by asking nuget.org ([ID prefix reservation](https://learn.microsoft.com/en-us/n
 to account@nuget.org with the owner's display name on nuget.org and the prefix. They judge whether it clearly identifies the
 owner and isn't a common word; packages already under it aren't required, but they're evidence.
 
-The human chose a **public** reservation (2026-12-01): the packages get the reserved-prefix mark, and anyone can still publish
+The maintainer chose a **public** reservation (2026-12-01): the packages get the reserved-prefix mark, and anyone can still publish
 under `Avonic.*`, such as a theme of their own. The page doesn't say whether a private reservation can be made public later.
 
 ## Not yet
 
 - **Roboto as a package**: the theme asks for `Roboto, Helvetica Neue, sans-serif` and the packages don't ship it, as Ionic
-  doesn't. The human decided (2026-12-01) to document it for now and ship it later: the package readme shows an app how to embed
+  doesn't. The maintainer decided (2026-12-01) to document it for now and ship it later: the package readme shows an app how to embed
   it, as the sample does (`Avonic.Sample.Roboto`). A headless variant of that snippet (`UseSkia` and `UseHeadless` for `UsePlatformDetect`) was checked in a throwaway app on Linux with no Roboto
   installed: the theme's family and the default family resolved to the embedded files at 400, 500 and 700. An optional
   font package, such as `Avonic.Fonts.Roboto` with a `WithRoboto()` extension, comes later.

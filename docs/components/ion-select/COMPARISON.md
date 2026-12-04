@@ -87,7 +87,7 @@ Boxes are x, y, width, height in the window, asserted within 0.6 px unless said.
 ## Deliberate differences
 
 - **`interfaceOptions`** is a dictionary of the overlay's property names to values, not a JavaScript object spread into it. See
-  the plan; a typed object per interface is for the human to decide.
+  the plan; a typed object per interface is for the maintainer to decide.
 - **The options are `Items`**, `AvonicSelectOption` controls, not data with a template: there's no `ItemsSource`. An app with a list
   of models makes an option per model (the sample does, in code).
 - **No selection at present: the first enabled radio.** `select.js` focuses `ion-radio:not(.radio-disabled)`. Measured with the first

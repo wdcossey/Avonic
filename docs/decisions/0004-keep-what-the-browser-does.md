@@ -13,7 +13,7 @@ a `Bitmap` the app has already made: it loads nothing from a URL, doesn't wait f
 image, and raises no load or error event. `AvonicImg` ([#17](https://github.com/wdcossey/Avonic/issues/17)) does all of that,
 off the UI thread. Dropping it with Ionic would leave every app to write it again.
 
-It came up while assessing Ionic 9 ([#186](https://github.com/wdcossey/Avonic/issues/186)). The human decided it on 2026-11-16
+It came up while assessing Ionic 9 ([#186](https://github.com/wdcossey/Avonic/issues/186)). The maintainer decided it on 2026-11-16
 ([#191](https://github.com/wdcossey/Avonic/issues/191)).
 
 ## Decision

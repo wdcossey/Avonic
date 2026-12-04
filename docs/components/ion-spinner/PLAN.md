@@ -51,7 +51,7 @@ None in Ionic, none here.
 | ✓ | Ionic | Avonic | Notes |
 |---|---|---|---|
 | [x] | `config.get('spinner')` | `AvonicConfig.Spinner` | Added in #87. See "Default name" |
-| [ ] | `config.getBoolean('_testing')` | — | Not applicable: Ionic's test hook, which pauses every spinner. Until #87, `AvonicConfig.Animated` off stood in for it, which the human reversed: `spinner.js` doesn't read `animated`, and a spinner is the user's only sign that something is happening |
+| [ ] | `config.getBoolean('_testing')` | — | Not applicable: Ionic's test hook, which pauses every spinner. Until #87, `AvonicConfig.Animated` off stood in for it, which the maintainer reversed: `spinner.js` doesn't read `animated`, and a spinner is the user's only sign that something is happening |
 
 ## The nine spinners, from `spinner-configs.js` and `spinner.css`
 
