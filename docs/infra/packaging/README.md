@@ -20,7 +20,7 @@ nuget.org: [`PACKAGE.md`](PACKAGE.md), which `Directory.Build.targets` packs as 
 same icon, [`assets/icon/avonic.png`](../../../assets/icon/avonic.png) (128 by 128, `PackageIcon`), packed at the root. Only the
 three projects under `src/` are packable: `Directory.Build.props` sets `IsPackable` false for the rest.
 
-The icon is an A, its right leg's foot a dot, on a rounded purple tile. The human designed it (2026-12-04). Its source is [`assets/icon/avonic.svg`](../../../assets/icon/avonic.svg). The PNG is that SVG drawn at 128 by 128 by
+The icon is an A, its right leg's foot a dot, on a rounded purple tile. The human designed it (2026-12-04), and chose the letter at 1.5 times its drawn size, about half the tile's height, for 32 and 16 px. Its source is [`assets/icon/avonic.svg`](../../../assets/icon/avonic.svg). The PNG is that SVG drawn at 128 by 128 by
 headless Chromium, transparent outside the tile. Draw it again from the SVG if the SVG changes.
 
 The two libraries' XML doc files give an app IntelliSense: Ionic's own docs on Ionic's members, and a comment on every other
