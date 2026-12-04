@@ -25,11 +25,11 @@ It was reviewed against `v2` at `57bdd3d`, with 52 controls done. What the revie
 - **Cost.** A spike of Content, Card and Button is about 7 PRs. The other controls are an estimated 20 to 25 more, not
   measured.
 
-The human ruled on nine questions on 2026-11-16.
+The maintainer ruled on nine questions on 2026-11-16.
 
 ## Decision
 
-**Every Ionic component comes first.** No Material 3 work starts, not even the spike, until P3 and P4 are done. The human's
+**Every Ionic component comes first.** No Material 3 work starts, not even the spike, until P3 and P4 are done. The maintainer's
 words: "Let's get all Ionic components done first, may be a higher cost later but easier to rollback to a solid point than
 create a fork too early".
 
@@ -41,7 +41,7 @@ behaviour, and Material 3 is a second look for it.
 |---|---|
 | When | After P3 and P4. The spike (Content, Card, Button) comes first then, with a review of its cost before the rest |
 | Material 3's variants that Ionic doesn't have (tonal and elevated buttons, three kinds of card) | Attached properties owned by the Material 3 package. Never values added to Ionic's enums: they'd shadow an Ionic name, do nothing under the Ionic theme, and couldn't be removed after a release. Ionic's own values still map: `Solid` is filled, `Outline` is outlined, `Clear` is text |
-| Controls with no Material 3 counterpart | Composed from Material 3's tokens (colour, shape, type, states) on Ionic's geometry, and recorded as having no reference. The human: "We can refine (redesign) them for md3 when/if we need to, keep them tracked!" The list is below |
+| Controls with no Material 3 counterpart | Composed from Material 3's tokens (colour, shape, type, states) on Ionic's geometry, and recorded as having no reference. The maintainer: "We can refine (redesign) them for md3 when/if we need to, keep them tracked!" The list is below |
 | Resource key names | The global keys are shared (`Avonic.Color.*`, backgrounds, safe areas, the grid's). Material 3's own go under `Avonic.M3.*`, mirroring its token names, as `Avonic.<Name>.Md.*` already means Ionic's md |
 | Colour roles | Static token files, generated in Node with Google's `material-color-utilities`, as the icons are generated. No runtime dependency. A scheme from a seed colour at run time can come later, as an extension |
 | Look that Components holds in code | A resource key the code reads, with Ionic's value as the fallback, added only when a Material 3 control needs it. Not a styled property per constant. Where the drawing itself differs, the Material 3 package brings its own part, behind an internal interface |
@@ -70,7 +70,7 @@ The components of P3 and P4 are sorted when they exist.
   Ionic's API.
 - The numbers above are from `57bdd3d`. Measure again before planning from them, and check what `@material/web` covers by
   then.
-- The Components changes a second theme needs, the ripple first, are found late. That is the cost the human accepted.
+- The Components changes a second theme needs, the ripple first, are found late. That is the cost the maintainer accepted.
 - From the first Material 3 control on, a change to a control's parts or pseudoclasses is made in two themes. A test that
   every theme's template has every part a control names is part of the first PR.
 - Material 3's elevation is shadows, so its tokens follow the box-shadow rule from

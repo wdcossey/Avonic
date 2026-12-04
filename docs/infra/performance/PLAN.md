@@ -1,6 +1,6 @@
 # Performance: plan
 
-The human asked to keep on top of performance, so that a library built over many sessions doesn't turn out slow at the end,
+The maintainer asked to keep on top of performance, so that a library built over many sessions doesn't turn out slow at the end,
 and suggested telemetry for Debug builds.
 
 ## Evidence

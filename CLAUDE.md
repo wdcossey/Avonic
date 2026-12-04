@@ -137,7 +137,7 @@ docs/                    PROCESS, ROADMAP, decisions, per-component plan/compari
                          infra/packaging/ for the NuGet packages; infra/accessibility/ for what Avalonia offers assistive
                          technology, and Ionic's role and aria-* in it;
                          infra/avalonia-issues.md and infra/ionic-issues.md for what to report to Avalonia and to Ionic, which
-                         only the human files
+                         only the maintainer files
 PREVIEW.md, docs/preview/   the showcase in light and dark and a frame of every sample page, from PreviewCaptureTests with
                          AVONIC_PREVIEW_DIR set; a roll-up regenerates them
 .mcp.json                Claude Code MCP servers: avalonia-docs (Avalonia's hosted Build MCP — docs and API lookup)

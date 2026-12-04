@@ -17,10 +17,10 @@ and `component` or `infra`. Issues list what blocks them; start one only when it
 closed. A fresh session needs nothing but the repo and the issue:
 
 1. Branch `feat/<ion-tag>` (or `infra/<name>`) from `main`; `npm install`; `dotnet build Avonic.NoAndroid.slnf`.
-2. Run the loop below. The plan is **not** gated on a human mid-flight: write `PLAN.md`, then
+2. Run the loop below. The plan is **not** gated on the maintainer mid-flight: write `PLAN.md`, then
    continue straight through Build → Compare → Review → Document.
 3. Open a PR into `main` titled `feat: <ion-tag>` using the PR template. CI must be green.
-   The human review happens **once, at the PR**: plan, comparison, diff. Only the PR merge marks
+   The maintainer's review happens **once, at the PR**: plan, comparison, diff. Only the PR merge marks
    the control done: its README's `Status:` line lands and the issue closes with `Closes #N`.
    A control's PR doesn't edit the `CLAUDE.md` or `docs/ROADMAP.md` tables; see
    [Rolling up the tables](#rolling-up-the-tables).
@@ -122,7 +122,7 @@ and the resolved value of every CSS variable, under `docs/components/<ion-tag>/r
 
   Invoke the `code-review` skill with the level, the branch and no cap: `high origin/main...<branch> --max-findings all`. Always
   write the level (left out, it reuses the last one typed) and name the branch, never `HEAD` (the review runs in the main clone), on committed work.
-  Never `max` or `ultra` unless the human asks. Findings are fixed or waived with a reason in the PR, which records each pass's
+  Never `max` or `ultra` unless the maintainer asks. Findings are fixed or waived with a reason in the PR, which records each pass's
   level and its tokens, from the review's usage line ("not measured" if it can't be seen).
 - **Prove the tests can fail,** with [`tools/breakage`](../tools/breakage/run.js). A new test for a bug has to fail on that bug.
 - **A PR that changes a component or anything visual has a screenshot** in its description: Ionic's frame beside Avonic's, through
@@ -131,7 +131,7 @@ and the resolved value of every CSS variable, under `docs/components/<ion-tag>/r
   over the PC for about a minute, so ask first. It found a bug that 1,486 tests had missed.
 - If `StyleBudgetTests` goes over, the failure lists the largest rules. See whether the commas can go, or raise the limit
   and say so in the PR, with the new total. See [performance](infra/performance/README.md).
-- A human reads `PLAN.md`, `COMPARISON.md` and the diff at the PR, and merges or requests changes.
+- The maintainer reads `PLAN.md`, `COMPARISON.md` and the diff at the PR, and merges or requests changes.
 
 ## 5. Document
 
@@ -150,10 +150,10 @@ Status: done · [#N](https://github.com/wdcossey/Avonic/issues/N)
 
 The component table in `CLAUDE.md` and the Done table in `docs/ROADMAP.md` are shared files, so a
 control's PR leaves them alone and parallel PRs can't conflict on them. When every issue in a
-priority tier is closed, or sooner if the human asks, one session raises a single PR that adds the
+priority tier is closed, or sooner if the maintainer asks, one session raises a single PR that adds the
 finished rows to both tables. Only one roll-up PR is open at a time.
 
-The same PR brings the pictures in `README.md` and `PREVIEW.md` up to date, as the human asked (#196):
+The same PR brings the pictures in `README.md` and `PREVIEW.md` up to date, as the maintainer asked (#196):
 
 1. Regenerate them with the command in [`PREVIEW.md`](../PREVIEW.md#regenerating), and look at every one: clipped text, empty
    areas, broken pictures, half-finished animations, wrong colours in dark. Fix the page, not the capture.

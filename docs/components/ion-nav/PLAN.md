@@ -381,7 +381,7 @@ swipe), `Behaviors/NativeButton` (the link), the overlays (a nav in a modal), `A
 
 ## Decisions
 
-Taken by the human on 2026-11-20, from the proposal above:
+Taken by the maintainer on 2026-11-20, from the proposal above:
 
 1. **The page forms: B**, and `componentProps` sets public CLR properties by reflection as well as Avalonia properties, with the
    trimming caveat documented.

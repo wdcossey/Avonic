@@ -5,13 +5,13 @@
 ## Context
 
 Five agents built `ion-note`, `ion-text`, the `ion-list` and `ion-card` families, `ion-content` and `ion-button` in parallel, on
-top of `ion-label`. Each made conservative choices and listed them for the human, along with questions open since `ion-item`.
-The human ruled on all of them. The reasoning for each control's own choices is in its PR and `PLAN.md`. This records the ones
+top of `ion-label`. Each made conservative choices and listed them for the maintainer, along with questions open since `ion-item`.
+The maintainer ruled on all of them. The reasoning for each control's own choices is in its PR and `PLAN.md`. This records the ones
 that future controls inherit.
 
 ## Decision
 
-**Faithful, with deviations allowed when they're explained.** The human's words: "We are attempting to create a faithful
+**Faithful, with deviations allowed when they're explained.** The maintainer's words: "We are attempting to create a faithful
 recreation of Ionic using Avalonia, unfortunately we aren't afforded all the same techniques we'd get in html/css/js. So we'd
 need to make some allowances for deviations and where that happens we can document and explain why." So:
 

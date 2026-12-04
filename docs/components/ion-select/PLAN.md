@@ -229,7 +229,7 @@ popover's component and class, the modal's class); the popover's `event`, `align
 `header` come before it, so the dictionary beats them. `header`, `subHeader` and `message` go to the popover's content, and
 `header` to the modal's, as `componentProps`. `cssClass` (a string or a list of strings) adds style classes.
 
-A typed object per interface was the alternative; it would have to follow each overlay's properties by hand. For the human to
+A typed object per interface was the alternative; it would have to follow each overlay's properties by hand. For the maintainer to
 decide (in the PR).
 
 ## Visual states and keys

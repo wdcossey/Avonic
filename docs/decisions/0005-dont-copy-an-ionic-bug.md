@@ -13,7 +13,7 @@ Two families found behaviour that Avalonia could copy, but that is a bug in Ioni
   `tabindex="-1"`, so a keyboard user can't reach Undo; and while a toast shows, Escape and the hardware back button dismiss
   nothing, not even an alert under it (both measured in Chromium).
 
-Each PR recorded them in `docs/infra/ionic-issues.md` and did what Ionic evidently means instead. The human decided on
+Each PR recorded them in `docs/infra/ionic-issues.md` and did what Ionic evidently means instead. The maintainer decided on
 2026-11-19 to keep that.
 
 ## Decision
@@ -25,7 +25,7 @@ nothing), or is a race. A difference of taste, or what Avalonia's own controls h
 A deviation taken this way:
 
 - **is measured** in Chromium where it can be, or read from Ionic's code, and says which;
-- **is recorded** in `docs/infra/ionic-issues.md` (for the human to report; agents never file upstream), and as a deliberate
+- **is recorded** in `docs/infra/ionic-issues.md` (for the maintainer to report; agents never file upstream), and as a deliberate
   difference in the control's `COMPARISON.md` and README;
 - **has a test** of what Avonic does;
 - **is revisited at a migration**: if Ionic fixes it, Avonic follows Ionic's fix where it differs.

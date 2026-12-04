@@ -1,11 +1,11 @@
 # Brief for each control in a batch
 
-For two or three agents building controls at once, each in its own git worktree. Give each one this, and its issue. The human's
+For two or three agents building controls at once, each in its own git worktree. Give each one this, and its issue. The maintainer's
 decision on batch size and checks is in [ADR 0002](../decisions/0002-decisions-from-the-first-swarm.md). It's kept up to date as
 mistakes are found, so that they aren't repeated.
 
 You're building an Avonic control in parallel with others. Avonic recreates Ionic's components on Avalonia 12.1.4, md mode. Read
-`CLAUDE.md` and `docs/PROCESS.md` first, and follow PROCESS's whole loop: Plan → Build → Compare → Review → Document → PR. The human
+`CLAUDE.md` and `docs/PROCESS.md` first, and follow PROCESS's whole loop: Plan → Build → Compare → Review → Document → PR. The maintainer
 merges. You never merge.
 
 Your worked examples are `docs/components/ion-label/` (a child that depends on its host), `docs/components/ion-item/` (a host) and
@@ -40,18 +40,18 @@ The point is that the PRs can merge in any order without a conflict.
   each agent, after its issue (`<tag>-<issue>-agent`); if you weren't given one, make one by that name in your session's temp
   directory. Two agents that shared one overwrote each other's clean clones.
 - **Stage only your own files.** `.idea/` stays untracked. Never `git add -A` from the root without checking.
-- **Don't open a real window.** It takes over the human's PC, and whoever runs the batch does that with `tools/real-window`. Compare with headless
+- **Don't open a real window.** It takes over the maintainer's PC, and whoever runs the batch does that with `tools/real-window`. Compare with headless
   capture only, and say "not tried in a real window" in the PR.
-- **Don't kill processes you didn't start.** The machine is also running the human's other projects. Keep builds polite: `-m:8` is plenty.
+- **Don't kill processes you didn't start.** The machine is also running the maintainer's other projects. Keep builds polite: `-m:8` is plenty.
 - **Don't start a long command in the background and wait on it.** Run builds, tests and breakage runs in the foreground with a
   timeout. An agent waited 9 hours on a background command that never reported back (2026-11-11).
 - **Don't pipe a script to `python -` or `node -` through a heredoc** with quotes nested inside: the shell's quoting breaks it, or it
   waits on input. Write the script to a file in your temp folder and run the file. Make edits with the Edit tool.
-- **Don't ask the human anything.** Choose the conservative option, and put it under **"For you to decide"** in the PR.
+- **Don't ask the maintainer anything.** Choose the conservative option, and put it under **"For you to decide"** in the PR.
 - **Never post to a repository we don't own:** no issues, pull requests, comments, discussions or reactions in
   AvaloniaUI/Avalonia, ionic-team/ionic-framework, ionic-team/ionicons or any other. Some projects don't want issues raised by
   an AI. Write what you find upstream in our own docs (`docs/infra/avalonia-issues.md`; for Ionic, `docs/infra/ionic-issues.md`,
-  [#221](https://github.com/wdcossey/Avonic/issues/221)), with the evidence, and the human files it by hand if they choose.
+  [#221](https://github.com/wdcossey/Avonic/issues/221)), with the evidence, and the maintainer files it by hand if they choose.
   Issues in wdcossey/Avonic are fine.
 
 ## How to get this right
