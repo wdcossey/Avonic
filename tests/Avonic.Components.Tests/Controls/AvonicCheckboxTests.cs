@@ -67,14 +67,9 @@ public class AvonicCheckboxTests
         Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
     }
 
-    /// <summary>The alpha of a solid <c>OpacityMask</c>, which fades a visual as a group, as CSS's <c>opacity</c> does; 1 with none.</summary>
-    private static double Mask(Visual visual) =>
-        visual.OpacityMask is ISolidColorBrush mask ? mask.Opacity * mask.Color.A / 255 : 1;
+    private static double Mask(Visual visual) => Frames.MaskAlpha(visual);
 
-    private static Color OverWhite(Color color, double alpha) => Color.FromRgb(
-        (byte)Math.Round(color.R * alpha + 255 * (1 - alpha)),
-        (byte)Math.Round(color.G * alpha + 255 * (1 - alpha)),
-        (byte)Math.Round(color.B * alpha + 255 * (1 - alpha)));
+    private static Color OverWhite(Color color, double alpha) => Frames.OverWhite(color, alpha);
 
     /// <summary>Controls in a column on white, at a scale of 2, as the reference is.</summary>
     private static Scene Themed(params Control[] controls)

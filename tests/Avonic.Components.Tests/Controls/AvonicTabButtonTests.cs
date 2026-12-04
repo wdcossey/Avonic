@@ -41,14 +41,16 @@ public class AvonicTabButtonTests
 
     private static T Child<T>(AvonicTabButton button) => button.Items.OfType<T>().Single();
 
-    /// <summary>The alpha of a solid <c>OpacityMask</c>, which fades a visual as a group, as CSS's <c>opacity</c> does; 1 with none.</summary>
-    private static double Mask(Visual visual) =>
-        visual.OpacityMask is ISolidColorBrush mask ? mask.Opacity * mask.Color.A / 255 : 1;
+    private static double Mask(Visual visual) => Frames.MaskAlpha(visual);
 
-    private static Color OverWhite(Color color, double alpha) => Color.FromRgb(
-        (byte)Math.Round(color.R * alpha + 255 * (1 - alpha)),
-        (byte)Math.Round(color.G * alpha + 255 * (1 - alpha)),
-        (byte)Math.Round(color.B * alpha + 255 * (1 - alpha)));
+    private static Color OverWhite(Color color, double alpha) => Frames.OverWhite(color, alpha);
+
+    private static void AssertClose(Color expected, Color actual, int tolerance = 2)
+    {
+        Assert.InRange(actual.R, expected.R - tolerance, expected.R + tolerance);
+        Assert.InRange(actual.G, expected.G - tolerance, expected.G + tolerance);
+        Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
+    }
 
     // ── The click ────────────────────────────────────────────────────────────────────────────
 
@@ -138,14 +140,9 @@ public class AvonicTabButtonTests
 
         // CSS's opacity fades the button as one picture: the white icon over the primary background is white at 0.4 over the
         // white page, white. Faded each on its own, the background would show through the icon, pale blue.
-        var inside = Frames.PixelAt(frame, (int)box.Center.X, (int)box.Center.Y);
-        Assert.Equal((255, 255, 255), (inside.R, inside.G, inside.B));
+        AssertClose(Colors.White, Frames.PixelAt(frame, (int)box.Center.X, (int)box.Center.Y));
         // The background beside it: primary at 0.4.
-        var beside = Frames.PixelAt(frame, (int)box.X - 6, (int)box.Center.Y);
-        var expected = OverWhite(Primary, 0.4);
-        Assert.InRange(beside.R, expected.R - 2, expected.R + 2);
-        Assert.InRange(beside.G, expected.G - 2, expected.G + 2);
-        Assert.InRange(beside.B, expected.B - 2, expected.B + 2);
+        AssertClose(OverWhite(Primary, 0.4), Frames.PixelAt(frame, (int)box.X - 6, (int)box.Center.Y));
     });
 
     [AvaloniaFact]

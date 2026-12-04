@@ -139,14 +139,9 @@ public class AvonicButtonTests
         Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
     }
 
-    /// <summary>The alpha of a solid <c>OpacityMask</c>, which fades a visual as a group, as CSS's <c>opacity</c> does; 1 with none.</summary>
-    private static double Mask(Visual visual) =>
-        visual.OpacityMask is ISolidColorBrush mask ? mask.Opacity * mask.Color.A / 255 : 1;
+    private static double Mask(Visual visual) => Frames.MaskAlpha(visual);
 
-    private static Color OverWhite(Color color, double alpha) => Color.FromRgb(
-        (byte)Math.Round(color.R * alpha + 255 * (1 - alpha)),
-        (byte)Math.Round(color.G * alpha + 255 * (1 - alpha)),
-        (byte)Math.Round(color.B * alpha + 255 * (1 - alpha)));
+    private static Color OverWhite(Color color, double alpha) => Frames.OverWhite(color, alpha);
 
     /// <summary>A button at a known place in a themed window, with room around it for its shadow.</summary>
     private static (AvonicButton Button, Scene Scene, Point Centre) Themed(AvonicButton? button = null, bool transitions = false)

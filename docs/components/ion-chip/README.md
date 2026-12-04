@@ -23,7 +23,7 @@ The design and evidence are in [PLAN.md](PLAN.md), and the comparison with real 
 | ✓ | Ionic | Avonic | Notes |
 |---|---|---|---|
 | [x] | `color` | `Color` | See the [colour system](../../infra/color-system/README.md) |
-| [x] | `disabled` | `IsEnabled` | 0.4 as one, through an `OpacityMask` (`Avonic.Chip.Md.DisabledMask`), as its parts overlap; a tap goes to what's behind it |
+| [x] | `disabled` | `IsEnabled` | 0.4 as one, through an `OpacityMask` (`Avonic.Chip.Md.DisabledMask`), as its parts overlap (restyle the key or `OpacityMask`: an app's `Opacity` multiplies with it); a tap goes to what's behind it |
 | [x] | `outline` | `Outline` | A border, and no background |
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
 

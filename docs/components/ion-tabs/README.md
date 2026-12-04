@@ -89,7 +89,7 @@ Its buttons are `Items`.
 
 | ✓ | Ionic | Avonic | Notes |
 |---|---|---|---|
-| [x] | `disabled` | `IsEnabled` | 0.4 as one, through an `OpacityMask` (`Avonic.TabButton.Md.DisabledMask`), as its parts overlap |
+| [x] | `disabled` | `IsEnabled` | 0.4 as one, through an `OpacityMask` (`Avonic.TabButton.Md.DisabledMask`), as its parts overlap (restyle the key or `OpacityMask`: an app's `Opacity` multiplies with it) |
 | [ ] | `download`, `rel`, `target` | — | Not applicable: only with `href` |
 | [ ] | `href` | — | Out of scope: router, as on `AvonicButton` |
 | [x] | `layout` | `Layout` (`TabButtonLayout`) | Unset, `AvonicConfig.TabButtonLayout` (Ionic's `tabButtonLayout`) on the first attach, at style priority, else `IconTop` |
