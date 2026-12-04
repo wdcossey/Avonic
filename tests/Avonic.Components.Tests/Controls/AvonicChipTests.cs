@@ -1052,6 +1052,91 @@ public class AvonicChipTests
         AssertBox(282, 10, 20, 20, Bounds(last, scene.Window));
     });
 
+    // ── Behaviour 12b: a slotted avatar (#298) ───────────────────────────────────────────────
+
+    /// <summary>An avatar with no picture, as the reference's: its size comes from the chip's rule, not from the content.</summary>
+    private static AvonicAvatar Avatar() => new();
+
+    [AvaloniaFact]
+    public void B12_An_Avatar_Is_24_And_First_And_Last_Have_Their_Margins() => InstalledTheme.Run(_ =>
+    {
+        var first = Avatar();
+        var last = Avatar();
+        var start = Chip(first, Box(43, 16));
+        var end = Chip(Box(70, 16), last);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { start, end } };
+        using var scene = Themed(row);
+
+        // Measured a1 and a2, 8 further left and up here, as the reference's page has a padding of 8: 1.7142857143em of 14 is 24;
+        // the first -8 at the start and 8 at the end, the last the other way round, -4 above and below, and the chip still 32.
+        Assert.Equal(24, first.Width, 3);
+        Assert.Equal(24, first.Height, 3);
+        Assert.Equal(new Thickness(-8, -4, 8, -4), first.Margin);
+        Assert.Equal(new Thickness(8, -4, -8, -4), last.Margin);
+        AssertBox(4, 4, 91, 32, Bounds(start, scene.Window));
+        AssertBox(8, 8, 24, 24, Bounds(first, scene.Window));
+        AssertBox(103, 4, 118, 32, Bounds(end, scene.Window));
+        AssertBox(193, 8, 24, 24, Bounds(last, scene.Window));
+    });
+
+    [AvaloniaFact]
+    public void B12_An_Only_Avatar_Has_The_Last_Childs_Margins() => InstalledTheme.Run(_ =>
+    {
+        var avatar = Avatar();
+        var chip = Chip(avatar);
+        using var scene = Themed(chip);
+
+        // Measured a3: 48 wide, with the avatar at + 20.
+        Assert.Equal(new Thickness(8, -4, -8, -4), avatar.Margin);
+        AssertBox(4, 4, 48, 32, Bounds(chip, scene.Window));
+        AssertBox(24, 8, 24, 24, Bounds(avatar, scene.Window));
+    });
+
+    [AvaloniaFact]
+    public void B12_An_Avatar_Follows_Its_Font_Size() => InstalledTheme.Run(_ =>
+    {
+        var avatar = Avatar();
+        var chip = Chip(avatar, Box(43, 24));
+        chip.FontSize = 20;
+        using var scene = Themed(chip);
+
+        // Measured a4: 34.28 square in a chip of 20 px, which is 101.28 by 38.28. Layout rounds each part to a whole pixel here.
+        Assert.Equal(20 * 1.7142857143, avatar.Width, 3);
+        Assert.Equal(20 * 1.7142857143, avatar.Height, 3);
+        var box = Bounds(chip, scene.Window);
+        Assert.InRange(box.Width, 101.28 - 1, 101.28 + 1);
+        Assert.InRange(box.Height, 38.28 - 1, 38.28 + 1);
+    });
+
+    [AvaloniaFact]
+    public void B12_RTL_Mirrors_The_Avatars_Margins() => InstalledTheme.Run(_ =>
+    {
+        var avatar = Avatar();
+        var chip = Chip(avatar, Box(24, 16));
+        var holder = new StackPanel { FlowDirection = FlowDirection.RightToLeft, Children = { chip } };
+        using var scene = Themed(holder);
+
+        // Measured a5: 72 wide, ending 4 in from the right, and the avatar 8 in from the chip's right edge.
+        AssertBox(314, 4, 72, 32, Bounds(chip, scene.Window));
+        AssertBox(358, 8, 24, 24, Bounds(avatar, scene.Window));
+    });
+
+    [AvaloniaFact]
+    public void B12_An_Avatar_Does_Not_Shrink_Beside_A_Long_Label() => InstalledTheme.Run(_ =>
+    {
+        var avatar = Avatar();
+        var label = new AvonicLabel { Content = "A long label that has to wrap in a narrow box" };
+        var chip = Chip(avatar, label);
+        var holder = new StackPanel { Width = 150, HorizontalAlignment = HorizontalAlignment.Left, Children = { chip } };
+        using var scene = Themed(holder);
+
+        // Measured a6: flex-shrink: 0 keeps the avatar 24 in a chip 142 wide, and the label wraps in the 94 left.
+        AssertBox(4, Bounds(chip, scene.Window).Y, 142, Bounds(chip, scene.Window).Height, Bounds(chip, scene.Window));
+        Assert.Equal(24, Bounds(avatar, scene.Window).Width, 0.5);
+        Assert.Equal(24, Bounds(avatar, scene.Window).Height, 0.5);
+        Assert.Equal(94, Bounds(label, scene.Window).Width, 0.5);
+    });
+
     // ── Behaviour 13: long content ───────────────────────────────────────────────────────────
 
     [AvaloniaFact]

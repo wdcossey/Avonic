@@ -1,0 +1,327 @@
+{
+  "tag": "ion-chip",
+  "snippet": "<ion-app style=\"position:static;display:block;contain:none;overflow:visible\"><div style=\"padding:8px\"><div style=\"display:flex;align-items:center\"><ion-chip id=\"a1\"><ion-avatar id=\"av1\" style=\"background:#3880ff\"></ion-avatar><ion-label>Avatar</ion-label></ion-chip><ion-chip id=\"a2\"><ion-label>Avatar end</ion-label><ion-avatar id=\"av2\" style=\"background:#3880ff\"></ion-avatar></ion-chip><ion-chip id=\"a3\"><ion-avatar id=\"av3\" style=\"background:#3880ff\"></ion-avatar></ion-chip></div><div style=\"display:flex;align-items:center\"><ion-chip id=\"a4\" style=\"font-size:20px\"><ion-avatar id=\"av4\" style=\"background:#3880ff\"></ion-avatar><ion-label>20px</ion-label></ion-chip></div><div dir=\"rtl\" style=\"display:flex;align-items:center\"><ion-chip id=\"a5\"><ion-avatar id=\"av5\" style=\"background:#3880ff\"></ion-avatar><ion-label>RTL</ion-label></ion-chip></div><div style=\"display:flex;align-items:center;width:150px\"><ion-chip id=\"a6\"><ion-avatar id=\"av6\" style=\"background:#3880ff\"></ion-avatar><ion-label>A long label that has to wrap in a narrow box</ion-label></ion-chip></div></div></ion-app>",
+  "viewport": "390x844@2x md",
+  "errors": [],
+  "elements": [
+    {
+      "attributes": {
+        "id": "a1",
+        "class": "md ion-activatable hydrated"
+      },
+      "classes": [
+        "md",
+        "ion-activatable",
+        "hydrated"
+      ],
+      "rect": {
+        "x": 12,
+        "y": 12,
+        "w": 91,
+        "h": 32
+      },
+      "cssVars": {
+        "--background": "rgba(0, 0, 0, 0.12)",
+        "--color": "rgba(0, 0, 0, 0.87)"
+      },
+      "host": {
+        "display": "flex",
+        "position": "relative",
+        "box-sizing": "border-box",
+        "width": "91px",
+        "height": "32px",
+        "min-height": "32px",
+        "min-width": "auto",
+        "padding": "6px 12px",
+        "margin": "4px",
+        "border": "0px none rgba(0, 0, 0, 0.87)",
+        "border-radius": "16px",
+        "background-color": "rgba(0, 0, 0, 0.12)",
+        "color": "rgba(0, 0, 0, 0.87)",
+        "font-size": "14px",
+        "font-weight": "400",
+        "font-family": "Roboto, \"Helvetica Neue\", sans-serif",
+        "line-height": "normal",
+        "letter-spacing": "normal",
+        "text-transform": "none",
+        "opacity": "1",
+        "overflow": "hidden",
+        "contain": "none",
+        "pointer-events": "auto",
+        "transition": "all",
+        "transform": "none",
+        "box-shadow": "none",
+        "outline": "rgba(0, 0, 0, 0.87) none 0px",
+        "cursor": "pointer"
+      },
+      "parts": [],
+      "tree": "  #shadow-root\n    <slot name=\"\">\n    <ion-ripple-effect.md.hydrated>\n      #shadow-root\n  <ion-avatar#av1.md.hydrated>\n    #shadow-root\n      <slot name=\"\">\n  <ion-label.sc-ion-label-md-h.md.sc-ion-label-md.sc-ion-label-md-s.hydrated>\n"
+    },
+    {
+      "attributes": {
+        "id": "a2",
+        "class": "md ion-activatable hydrated"
+      },
+      "classes": [
+        "md",
+        "ion-activatable",
+        "hydrated"
+      ],
+      "rect": {
+        "x": 111,
+        "y": 12,
+        "w": 118,
+        "h": 32
+      },
+      "cssVars": {
+        "--background": "rgba(0, 0, 0, 0.12)",
+        "--color": "rgba(0, 0, 0, 0.87)"
+      },
+      "host": {
+        "display": "flex",
+        "position": "relative",
+        "box-sizing": "border-box",
+        "width": "118px",
+        "height": "32px",
+        "min-height": "32px",
+        "min-width": "auto",
+        "padding": "6px 12px",
+        "margin": "4px",
+        "border": "0px none rgba(0, 0, 0, 0.87)",
+        "border-radius": "16px",
+        "background-color": "rgba(0, 0, 0, 0.12)",
+        "color": "rgba(0, 0, 0, 0.87)",
+        "font-size": "14px",
+        "font-weight": "400",
+        "font-family": "Roboto, \"Helvetica Neue\", sans-serif",
+        "line-height": "normal",
+        "letter-spacing": "normal",
+        "text-transform": "none",
+        "opacity": "1",
+        "overflow": "hidden",
+        "contain": "none",
+        "pointer-events": "auto",
+        "transition": "all",
+        "transform": "none",
+        "box-shadow": "none",
+        "outline": "rgba(0, 0, 0, 0.87) none 0px",
+        "cursor": "pointer"
+      },
+      "parts": [],
+      "tree": "  #shadow-root\n    <slot name=\"\">\n    <ion-ripple-effect.md.hydrated>\n      #shadow-root\n  <ion-label.sc-ion-label-md-h.md.sc-ion-label-md.sc-ion-label-md-s.hydrated>\n  <ion-avatar#av2.md.hydrated>\n    #shadow-root\n      <slot name=\"\">\n"
+    },
+    {
+      "attributes": {
+        "id": "a3",
+        "class": "md ion-activatable hydrated"
+      },
+      "classes": [
+        "md",
+        "ion-activatable",
+        "hydrated"
+      ],
+      "rect": {
+        "x": 237,
+        "y": 12,
+        "w": 48,
+        "h": 32
+      },
+      "cssVars": {
+        "--background": "rgba(0, 0, 0, 0.12)",
+        "--color": "rgba(0, 0, 0, 0.87)"
+      },
+      "host": {
+        "display": "flex",
+        "position": "relative",
+        "box-sizing": "border-box",
+        "width": "48px",
+        "height": "32px",
+        "min-height": "32px",
+        "min-width": "auto",
+        "padding": "6px 12px",
+        "margin": "4px",
+        "border": "0px none rgba(0, 0, 0, 0.87)",
+        "border-radius": "16px",
+        "background-color": "rgba(0, 0, 0, 0.12)",
+        "color": "rgba(0, 0, 0, 0.87)",
+        "font-size": "14px",
+        "font-weight": "400",
+        "font-family": "Roboto, \"Helvetica Neue\", sans-serif",
+        "line-height": "normal",
+        "letter-spacing": "normal",
+        "text-transform": "none",
+        "opacity": "1",
+        "overflow": "hidden",
+        "contain": "none",
+        "pointer-events": "auto",
+        "transition": "all",
+        "transform": "none",
+        "box-shadow": "none",
+        "outline": "rgba(0, 0, 0, 0.87) none 0px",
+        "cursor": "pointer"
+      },
+      "parts": [],
+      "tree": "  #shadow-root\n    <slot name=\"\">\n    <ion-ripple-effect.md.hydrated>\n      #shadow-root\n  <ion-avatar#av3.md.hydrated>\n    #shadow-root\n      <slot name=\"\">\n"
+    },
+    {
+      "attributes": {
+        "id": "a4",
+        "style": "font-size:20px",
+        "class": "md ion-activatable hydrated"
+      },
+      "classes": [
+        "md",
+        "ion-activatable",
+        "hydrated"
+      ],
+      "rect": {
+        "x": 12,
+        "y": 52,
+        "w": 101.28,
+        "h": 38.28
+      },
+      "cssVars": {
+        "--background": "rgba(0, 0, 0, 0.12)",
+        "--color": "rgba(0, 0, 0, 0.87)"
+      },
+      "host": {
+        "display": "flex",
+        "position": "relative",
+        "box-sizing": "border-box",
+        "width": "101.281px",
+        "height": "38.2812px",
+        "min-height": "32px",
+        "min-width": "auto",
+        "padding": "6px 12px",
+        "margin": "4px",
+        "border": "0px none rgba(0, 0, 0, 0.87)",
+        "border-radius": "16px",
+        "background-color": "rgba(0, 0, 0, 0.12)",
+        "color": "rgba(0, 0, 0, 0.87)",
+        "font-size": "20px",
+        "font-weight": "400",
+        "font-family": "Roboto, \"Helvetica Neue\", sans-serif",
+        "line-height": "normal",
+        "letter-spacing": "normal",
+        "text-transform": "none",
+        "opacity": "1",
+        "overflow": "hidden",
+        "contain": "none",
+        "pointer-events": "auto",
+        "transition": "all",
+        "transform": "none",
+        "box-shadow": "none",
+        "outline": "rgba(0, 0, 0, 0.87) none 0px",
+        "cursor": "pointer"
+      },
+      "parts": [],
+      "tree": "  #shadow-root\n    <slot name=\"\">\n    <ion-ripple-effect.md.hydrated>\n      #shadow-root\n  <ion-avatar#av4.md.hydrated>\n    #shadow-root\n      <slot name=\"\">\n  <ion-label.sc-ion-label-md-h.md.sc-ion-label-md.sc-ion-label-md-s.hydrated>\n"
+    },
+    {
+      "attributes": {
+        "id": "a5",
+        "class": "md ion-activatable hydrated"
+      },
+      "classes": [
+        "md",
+        "ion-activatable",
+        "hydrated"
+      ],
+      "rect": {
+        "x": 306,
+        "y": 98.28,
+        "w": 72,
+        "h": 32
+      },
+      "cssVars": {
+        "--background": "rgba(0, 0, 0, 0.12)",
+        "--color": "rgba(0, 0, 0, 0.87)"
+      },
+      "host": {
+        "display": "flex",
+        "position": "relative",
+        "box-sizing": "border-box",
+        "width": "72px",
+        "height": "32px",
+        "min-height": "32px",
+        "min-width": "auto",
+        "padding": "6px 12px",
+        "margin": "4px",
+        "border": "0px none rgba(0, 0, 0, 0.87)",
+        "border-radius": "16px",
+        "background-color": "rgba(0, 0, 0, 0.12)",
+        "color": "rgba(0, 0, 0, 0.87)",
+        "font-size": "14px",
+        "font-weight": "400",
+        "font-family": "Roboto, \"Helvetica Neue\", sans-serif",
+        "line-height": "normal",
+        "letter-spacing": "normal",
+        "text-transform": "none",
+        "opacity": "1",
+        "overflow": "hidden",
+        "contain": "none",
+        "pointer-events": "auto",
+        "transition": "all",
+        "transform": "none",
+        "box-shadow": "none",
+        "outline": "rgba(0, 0, 0, 0.87) none 0px",
+        "cursor": "pointer"
+      },
+      "parts": [],
+      "tree": "  #shadow-root\n    <slot name=\"\">\n    <ion-ripple-effect.md.hydrated>\n      #shadow-root\n  <ion-avatar#av5.md.hydrated>\n    #shadow-root\n      <slot name=\"\">\n  <ion-label.sc-ion-label-md-h.md.label-rtl.sc-ion-label-md.sc-ion-label-md-s.hydrated>\n"
+    },
+    {
+      "attributes": {
+        "id": "a6",
+        "class": "md ion-activatable hydrated"
+      },
+      "classes": [
+        "md",
+        "ion-activatable",
+        "hydrated"
+      ],
+      "rect": {
+        "x": 12,
+        "y": 138.28,
+        "w": 142,
+        "h": 76
+      },
+      "cssVars": {
+        "--background": "rgba(0, 0, 0, 0.12)",
+        "--color": "rgba(0, 0, 0, 0.87)"
+      },
+      "host": {
+        "display": "flex",
+        "position": "relative",
+        "box-sizing": "border-box",
+        "width": "142px",
+        "height": "76px",
+        "min-height": "32px",
+        "min-width": "auto",
+        "padding": "6px 12px",
+        "margin": "4px",
+        "border": "0px none rgba(0, 0, 0, 0.87)",
+        "border-radius": "16px",
+        "background-color": "rgba(0, 0, 0, 0.12)",
+        "color": "rgba(0, 0, 0, 0.87)",
+        "font-size": "14px",
+        "font-weight": "400",
+        "font-family": "Roboto, \"Helvetica Neue\", sans-serif",
+        "line-height": "normal",
+        "letter-spacing": "normal",
+        "text-transform": "none",
+        "opacity": "1",
+        "overflow": "hidden",
+        "contain": "none",
+        "pointer-events": "auto",
+        "transition": "all",
+        "transform": "none",
+        "box-shadow": "none",
+        "outline": "rgba(0, 0, 0, 0.87) none 0px",
+        "cursor": "pointer"
+      },
+      "parts": [],
+      "tree": "  #shadow-root\n    <slot name=\"\">\n    <ion-ripple-effect.md.hydrated>\n      #shadow-root\n  <ion-avatar#av6.md.hydrated>\n    #shadow-root\n      <slot name=\"\">\n  <ion-label.sc-ion-label-md-h.md.sc-ion-label-md.sc-ion-label-md-s.hydrated>\n"
+    }
+  ]
+}

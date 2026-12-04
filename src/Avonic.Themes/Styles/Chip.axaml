@@ -5,7 +5,7 @@
 
     <!-- chip.md.css's ::slotted rules. A control in a chip's Items is its logical child, though it's held in a FlexSlot, so '>'
          means direct children only, as ::slotted does, and the chip counts it for :first-child. One made by an ItemTemplate is
-         the slot's child, which is the second alternative. The rules for ion-avatar go here once it exists (#16). -->
+         the slot's child, which is the second alternative. -->
 
     <!-- ::slotted(ion-icon) { font-size: 1.4285714286em }. A hair under, as 14 times that is 20.0000000004, which layout
          rounding takes up to 21, where Chromium's layout units keep 20: measured. -->
@@ -28,6 +28,31 @@
     </Style>
     <Style Selector="c|AvonicChip > c|AvonicIcon:nth-last-child(1), c|AvonicChip > ContentPresenter:nth-last-child(1) > c|AvonicIcon">
         <Setter Property="Margin" Value="8,-4,-4,-4" />
+    </Style>
+
+    <!-- ::slotted(ion-avatar) { flex-shrink: 0; width: 1.7142857143em; height: 1.7142857143em }: 24 at the chip's 14, measured.
+         The em is the avatar's own font size, which it inherits from the chip. A hair under, as for the icon, so that layout
+         rounding doesn't take 24.0000000002 up. A size of its own is flex-shrink: 0, as FlexRow doesn't shrink a child that has
+         one: measured 24 beside a label that wraps. It beats the avatar's own 64, a ControlTheme's. -->
+    <Style Selector="c|AvonicChip > c|AvonicAvatar, c|AvonicChip > ContentPresenter > c|AvonicAvatar">
+        <Setter Property="Width">
+            <MultiBinding Converter="{x:Static b:Css.Em}" ConverterParameter="1.71428571428">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+            </MultiBinding>
+        </Setter>
+        <Setter Property="Height">
+            <MultiBinding Converter="{x:Static b:Css.Em}" ConverterParameter="1.71428571428">
+                <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+
+    <!-- ::slotted(ion-avatar:first-child), then ::slotted(ion-avatar:last-child), which wins on an only child: measured. -->
+    <Style Selector="c|AvonicChip > c|AvonicAvatar:nth-child(1), c|AvonicChip > ContentPresenter:nth-child(1) > c|AvonicAvatar">
+        <Setter Property="Margin" Value="-8,-4,8,-4" />
+    </Style>
+    <Style Selector="c|AvonicChip > c|AvonicAvatar:nth-last-child(1), c|AvonicChip > ContentPresenter:nth-last-child(1) > c|AvonicAvatar">
+        <Setter Property="Margin" Value="8,-4,-8,-4" />
     </Style>
 
 </Styles>
