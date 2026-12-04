@@ -91,7 +91,8 @@ Each becomes a test in `AvonicAppTests`, named after its number.
 
 - F1 It shows `:ion-focused` on exactly the elements given, and takes it off everything else in the `TopLevel` (M6).
 - F2 A key in `FOCUS_KEYS` keeps it. Any other key, or a press, clears it (M6).
-- F3 Focus moved by code keeps it. Focus moved by keyboard, or focus leaving everything, clears it (M6).
+- F3 Focus moved by code from nothing keeps it. Focus moved by keyboard, or focus leaving everything, clears it (M6). Since #303, focus
+  moved by code from one element to another clears it too: Chromium's `activeElement` is the body during every `focusout` (F7).
 - F4 Given the element that already has keyboard focus, it lasts until focus moves on.
 
 **T: what a page gets from `html` and `body`** (decided by the user, D1)

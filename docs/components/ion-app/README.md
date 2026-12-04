@@ -152,8 +152,10 @@ The dark palette belongs in `Application.Resources`, as the sample's kitchen sin
 ## `SetFocus`
 
 Shows the focus ring, `:ion-focused`, on exactly the elements given, and takes it off everything else, without moving focus: for
-focus moved by code after a user's action other than a key. It lasts until a press, a key that doesn't move focus, focus moving
-by keyboard, or focus leaving everything.
+focus moved by code after a user's action other than a key. It lasts until a press, a key that doesn't move focus, or the next
+focus change: any element losing focus clears it, as Ionic's `focusout` does in Chromium, whose `document.activeElement` is the
+body during every `focusout` (#303), and focus moved by keyboard shows the ring where it goes. Focus that comes by code when
+nothing had it leaves it. So focus the element first and call `SetFocus` after, as Ionic's `focusVisibleElement` does.
 
 ## The page
 

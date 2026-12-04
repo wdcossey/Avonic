@@ -80,7 +80,7 @@ Boxes are x, y, width, height in the window, asserted within 0.6 px unless said.
 | B20 | Modal | header, Close (the select's Cancel), classes | the same | Match |
 | B21 | Content | items, checked rules, hidden mark, md defaults, description | the same | Match |
 | B22 | Choosing | radio click dismisses; arrows move only; Enter commits then dismisses on its key up; Space; checkboxes stay open | the same | Match; see repeats below |
-| B23 | Focus at present | the chosen option's radio, or the first enabled; the alert's and sheet's button a frame later | the same | Match; see below |
+| B23 | Focus at present | the chosen option's radio, or the first enabled; the alert's and sheet's button a frame later, shown focused. The alert then focuses its wrapper, and that `focusout` clears the ring (Chromium's `activeElement` is the body during any `focusout`; measured by a real tap and a click); the action sheet, popover and modal keep it | the same; the alert's ring went with the wrapper's focus only from #303 | Match; see below for the first enabled |
 | B24 | Interface options | spread | a dictionary by name | **Deliberate** (PLAN) |
 | B25 | Changes while open | `updateOverlayOptions`, once for a batch of mutations | the same, posted once for the changes before it runs; focus stays on its option | Match |
 
@@ -96,11 +96,6 @@ Boxes are x, y, width, height in the window, asserted within 0.6 px unless said.
   overlay's focus after the animation decides; not worked out further. Avonic's overlay is shown for its animation just after
   will-present, where the select focuses, so `select.js`'s intent holds. With a chosen option both end on it
   ([`ref/popoverGrape.json`](ref/popoverGrape.json), [`ref/modalGrape.json`](ref/modalGrape.json)).
-- **The alert's ring.** A frame after the alert's will-present the chosen radio is focused and shown focused, in both. Ionic's alert
-  then focuses its wrapper; in the reference that clears the ring ([`ref/alertTrace.json`](ref/alertTrace.json)), because
-  focus-visible was still in keyboard mode, which a real `touchstart` ends and the tool's tap didn't. With a finger the ring stays,
-  as Avonic's does (`FocusVisible` leaves a ring through focus moved by code). The same keyboard mode puts Ionic's grey on the
-  tapped item in the reference's alert frame.
 
 ## Known gaps
 

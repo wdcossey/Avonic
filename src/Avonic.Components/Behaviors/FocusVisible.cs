@@ -13,8 +13,14 @@ namespace Avonic.Components.Behaviors;
 /// </summary>
 /// <remarks>
 /// As in <c>utils/focus-visible.js</c>, every focusable surface around the focused element gets it, and
-/// a press anywhere or a key outside <c>FOCUS_KEYS</c> clears it. Ionic tracks a global keyboard mode
-/// to tell how focus arrived. Avalonia reports that directly, so programmatic focus doesn't show it.
+/// a press anywhere, a key outside <c>FOCUS_KEYS</c>, or any element losing focus clears it. Ionic tracks a global
+/// keyboard mode to tell how focus arrived. Avalonia reports that directly, so programmatic focus doesn't show it.
+/// <para>
+/// Ionic's <c>focusout</c> clears every ring when <c>document.activeElement</c> is then the body, and during a <c>focusout</c>
+/// Chromium's <c>activeElement</c> is always the body, even for a move from one element to another (measured). So any focus
+/// leaving an element clears them all, a ring <see cref="SetFocus"/> gave too, and the keyboard's <c>focusin</c> then gives the
+/// new one its own.
+/// </para>
 /// </remarks>
 public static class FocusVisible
 {
@@ -73,7 +79,8 @@ public static class FocusVisible
 
         if (e.NavigationMethod is not (NavigationMethod.Tab or NavigationMethod.Directional))
         {
-            // A ring SetFocus gave stays through focus moved by code, as Ionic's focusin does nothing outside keyboard mode.
+            // Ionic's focusin does nothing outside keyboard mode, so a ring SetFocus gave stays when focus comes by code from
+            // nothing: with no element losing focus, there's no focusout to clear it.
             if (!IsSetByCode(surface))
             {
                 Clear(surface);
@@ -95,8 +102,8 @@ public static class FocusVisible
 
     private static void OnLostFocus(object? sender, FocusChangedEventArgs e)
     {
-        // A ring SetFocus gave goes only when focus moves by keyboard or leaves everything, which its window watch hears.
-        if (sender is Control surface && !IsSetByCode(surface))
+        // Ionic's focusout clears every ring: this one here, and one SetFocus gave elsewhere through its window watch.
+        if (sender is Control surface)
         {
             Clear(surface);
         }
@@ -123,9 +130,10 @@ public static class FocusVisible
     /// Ionic's <c>setFocus(elements)</c> from <c>startFocusVisible</c>, which <c>ion-app</c>'s <c>setFocus</c> calls:
     /// <c>:ion-focused</c> comes off every element in <paramref name="topLevel"/> that has it, and goes on each of
     /// <paramref name="elements"/>, focusable surface or not, without moving focus. They keep it until a press, a key outside
-    /// <c>FOCUS_KEYS</c>, focus moving by keyboard (Ionic's keyboard-mode <c>focusin</c>), focus leaving everything
-    /// (<c>focusout</c> to <c>body</c>), or the next call. Focus moved by code leaves it, as Ionic's <c>focusin</c> does outside
-    /// keyboard mode.
+    /// <c>FOCUS_KEYS</c>, focus moving by keyboard (Ionic's keyboard-mode <c>focusin</c>), any element losing focus (Ionic's
+    /// <c>focusout</c>, during which Chromium's <c>activeElement</c> is the body, whether focus leaves everything or moves on),
+    /// or the next call. Focus that comes by code to an element when nothing had it leaves it, as Ionic's <c>focusin</c> does
+    /// nothing outside keyboard mode. So focus is moved first and the ring given after, as <c>focusVisibleElement</c> does.
     /// </summary>
     internal static void SetFocus(TopLevel topLevel, IReadOnlyList<Control> elements)
     {
@@ -201,14 +209,12 @@ public static class FocusVisible
             }
         }
 
-        /// <summary>Ionic's <c>focusout</c> when <c>document.activeElement</c> is then the body: focus has left everything.</summary>
-        private void OnAnyLostFocus(object? sender, RoutedEventArgs e)
-        {
-            if (_topLevel.FocusManager?.GetFocusedElement() is null)
-            {
-                Clear(_surface);
-            }
-        }
+        /// <summary>
+        /// Ionic's <c>focusout</c>, which clears every ring when <c>document.activeElement</c> is the body: in Chromium it is
+        /// during every <c>focusout</c>, whether focus leaves everything or moves to another element, so any element losing
+        /// focus clears it.
+        /// </summary>
+        private void OnAnyLostFocus(object? sender, RoutedEventArgs e) => Clear(_surface);
 
         private void OnSurfaceDetached(object? sender, VisualTreeAttachmentEventArgs e) => Clear(_surface);
 

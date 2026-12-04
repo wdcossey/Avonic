@@ -37,7 +37,7 @@ The numbers are from [PLAN.md](PLAN.md#behaviours). Each has tests in `AvonicApp
 | T1 | Text in the app | 16px, Roboto, the text colour, on the background (H) | the same, from the theme | match (D1) |
 | T2 | Text and variables in a presented overlay | the document's, as an overlay is in `ion-app` or its page: 16px, Roboto, the text colour and the `dir`, and the variables set on `ion-app` | the app's, which the overlay host follows, its resources too (`T2a_…` to `T2j_…` in `AvonicAppTests`; Avalonia's defaults until #301); an inline overlay's place in the page doesn't reach it | match, with a gap ([overlays](../../infra/overlays/README.md#known-gaps)) |
 | A1–A3 | The safe area | `env(safe-area-inset-*)` with `viewport-fit=cover` | the keys while `AutoSafeAreaPadding` is off | match (D3) |
-| F1–F5 | `setFocus` | M6 | the same | match |
+| F1–F7 | `setFocus` | M6; and since #303, any `focusout` clears it, as Chromium's `activeElement` is the body during every one, even from one element to another | the same | match |
 | P1 | `.ion-page`, filling, not clipping | H | the same | match |
 | I1–I7 | Scroll assist and scroll padding | S1–S3 in [PLAN.md](PLAN.md#input-shims), with a Pixel's user agent | the same numbers: 290 at once, 128 by about 400 ms, 0 120 ms after blur, a second's wait without room | match |
 | I8 | The keyboard's own height | Ionic keeps its 290; Chrome scrolls the focused field into the visual viewport itself | the assist runs again with it when its scroll ends | deliberate difference: Avalonia doesn't scroll a focused field above the keyboard (measured below) |
