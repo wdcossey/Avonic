@@ -1,6 +1,7 @@
 #!/usr/bin/env dotnet
 #:property ManagePackageVersionsCentrally=false
 #:property TargetFramework=net10.0
+#:property TreatWarningsAsErrors=false
 
 // Packs Avonic, Avonic.Components and Avonic.Themes into artifacts/packages, then installs them into a fresh app outside the
 // repository and runs it (tools/packaging/smoke), so that what goes to nuget.org is what was checked. A C# file-based app, so
@@ -21,7 +22,10 @@ using System.Runtime.InteropServices;
 using System.Security;
 using System.Text.RegularExpressions;
 
+Process? running = null;
 var repo = FindRoot();
+// TMPDIR pointed at a folder that isn't there yet (docs/infra/packaging/README.md): dotnet pack needs it, and so does the smoke run.
+Directory.CreateDirectory(Path.GetTempPath());
 var output = Path.Combine(repo, "artifacts", "packages");
 string[] ids = ["Avonic", "Avonic.Components", "Avonic.Themes"];
 
@@ -47,9 +51,20 @@ if (Flag("--stable"))
     suffix = "";
 }
 
-// As NuGet writes it in a file name: three parts at least (0.1 is 0.1.0), no leading zeros.
-var prefixParts = PropsValue("Directory.Build.props", "VersionPrefix").Split('.').Select(int.Parse).ToList();
+// As NuGet writes it in a file name: three parts at least (0.1 is 0.1.0), no leading zeros, and a fourth only if it isn't 0.
+var prefixText = PropsValue("Directory.Build.props", "VersionPrefix");
+var prefixParts = new List<int>();
+foreach (var part in prefixText.Split('.'))
+{
+    if (!int.TryParse(part, out var number) || number < 0)
+    {
+        Console.Error.WriteLine($"VersionPrefix in Directory.Build.props is {prefixText}, which isn't a version such as 0.0.1.");
+        return 2;
+    }
+    prefixParts.Add(number);
+}
 while (prefixParts.Count < 3) prefixParts.Add(0);
+if (prefixParts.Count == 4 && prefixParts[3] == 0) prefixParts.RemoveAt(3);
 var prefix = string.Join('.', prefixParts);
 var finalSuffix = suffix ?? PropsValue("Directory.Build.props", "VersionSuffix");
 var version = finalSuffix == "" ? prefix : $"{prefix}-{finalSuffix}";
@@ -101,7 +116,7 @@ foreach (var id in ids)
 }
 
 var expected = ids.SelectMany(id => new[] { $"{id}.{version}.nupkg", $"{id}.{version}.snupkg" }).ToList();
-var found = Directory.GetFiles(output).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal).ToList();
+var found = Directory.GetFileSystemEntries(output).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal).ToList();
 var missing = expected.Except(found).ToList();
 var extra = found.Except(expected).ToList();
 if (missing.Count > 0 || extra.Count > 0)
@@ -191,18 +206,34 @@ File.WriteAllText(Path.Combine(app, "nuget.config"), $"""
     """);
 
 // A Ctrl-C or a CI cancel signals the whole process group: dotnet stops, and with these handlers this app outlives it to
-// delete the folder below.
+// delete the folder below. A signal to this app alone (a kill of the `dotnet run` around it, which passes it on to this app
+// only) stops the smoke run too.
 var interrupted = false;
-using var onInt = PosixSignalRegistration.Create(PosixSignal.SIGINT, context => { context.Cancel = true; interrupted = true; });
-using var onTerm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context => { context.Cancel = true; interrupted = true; });
+void OnSignal(PosixSignalContext context)
+{
+    context.Cancel = true;
+    interrupted = true;
+    try { running?.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+}
+using var onInt = PosixSignalRegistration.Create(PosixSignal.SIGINT, OnSignal);
+using var onTerm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnSignal);
 var smoke = Run("dotnet", ["run", "--project", app, "--configuration", "Release",
     $"-p:AvonicVersion={version}", $"-p:AvaloniaVersion={avalonia}"],
     app, new Dictionary<string, string> { ["NUGET_PACKAGES"] = Path.Combine(temp, "packages") });
+var deleted = false;
 if (Flag("--keep")) Console.WriteLine($"Kept {temp}");
-else Directory.Delete(temp, recursive: true);
+else
+{
+    // A file a build server or a scanner still holds (Windows) keeps the folder: say so, and still give the smoke run's result.
+    try { Directory.Delete(temp, recursive: true); deleted = true; }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    {
+        Console.Error.WriteLine($"Warning: couldn't delete {temp} ({e.Message}); delete it by hand, or the next run will once it's a day old.");
+    }
+}
 if (interrupted)
 {
-    Console.Error.WriteLine("Interrupted; the smoke folder is deleted.");
+    Console.Error.WriteLine(deleted ? "Interrupted; the smoke folder is deleted." : "Interrupted.");
     return 130;
 }
 if (smoke != 0)
@@ -231,15 +262,17 @@ string PropsValue(string file, string name)
     return match.Groups[1].Value.Trim();
 }
 
-// A command with this app's console, its exit code returned.
-static int Run(string command, IEnumerable<string> commandArgs, string cwd, IDictionary<string, string>? env = null)
+// A command with this app's console, its exit code returned; `running` while it runs, for a signal to stop it.
+int Run(string command, IEnumerable<string> commandArgs, string cwd, IDictionary<string, string>? env = null)
 {
     var start = new ProcessStartInfo(command) { WorkingDirectory = cwd, UseShellExecute = false };
     foreach (var arg in commandArgs) start.ArgumentList.Add(arg);
     foreach (var (key, value) in env ?? new Dictionary<string, string>()) start.Environment[key] = value;
     Console.WriteLine($"> {command} {string.Join(' ', start.ArgumentList)}");
     using var process = Process.Start(start) ?? throw new InvalidOperationException($"{command} didn't start");
+    running = process;
     process.WaitForExit();
+    running = null;
     return process.ExitCode;
 }
 
