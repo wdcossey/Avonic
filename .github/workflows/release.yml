@@ -65,9 +65,10 @@ jobs:
           fi
 
       # Ahead of everything on nuget.org (by SemVer: 0.0.1-alpha.9 < 0.0.1-beta.8 < 0.0.1 < 0.0.2-alpha.10), so it's the one an
-      # update finds, and no tag of it yet. Skipped when an earlier attempt of this run got as far as the push: the version is then
-      # this run's own, part of it maybe on nuget.org, and the publish job finishes it. The flat container lists a push only once
-      # nuget.org has indexed it, some minutes on: a version pushed just now passes here and fails at the push.
+      # update finds, and no tag of it yet. The flat container lists a push only once nuget.org has indexed it, some minutes on: a
+      # version pushed just now passes here and fails at the push. When an earlier attempt of this run got as far as the push, this
+      # is "Re-run all jobs", which would pack again and push a mix of two builds: only "Re-run failed jobs", which pushes the rest
+      # of the packages this job checked, finishes such a run.
       - name: The version is new
         env:
           VERSION: ${{ steps.pack.outputs.version }}
@@ -79,8 +80,8 @@ jobs:
               | select(.name == "publish") | .steps[]? | select(.name == "Push to nuget.org" and .conclusion != null
               and .conclusion != "skipped")] | length')
             if [ "$pushed" != 0 ]; then
-              echo "Attempt $attempt of this run pushed $VERSION, or part of it: the publish job finishes it."
-              exit 0
+              echo "::error::Attempt $attempt of this run got to the push of $VERSION. Use Re-run failed jobs, which pushes the rest of the packages that attempt checked, or start a new run."
+              exit 1
             fi
           done
           status=0
@@ -100,9 +101,15 @@ jobs:
                 exit 1
               fi
               highest=$(jq -r "$key"' .versions | max_by(key) // empty' "$RUNNER_TEMP/versions.json")
-              if [ -n "$highest" ] && jq -en --arg v "$lower" --arg h "$highest" "$key"' ($v | key) < ($h | key)' > /dev/null; then
-                echo "::error::$id $highest is on nuget.org, and $VERSION would sort below it: raise VersionPrefix in Directory.Build.props, or choose a later channel."
-                exit 1
+              if [ -n "$highest" ]; then
+                below=$(jq -n --arg v "$lower" --arg h "$highest" "$key"' ($v | key) < ($h | key)')
+                if [ "$below" = true ]; then
+                  echo "::error::$id $highest is on nuget.org, and $VERSION would sort below it: raise VersionPrefix in Directory.Build.props, or choose a later channel."
+                  exit 1
+                elif [ "$below" != false ]; then
+                  echo "::error::Couldn't compare $VERSION with $highest."
+                  exit 1
+                fi
               fi
             elif [ "$code" != 404 ]; then
               echo "::error::nuget.org answered $code for $id's versions."
@@ -146,9 +153,10 @@ jobs:
 
       # Trusted publishing, the swap NuGet/login does, done here so that no action outside actions/* runs with this job's
       # permissions (https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). The steps run with `-e -o pipefail`, so a
-      # failed curl ends the substitution with `|| true`, for the messages below. A version already there fails the push, as it
-      # may be one pushed some other way since the pack job looked, unless an earlier attempt of this run got to this step: then
-      # it's that attempt's own, and skipped. Each .snupkg goes with its .nupkg, to the symbol server. Dependencies first.
+      # failed curl ends the substitution with `|| true`, for the messages below. After each push the log says "release: pushed
+      # <id> <version>"; run again ("Re-run failed jobs"), the job reads its earlier attempts' logs and skips what they pushed. Any
+      # other version already there fails the push, as it was pushed some other way. Each .snupkg goes with its .nupkg, to the
+      # symbol server. Dependencies first.
       - name: Push to nuget.org
         env:
           GH_TOKEN: ${{ github.token }}
@@ -165,26 +173,33 @@ jobs:
             exit 1
           fi
           echo "::add-mask::$key"
-          again=()
+          earlier=""
           for ((attempt = 1; attempt < GITHUB_RUN_ATTEMPT; attempt++)); do
-            pushed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$attempt/jobs" --jq '[.jobs[]
-              | select(.name == "publish") | .steps[]? | select(.name == "Push to nuget.org" and .conclusion != null
-              and .conclusion != "skipped")] | length')
-            if [ "$pushed" != 0 ]; then again=(--skip-duplicate); fi
+            for job in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$attempt/jobs" \
+                --jq '.jobs[] | select(.name == "publish") | .id'); do
+              earlier+=$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" | tr -d "\r" | grep -o "release: pushed [A-Za-z.]* $VERSION\$" || true)
+              earlier+=$'\n'
+            done
           done
           for id in Avonic.Components Avonic.Themes Avonic; do
-            dotnet nuget push "packages/$id.$VERSION.nupkg" --api-key "$key" \
-              --source https://api.nuget.org/v3/index.json "${again[@]}"
+            if grep -qx "release: pushed $id $VERSION" <<< "$earlier"; then
+              echo "$id $VERSION: pushed by an earlier attempt of this run."
+              continue
+            fi
+            dotnet nuget push "packages/$id.$VERSION.nupkg" --api-key "$key" --source https://api.nuget.org/v3/index.json
+            echo "release: pushed $id $VERSION"
           done
 
       - name: Tag the commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # A tag made by hand may be annotated: its ref names the tag object, which names the commit.
+          # A tag made by hand may be annotated: its ref names a tag object, which names the commit (or another tag object).
           if ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq '.object.type + " " + .object.sha' 2> /dev/null); then
+            while [ "${ref%% *}" = tag ]; do
+              ref=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/${ref#* }" --jq '.object.type + " " + .object.sha')
+            done
             sha=${ref#* }
-            if [ "${ref%% *}" = tag ]; then sha=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq .object.sha); fi
             if [ "$sha" != "$GITHUB_SHA" ]; then echo "::error::v$VERSION already tags $sha, not $GITHUB_SHA."; exit 1; fi
           else
             gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" > /dev/null

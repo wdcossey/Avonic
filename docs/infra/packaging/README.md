@@ -126,11 +126,11 @@ approves (the human's choices, 2026-12-04):
    It keeps the packages as the run's artifact.
 3. The **publish** job waits on the `nuget` environment, which only the owner approves and which takes only `main`; the run's
    summary names the version. Approved, it pushes the artifact's packages (not packed again), dependencies first, each
-   `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. A version already on nuget.org fails the push, unless an
-   earlier attempt of the same run got as far as the push: then it's that attempt's own, and skipped. So a run that stops part
-   way is finished by running it again, **Re-run failed jobs** or **Re-run all jobs** (which packs again, and lets the version
-   through as the run's own). Only one run waits behind one waiting for approval; a third cancels it. Update the README's
-   packages section if it names a version.
+   `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. A run that stops part way is finished by **Re-run failed
+   jobs**: it pushes the rest of the same packages, skipping those its earlier attempts' logs say they pushed. Any other
+   version already on nuget.org fails the push. **Re-run all jobs** would pack again and push a mix of two builds, so the pack
+   job refuses it once an attempt has got to the push. Only one run waits behind one waiting for approval; a third cancels it.
+   Update the README's packages section if it names a version.
 
 It holds no secret: nuget.org's [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) gives the
 approved job a key that lasts an hour, for GitHub's OIDC token. The swap is a `curl` in the job, as the docs show it, rather than
