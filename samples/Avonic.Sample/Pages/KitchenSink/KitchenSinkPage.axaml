@@ -61,6 +61,7 @@
                     <ks:CardsSection />
                     <ks:ProgressSection />
                     <ks:LayoutSection />
+                    <ks:OverlaysSection />
                 </StackPanel>
             </c:AvonicContent>
         </DockPanel>

@@ -19,6 +19,17 @@ as it is, at 2×, in an `AvonicContent`); renders each `sections/*.html` in head
 for right to left; and writes `artifacts/kitchen-sink/` (git-ignored): `ionic/`, `avonic/`, `side/` (Ionic left, Avonic right)
 and `index.html`, every pair on one page.
 
+## Overlays, opened
+
+A control in a section marked `ks:KitchenSinkSection.Opens="<name>"` opens an overlay, as its counterpart in the markup marked
+`data-opens="<name>"` does (the overlays section: each overlay, the menu, the select's four interfaces, the datetime button). For
+each, both sides take the page at the phone's size, 390 × 844, with the section at the top of its content; click the opener at its
+centre (Playwright's click; the headless window's mouse, then moved to the corner, as Chromium's phone has no hover); let a second
+go by and settle; and take the frame, as `<section>-<name>-<variant>.png`. `KitchenSinkCaptureTests` checks the two sides have the
+same openers in the same order, and that each click opened something. The overlays are inline, opened by their `Trigger`, as
+the markup's `trigger` attributes; what Ionic takes only as a property (an alert's buttons, a sheet's breakpoints) a `<script>` at
+the end of the markup sets.
+
 ## Keeping the two in step
 
 - A section's XAML and its HTML hold the same things in the same order: an `AvonicItem` with a label in its start slot is an

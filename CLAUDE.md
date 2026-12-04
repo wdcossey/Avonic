@@ -125,7 +125,8 @@ tools/packaging/         pack.js: the three packages into artifacts/packages, th
 tools/xmldocs/           fill.cs: the XML doc comments of Ionic's members from Ionic's docs (core.json), word for word, and the
                          .NET and Avalonia forms (inheritdoc, property fields); every public member needs a comment (README.md)
 tools/kitchen-sink/      compare.js: the sample's kitchen sink page, section by section, beside the same sections in Ionic's markup
-                         (sections/*.html), in light, dark and right to left, into artifacts/kitchen-sink/ (README.md)
+                         (sections/*.html), in light, dark and right to left, and each overlay opened by a click on both sides,
+                         into artifacts/kitchen-sink/ (README.md)
 tools/real-window/       drives the real sample window with real input and checks it; takes over the PC, so ask first;
                          uia-findall/, the repro of a UIA search failing while the tree changes (#254)
 docs/                    PROCESS, ROADMAP, decisions, per-component plan/comparison/docs; infra/swarm-brief.md

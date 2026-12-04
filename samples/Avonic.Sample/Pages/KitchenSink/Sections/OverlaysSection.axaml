@@ -1,0 +1,180 @@
+<ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
+                       x:Class="Avonic.Sample.Pages.KitchenSink.OverlaysSection"
+                       Title="Overlays">
+
+    <!-- ion-alert, ion-action-sheet, ion-modal (full and sheet), ion-popover, ion-toast, ion-loading, ion-picker in a sheet, ion-menu,
+         ion-select's four interfaces, and ion-datetime-button with its datetime in a modal. Each opener is marked with ks:Opens, as
+         its counterpart in Ionic's markup (tools/kitchen-sink/sections/overlays.html) is with data-opens: the capture test and
+         compare.js click each and compare what opens. Every overlay is inline, opened by its Trigger, as the twin's trigger
+         attribute does. The menu covers this section only, on both sides: its content has to be in its name scope. -->
+    <Grid>
+        <StackPanel Name="OverlaysMain">
+            <WrapPanel Margin="12,8">
+                <c:AvonicButton Name="OpenAlert" ks:KitchenSinkSection.Opens="alert" Content="Alert" />
+                <c:AvonicButton Name="OpenActionSheet" ks:KitchenSinkSection.Opens="action-sheet" Content="Action sheet" />
+                <c:AvonicButton Name="OpenModal" ks:KitchenSinkSection.Opens="modal" Content="Modal" />
+                <c:AvonicButton Name="OpenSheetModal" ks:KitchenSinkSection.Opens="sheet-modal" Content="Sheet modal" />
+                <c:AvonicButton Name="OpenPopover" ks:KitchenSinkSection.Opens="popover" Content="Popover" />
+                <c:AvonicButton Name="OpenToast" ks:KitchenSinkSection.Opens="toast" Content="Toast" />
+                <c:AvonicButton Name="OpenLoading" ks:KitchenSinkSection.Opens="loading" Content="Loading" />
+                <c:AvonicButton Name="OpenPicker" ks:KitchenSinkSection.Opens="picker" Content="Picker" />
+                <c:AvonicMenuToggle Menu="ks-menu" AutoHide="False">
+                    <c:AvonicButton ks:KitchenSinkSection.Opens="menu" Content="Menu" />
+                </c:AvonicMenuToggle>
+            </WrapPanel>
+
+            <c:AvonicList>
+                <c:AvonicItem>
+                    <c:AvonicSelect ks:KitchenSinkSection.Opens="select-alert" Label="Alert" Value="apple">
+                        <c:AvonicSelectOption Value="apple">Apple</c:AvonicSelectOption>
+                        <c:AvonicSelectOption Value="banana">Banana</c:AvonicSelectOption>
+                        <c:AvonicSelectOption Value="cherry">Cherry</c:AvonicSelectOption>
+                    </c:AvonicSelect>
+                </c:AvonicItem>
+                <c:AvonicItem>
+                    <c:AvonicSelect ks:KitchenSinkSection.Opens="select-action-sheet" Label="Action sheet" Value="apple"
+                                    Interface="ActionSheet">
+                        <c:AvonicSelectOption Value="apple">Apple</c:AvonicSelectOption>
+                        <c:AvonicSelectOption Value="banana">Banana</c:AvonicSelectOption>
+                        <c:AvonicSelectOption Value="cherry">Cherry</c:AvonicSelectOption>
+                    </c:AvonicSelect>
+                </c:AvonicItem>
+                <c:AvonicItem>
+                    <c:AvonicSelect ks:KitchenSinkSection.Opens="select-popover" Label="Popover" Value="apple" Interface="Popover">
+                        <c:AvonicSelectOption Value="apple">Apple</c:AvonicSelectOption>
+                        <c:AvonicSelectOption Value="banana">Banana</c:AvonicSelectOption>
+                        <c:AvonicSelectOption Value="cherry">Cherry</c:AvonicSelectOption>
+                    </c:AvonicSelect>
+                </c:AvonicItem>
+                <c:AvonicItem>
+                    <c:AvonicSelect ks:KitchenSinkSection.Opens="select-modal" Label="Modal" Value="apple" Interface="Modal">
+                        <c:AvonicSelectOption Value="apple">Apple</c:AvonicSelectOption>
+                        <c:AvonicSelectOption Value="banana">Banana</c:AvonicSelectOption>
+                        <c:AvonicSelectOption Value="cherry">Cherry</c:AvonicSelectOption>
+                    </c:AvonicSelect>
+                </c:AvonicItem>
+                <c:AvonicItem>
+                    <c:AvonicLabel Content="Date" />
+                    <c:AvonicItem.EndContent>
+                        <c:AvonicDatetimeButton ks:KitchenSinkSection.Opens="datetime-button" Datetime="KsDatetime" />
+                    </c:AvonicItem.EndContent>
+                </c:AvonicItem>
+            </c:AvonicList>
+        </StackPanel>
+
+        <c:AvonicMenu MenuId="ks-menu" ContentId="OverlaysMain">
+            <DockPanel>
+                <c:AvonicHeader DockPanel.Dock="Top">
+                    <c:AvonicToolbar>
+                        <c:AvonicTitle Content="Menu" />
+                    </c:AvonicToolbar>
+                </c:AvonicHeader>
+                <c:AvonicContent>
+                    <c:AvonicList>
+                        <c:AvonicItem Button="True">
+                            <c:AvonicItem.StartContent>
+                                <c:AvonicIcon IconName="mail-outline" />
+                            </c:AvonicItem.StartContent>
+                            <c:AvonicLabel Content="Inbox" />
+                        </c:AvonicItem>
+                        <c:AvonicItem Button="True">
+                            <c:AvonicItem.StartContent>
+                                <c:AvonicIcon IconName="paper-plane-outline" />
+                            </c:AvonicItem.StartContent>
+                            <c:AvonicLabel Content="Outbox" />
+                        </c:AvonicItem>
+                    </c:AvonicList>
+                </c:AvonicContent>
+            </DockPanel>
+        </c:AvonicMenu>
+
+        <c:AvonicAlert Trigger="OpenAlert" Header="Alert" SubHeader="Important message" Message="This is an alert.">
+            <c:AvonicAlert.Buttons>
+                <c:AlertButton Text="Cancel" Role="cancel" />
+                <c:AlertButton Text="OK" Role="confirm" />
+            </c:AvonicAlert.Buttons>
+        </c:AvonicAlert>
+
+        <c:AvonicActionSheet Trigger="OpenActionSheet" Header="Albums">
+            <c:AvonicActionSheet.Buttons>
+                <c:ActionSheetButton Text="Delete" Role="destructive" Icon="trash" />
+                <c:ActionSheetButton Text="Share" Icon="share" />
+                <c:ActionSheetButton Text="Cancel" Role="cancel" Icon="close" />
+            </c:AvonicActionSheet.Buttons>
+        </c:AvonicActionSheet>
+
+        <c:AvonicModal Trigger="OpenModal">
+            <DockPanel>
+                <c:AvonicHeader DockPanel.Dock="Top">
+                    <c:AvonicToolbar>
+                        <c:AvonicTitle Content="Modal" />
+                        <c:AvonicToolbar.EndContent>
+                            <c:AvonicButtons>
+                                <c:AvonicButton Content="Close" />
+                            </c:AvonicButtons>
+                        </c:AvonicToolbar.EndContent>
+                    </c:AvonicToolbar>
+                </c:AvonicHeader>
+                <c:AvonicContent Padding="16">
+                    <TextBlock Text="A full-screen modal on a phone." TextWrapping="Wrap" />
+                </c:AvonicContent>
+            </DockPanel>
+        </c:AvonicModal>
+
+        <c:AvonicModal Trigger="OpenSheetModal" Breakpoints="0, 0.5, 1" InitialBreakpoint="0.5">
+            <DockPanel>
+                <c:AvonicHeader DockPanel.Dock="Top">
+                    <c:AvonicToolbar>
+                        <c:AvonicTitle Content="Sheet" />
+                    </c:AvonicToolbar>
+                </c:AvonicHeader>
+                <c:AvonicContent Padding="16">
+                    <TextBlock Text="A sheet at half the height." TextWrapping="Wrap" />
+                </c:AvonicContent>
+            </DockPanel>
+        </c:AvonicModal>
+
+        <c:AvonicPopover Trigger="OpenPopover">
+            <c:AvonicList>
+                <c:AvonicItem Button="True" Detail="False" Content="Copy" />
+                <c:AvonicItem Button="True" Detail="False" Content="Paste" />
+                <c:AvonicItem Button="True" Detail="False" Content="Delete" IsEnabled="False" />
+            </c:AvonicList>
+        </c:AvonicPopover>
+
+        <c:AvonicToast Trigger="OpenToast" Message="Saved to your library." />
+
+        <c:AvonicLoading Trigger="OpenLoading" Message="Loading..." />
+
+        <c:AvonicModal Trigger="OpenPicker" Breakpoints="0, 0.5" InitialBreakpoint="0.5">
+            <DockPanel>
+                <c:AvonicHeader DockPanel.Dock="Top">
+                    <c:AvonicToolbar>
+                        <c:AvonicTitle Content="Picker" />
+                    </c:AvonicToolbar>
+                </c:AvonicHeader>
+                <c:AvonicContent>
+                    <c:AvonicPicker>
+                        <c:AvonicPickerColumn Value="green">
+                            <c:AvonicPickerColumnOption Value="red" Content="Red" />
+                            <c:AvonicPickerColumnOption Value="orange" Content="Orange" />
+                            <c:AvonicPickerColumnOption Value="yellow" Content="Yellow" />
+                            <c:AvonicPickerColumnOption Value="green" Content="Green" />
+                            <c:AvonicPickerColumnOption Value="blue" Content="Blue" />
+                            <c:AvonicPickerColumnOption Value="indigo" Content="Indigo" />
+                            <c:AvonicPickerColumnOption Value="violet" Content="Violet" />
+                        </c:AvonicPickerColumn>
+                    </c:AvonicPicker>
+                </c:AvonicContent>
+            </DockPanel>
+        </c:AvonicModal>
+
+        <!-- A date in June 2026, so that today, which the calendar marks, isn't in the month shown. -->
+        <c:AvonicModal KeepContentsMounted="True">
+            <c:AvonicDatetime Name="KsDatetime" Presentation="Date" Value="2026-06-15" Locale="en-US" />
+        </c:AvonicModal>
+    </Grid>
+</ks:KitchenSinkSection>
