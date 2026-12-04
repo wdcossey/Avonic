@@ -61,7 +61,7 @@ jobs:
   # The three packages, packed and installed into an app outside the repository from that folder alone, which checks that the
   # theme, the icons and the files an app merges by URI work (docs/infra/packaging/README.md). Nothing is pushed. A pull request
   # packs its head commit, not GitHub's merge commit, which is on no branch, so that the packages kept as an artifact name a
-  # commit that Source Link can reach. Its full history, for pack.js's check that the commit is pushed.
+  # commit that Source Link can reach. Its full history, for pack.cs's check that the commit is pushed.
   packages:
     runs-on: ubuntu-latest
     steps:
@@ -74,12 +74,8 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 20
-
       - name: Pack, and the smoke run
-        run: node tools/packaging/pack.js
+        run: dotnet run tools/packaging/pack.cs
 
       - uses: actions/upload-artifact@v7
         with:

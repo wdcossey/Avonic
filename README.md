@@ -128,7 +128,7 @@ each name links to that component's docs, and its known gaps are in the [open is
 | `Avonic.Themes` | The md-mode theme and resource keys |
 
 Targets .NET 8, Avalonia 12. None is on NuGet yet: the first, 0.0.1-alpha, is packed and checked by
-`node tools/packaging/pack.js`, and will be pushed by hand ([packaging](docs/infra/packaging/README.md)). Until then, reference
+`dotnet run tools/packaging/pack.cs`, and will be pushed by hand ([packaging](docs/infra/packaging/README.md)). Until then, reference
 the projects from a clone.
 
 ## Building

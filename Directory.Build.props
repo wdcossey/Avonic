@@ -22,7 +22,7 @@
   </PropertyGroup>
 
   <!-- The version every package shares (docs/infra/packaging/README.md): 0.0.1-alpha, then 0.1.0-beta, then 1.0.0-rc.
-       tools/packaging/pack.js packs another suffix, or none, from its command line, without an edit here. -->
+       tools/packaging/pack.cs packs another suffix, or none, from its command line, without an edit here. -->
   <PropertyGroup>
     <VersionPrefix>0.0.1</VersionPrefix>
     <VersionSuffix>alpha</VersionSuffix>
@@ -34,7 +34,7 @@
   </PropertyGroup>
 
   <!-- Debugging into a package: the SDK's Source Link points the PDB at GitHub, and the symbols go to a .snupkg beside the
-       .nupkg. A build on CI, and every pack by tools/packaging/pack.js, is deterministic, its paths made relative to the
+       .nupkg. A build on CI, and every pack by tools/packaging/pack.cs, is deterministic, its paths made relative to the
        repository. -->
   <PropertyGroup>
     <IncludeSymbols>true</IncludeSymbols>
