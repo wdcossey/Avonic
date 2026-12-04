@@ -131,6 +131,24 @@ The theme gives what's in the app a font size of 16, `Avonic.FontFamily`, `Avoni
 background, as `html` and `body` give an Ionic page. They're the theme's, so an app's own style wins. Outside an `AvonicApp`,
 Avalonia's defaults stay. Typography for `h1` to `h6` is still opt in: [typography](../../infra/typography/README.md).
 
+A presented overlay is out of the app, in the top level's overlay layer, where an Ionic overlay is in `ion-app` (a controller's)
+or in its page (an inline one), and inherits the document's text and `ion-app`'s CSS variables. So while an `AvonicApp` is in
+the top level, the overlay host there follows the app (#301):
+- its own values: its font size, family, weight, style and stretch, its `Foreground` and its `FlowDirection`. An app that
+  restyles its `AvonicApp`, or sets `FontSize` 18 or `FlowDirection` on it, sees it in its overlays too;
+- its resources: a key looked up from an overlay is looked up through the app first, so a brush or a size an app sets in its
+  `AvonicApp`'s `Resources` (`Avonic.BackgroundColorBrush`, `Avonic.TextColorBrush`) reaches its overlays, as a variable set on
+  `ion-app` does, and a change to them follows.
+
+An app attached after an overlay is presented gives it these then. With two apps in one top level, which Ionic doesn't have,
+the first attached that's still there gives them, as `getAppRoot` takes the first `ion-app`; an app inside a presented overlay
+isn't followed, as it takes what it inherits from the overlays' host. With none, the overlays keep the top level's, Avalonia's
+defaults.
+
+The dark palette belongs in `Application.Resources`, as the sample's kitchen sink and the starter merge it, not in the
+`AvonicApp`'s: Avonic's brushes (`Avonic.BackgroundColorBrush` and the rest) are the theme's, one each, and follow the palette's
+`Color` keys where the theme is, in the application, so a palette merged lower down changes no brush, in the app or its overlays.
+
 ## `SetFocus`
 
 Shows the focus ring, `:ion-focused`, on exactly the elements given, and takes it off everything else, without moving focus: for

@@ -35,6 +35,7 @@ The numbers are from [PLAN.md](PLAN.md#behaviours). Each has tests in `AvonicApp
 | K1 | `ionKeyboardDidShow {keyboardHeight}` and `ionKeyboardDidHide`, each as it comes | M5 | the same, once the input pane's animation has finished | match |
 | K2 | A change before the last has finished | each passed on | the newer replaces it | deliberate: Avalonia reports at the animation's start, Capacitor at its end |
 | T1 | Text in the app | 16px, Roboto, the text colour, on the background (H) | the same, from the theme | match (D1) |
+| T2 | Text and variables in a presented overlay | the document's, as an overlay is in `ion-app` or its page: 16px, Roboto, the text colour and the `dir`, and the variables set on `ion-app` | the app's, which the overlay host follows, its resources too (`T2a_…` to `T2j_…` in `AvonicAppTests`; Avalonia's defaults until #301); an inline overlay's place in the page doesn't reach it | match, with a gap ([overlays](../../infra/overlays/README.md#known-gaps)) |
 | A1–A3 | The safe area | `env(safe-area-inset-*)` with `viewport-fit=cover` | the keys while `AutoSafeAreaPadding` is off | match (D3) |
 | F1–F5 | `setFocus` | M6 | the same | match |
 | P1 | `.ion-page`, filling, not clipping | H | the same | match |

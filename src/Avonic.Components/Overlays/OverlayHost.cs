@@ -2,11 +2,14 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
+using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
 
 namespace Avonic.Components.Overlays;
@@ -14,7 +17,9 @@ namespace Avonic.Components.Overlays;
 /// <summary>
 /// Where a <see cref="TopLevel"/>'s overlays are, as Ionic appends them to <c>ion-app</c>: a panel in its
 /// <see cref="OverlayLayer"/>, the layer's size, holding them in the order they were attached, which is Ionic's document order.
-/// It has Ionic's three document listeners: Escape, the hardware back button and the focus trap. See
+/// It has Ionic's three document listeners: Escape, the hardware back button and the focus trap. While an <see cref="AvonicApp"/>
+/// is in the top level, the host takes its font, text colour and direction, which an overlay inherits, and its resources, as
+/// Ionic's inherit the document's text and <c>ion-app</c>'s variables; with none, the top level's, Avalonia's defaults. See
 /// <c>docs/infra/overlays/PLAN.md</c>.
 /// </summary>
 internal sealed class OverlayHost : Panel
@@ -70,9 +75,12 @@ internal sealed class OverlayHost : Panel
             return host;
         }
 
+        // A host left on a layer the top level no longer has (its template applied again) stops following the app.
+        host?.Follow(null);
         host = new OverlayHost(topLevel, layer);
         s_hosts.AddOrUpdate(topLevel, host);
         layer.Children.Add(host);
+        host.FollowFirst(s_apps.TryGetValue(topLevel, out var apps) ? apps : null);
         return host;
     }
 
@@ -109,6 +117,180 @@ internal sealed class OverlayHost : Panel
     /// </summary>
     internal AvonicOverlay? GetPresentedOverlay(Func<AvonicOverlay, bool>? filter = null) =>
         Children.OfType<AvonicOverlay>().LastOrDefault(o => o.IsShown && (filter is null || filter(o)));
+
+    // ── The app's text: what an Ionic overlay inherits from ion-app and the document (#301) ─────────
+
+    /// <summary>The apps attached in each top level, in the order they were attached.</summary>
+    private static readonly ConditionalWeakTable<TopLevel, List<AvonicApp>> s_apps = new();
+
+    /// <summary>
+    /// What a page's text inherits, which the host takes from the app: the font, the text colour and the direction, as an Ionic
+    /// overlay, appended to <c>ion-app</c> or left in its page, inherits them from the document.
+    /// </summary>
+    private static readonly AvaloniaProperty[] s_inherited =
+    [
+        TextElement.FontSizeProperty,
+        TextElement.FontFamilyProperty,
+        TextElement.FontWeightProperty,
+        TextElement.FontStyleProperty,
+        TextElement.FontStretchProperty,
+        TextElement.ForegroundProperty,
+        FlowDirectionProperty,
+    ];
+
+    private AvonicApp? _app;
+    private IDisposable? _following;
+
+    /// <summary>
+    /// Called by <see cref="AvonicApp"/> while it's in <paramref name="topLevel"/>: the overlay host there, now or once it's made,
+    /// follows the first app attached that's still there, so that an overlay's text is the app's, as Ionic's overlays are in
+    /// <c>ion-app</c> or its document. Disposing it lets the host follow the next, or nothing, which leaves it the top level's.
+    /// </summary>
+    internal static IDisposable FollowApp(TopLevel topLevel, AvonicApp app)
+    {
+        var apps = s_apps.GetValue(topLevel, _ => []);
+        apps.Add(app);
+        Existing(topLevel)?.FollowFirst(apps);
+        return new AppFollowed(topLevel, apps, app);
+    }
+
+    /// <summary>
+    /// Follows the first of <paramref name="apps"/> that isn't in one of this host's overlays: an app in a presented overlay (with
+    /// none in the window, or a second one) takes what it inherits from the host, so following it would go round, in its text and
+    /// in each change of its resources.
+    /// </summary>
+    private void FollowFirst(IEnumerable<AvonicApp>? apps) => Follow(apps?.FirstOrDefault(a => !this.IsVisualAncestorOf(a)));
+
+    /// <summary>The top level's host, if it has one in its current layer, without making one.</summary>
+    private static OverlayHost? Existing(TopLevel topLevel) =>
+        s_hosts.TryGetValue(topLevel, out var host) && host._layer == OverlayLayer.GetOverlayLayer(topLevel) ? host : null;
+
+    private void Follow(AvonicApp? app)
+    {
+        if (ReferenceEquals(app, _app))
+        {
+            return;
+        }
+
+        _following?.Dispose();
+        _following = null;
+        _app = app;
+        if (app is not null)
+        {
+            var resources = new AppResources(this, app);
+            Resources.MergedDictionaries.Add(resources);
+            _following = new Subscriptions(
+            [
+                .. s_inherited.Select(p => Bind(p, app.GetObservable(p))),
+                new Unmerge(Resources, resources),
+            ]);
+        }
+    }
+
+    /// <summary>
+    /// The app's resources, as the host's, so that a key an app sets on its <see cref="AvonicApp"/> (a brush in its
+    /// <c>Resources</c>) reaches its overlays, as CSS variables set on <c>ion-app</c> reach the overlays in it. A lookup is the
+    /// app's own, through its ancestors; what it doesn't find, the host's own ancestors still look for. A change of the app's
+    /// resources is the host's.
+    /// </summary>
+    private sealed class AppResources : ResourceProvider, IDisposable
+    {
+        private readonly IResourceHost _host;
+        private readonly AvonicApp _app;
+        private bool _looking;
+        private bool _passing;
+
+        public AppResources(OverlayHost host, AvonicApp app)
+        {
+            _host = host;
+            _app = app;
+            _app.ResourcesChanged += OnAppResourcesChanged;
+        }
+
+        public override bool HasResources => true;
+
+        public override bool TryGetResource(object key, ThemeVariant? theme, out object? value)
+        {
+            // An app inside an overlay would look through the host again.
+            if (_looking)
+            {
+                value = null;
+                return false;
+            }
+
+            _looking = true;
+            try
+            {
+                return _app.TryFindResource(key, theme, out value);
+            }
+            finally
+            {
+                _looking = false;
+            }
+        }
+
+        public void Dispose() => _app.ResourcesChanged -= OnAppResourcesChanged;
+
+        /// <summary>
+        /// Passes the app's change on to the host as the same change, its sequence number, not a new one: Avalonia's elements take a
+        /// change once, so one from the window or the application, which reaches the host anyway, isn't taken twice by every
+        /// overlay; only one that starts at the app (its own <c>Resources</c> or <c>Styles</c>) is new to the host. Not while it's
+        /// passing one on: an app in the host would hear it again.
+        /// </summary>
+        private void OnAppResourcesChanged(object? sender, ResourcesChangedEventArgs e)
+        {
+            if (_passing)
+            {
+                return;
+            }
+
+            _passing = true;
+            try
+            {
+                _host.NotifyHostedResourcesChanged(e);
+            }
+            finally
+            {
+                _passing = false;
+            }
+        }
+    }
+
+    private sealed class Unmerge(IResourceDictionary resources, AppResources provider) : IDisposable
+    {
+        public void Dispose()
+        {
+            resources.MergedDictionaries.Remove(provider);
+            provider.Dispose();
+        }
+    }
+
+    private sealed class AppFollowed(TopLevel topLevel, List<AvonicApp> apps, AvonicApp app) : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (!_disposed)
+            {
+                _disposed = true;
+                apps.Remove(app);
+
+                // A host on a layer the top level no longer has follows nothing, whichever app is next.
+                if (s_hosts.TryGetValue(topLevel, out var host))
+                {
+                    if (host == Existing(topLevel))
+                    {
+                        host.FollowFirst(apps);
+                    }
+                    else
+                    {
+                        host.Follow(null);
+                    }
+                }
+            }
+        }
+    }
 
     /// <summary>The layer is a <c>Canvas</c>, which measures a child with no limit and gives it its desired size: the layer's.</summary>
     protected override Size MeasureOverride(Size availableSize)
