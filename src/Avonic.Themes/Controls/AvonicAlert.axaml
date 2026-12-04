@@ -307,10 +307,15 @@
                         <Border Name="PART_Icon" Width="16" Height="16" CornerRadius="2" BorderThickness="2" Margin="24,0,0,0"
                                 HorizontalAlignment="Left" VerticalAlignment="Center">
                             <!-- [aria-checked=true] .alert-checkbox-inner: 6 by 10 at 3, 0, its right and bottom borders 2px,
-                                 rotated 45deg about its centre -->
-                            <Border Name="PART_Tick" Width="6" Height="10" Margin="3,0,0,0" BorderThickness="0,0,2,2"
-                                    HorizontalAlignment="Left" VerticalAlignment="Top" RenderTransform="rotate(45deg)"
-                                    IsVisible="False" />
+                                 rotated 45deg about its centre. The borders are physical, so dir="rtl" doesn't mirror the tick:
+                                 only its place, inset-inline-start: 3px, follows the direction (#310). So the tick is drawn in a
+                                 box of its own size, placed from the inline start, and left to right inside, which cancels a
+                                 right-to-left alert's mirror. On the tick itself the mirror would go inside its rotation, and turn
+                                 it the other way. -->
+                            <Panel Width="6" Height="10" Margin="3,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                   FlowDirection="LeftToRight">
+                                <Border Name="PART_Tick" BorderThickness="0,0,2,2" RenderTransform="rotate(45deg)" IsVisible="False" />
+                            </Panel>
                         </Border>
                         <!-- .alert-checkbox-label: 56px after the 16 px icon -->
                         <TextBlock Name="PART_Label" Text="{TemplateBinding Label}" TextWrapping="Wrap" VerticalAlignment="Center"
