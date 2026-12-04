@@ -126,8 +126,10 @@ column, the measured boxes, the head, the message, classes and automation, and c
 `PART_Backdrop` (`AvonicBackdrop`), `PART_Wrapper` (`AlertWrapper`, `.alert-wrapper`), `PART_Head`, `PART_Title`, `PART_SubTitle`,
 `PART_Message`, `PART_InputGroup` and `PART_Inputs` (the alert fills it), `PART_ButtonGroup` (`AlertButtonGroup`). What Ionic renders
 for each button and input are types of their own, themed by their own `ControlTheme`s: `AlertActionButton` (`:role-<role>`,
-`:ion-focused`), `AlertRadioButton` and `AlertCheckboxButton` (`:checked`), `AlertTextInput` and `AlertTextareaInput`. The
-alert's pseudoclasses: `:breakpoint-md`, `:input-group`, `:radio-group`, `:checkbox-group`.
+`:ion-focused`), `AlertRadioButton` and `AlertCheckboxButton` (`:checked`), `AlertTextInput` and `AlertTextareaInput`. A
+checkbox's tick, `.alert-checkbox-inner`, is the theme's `PART_Tick`, drawn in `PART_TickBox`, which has its size and place (6 by
+10, 3 from the inline start) and is left to right inside, so that the tick isn't mirrored in right to left, as Ionic's isn't
+(#310): restyle the size and place on `PART_TickBox`, the borders and colour on `PART_Tick`. The alert's pseudoclasses: `:breakpoint-md`, `:input-group`, `:radio-group`, `:checkbox-group`.
 
 ## Extensions
 

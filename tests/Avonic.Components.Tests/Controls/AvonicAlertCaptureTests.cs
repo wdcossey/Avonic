@@ -279,6 +279,146 @@ public class AvonicAlertCaptureTests
         Assert.Equal("BasicAlert dismissed with {values: null}, role confirm", page.FindControl<TextBlock>("Status")!.Text);
     });
 
+    /// <summary>The checked option's icon, its 16 or 20 px box at 2x, as device pixels, from where its box is in the window.</summary>
+    private static Color[,] IconPixels(Scene scene, Rect icon)
+    {
+        // On whole device pixels across, so that the two crops line up exactly; both directions share the same top.
+        Assert.Equal(Math.Round(icon.X * 2), icon.X * 2, 6);
+        for (var i = 0; i < 2; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+
+        var frame = scene.Window.CaptureRenderedFrame()!;
+        var size = (int)(icon.Width * 2);
+        var pixels = new Color[size, size];
+        for (var y = 0; y < size; y++)
+        {
+            for (var x = 0; x < size; x++)
+            {
+                pixels[x, y] = Frames.PixelAt(frame, (int)(icon.X * 2) + x, (int)(icon.Y * 2) + y);
+            }
+        }
+
+        return pixels;
+    }
+
+    /// <summary>
+    /// An alert with a checked and an unchecked option of <paramref name="type"/>, presented in left to right and then right to
+    /// left: the checked option's icon's box in the window, and its pixels, for each.
+    /// </summary>
+    private static ((Rect Icon, Rect Inner, Color[,] Pixels) Ltr, (Rect Icon, Rect Inner, Color[,] Pixels) Rtl) IconBothWays(Scene scene,
+        TestClock clock, AlertInputType type)
+    {
+        Rect InWindow(Visual visual) => new Rect(visual.Bounds.Size).TransformToAABB(visual.TransformToVisual(scene.Window)!.Value);
+
+        (Rect, Rect, Color[,]) Show()
+        {
+            var alert = new AvonicAlert
+            {
+                Header = "Alert",
+                Buttons = ["OK"],
+                Inputs =
+                [
+                    new AlertInput { Type = type, Label = "Checked", Value = "a", Checked = true },
+                    new AlertInput { Type = type, Label = "Not checked", Value = "b" },
+                ],
+            };
+            alert.Present(scene.Window);
+            Advance(clock, clock.Now.TotalMilliseconds + 250);
+            Dispatcher.UIThread.RunJobs();
+            var parts = alert.InputControls[0].GetVisualDescendants().OfType<Border>().ToList();
+            var box = InWindow(parts.First(b => b.Name == "PART_Icon"));
+            var inner = InWindow(parts.First(b => b.Name is "PART_Tick" or "PART_Dot"));
+            var pixels = IconPixels(scene, box);
+            if (Environment.GetEnvironmentVariable("AVONIC_CAPTURE_DIR") is not null)
+            {
+                var direction = scene.Window.FlowDirection == FlowDirection.RightToLeft ? "rtl" : "ltr";
+                Save(scene, $"avonic-alert-{type.ToString().ToLowerInvariant()}-{direction}.png");
+            }
+            _ = alert.Dismiss();
+            Advance(clock, clock.Now.TotalMilliseconds + 300);
+            return (box, inner, pixels);
+        }
+
+        var ltr = Show();
+        scene.Window.FlowDirection = FlowDirection.RightToLeft;
+        Dispatcher.UIThread.RunJobs();
+        var rtl = Show();
+        return (ltr, rtl);
+    }
+
+    private static int Differing(Color[,] a, Color[,] b)
+    {
+        var differing = 0;
+        for (var y = 0; y < a.GetLength(1); y++)
+        {
+            for (var x = 0; x < a.GetLength(0); x++)
+            {
+                if (Math.Abs(a[x, y].R - b[x, y].R) > 8 || Math.Abs(a[x, y].G - b[x, y].G) > 8 || Math.Abs(a[x, y].B - b[x, y].B) > 8)
+                {
+                    differing++;
+                }
+            }
+        }
+
+        return differing;
+    }
+
+    [AvaloniaFact]
+    public void Rtl_The_Checkbox_Tick_Is_Drawn_The_Same_Way_Round() => Run((scene, clock) =>
+    {
+        // Ionic's .alert-checkbox-inner has physical right and bottom borders, rotated 45deg, which dir="rtl" doesn't mirror: only
+        // its place, inset-inline-start: 3px, follows the direction, and in the icon's 12 px padding box 3 + 6 + 3 is the same
+        // place either way. Measured in Chromium (390 x 844): the icon at 94 in left to right, 280 in right to left, the tick's
+        // rotated box 2.34 in from the icon's left in both.
+        var (ltr, rtl) = IconBothWays(scene, clock, AlertInputType.Checkbox);
+        Assert.Equal(94, ltr.Icon.X, 0.5);
+        Assert.Equal(390 - 94 - 16, rtl.Icon.X, 0.5);
+        Assert.Equal(2.34, ltr.Inner.X - ltr.Icon.X, 0.1);
+        Assert.Equal(2.34, rtl.Inner.X - rtl.Icon.X, 0.1);
+        Assert.Equal(11.31, rtl.Inner.Width, 0.1);
+
+        // The white tick on the primary box is a good share of it, and the right-to-left one is the same, pixel for pixel.
+        var ink = 0;
+        foreach (var pixel in ltr.Pixels)
+        {
+            if (pixel.R > 200 && pixel.B > 200)
+            {
+                ink++;
+            }
+        }
+
+        Assert.InRange(ink, 30, 400);
+        Assert.Equal(0, Differing(ltr.Pixels, rtl.Pixels));
+    });
+
+    [AvaloniaFact]
+    public void Rtl_The_Radio_Dot_Is_In_The_Same_Place() => Run((scene, clock) =>
+    {
+        // .alert-radio-inner is centred in the icon (inset-inline-start and top 3 in a 16 px padding box, 10 wide), so a mirror
+        // doesn't move it; measured in Chromium: the icon at 94 and 276, the dot 5 in from the icon's left in both.
+        var (ltr, rtl) = IconBothWays(scene, clock, AlertInputType.Radio);
+        Assert.Equal(94, ltr.Icon.X, 0.5);
+        Assert.Equal(390 - 94 - 20, rtl.Icon.X, 0.5);
+        Assert.Equal(5, ltr.Inner.X - ltr.Icon.X, 0.1);
+        Assert.Equal(5, rtl.Inner.X - rtl.Icon.X, 0.1);
+
+        // The primary dot is drawn, and the right-to-left one is the same, pixel for pixel.
+        var ink = 0;
+        foreach (var pixel in ltr.Pixels)
+        {
+            if (pixel.B > 200 && pixel.R < 60)
+            {
+                ink++;
+            }
+        }
+
+        Assert.InRange(ink, 100, 800);
+        Assert.Equal(0, Differing(ltr.Pixels, rtl.Pixels));
+    });
+
     [AvaloniaFact]
     public void Reference_Tablet() => Run((scene, clock) =>
     {

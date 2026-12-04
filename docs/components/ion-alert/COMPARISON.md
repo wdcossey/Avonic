@@ -47,6 +47,8 @@ Boxes are x, y, width, height in the window, asserted by the capture tests withi
 | A long message: capped at 266, the wrapper 280 | 55, 290.5, 280 x 266 | the same | Match (asserted) |
 | Tablet: no 266 cap, the wrapper's 560 cap shrinks the group | wrapper 387, 104, 250 x 560; group 445 | the same | Match (asserted) |
 | Colours | wrapper white, title and sub black, message `#737373`, labels `#262626`, icons `#737373`, checked and buttons the primary, borders `#d9d9d9`, placeholder `#999999` | the same keys | Match |
+| Right to left, `dir="rtl"`: the checkbox's tick (#310) | The icon at 280; the tick's borders are physical, so its shape isn't mirrored, and `inset-inline-start: 3px` puts it 3 from the right, the same place in a 12 px box; its rotated box 2.34 in from the icon's left, 11.31 wide, either way | The same, pixel for pixel with the left-to-right tick (`Rtl_The_Checkbox_Tick_Is_Drawn_The_Same_Way_Round`); it was mirrored before #310 | Match (asserted) |
+| Right to left: the radio's dot | The icon at 276, the dot centred, 5 in | The same, pixel for pixel (`Rtl_The_Radio_Dot_Is_In_The_Same_Place`) | Match (asserted) |
 | md's shadow, `0 11px 15px -7px …` | three layers | through `{b:CssShadow}` | Match, best effort, as [box-shadow](../../infra/box-shadow/README.md) says |
 
 ## Behaviour
