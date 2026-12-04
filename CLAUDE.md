@@ -109,7 +109,7 @@ samples/Avonic.Starter/  the starter app, an app to copy (README.md): Home, Task
                          from a list (Services/AccentPalette.cs, Ionic's color generator); its Android head, like the sample's, is in
                          Avonic.slnx and not in Avonic.NoAndroid.slnf (CI's android job builds it); tests in tests/…/Starter/
 Directory.Build.targets  generates XamlManifest.Paths from a project's AvonicDiscoveredXaml globs
-assets/icon/             the packages' icon: avonic.svg, its source, and avonic.png, 128 by 128, which every package carries
+assets/icon/             the packages' icon: avonic.svg, its source, and avonic.png, 512 by 512, which every package carries
 tools/ionic-api.js       core.json → fidelity checklist (the spec for every control)
 tools/ionic-diff.js      diffs two versions of Ionic as Avonic reads them, normalised, for moving the base version
 tools/ionic-ref/         renders the real Ionic component in headless Chromium (md, phone viewport):

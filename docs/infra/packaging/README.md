@@ -17,11 +17,12 @@ Framework (its code's logic, its md values, and its docs as theirs, below), and 
 notice ships in both at `licenses/ionic-framework/LICENSE`, ionicons' at `licenses/ionicons/LICENSE`. `Avonic` is `Apache-2.0`. Every
 description says Avonic isn't affiliated with or endorsed by Ionic, Inc. Every package shows the same readme on
 nuget.org: [`PACKAGE.md`](PACKAGE.md), which `Directory.Build.targets` packs as `README.md` into whatever is packable, and the
-same icon, [`assets/icon/avonic.png`](../../../assets/icon/avonic.png) (128 by 128, `PackageIcon`), packed at the root. Only the
+same icon, [`assets/icon/avonic.png`](../../../assets/icon/avonic.png) (512 by 512, `PackageIcon`), packed at the root. Only the
 three projects under `src/` are packable: `Directory.Build.props` sets `IsPackable` false for the rest.
 
-The icon is an A, its right leg's foot a dot, on a rounded purple tile. The human designed it (2026-12-04), and chose the letter at 1.5 times its drawn size, about half the tile's height, for 32 and 16 px. Its source is [`assets/icon/avonic.svg`](../../../assets/icon/avonic.svg). The PNG is that SVG drawn at 128 by 128 by
-headless Chromium, transparent outside the tile. Draw it again from the SVG if the SVG changes.
+The icon is an A, its right leg's foot a dot, on a rounded purple tile. The human designed it (2026-12-04), and chose the letter at 1.5 times its drawn size, about half the tile's height, for 32 and 16 px. Its source is [`assets/icon/avonic.svg`](../../../assets/icon/avonic.svg). The PNG is that SVG drawn at 512 by 512 by
+headless Chromium, transparent outside the tile: larger than nuget.org's suggested 128, which a high-density screen shows blurred,
+and which nuget.org and Visual Studio scale down. Draw it again from the SVG if the SVG changes.
 
 The two libraries' XML doc files give an app IntelliSense: Ionic's own docs on Ionic's members, and a comment on every other
 public member, as a missing one fails the build. [`tools/xmldocs`](../../../tools/xmldocs/README.md) fills them.
