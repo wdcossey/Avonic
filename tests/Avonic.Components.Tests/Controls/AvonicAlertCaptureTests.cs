@@ -280,8 +280,11 @@ public class AvonicAlertCaptureTests
     });
 
     /// <summary>The checked option's icon, its 16 or 20 px box at 2x, as device pixels, from where its box is in the window.</summary>
-    private static Color[,] IconPixels(Scene scene, AvonicAlert alert, Rect icon)
+    private static Color[,] IconPixels(Scene scene, Rect icon)
     {
+        // On whole device pixels, so that the two crops line up exactly.
+        Assert.Equal(Math.Round(icon.X * 2), icon.X * 2, 6);
+        Assert.Equal(Math.Round(icon.Y * 2), icon.Y * 2, 6);
         for (var i = 0; i < 2; i++)
         {
             Dispatcher.UIThread.RunJobs();
@@ -329,9 +332,12 @@ public class AvonicAlertCaptureTests
             var parts = alert.InputControls[0].GetVisualDescendants().OfType<Border>().ToList();
             var box = InWindow(parts.First(b => b.Name == "PART_Icon"));
             var inner = InWindow(parts.First(b => b.Name is "PART_Tick" or "PART_Dot"));
-            var pixels = IconPixels(scene, alert, box);
-            var direction = scene.Window.FlowDirection == FlowDirection.RightToLeft ? "rtl" : "ltr";
-            Save(scene, $"avonic-alert-{type.ToString().ToLowerInvariant()}-{direction}.png");
+            var pixels = IconPixels(scene, box);
+            if (Environment.GetEnvironmentVariable("AVONIC_CAPTURE_DIR") is not null)
+            {
+                var direction = scene.Window.FlowDirection == FlowDirection.RightToLeft ? "rtl" : "ltr";
+                Save(scene, $"avonic-alert-{type.ToString().ToLowerInvariant()}-{direction}.png");
+            }
             _ = alert.Dismiss();
             Advance(clock, clock.Now.TotalMilliseconds + 300);
             return (box, inner, pixels);

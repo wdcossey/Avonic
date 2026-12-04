@@ -311,9 +311,9 @@
                                  only its place, inset-inline-start: 3px, follows the direction (#310). So the tick is drawn in a
                                  box of its own size, placed from the inline start, and left to right inside, which cancels a
                                  right-to-left alert's mirror. On the tick itself the mirror would go inside its rotation, and turn
-                                 it the other way. -->
-                            <Panel Width="6" Height="10" Margin="3,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
-                                   FlowDirection="LeftToRight">
+                                 it the other way. Its size and place are on PART_TickBox, for a theme or an app to restyle. -->
+                            <Panel Name="PART_TickBox" Width="6" Height="10" Margin="3,0,0,0" HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" FlowDirection="LeftToRight">
                                 <Border Name="PART_Tick" BorderThickness="0,0,2,2" RenderTransform="rotate(45deg)" IsVisible="False" />
                             </Panel>
                         </Border>
