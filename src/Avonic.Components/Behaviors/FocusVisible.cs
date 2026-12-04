@@ -17,9 +17,10 @@ namespace Avonic.Components.Behaviors;
 /// keyboard mode to tell how focus arrived. Avalonia reports that directly, so programmatic focus doesn't show it.
 /// <para>
 /// Ionic's <c>focusout</c> clears every ring when <c>document.activeElement</c> is then the body, and during a <c>focusout</c>
-/// Chromium's <c>activeElement</c> is always the body, even for a move from one element to another (measured). So any focus
-/// leaving an element clears them all, a ring <see cref="SetFocus"/> gave too, and the keyboard's <c>focusin</c> then gives the
-/// new one its own.
+/// for a focus change in the page Chromium's <c>activeElement</c> is the body, even for a move from one element to another
+/// (measured). So any focus leaving an element clears them all, a ring <see cref="SetFocus"/> gave too, and the keyboard's
+/// <c>focusin</c> then gives the new one its own. (When the window itself loses focus, Chromium keeps the element active and
+/// Ionic keeps the ring; Avalonia may clear the focused element then, which clears rings here, as it did before.)
 /// </para>
 /// </remarks>
 public static class FocusVisible
@@ -211,8 +212,8 @@ public static class FocusVisible
 
         /// <summary>
         /// Ionic's <c>focusout</c>, which clears every ring when <c>document.activeElement</c> is the body: in Chromium it is
-        /// during every <c>focusout</c>, whether focus leaves everything or moves to another element, so any element losing
-        /// focus clears it.
+        /// during every <c>focusout</c> of a focus change in the page, whether focus leaves everything or moves to another
+        /// element, so any element losing focus clears it.
         /// </summary>
         private void OnAnyLostFocus(object? sender, RoutedEventArgs e) => Clear(_surface);
 

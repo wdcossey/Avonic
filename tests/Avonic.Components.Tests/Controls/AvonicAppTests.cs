@@ -1575,8 +1575,9 @@ public class AvonicAppTests
         Dispatcher.UIThread.RunJobs();
         Assert.False(Shows(stage.Second));
 
-        stage.App.SetFocus(stage.Second);
         stage.Second.Focus();
+        stage.App.SetFocus(stage.Second);
+        Assert.True(Shows(stage.Second));
         stage.First.Focus(NavigationMethod.Tab);
         Dispatcher.UIThread.RunJobs();
         Assert.False(Shows(stage.Second));
