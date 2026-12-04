@@ -10,7 +10,9 @@ namespace Avonic.Components.Controls;
 /// size is a number (px) or a CSS string, read by <see cref="CssLength.Read(object?, double, Size)"/>: a
 /// percentage of the host, <c>px</c>, <c>vw</c> and <c>vh</c> of the top level, <c>calc()</c>, <c>min()</c>, or <c>auto</c>. A width of
 /// <c>auto</c> is shrink-to-fit, the content's max-content at most the host's width; a height of <c>auto</c> is the host's, as
-/// <c>top: 0; bottom: 0</c> makes it. The maximum applies and then the minimum, which wins, as in CSS. It's laid out left to right,
+/// <c>top: 0; bottom: 0</c> makes it. The maximum applies and then the minimum, which wins, as in CSS. Measured with no height or
+/// no width (in a scroller), it asks for its content's, and it's arranged at the sizes read against the box it's given, so it fills
+/// its container as Ionic's does. It's laid out left to right,
 /// so its side is physical, as <c>isEndSide</c> is.
 /// </summary>
 public class MenuPanel : Panel
@@ -43,7 +45,8 @@ public class MenuPanel : Panel
     public static readonly StyledProperty<bool> IsEndSideProperty =
         AvaloniaProperty.Register<MenuPanel, bool>(nameof(IsEndSide));
 
-    private Size _content;
+    // The widest child's max-content, from the last measure: a width of auto in the arrange.
+    private double _maxContentWidth;
 
     static MenuPanel()
     {
@@ -95,15 +98,13 @@ public class MenuPanel : Panel
     {
         var width = availableSize.Width;
         var height = availableSize.Height;
-        var viewport = TopLevel.GetTopLevel(this)?.ClientSize ?? availableSize;
-        var minWidth = CssLength.Read(ContentMinWidth, width, viewport) ?? 0;
-        var maxWidth = CssLength.Read(ContentMaxWidth, width, viewport) ?? double.PositiveInfinity;
-        var minHeight = CssLength.Read(ContentMinHeight, height, viewport) ?? 0;
-        var maxHeight = CssLength.Read(ContentMaxHeight, height, viewport) ?? double.PositiveInfinity;
+        var viewport = Viewport(availableSize);
+        var (minWidth, maxWidth, minHeight, maxHeight) = Limits(availableSize, viewport);
         var fixedWidth = CssLength.Read(ContentWidth, width, viewport);
         var fixedHeight = CssLength.Read(ContentHeight, height, viewport);
 
         var desired = default(Size);
+        _maxContentWidth = 0;
         foreach (var child in Children)
         {
             double w;
@@ -115,6 +116,7 @@ public class MenuPanel : Panel
             {
                 // Shrink-to-fit: the max-content, at most the room, then the maximum and the minimum.
                 child.Measure(Size.Infinity);
+                _maxContentWidth = Math.Max(_maxContentWidth, child.DesiredSize.Width);
                 w = Clamp(Math.Min(child.DesiredSize.Width, width), minWidth, maxWidth);
             }
 
@@ -129,14 +131,22 @@ public class MenuPanel : Panel
             desired = new Size(Math.Max(desired.Width, w), Math.Max(desired.Height, h));
         }
 
-        _content = desired;
         return new Size(double.IsInfinity(width) ? desired.Width : width, double.IsInfinity(height) ? desired.Height : height);
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Arranges the content at the sizes read against <paramref name="finalSize"/>, the host's box, which is what CSS reads them
+    /// against: in a scroller, measured with no height (or no width), a percentage or no height is the host's, not the content's
+    /// (#302).
+    /// </summary>
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var rect = new Rect(IsEndSide ? finalSize.Width - _content.Width : 0, 0, _content.Width, _content.Height);
+        var viewport = Viewport(finalSize);
+        var (minWidth, maxWidth, minHeight, maxHeight) = Limits(finalSize, viewport);
+        var width = Clamp(CssLength.Read(ContentWidth, finalSize.Width, viewport) ?? Math.Min(_maxContentWidth, finalSize.Width),
+            minWidth, maxWidth);
+        var height = Clamp(CssLength.Read(ContentHeight, finalSize.Height, viewport) ?? finalSize.Height, minHeight, maxHeight);
+        var rect = new Rect(IsEndSide ? finalSize.Width - width : 0, 0, width, height);
         foreach (var child in Children)
         {
             child.Arrange(rect);
@@ -144,6 +154,15 @@ public class MenuPanel : Panel
 
         return finalSize;
     }
+
+    private Size Viewport(Size room) => TopLevel.GetTopLevel(this)?.ClientSize ?? room;
+
+    /// <summary><c>--min-width</c>, <c>--max-width</c>, <c>--min-height</c> and <c>--max-height</c> against <paramref name="room"/>.</summary>
+    private (double MinWidth, double MaxWidth, double MinHeight, double MaxHeight) Limits(Size room, Size viewport) => (
+        CssLength.Read(ContentMinWidth, room.Width, viewport) ?? 0,
+        CssLength.Read(ContentMaxWidth, room.Width, viewport) ?? double.PositiveInfinity,
+        CssLength.Read(ContentMinHeight, room.Height, viewport) ?? 0,
+        CssLength.Read(ContentMaxHeight, room.Height, viewport) ?? double.PositiveInfinity);
 
     private static double Clamp(double value, double min, double max) => Math.Max(min, Math.Min(value, max));
 }

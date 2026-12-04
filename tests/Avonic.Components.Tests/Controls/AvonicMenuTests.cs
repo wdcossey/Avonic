@@ -435,6 +435,53 @@ public class AvonicMenuTests
         Near(-188, TranslateX(stage.Container));
     }
 
+    /// <summary>
+    /// The host is <c>top: 0; bottom: 0</c> in its container and <c>.menu-inner</c> is <c>height: 100%</c> of it, so in a scroller,
+    /// which measures with no height, the menu is still the container's height, not its content's 120 (#302).
+    /// </summary>
+    [AvaloniaFact]
+    public void B5_In_A_Scroller_It_Is_The_Containers_Height_Not_Its_Contents()
+    {
+        using var stage = new Stage(attach: false);
+        // A section of a page: the grid is as tall as what's beside the menu, at the top of a scroller.
+        stage.Main.Height = 400;
+        stage.Root.VerticalAlignment = VerticalAlignment.Top;
+        ((Panel)stage.Window.Content!).Children.Add(new ScrollViewer { Content = stage.Root });
+        stage.Render();
+        stage.Opened();
+        Assert.Equal(new Rect(0, 0, 304, 400), stage.Container.Bounds);
+
+        // A percentage, and the limits, are of the container's height too.
+        stage.Menu.Resources["Avonic.Menu.Height"] = "50%";
+        stage.Menu.Resources["Avonic.Menu.MinHeight"] = "60%";
+        stage.Render();
+        Assert.Equal(240, stage.Container.Bounds.Height);
+        stage.Menu.Resources["Avonic.Menu.MinHeight"] = "auto";
+        stage.Menu.Resources["Avonic.Menu.Height"] = "auto";
+        stage.Menu.Resources["Avonic.Menu.MaxHeight"] = "25%";
+        stage.Render();
+        Assert.Equal(100, stage.Container.Bounds.Height);
+    }
+
+    /// <summary>And across, in a horizontal scroller: a percentage width is of the container's 600, not shrunk to fit (#302).</summary>
+    [AvaloniaFact]
+    public void B5_In_A_Horizontal_Scroller_A_Percentage_Width_Is_Of_The_Container()
+    {
+        using var stage = new Stage(attach: false);
+        stage.Main.Width = 600;
+        stage.Root.HorizontalAlignment = HorizontalAlignment.Left;
+        ((Panel)stage.Window.Content!).Children.Add(new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            Content = stage.Root,
+        });
+        stage.Menu.Resources["Avonic.Menu.Width"] = "50%";
+        stage.Render();
+        stage.Opened();
+        Assert.Equal(new Rect(0, 0, 300, 844), stage.Container.Bounds);
+    }
+
     // ── B6: roles ────────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]
