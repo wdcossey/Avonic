@@ -896,7 +896,7 @@ public class AvonicCheckboxTests
     }
 
     [AvaloniaFact]
-    public void B13_In_RTL_The_Mark_Is_Drawn_The_Same_Way_Round() => InstalledTheme.Run(_ =>
+    public void B14_In_RTL_The_Mark_Is_Drawn_The_Same_Way_Round() => InstalledTheme.Run(_ =>
     {
         // Ionic's mark is an SVG path, which dir="rtl" doesn't mirror: the long stroke is on the right either way. Only the box's
         // place follows the direction. Both boxes start on a whole pixel (0 and 390 - 18), so their pixels line up.
