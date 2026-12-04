@@ -149,7 +149,7 @@ throwaway Playwright script (`getBoundingClientRect`, `getComputedStyle`), on re
 | a5, right to left | 306 98.28 72 32 | 350 102.28 24 24 | the same, mirrored |
 | a6, 150 px box | 142 by 76, the label 94 wide | 24 by 24: it doesn't shrink | 24 by 24, the label 94 wide |
 
-The kitchen sink's chips, before (from #298) and after, Ionic on the left, headless:
+The kitchen sink's chips after the fix, Ionic on the left, headless (before: the picture in #298):
 
 ![](../../../tools/kitchen-sink/pictures/chip-avatar-fixed.png)
 
@@ -171,7 +171,7 @@ The numbers are from [PLAN.md](PLAN.md#behaviours). Each has tests in `AvonicChi
 | 10 | Focus | Not a tab stop, and a click doesn't focus it, but moves focus to the body. With `tabindex`: 0.16, 0.04, 0.12 for any focus, no outline | match, with `Focusable="True"` for `tabindex`. A click leaves focus where it was: deliberate |
 | 11 | The variables | `--background` beats every state on a plain chip; outline and colour ignore it, and colour ignores `--color` | match |
 | 12 | A slotted icon | 20, `rgba(0, 0, 0, 0.54)` or the shade; first `−4 8`, last `8 −4`, only child as last, 48 wide; nested gets none; RTL mirrors | match |
-| 12 | A slotted avatar (#298) | 1.7142857143 em, so 24 at 14 and 34.28 at 20; first `−8 8`, last `8 −8`, −4 above and below; only child as last, 48 wide; doesn't shrink beside a wrapping label; RTL mirrors | match, `B12_An_Avatar_…`, `B12_An_Only_Avatar_…`, `B12_RTL_Mirrors_The_Avatars_Margins` |
+| 12b | A slotted avatar (#298) | 1.7142857143 em, so 24 at 14 and 34.28 at 20; first `−8 8`, last `8 −8`, −4 above and below; only child as last, 48 wide; doesn't shrink beside a wrapping label; RTL mirrors | match, `B12_An_Avatar_…`, `B12_An_Only_Avatar_…`, `B12_RTL_Mirrors_The_Avatars_Margins`, `B12_Avatars_From_An_Item_Template_Are_Slotted_Too` |
 | 13 | Long content | 366 by 44, label wrapped; an icon beside it shrinks to 11.72 | match in shape: the full width, and the icon shrinks |
 | 14 | Keys | Nothing: no click on Enter or Space, no arrow navigation | match |
 | 15 | In a slot | `4px 16px 4px 4px` at the start, `4px 4px 4px 16px` at the end, in an item and a divider; `7px 4px 7px 16px` beside a stacked or floating label; 4 in a panel; a page's `margin: 3px` beats it | match (#88), but beside a stacked label the app's style loses: deliberate, below |
@@ -190,9 +190,10 @@ The numbers are from [PLAN.md](PLAN.md#behaviours). Each has tests in `AvonicChi
 | Beside a stacked or floating label, an app's plain `Margin` style loses to the slot's `16,7,4,7` | `c-appstacked`: a page's `margin: 3px` is 3 | The slot's rule depends on the item's state, a pseudoclass, which is an activator, and that beats a plain style. As for every control in that slot |
 | The icon's factor is `1.42857142857` | Chromium: 20 | 14 × `1.4285714286` rounds up to 21 in Avalonia's layout |
 | The avatar's factor is `1.71428571428` | Chromium: 24 | The same rounding, for 14 × `1.7142857143` = 24.0000000002 |
+| An app's plain `Margin` style for an avatar loses to the chip's first and last child's margins | A page's `ion-avatar` rule beats `::slotted`, as the cascade puts the outer tree's rules first | The rules need `:nth-child(1)` and `:nth-last-child(1)`, activators, which beat a plain style. The size rule has none, so an app's plain `Width` and `Height` win, as in CSS. `B12_An_Apps_Plain_Size_Style_Beats_The_Avatars_Size_But_Not_Its_Place_Margins`. A value set on the avatar still wins. The icon's first and last margins are built the same way |
 
 ## Gaps
 
-| Gap | Why |
-|---|---|
+| Gap | Measured | Why |
+|---|---|---|
 | Content that can't shrink, such as a label with `ion-text-nowrap`, is clipped at the container's width | `nw`: 308.84 wide in a 200 px container, past its edge | Avalonia arranges a child within the space it has, so the chip can't overflow its parent. Letting its measure overflow changed nothing, as deliberate breakage showed |

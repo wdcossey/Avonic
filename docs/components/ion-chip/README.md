@@ -63,7 +63,8 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
   start and 8 at the end, the last 8 and −4, so a leading icon sits 8 from the edge. One nested deeper gets none of it.
 - **A slotted avatar** is 1.71 em square, so 24, and doesn't shrink. The first child has margins −8 at the start and 8 at the
   end, the last 8 and −8, and −4 above and below, so it sits 4 from the chip's edge and the chip stays 32 high (#298). The rules are in the
-  theme's `Styles/Chip.axaml`; a value set on the avatar itself beats them.
+  theme's `Styles/Chip.axaml`. An app's plain `Width` or `Height` style beats the size, but its plain `Margin` style loses to
+  the first and last child's margins, which need a pseudoclass; a value set on the avatar itself beats both.
 - **Keys do nothing:** no click on Enter or Space, and the arrows don't move focus between the children.
 - **In an item's or a divider's slot** the slot sets the side towards the content, 16, and the chip keeps its own 4 on the
   other three, so `4,4,16,4` at the start and `16,4,4,4` at the end, and `16,7,4,7` beside a stacked or floating label. An

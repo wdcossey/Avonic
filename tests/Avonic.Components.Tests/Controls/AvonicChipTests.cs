@@ -1137,6 +1137,62 @@ public class AvonicChipTests
         Assert.Equal(94, Bounds(label, scene.Window).Width, 0.5);
     });
 
+    [AvaloniaFact]
+    public void B12_Avatars_From_An_Item_Template_Are_Slotted_Too() => InstalledTheme.Run(_ =>
+    {
+        var names = new ObservableCollection<string> { "a", "b", "c" };
+        var chip = new AvonicChip
+        {
+            ItemsSource = names,
+            ItemTemplate = new FuncDataTemplate<string>((_, _) => new AvonicAvatar()),
+        };
+        using var scene = Themed(chip);
+
+        AvonicAvatar At(int index) => Assert.IsType<AvonicAvatar>(Assert.IsAssignableFrom<ContentPresenter>(chip.ContainerFromIndex(index)).Child);
+
+        Assert.All([At(0), At(1), At(2)], avatar => Assert.Equal(24, avatar.Width, 3));
+        Assert.All([At(0), At(1), At(2)], avatar => Assert.Equal(24, avatar.Height, 3));
+        Assert.Equal(new Thickness(-8, -4, 8, -4), At(0).Margin);
+        Assert.Equal(default, At(1).Margin);
+        Assert.Equal(new Thickness(8, -4, -8, -4), At(2).Margin);
+    });
+
+    [AvaloniaFact]
+    public void B12_An_Apps_Plain_Size_Style_Beats_The_Avatars_Size_But_Not_Its_Place_Margins() => InstalledTheme.Run(_ =>
+    {
+        // In CSS a page's ion-avatar rule beats ::slotted. The size rule has no activator, so an app's plain style after the theme
+        // wins too. The first and last margins need :nth-child, an activator, which beats a plain style: deliberate, recorded.
+        var style = new Style(selector => selector.OfType<AvonicAvatar>())
+        {
+            Setters = { new Setter(Layoutable.WidthProperty, 30.0), new Setter(Layoutable.HeightProperty, 30.0) },
+        };
+        var styles = Application.Current!.Styles;
+        styles.Add(style);
+        try
+        {
+            var first = Avatar();
+            using var scene = Themed(Chip(first, Box()));
+            Assert.Equal(30, first.Width);
+            Assert.Equal(30, first.Height);
+            Assert.Equal(new Thickness(-8, -4, 8, -4), first.Margin);
+        }
+        finally
+        {
+            styles.Remove(style);
+        }
+
+        AvonicAvatarTests.WithAppMargin<AvonicAvatar>(new Thickness(3), () =>
+        {
+            var first = Avatar();
+            var middle = Avatar();
+            var last = Avatar();
+            using var scene = Themed(Chip(first, middle, last));
+            Assert.Equal(new Thickness(-8, -4, 8, -4), first.Margin);
+            Assert.Equal(new Thickness(3), middle.Margin);
+            Assert.Equal(new Thickness(8, -4, -8, -4), last.Margin);
+        });
+    });
+
     // ── Behaviour 13: long content ───────────────────────────────────────────────────────────
 
     [AvaloniaFact]
