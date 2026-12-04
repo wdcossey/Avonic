@@ -58,7 +58,7 @@
     <!-- :host(.button-disabled) is the button's own disabled. In a disabled item it isn't set, measured: the button stays
          at 1 inside the item's 0.3, or 0.5 if it's disabled too. :disabled also follows an ancestor, so this undoes it. -->
     <Style Selector="c|AvonicItem:disabled c|AvonicButton[IsEnabled=True]:disabled">
-        <Setter Property="Opacity" Value="1" />
+        <Setter Property="OpacityMask" Value="{x:Null}" />
     </Style>
 
     <!-- item.md.css's ::slotted(.button-small). A panel directly in a slot stands for the slot. -->

@@ -221,9 +221,10 @@
             </Setter>
         </Style>
 
-        <!-- :host(.tab-disabled) { pointer-events: none; opacity: 0.4 }. A disabled control already takes no input. -->
+        <!-- :host(.tab-disabled) { pointer-events: none; opacity: 0.4 }, as a group, so a mask: see the key. A disabled control
+             already takes no input. -->
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.4" />
+            <Setter Property="OpacityMask" Value="{DynamicResource Avonic.TabButton.Md.DisabledMask}" />
         </Style>
 
         <!-- ion-ripple-effect { color: var(ripple-color) }, which is var(color-selected): the contrast in a bar with a colour -->

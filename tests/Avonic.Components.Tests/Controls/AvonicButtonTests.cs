@@ -139,6 +139,10 @@ public class AvonicButtonTests
         Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
     }
 
+    private static double Mask(Visual visual) => Frames.MaskAlpha(visual);
+
+    private static Color OverWhite(Color color, double alpha) => Frames.OverWhite(color, alpha);
+
     /// <summary>A button at a known place in a themed window, with room around it for its shadow.</summary>
     private static (AvonicButton Button, Scene Scene, Point Centre) Themed(AvonicButton? button = null, bool transitions = false)
     {
@@ -2246,9 +2250,46 @@ public class AvonicButtonTests
         var (button, scene, _) = Themed(new AvonicButton { Content = "Text", IsEnabled = false });
         using (scene)
         {
-            Assert.Equal(0.5, button.Opacity);
+            Assert.Equal(0.5, Mask(button), 3);
+            Assert.Equal(1, button.Opacity);
             Assert.Equal(1, Native(button).Opacity);
         }
+    });
+
+    [AvaloniaFact]
+    public void B26_Disabled_Fades_As_A_Group_So_The_White_Label_Stays_White() => InstalledTheme.Run(_ =>
+    {
+        // A white block where the label would be, as a glyph's pixels are only partly ink.
+        var label = new Border { Width = 20, Height = 10, Background = Brushes.White };
+        var (_, scene, _) = Themed(new AvonicButton { Content = label, IsEnabled = false });
+        using (scene)
+        {
+            var box = Box(label, scene.Window);
+
+            // CSS's opacity fades the button as one picture: the white label over the primary background is white at 0.5 over
+            // the white page, white. Faded each on its own, the background would show through the label, pale blue.
+            AssertClose(Colors.White, Pixel(scene, (int)box.Center.X, (int)box.Center.Y));
+            // The background beside it: primary at 0.5.
+            AssertClose(OverWhite(Primary, 0.5), Pixel(scene, (int)box.X - 4, (int)box.Center.Y));
+        }
+    });
+
+    [AvaloniaFact]
+    public void B26_Disabled_The_Shadow_Below_The_Box_Fades_To_Half_And_Is_Not_Cut() => InstalledTheme.Run(_ =>
+    {
+        // The mask fades what's drawn outside the button's bounds too, as CSS's opacity fades the box shadow: half as dark.
+        var enabled = new AvonicButton { Content = "Text" };
+        var disabled = new AvonicButton { Content = "Text", IsEnabled = false };
+        using var scene = new Scene(NoTransitions(new StackPanel { Margin = new Thickness(20), Spacing = 20, Children = { enabled, disabled } }));
+        scene.Window.Background = Brushes.White;
+        Dispatcher.UIThread.RunJobs();
+        var on = Box(enabled, scene.Window);
+        var off = Box(disabled, scene.Window);
+        var lit = Pixel(scene, (int)on.Center.X, (int)on.Bottom + 1);
+        var faded = Pixel(scene, (int)off.Center.X, (int)off.Bottom + 1);
+
+        Assert.True(lit.R < 240, $"no shadow below an enabled button: {lit}");
+        AssertClose(Color.FromRgb((byte)((lit.R + 255) / 2.0 + 0.5), (byte)((lit.G + 255) / 2.0 + 0.5), (byte)((lit.B + 255) / 2.0 + 0.5)), faded);
     });
 
     [AvaloniaFact]
@@ -2268,10 +2309,11 @@ public class AvonicButtonTests
         }));
 
         // Measured: 1 and 0.5, inside an item at 0.3
+        Assert.Equal(1, Mask(inside));
         Assert.Equal(1, inside.Opacity);
         Assert.False(inside.IsEffectivelyEnabled);
-        Assert.Equal(0.5, both.Opacity);
-        Assert.Equal(0.5, plain.Opacity);
+        Assert.Equal(0.5, Mask(both), 3);
+        Assert.Equal(0.5, Mask(plain), 3);
     });
 
     [AvaloniaFact]
@@ -2280,7 +2322,7 @@ public class AvonicButtonTests
         var button = new AvonicButton { Content = "Text" };
         using var scene = new Scene(NoTransitions(new StackPanel { IsEnabled = false, Children = { button } }));
 
-        Assert.Equal(0.5, button.Opacity);
+        Assert.Equal(0.5, Mask(button), 3);
     });
 
     [AvaloniaFact]
@@ -3221,7 +3263,7 @@ public class AvonicButtonTests
         var (button, scene, _) = Themed(new AvonicButton { Content = "Text", Command = new TestCommand { Allowed = false } });
         using (scene)
         {
-            Assert.Equal(0.5, button.Opacity);
+            Assert.Equal(0.5, Mask(button), 3);
         }
     });
 

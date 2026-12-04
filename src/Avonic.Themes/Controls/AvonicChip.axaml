@@ -86,9 +86,10 @@
             </ControlTemplate>
         </Setter>
 
-        <!-- :host(.chip-disabled). A disabled control already takes no input and lets it through. -->
+        <!-- :host(.chip-disabled): opacity: 0.4, as a group, so a mask: see the key. A disabled control already takes no input
+             and lets it through. -->
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.4" />
+            <Setter Property="OpacityMask" Value="{DynamicResource Avonic.Chip.Md.DisabledMask}" />
         </Style>
 
         <!-- :host(:focus), :host(.ion-activated) and :host(:hover) set the variable, so a value for it beats them all. -->

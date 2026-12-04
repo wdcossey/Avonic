@@ -246,12 +246,13 @@
         </Style>
 
         <!-- :host(.checkbox-disabled): the label at 0.38 and the box at 0.63. Its own disabled only, not an ancestor's, which
-             :disabled would follow: in a disabled item it isn't faded twice. A disabled control already takes no input. -->
+             :disabled would follow: in a disabled item it isn't faded twice. A disabled control already takes no input. The box
+             fades as a group, so a mask: see the key. The label's text has no parts over each other, so Opacity is the same. -->
         <Style Selector="^[IsEnabled=False] /template/ StackPanel#PART_Label">
             <Setter Property="Opacity" Value="0.38" />
         </Style>
         <Style Selector="^[IsEnabled=False] /template/ Panel#PART_NativeWrapper">
-            <Setter Property="Opacity" Value="0.63" />
+            <Setter Property="OpacityMask" Value="{DynamicResource Avonic.Checkbox.Md.DisabledMask}" />
         </Style>
 
         <!-- :host(.ion-focused) .native-wrapper::after: var(ion-color-primary-tint) at 0.2, whatever the checkbox's colour. -->

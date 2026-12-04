@@ -86,7 +86,7 @@ results were measured in Chromium with `ion-app`.
 | 23 | Slotted icons | 18.9, margins −5.67 and 5.67, 5.67 and −3.78, no input | match |
 | 24 | Icon-only | 40.04 with 22.4; 28.08 with 16; 50 with 28; `--padding-top: 5px` sets all four | match. Laid out at 2x, 40.04 is 40.5, as Avalonia rounds a measured size up to the next device pixel, where Chromium's box is 40 (found in review of #98) |
 | 25 | Start and end | 11.73 and 357.48 in long text; beside the text in a block | match |
-| 26 | Disabled | 0.5; `click dis: nothing`, hit goes to what's behind; in a disabled item 1, or 0.5 if it's disabled too | match. A disabled panel fades it too: deliberate |
+| 26 | Disabled | 0.5 as a group: a solid button's white text stays white; `click dis: nothing`, hit goes to what's behind; in a disabled item 1, or 0.5 if it's disabled too | match. A disabled panel fades it too: deliberate. Faded part by part until #296, so the text showed pale blue; an `OpacityMask` now (`Avonic.Button.Md.DisabledMask`) |
 | 27 | Tokens | `vars`, `varsr`, `varso`, and `varss` drawing no border | match |
 | 28 | Null is small in an item or a divider | `initem`, `initemdeep` small; `initemd` isn't; in a divider `ds`, `de`, `dm` small, with the plain 13 and 27.3, and `dl` large | match. Avonic follows a move to another item, deliberately |
 | 29 | Directly in a slot | 12, 25, 7.2 and 2; icon-only 29.14 by 25, icon 14.77; deeper 13, 27.3 | match |

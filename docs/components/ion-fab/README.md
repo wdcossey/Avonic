@@ -63,7 +63,7 @@ top start in `FixedContent`. Pseudoclasses: `:horizontal-start`, `:horizontal-ce
 | [x] | `activated` | `Activated` | The close icon turns in and the content out, over 300 ms. The fab sets it |
 | [x] | `closeIcon` | `CloseIcon` | `"close"` |
 | [x] | `color` | `Color` | See the [colour system](../../infra/color-system/README.md) |
-| [x] | `disabled` | `IsEnabled` | 0.5, and no input |
+| [x] | `disabled` | `IsEnabled` | 0.5 as one, through an `OpacityMask` (`Avonic.FabButton.Md.DisabledMask`), as its parts overlap (restyle the key or `OpacityMask`: an app's `Opacity` multiplies with it); no input |
 | [x] | `show` | `Show` | In a list only. The list sets it |
 | [x] | `size` | `Size` (`FabButtonSize?`) | `Small`: 40 with 8 margins |
 | [ ] | `href`, `download`, `rel`, `target`, `routerAnimation`, `routerDirection` | — | Out of scope: router, as on `ion-button`. Use `Click` |

@@ -53,4 +53,14 @@ internal static class Frames
             frame.Save(Path.Combine(dir, name), PngBitmapEncoderOptions.Default);
         }
     }
+
+    /// <summary>A colour at an alpha over white, as an opaque colour, rounded as a frame's pixels are.</summary>
+    public static Color OverWhite(Color color, double alpha) => Color.FromRgb(
+        (byte)Math.Round(color.R * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.G * alpha + 255 * (1 - alpha)),
+        (byte)Math.Round(color.B * alpha + 255 * (1 - alpha)));
+
+    /// <summary>The alpha of a solid <c>OpacityMask</c>, which fades a visual as a group, as CSS's <c>opacity</c> does; 1 with none.</summary>
+    public static double MaskAlpha(Avalonia.Visual visual) =>
+        visual.OpacityMask is ISolidColorBrush mask ? mask.Opacity * mask.Color.A / 255 : 1;
 }

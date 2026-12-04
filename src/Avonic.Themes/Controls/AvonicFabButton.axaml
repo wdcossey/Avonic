@@ -140,9 +140,10 @@
             <Setter Property="Transitions" Value="{DynamicResource Avonic.FabButton.Md.CloseTransition}" />
         </Style>
 
-        <!-- :host(.fab-button-disabled). A disabled control already takes no input and lets it through. -->
+        <!-- :host(.fab-button-disabled): opacity: 0.5, as a group, so a mask: see the key. A disabled control already takes no
+             input and lets it through. -->
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="OpacityMask" Value="{DynamicResource Avonic.FabButton.Md.DisabledMask}" />
             <Setter Property="Cursor" Value="Arrow" />
         </Style>
 
@@ -318,6 +319,7 @@
             <Setter Property="Margin" Value="{Binding $parent[c:AvonicFabList].Side, Converter={x:Static c:AvonicFabList.ButtonMarginConverter}, ConverterParameter=5}" />
             <Setter Property="RenderTransform" Value="scale(0)" />
             <Setter Property="Opacity" Value="0" />
+            <Setter Property="OpacityMask" Value="{x:Null}" />
         </Style>
         <Style Selector="^:in-list:show">
             <Setter Property="RenderTransform" Value="scale(1)" />

@@ -57,7 +57,7 @@ again.
 | 3 | `checked` set in code | no `ionChange` | none | match |
 | 4 | Keys | Enter nothing; Space on key down, every key down, repeats too | the same | match |
 | 5 | Focus | a tab stop; a click focuses; `ionFocus`, `ionBlur` | the same | match |
-| 6 | Disabled | no click, no Space, no tab stop; label 0.38, box 0.63 | the same | match |
+| 6 | Disabled | no click, no Space, no tab stop; label 0.38, box 0.63 as a group: the white mark stays white | the same | match. The box was faded part by part until #296, so the mark showed blue; an `OpacityMask` now (`Avonic.Checkbox.Md.DisabledMask`) |
 | 7–12 | Layout | see Boxes | | match |
 | 13 | Colours | unchecked white with `rgba(0, 0, 0, 0.6)`, 2 px, radius 2.25; checked `rgb(0, 84, 233)` | the same | match |
 | 14 | The mark | md's tick and bar, stroke 3 of 24 units, white; an SVG path, so `dir="rtl"` doesn't mirror it: the tick's long stroke on the right and the dash drawn from the left either way | the same paths, drawn in code, and not mirrored in right to left (`BypassFlowDirectionPolicies`, as an `Image`); the box's place still follows the direction (#297) | match, see the zoom below; `B14_In_RTL_The_Mark_Is_Drawn_The_Same_Way_Round`, `B15_In_RTL_The_Indeterminate_Bar_Is_Drawn_From_The_Left` |

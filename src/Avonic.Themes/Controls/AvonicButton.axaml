@@ -159,9 +159,10 @@
             </Setter>
         </Style>
 
-        <!-- :host(.button-disabled). A disabled control already takes no input and lets it through. -->
+        <!-- :host(.button-disabled): opacity: 0.5, as a group, so a mask: see the key. A disabled control already takes no input
+             and lets it through. -->
         <Style Selector="^:disabled">
-            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="OpacityMask" Value="{DynamicResource Avonic.Button.Md.DisabledMask}" />
         </Style>
 
         <!-- :host(.button-solid). A class with no rules, button-default, leaves color to inherit. -->

@@ -114,7 +114,7 @@ Measured in Chromium on Ionic 8.8.19. The ids are the behaviours in [PLAN.md](PL
 | B8 | Hover | 0.08 of the current colour (CSS; the phone context has no hover) | same, mouse and pen | match, from the CSS |
 | B9 | Press | 12 dp shadow, no overlay, ripple | same | match; shadow lighter |
 | B10 | `color` | base and contrast in every state | same | match |
-| B11 | Disabled | 0.5; shown in a list, 1 | same | match |
+| B11 | Disabled | 0.5 as a group: the white icon stays white; shown in a list, 1 | same | match. Faded part by part until #296, so the icon showed pale blue; an `OpacityMask` now (`Avonic.FabButton.Md.DisabledMask`) |
 | B12 | In a list | 40, `rgb(244, 245, 248)`, `rgba(0, 0, 0, 0.54)`, icon 18; hidden until `show`, then at once | same | match |
 | B13 | `show` outside a list | nothing | nothing | match |
 | B14 | List margins | `5px 0` in a column, `0 5px` in a row | same | match |
