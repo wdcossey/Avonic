@@ -94,6 +94,13 @@ public sealed class CheckboxMark : Control
     /// <summary>What <c>stroke-dashoffset</c> is now: 30 hidden, 0 drawn.</summary>
     internal double DashOffset { get; private set; } = DashLength;
 
+    /// <summary>
+    /// The mark is an SVG path, which <c>dir="rtl"</c> doesn't mirror: the tick's long stroke stays on the right, and the dash
+    /// draws the tick and the bar from their starts, on the left. Avalonia would mirror a drawing under a right-to-left ancestor,
+    /// so opt out, as <see cref="Image"/> does. The box's place in the row still follows the direction.
+    /// </summary>
+    protected override bool BypassFlowDirectionPolicies => true;
+
     /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {

@@ -60,7 +60,7 @@ again.
 | 6 | Disabled | no click, no Space, no tab stop; label 0.38, box 0.63 | the same | match |
 | 7–12 | Layout | see Boxes | | match |
 | 13 | Colours | unchecked white with `rgba(0, 0, 0, 0.6)`, 2 px, radius 2.25; checked `rgb(0, 84, 233)` | the same | match |
-| 14 | The mark | md's tick and bar, stroke 3 of 24 units, white | the same paths, drawn in code | match, see the zoom below |
+| 14 | The mark | md's tick and bar, stroke 3 of 24 units, white; an SVG path, so `dir="rtl"` doesn't mirror it: the tick's long stroke on the right and the dash drawn from the left either way | the same paths, drawn in code, and not mirrored in right to left (`BypassFlowDirectionPolicies`, as an `Image`); the box's place still follows the direction (#297) | match, see the zoom below; `B13_In_RTL_The_Mark_Is_Drawn_The_Same_Way_Round`, `B15_In_RTL_The_Indeterminate_Bar_Is_Drawn_From_The_Left` |
 | 15 | Drawing the mark | dash offset 30 until 80 ms, 26.67 at 97, 10.03 at 147, 0 at 181; unchecking removes it in the first frame | 30 until 90 ms, then linear to 0 at 180, on `AvonicConfig`'s clock; removed at once | match |
 | 16 | The box background | eases 180 ms `cubic-bezier(0.4, 0, 0.2, 1)` both ways: `rgb(177, 203, 248)` at 48 ms; the border at once | a `BrushTransition` of 180 ms with that `CubicBezierEasing`, from the first frame; the border at once | match |
 | 17 | Colour | `danger`: `rgb(197, 0, 15)` background and border | the same; an app's key beats it | match |

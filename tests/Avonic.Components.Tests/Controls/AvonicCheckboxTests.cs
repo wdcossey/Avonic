@@ -883,6 +883,83 @@ public class AvonicCheckboxTests
         AssertClose(Colors.White, Pixel(scene, Box(box), In(19.5, 7.9).X, In(19.5, 7.9).Y), 40);
     });
 
+    /// <summary>
+    /// A pixel at a point of the mark's 24-unit view box, found in the window's coordinates, not the mark's, so that a mirrored
+    /// mark is read where it shows.
+    /// </summary>
+    private static Color MarkPixel(Scene scene, AvonicCheckbox box, double x, double y)
+    {
+        Dispatcher.UIThread.RunJobs();
+        var mark = Bounds(Mark(box), scene.Window);
+        return Frames.PixelAt(scene.Window.CaptureRenderedFrame()!,
+            (int)((mark.X + x * mark.Width / 24) * 2), (int)((mark.Y + y * mark.Height / 24) * 2));
+    }
+
+    [AvaloniaFact]
+    public void B13_In_RTL_The_Mark_Is_Drawn_The_Same_Way_Round() => InstalledTheme.Run(_ =>
+    {
+        // Ionic's mark is an SVG path, which dir="rtl" doesn't mirror: the long stroke is on the right either way. Only the box's
+        // place follows the direction. Both boxes start on a whole pixel (0 and 390 - 18), so their pixels line up.
+        var ltr = new AvonicCheckbox { Content = "a", Checked = true, LabelPlacement = CheckboxLabelPlacement.End, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        var rtl = new AvonicCheckbox { Content = "a", Checked = true, LabelPlacement = CheckboxLabelPlacement.End, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, FlowDirection = FlowDirection.RightToLeft };
+        using var scene = Themed(ltr, rtl);
+        Dispatcher.UIThread.RunJobs();
+
+        var left = Bounds(Mark(ltr), scene.Window);
+        var right = Bounds(Mark(rtl), scene.Window);
+        Assert.Equal(372 + 2, right.X, 0.01);
+        Assert.Equal(left.Size, right.Size);
+
+        var frame = scene.Window.CaptureRenderedFrame()!;
+        int ink = 0, differing = 0;
+        for (var y = 0; y < (int)(left.Height * 2); y++)
+        {
+            for (var x = 0; x < (int)(left.Width * 2); x++)
+            {
+                var a = Frames.PixelAt(frame, (int)(left.X * 2) + x, (int)(left.Y * 2) + y);
+                var b = Frames.PixelAt(frame, (int)(right.X * 2) + x, (int)(right.Y * 2) + y);
+                if (a.R > 128)
+                {
+                    ink++;
+                }
+
+                if (Math.Abs(a.R - b.R) > 8 || Math.Abs(a.G - b.G) > 8 || Math.Abs(a.B - b.B) > 8)
+                {
+                    differing++;
+                }
+            }
+        }
+
+        // The white tick on the primary box covers about a tenth of it, and the right-to-left one is the same, pixel for pixel.
+        Assert.InRange(ink, 40, 400);
+        Assert.Equal(0, differing);
+
+        // And the long stroke ends at the top right, (22.79, 4.59), in both.
+        AssertClose(Colors.White, MarkPixel(scene, rtl, 20.5, 6.9), 40);
+        AssertClose(Primary, MarkPixel(scene, rtl, 3.5, 6.9), 10);
+    });
+
+    [AvaloniaFact]
+    public void B15_In_RTL_The_Indeterminate_Bar_Is_Drawn_From_The_Left() => InstalledTheme.Run(_ =>
+    {
+        // The bar is M2 12H22, drawn from its start by the dash: from the left, in either direction, as the SVG isn't mirrored.
+        using var clock = new TestClock();
+        var box = new AvonicCheckbox { FlowDirection = FlowDirection.RightToLeft };
+        using var scene = Themed(box);
+        clock.At(16);
+        Dispatcher.UIThread.RunJobs();
+        Box(box).Transitions = null;
+
+        box.Indeterminate = true;
+        clock.At(144);
+        Dispatcher.UIThread.RunJobs();
+
+        // 38 ms into the 90 after the delay: an offset of 17.33 leaves the bar's first 12.67 units, x from 2 to 14.67.
+        Assert.Equal(30 * (1 - 38.0 / 90), Mark(box).DashOffset, 6);
+        AssertClose(Colors.White, MarkPixel(scene, box, 4, 12), 40);
+        AssertClose(Primary, MarkPixel(scene, box, 19, 12), 10);
+    });
+
     [AvaloniaFact]
     public void B7_The_Host_Shows_A_Pointer() => InstalledTheme.Run(_ =>
     {
