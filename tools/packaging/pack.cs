@@ -127,9 +127,6 @@ if (missing.Count > 0 || extra.Count > 0)
     return 1;
 }
 Console.WriteLine($"\nPacked {version}:\n{string.Join('\n', found.Select(f => $"  {Path.Combine(output, f)}"))}");
-// On GitHub Actions, the version as the step's output, for the release workflow (.github/workflows/release.yml).
-if (Environment.GetEnvironmentVariable("GITHUB_OUTPUT") is { Length: > 0 } githubOutput)
-    File.AppendAllText(githubOutput, $"version={version}\n");
 
 // What each package must hold besides its assembly: the XML doc file, for an app's IntelliSense, the licences of what it
 // carries from Ionic Framework and ionicons, which their MIT licences ask to go with it, and the icon, which its nuspec names.
@@ -165,7 +162,11 @@ foreach (var (id, entries) in required)
 if (isShort) return 1;
 Console.WriteLine("Each package holds its XML docs, its licences and its icon.");
 
-if (Flag("--no-smoke")) return 0;
+if (Flag("--no-smoke"))
+{
+    WriteVersionOutput();
+    return 0;
+}
 
 // The smoke app, outside the repository, so that none of its Directory.Build.props, Directory.Packages.props or project
 // references reach it: only the packages, from the folder above and nuget.org, through a package cache of its own, so that a
@@ -256,7 +257,16 @@ if (smoke != 0)
     Console.Error.WriteLine($"The smoke run failed (exit {smoke}): don't push these packages.");
     return smoke;
 }
+WriteVersionOutput();
 return 0;
+
+// On GitHub Actions, the version as the step's output, once every check has passed, for the release workflow
+// (.github/workflows/release.yml). CI's packages job writes it too, and doesn't read it.
+void WriteVersionOutput()
+{
+    if (Environment.GetEnvironmentVariable("GITHUB_OUTPUT") is { Length: > 0 } githubOutput)
+        File.AppendAllText(githubOutput, $"version={version}\n");
+}
 
 // The repository's root: this file's folder two up, as `dotnet run` gives it, or the first folder up from here with Avonic.slnx.
 string FindRoot()

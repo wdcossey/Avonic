@@ -16,7 +16,8 @@ on:
 permissions:
   contents: read
 
-# One release at a time; a second waits rather than cancelling the first.
+# One release at a time. A run waiting for approval holds the group, and GitHub keeps only one more run waiting behind it: a
+# third cancels that one.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -70,11 +71,17 @@ jobs:
           if [ "$status" = 0 ]; then echo "::error::The tag v$VERSION already exists."; exit 1; fi
           if [ "$status" != 2 ]; then echo "::error::Couldn't ask origin for its tags (git exited $status)."; exit 1; fi
           lower=$(echo "$VERSION" | tr '[:upper:]' '[:lower:]')
+          # A prerelease of a prefix already released would sort below that release: VersionPrefix goes up after a release.
+          stable=${lower%%-*}
           for id in avonic avonic.components avonic.themes; do
             code=$(curl -sS -o "$RUNNER_TEMP/versions.json" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/index.json")
             if [ "$code" = 200 ]; then
               if jq -e --arg v "$lower" '.versions | index($v)' "$RUNNER_TEMP/versions.json" > /dev/null; then
                 echo "::error::$id $VERSION is already on nuget.org."
+                exit 1
+              fi
+              if [ "$stable" != "$lower" ] && jq -e --arg v "$stable" '.versions | index($v)' "$RUNNER_TEMP/versions.json" > /dev/null; then
+                echo "::error::$id $stable is released, and $VERSION would sort below it: raise VersionPrefix in Directory.Build.props."
                 exit 1
               fi
             elif [ "$code" != 404 ]; then
@@ -117,26 +124,29 @@ jobs:
           dotnet-version: 10.0.x
 
       # Trusted publishing, the swap NuGet/login does, done here so that no action outside actions/* runs with this job's
-      # permissions (https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). --skip-duplicate: the pack job found none
-      # of these versions on nuget.org, so a duplicate is only this job's own push, when it's run again after a failure part way.
-      # Each .snupkg goes with its .nupkg, to the symbol server. Dependencies first.
+      # permissions (https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). The steps run with `-e -o pipefail`, so a
+      # failed curl ends the substitution with `|| true`, for the messages below. A version already there fails the push, as it
+      # may be one pushed some other way since the pack job looked; only when this job is run again after a failure part way is it
+      # skipped, as this job's own. Each .snupkg goes with its .nupkg, to the symbol server. Dependencies first.
       - name: Push to nuget.org
         run: |
           oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https%3A%2F%2Fwww.nuget.org" | jq -r '.value // empty')
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https%3A%2F%2Fwww.nuget.org" | jq -r '.value // empty') || true
           if [ -z "$oidc" ]; then echo "::error::No OIDC token from GitHub."; exit 1; fi
           echo "::add-mask::$oidc"
           key=$(jq -n --arg user "$NUGET_USER" '{username: $user, tokenType: "ApiKey"}' |
             curl -sSf -X POST https://www.nuget.org/api/v2/token \
-              -H "Content-Type: application/json" -H "Authorization: Bearer $oidc" --data @- | jq -r '.apiKey // empty')
+              -H "Content-Type: application/json" -H "Authorization: Bearer $oidc" --data @- | jq -r '.apiKey // empty') || true
           if [ -z "$key" ]; then
             echo "::error::nuget.org gave no key: is its trusted publishing policy there, for this repository, release.yml and the nuget environment?"
             exit 1
           fi
           echo "::add-mask::$key"
+          again=()
+          if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then again=(--skip-duplicate); fi
           for id in Avonic.Components Avonic.Themes Avonic; do
             dotnet nuget push "packages/$id.$VERSION.nupkg" --api-key "$key" \
-              --source https://api.nuget.org/v3/index.json --skip-duplicate
+              --source https://api.nuget.org/v3/index.json "${again[@]}"
           done
 
       - name: Tag the commit
@@ -150,3 +160,4 @@ jobs:
           fi
           echo "### Published $VERSION" >> "$GITHUB_STEP_SUMMARY"
           echo "nuget.org validates and indexes a push for some minutes before it can be installed. Tagged \`v$VERSION\`." >> "$GITHUB_STEP_SUMMARY"
+          echo "If the README's packages section names a version, update it." >> "$GITHUB_STEP_SUMMARY"
