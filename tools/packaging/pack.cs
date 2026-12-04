@@ -88,8 +88,12 @@ var remote = Git(["ls-remote", "--heads", "origin"], allowFailure: true);
 var unpushed = Flag("--release") ? "Error" : "Warning";
 if (remote.Status != 0)
 {
-    Console.Error.WriteLine($"{unpushed}: couldn't ask origin whether HEAD is pushed. Check it is before pushing these packages.");
-    if (Flag("--release")) return 1;
+    if (Flag("--release"))
+    {
+        Console.Error.WriteLine($"Error: couldn't ask origin whether HEAD is pushed (git ls-remote exited {remote.Status}), so nothing is packed.");
+        return 1;
+    }
+    Console.Error.WriteLine("Warning: couldn't ask origin whether HEAD is pushed. Check it is before pushing these packages.");
 }
 else
 {

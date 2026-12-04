@@ -64,8 +64,9 @@ jobs:
       # Ahead of everything on nuget.org (by SemVer: 0.0.1-alpha.9 < 0.0.1-beta.8 < 0.0.1 < 0.0.2-alpha.10), so it's the one an
       # update finds, and no tag of it yet. The flat container lists a push only once nuget.org has indexed it, some minutes on: a
       # version pushed just now passes here and fails at the push. Run again (a re-run of this run), the version may be on
-      # nuget.org from an earlier attempt's push: that's let through, and the publish job compares what's there with what it pushes.
-      # "Re-run all jobs" packs again, so it finishes such a run only if the packages come out the same.
+      # nuget.org from an earlier attempt's push: it's let through only if what's there is what was just packed, the signature
+      # nuget.org adds aside, which the publish job then skips; "Re-run all jobs" packs again, and a pack that comes out
+      # different (another SDK, a name NuGet makes up) stops here, before the approval.
       - name: The version is new
         env:
           VERSION: ${{ steps.pack.outputs.version }}
@@ -84,12 +85,17 @@ jobs:
             code=$(curl -sS -o "$RUNNER_TEMP/versions.json" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/index.json")
             if [ "$code" = 200 ]; then
               if jq -e --arg v "$lower" '.versions | index($v)' "$RUNNER_TEMP/versions.json" > /dev/null; then
-                if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
-                  echo "$id $VERSION is on nuget.org already: from an earlier attempt of this run, if the publish job finds it the same."
-                  continue
+                if [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then echo "::error::$id $VERSION is already on nuget.org."; exit 1; fi
+                curl -sSf -o "$RUNNER_TEMP/there.nupkg" "https://api.nuget.org/v3-flatcontainer/$id/$lower/$id.$lower.nupkg"
+                rm -rf "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs"
+                unzip -q "$(ls artifacts/packages/*.nupkg | grep -i "/$id\.$lower\.nupkg$")" -d "$RUNNER_TEMP/ours"
+                unzip -q "$RUNNER_TEMP/there.nupkg" -d "$RUNNER_TEMP/theirs"
+                rm -f "$RUNNER_TEMP/theirs/.signature.p7s"
+                if ! diff -rq "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs"; then
+                  echo "::error::$id $VERSION is on nuget.org with other contents than this pack's: pushed some other way, or by an earlier attempt from a pack that came out different. Re-run failed jobs, if the pack job passed in that attempt; otherwise start a new run (for the release channel, raise VersionPrefix first)."
+                  exit 1
                 fi
-                echo "::error::$id $VERSION is already on nuget.org."
-                exit 1
+                echo "$id $VERSION is on nuget.org already, the same as this pack: an earlier attempt of this run pushed it." | tee -a "$GITHUB_STEP_SUMMARY"
               fi
               highest=$(jq -r "$key"' .versions | max_by(key) // empty' "$RUNNER_TEMP/versions.json") || {
                 echo "::error::Couldn't read $id's versions on nuget.org as SemVer."
@@ -181,7 +187,7 @@ jobs:
               if diff -rq "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs" > /dev/null; then
                 echo "$id $VERSION is on nuget.org already, with these contents: pushed by an earlier attempt of this run."
                 dotnet nuget push "packages/$id.$VERSION.snupkg" --api-key "$key" --source https://api.nuget.org/v3/index.json \
-                  --skip-duplicate
+                  --skip-duplicate || echo "::warning::$id $VERSION's symbols couldn't be pushed again: check its page on nuget.org, and push packages/$id.$VERSION.snupkg from the artifact by hand if they're missing."
                 continue
               fi
               echo "::error::$id $VERSION is on nuget.org with other contents: it was pushed some other way, or from another build (Re-run all jobs packs again). Start a new run; for the release channel, raise VersionPrefix first."

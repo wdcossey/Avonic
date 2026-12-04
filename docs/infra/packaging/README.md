@@ -56,7 +56,7 @@ dotnet run tools/packaging/pack.cs -- --stable           # no suffix: 0.0.1
 
 It refuses a working tree with changes, untracked files included (a new file under `src/` would be compiled in), as the packages name the commit and Source Link sends a debugger to
 it on GitHub (`--allow-dirty` packs anyway, for packages that won't be pushed), and warns when the commit isn't on a branch on
-`origin`, asked of GitHub. It empties `artifacts/packages/` (ignored by git), packs the three projects in Release into it, and fails unless it finds exactly the
+`origin`, asked of GitHub (`--release`, which the release workflow passes, makes that an error). It empties `artifacts/packages/` (ignored by git), packs the three projects in Release into it, and fails unless it finds exactly the
 three `.nupkg` and three `.snupkg` of that version. Then the **smoke run**: it copies [`tools/packaging/smoke`](../../../tools/packaging/smoke)
 to a temporary folder outside the repository, with `global.json` and a `nuget.config` that takes `Avonic*` only from
 `artifacts/packages/` and the rest from nuget.org, and an empty package cache of its own, so neither the repository's props nor
@@ -132,8 +132,8 @@ approves (the human's choices, 2026-12-04):
    otherwise. So a run that stops part way is finished by **Re-run failed jobs**, which pushes the rest of the same packages
    (a package nuget.org took and hasn't listed yet, some minutes, refuses the push with a conflict: run it again later), and
    pushes the symbols of those already there again, in case they were what failed. **Re-run all jobs** packs again, so it
-   finishes the run only if the packages come out the same; otherwise the publish job stops, and a new run is needed (for
-   the `release` channel, after raising `VersionPrefix`). `pack.cs --release` makes a commit not on `origin` an error. Only one run waits behind one waiting for
+   finishes the run only if the packages come out the same, which the pack job checks before asking for approval; otherwise
+   a new run is needed (for the `release` channel, after raising `VersionPrefix`). Only one run waits behind one waiting for
    approval; a third cancels it. Update the README's packages section if it names a version.
 
 It holds no secret: nuget.org's [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) gives the
