@@ -2275,6 +2275,24 @@ public class AvonicButtonTests
     });
 
     [AvaloniaFact]
+    public void B26_Disabled_The_Shadow_Below_The_Box_Fades_To_Half_And_Is_Not_Cut() => InstalledTheme.Run(_ =>
+    {
+        // The mask fades what's drawn outside the button's bounds too, as CSS's opacity fades the box shadow: half as dark.
+        var enabled = new AvonicButton { Content = "Text" };
+        var disabled = new AvonicButton { Content = "Text", IsEnabled = false };
+        using var scene = new Scene(NoTransitions(new StackPanel { Margin = new Thickness(20), Spacing = 20, Children = { enabled, disabled } }));
+        scene.Window.Background = Brushes.White;
+        Dispatcher.UIThread.RunJobs();
+        var on = Box(enabled, scene.Window);
+        var off = Box(disabled, scene.Window);
+        var lit = Pixel(scene, (int)on.Center.X, (int)on.Bottom + 1);
+        var faded = Pixel(scene, (int)off.Center.X, (int)off.Bottom + 1);
+
+        Assert.True(lit.R < 240, $"no shadow below an enabled button: {lit}");
+        AssertClose(Color.FromRgb((byte)((lit.R + 255) / 2.0 + 0.5), (byte)((lit.G + 255) / 2.0 + 0.5), (byte)((lit.B + 255) / 2.0 + 0.5)), faded);
+    });
+
+    [AvaloniaFact]
     public void B26_In_A_Disabled_Item_Only_Its_Own_Disabled_Fades_It_Measured() => InstalledTheme.Run(_ =>
     {
         var inside = new AvonicButton { Content = "Text" };
