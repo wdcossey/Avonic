@@ -145,6 +145,10 @@ popover's and the modal's content and keys, focus at present, interface options,
 `:has-bottom`, `:ion-hover`. The popover's and the modal's content: `PART_List`, and the modal's `PART_Cancel`; each option's item
 has `select-interface-option` and its option's classes, and `item-radio-checked` or `item-checkbox-checked`.
 
+`item-radio-checked` on an option's item is `Avonic.SelectOption.Md.ItemRadioChecked`, a theme `ResourceDictionary` copied into
+the item's `Resources` while the class is on. Its entries are `StaticResource`s of top-level brushes, as a brush with a
+`DynamicResource` inside a nested dictionary has no host to resolve it.
+
 ## Extensions
 
 None.
