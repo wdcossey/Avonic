@@ -562,6 +562,36 @@ public class AvonicSplitPaneTests
         Assert.InRange(stage.Box(stage.Main).X, 40, 200);
     }
 
+    /// <summary>
+    /// Shown beside the main content (<c>menu-pane-visible</c>, <c>position: relative</c>), the menu is in the row: in a scroller, its
+    /// content's height is the row's, where an absolute menu adds nothing (#302, review). The layout settles.
+    /// </summary>
+    [AvaloniaFact]
+    public void B8_A_Visible_Side_In_A_Scroller_Asks_For_Its_Contents_Height()
+    {
+        var items = new StackPanel();
+        for (var i = 0; i < 30; i++)
+        {
+            items.Children.Add(new Button { Content = $"Item {i}", Height = 40 });
+        }
+
+        using var stage = new Stage(390, 844, s =>
+        {
+            s.Pane.When = "xs";
+            s.Menu.Content = items;
+            s.Main.Height = 400;
+            s.Root.VerticalAlignment = VerticalAlignment.Top;
+        }, attach: false);
+        var scroller = new ScrollViewer { Content = stage.Root };
+        ((Panel)stage.Window.Content!).Children.Add(scroller);
+        Stage.Settle();
+
+        Assert.Equal(1200, stage.Menu.Bounds.Height);
+        Assert.Equal(1200, scroller.Extent.Height);
+        var panel = stage.Menu.GetVisualDescendants().OfType<MenuPanel>().Single();
+        Assert.True(panel.IsMeasureValid && panel.IsArrangeValid);
+    }
+
     // ── B9: the border ───────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]
