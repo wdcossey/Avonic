@@ -96,7 +96,8 @@ Each becomes a test in `AvonicAppTests`, named after its number.
 - F4 Given the element that already has keyboard focus, it lasts until focus moves on.
 - F5 On a focusable surface, a ring it was given stays while it has focus, and goes when focus leaves it, by code or by keyboard
   (M6; #303).
-- F6 A ring from `setFocus` that the surface then reaches by Tab becomes a keyboard one, and goes when code moves focus on.
+- F6 A ring from `setFocus` that the surface then reaches by Tab stays, as the keyboard's focusin gives it its own, and goes when
+  code moves focus on, as any `focusout` takes it (F7).
 - F7 With an element focused, `setFocus([a])`, then focus by code to another element: `a` loses it (#303,
   [`ion-select/ref/ringAtPresent.json`](../ion-select/ref/ringAtPresent.json)).
 

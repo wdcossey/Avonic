@@ -1014,8 +1014,8 @@ public class AvonicAppTests
         Assert.Equal(0, stage.Content.KeyboardOffset);
     }
 
-    // Second review: a SetFocus ring reached by Tab, then focus moved by code: it goes, as Ionic's keyboard-mode focusin replaces
-    // the set.
+    // Second review: a SetFocus ring that Tab then reaches stays, now the keyboard's, as Ionic's keyboard-mode focusin replaces the
+    // set; then focus moved by code takes it off. Since #303 any focus leaving it would (F7), whichever kind of ring it is.
     [AvaloniaFact]
     public void F6_A_Ring_From_SetFocus_Reached_By_Tab_Goes_When_Code_Moves_Focus()
     {
