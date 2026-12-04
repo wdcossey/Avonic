@@ -61,6 +61,10 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
   a click's too, shows the hover values. No focus rectangle.
 - **A slotted icon** is 1.43 em, so 20, at 0.54 of the text colour or the chip's shade. The first child has margins −4 at the
   start and 8 at the end, the last 8 and −4, so a leading icon sits 8 from the edge. One nested deeper gets none of it.
+- **A slotted avatar** is 1.71 em square, so 24, and doesn't shrink. The first child has margins −8 at the start and 8 at the
+  end, the last 8 and −8, and −4 above and below, so it sits 4 from the chip's edge and the chip stays 32 high (#298). The rules are in the
+  theme's `Styles/Chip.axaml`. An app's plain `Width` or `Height` style beats the size, but its plain `Margin` style loses to
+  the first and last child's margins, which need a pseudoclass; a value set on the avatar itself beats both.
 - **Keys do nothing:** no click on Enter or Space, and the arrows don't move focus between the children.
 - **In an item's or a divider's slot** the slot sets the side towards the content, 16, and the chip keeps its own 4 on the
   other three, so `4,4,16,4` at the start and `16,4,4,4` at the end, and `16,7,4,7` beside a stacked or floating label. An
@@ -86,9 +90,8 @@ Ionic's chip has no click of its own: an app listens to the element's own DOM `c
 
 | Gap | Why |
 |---|---|
-| An avatar child isn't sized | `chip.md.css`'s `::slotted(ion-avatar)`; it goes in `Styles/Chip.axaml`, in a PR of its own |
 | A disabled panel fades the chip, a flex parent doesn't stretch it, and a taller parent centres it | Deliberate; see [COMPARISON.md](COMPARISON.md#deliberate-differences) |
-| Content that can't shrink, such as a label with `ion-text-nowrap`, is clipped at the container, where Ionic's chip grows past it | Avalonia arranges a child within its space |
+| Content that can't shrink, such as a label with `ion-text-nowrap`, is clipped at the container, and an avatar in a box narrower than it goes past the chip, where Ionic's chip grows past it | Avalonia arranges a child within its space |
 | Beside a stacked or floating label, the slot's `16,7,4,7` beats an app's plain `Margin` style, where Ionic's page rule wins (measured `c-appstacked`: 3) | That rule depends on the item's state, a pseudoclass, which is an activator, and an activator beats a plain style. Every control in that slot has this, as before. Use a class or a pseudoclass of the app's own |
 | A chip whose margin an app changes in a `ControlTheme` still has 4 on the other three sides in an item's or a divider's slot, where a CSS `:host` margin would follow | The slot rules are a `Style`, which beats any `ControlTheme`, and Avalonia can't set one side of a `Margin`. A plain `Style` for the margin beats them, as a page's rule does in CSS |
 | Not tried in a real window | Headless capture only |
