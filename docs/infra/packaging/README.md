@@ -115,7 +115,8 @@ approves (the human's choices, 2026-12-04):
    | `alpha`, `beta`, `rc` | `VersionPrefix`, the channel and the workflow's run number: `0.0.1-alpha.7` |
    | `release` | `VersionPrefix` alone: `0.0.1` |
 
-   The run number is GitHub's count of this workflow's runs, which never goes back, so, for one prefix, a later run is always a later version
+   The run number is GitHub's count of this workflow's runs, which never goes back while the file keeps its name (renamed,
+   it starts again at 1, below versions already out), so, for one prefix, a later run is always a later version
    (NuGet compares `alpha.10` after `alpha.9`), and the numbers carry on across channels (`alpha.6`, then `beta.7`). Moving to
    0.1.0 is an edit of `VersionPrefix`, and `-alpha` to `-beta` is only the choice here: the props' `VersionSuffix` is what a pack
    by hand uses.
@@ -129,8 +130,10 @@ approves (the human's choices, 2026-12-04):
    `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. nuget.org is the record of what's been pushed: a version it
    already serves is skipped if its contents are the package's (the signature nuget.org adds aside), and fails the job
    otherwise. So a run that stops part way is finished by **Re-run failed jobs**, which pushes the rest of the same packages
-   (a package nuget.org took and hasn't listed yet, some minutes, refuses the push with a conflict: run it again later).
-   **Re-run all jobs** fails at the pack job's check, as part of the version is out. Only one run waits behind one waiting for
+   (a package nuget.org took and hasn't listed yet, some minutes, refuses the push with a conflict: run it again later), and
+   pushes the symbols of those already there again, in case they were what failed. **Re-run all jobs** packs again, so it
+   finishes the run only if the packages come out the same; otherwise the publish job stops, and a new run is needed (for
+   the `release` channel, after raising `VersionPrefix`). `pack.cs --release` makes a commit not on `origin` an error. Only one run waits behind one waiting for
    approval; a third cancels it. Update the README's packages section if it names a version.
 
 It holds no secret: nuget.org's [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) gives the

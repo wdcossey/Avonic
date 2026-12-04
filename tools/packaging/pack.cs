@@ -13,6 +13,7 @@
 //   dotnet run tools/packaging/pack.cs -- --no-smoke              pack only
 //   dotnet run tools/packaging/pack.cs -- --keep                  keep the smoke run's temporary folder, and say where it is
 //   dotnet run tools/packaging/pack.cs -- --allow-dirty           pack a working tree with changes (never for a push: see below)
+//   dotnet run tools/packaging/pack.cs -- --release               a commit not known to be on origin is an error, not a warning
 //
 // The smoke run's package cache is about 1.5 GB in the temporary folder; TMPDIR moves it.
 
@@ -83,16 +84,22 @@ if (dirty != "" && !Flag("--allow-dirty"))
 // Asked of GitHub, not of the local remote-tracking refs, which can still hold a branch deleted or force-pushed there.
 var head = Git(["rev-parse", "HEAD"]).Output.Trim();
 var remote = Git(["ls-remote", "--heads", "origin"], allowFailure: true);
+// --release (the release workflow) makes either a failure: those packages go to nuget.org.
+var unpushed = Flag("--release") ? "Error" : "Warning";
 if (remote.Status != 0)
 {
-    Console.Error.WriteLine("Warning: couldn't ask origin whether HEAD is pushed. Check it is before pushing these packages.");
+    Console.Error.WriteLine($"{unpushed}: couldn't ask origin whether HEAD is pushed. Check it is before pushing these packages.");
+    if (Flag("--release")) return 1;
 }
 else
 {
     var tips = remote.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.Split('\t')[0]);
     var pushed = tips.Any(tip => tip == head || Git(["merge-base", "--is-ancestor", head, tip], allowFailure: true).Status == 0);
     if (!pushed)
-        Console.Error.WriteLine("Warning: HEAD isn't on any branch on origin. Push it before pushing these packages, or their source links won't resolve.");
+    {
+        Console.Error.WriteLine($"{unpushed}: HEAD isn't on any branch on origin. Push it before pushing these packages, or their source links won't resolve.");
+        if (Flag("--release")) return 1;
+    }
 }
 var avalonia = PropsValue("Directory.Packages.props", "AvaloniaVersion");
 

@@ -56,15 +56,16 @@ jobs:
           CHANNEL: ${{ inputs.channel }}
         run: |
           if [ "$CHANNEL" = release ]; then
-            dotnet run tools/packaging/pack.cs -- --stable
+            dotnet run tools/packaging/pack.cs -- --release --stable
           else
-            dotnet run tools/packaging/pack.cs -- --suffix "$CHANNEL.$GITHUB_RUN_NUMBER"
+            dotnet run tools/packaging/pack.cs -- --release --suffix "$CHANNEL.$GITHUB_RUN_NUMBER"
           fi
 
       # Ahead of everything on nuget.org (by SemVer: 0.0.1-alpha.9 < 0.0.1-beta.8 < 0.0.1 < 0.0.2-alpha.10), so it's the one an
       # update finds, and no tag of it yet. The flat container lists a push only once nuget.org has indexed it, some minutes on: a
-      # version pushed just now passes here and fails at the push. A run that stopped part way through its pushes fails here when
-      # all its jobs are run again: "Re-run failed jobs" finishes it, from the packages this job checked.
+      # version pushed just now passes here and fails at the push. Run again (a re-run of this run), the version may be on
+      # nuget.org from an earlier attempt's push: that's let through, and the publish job compares what's there with what it pushes.
+      # "Re-run all jobs" packs again, so it finishes such a run only if the packages come out the same.
       - name: The version is new
         env:
           VERSION: ${{ steps.pack.outputs.version }}
@@ -83,9 +84,11 @@ jobs:
             code=$(curl -sS -o "$RUNNER_TEMP/versions.json" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/index.json")
             if [ "$code" = 200 ]; then
               if jq -e --arg v "$lower" '.versions | index($v)' "$RUNNER_TEMP/versions.json" > /dev/null; then
-                hint=""
-                if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then hint=" If an earlier attempt of this run pushed it, use Re-run failed jobs."; fi
-                echo "::error::$id $VERSION is already on nuget.org.$hint"
+                if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+                  echo "$id $VERSION is on nuget.org already: from an earlier attempt of this run, if the publish job finds it the same."
+                  continue
+                fi
+                echo "::error::$id $VERSION is already on nuget.org."
                 exit 1
               fi
               highest=$(jq -r "$key"' .versions | max_by(key) // empty' "$RUNNER_TEMP/versions.json") || {
@@ -147,9 +150,9 @@ jobs:
       # server. Dependencies first.
       #
       # nuget.org is the record of what's been pushed: a version it already serves is skipped if its contents are this
-      # package's (an earlier attempt of this run pushed it: "Re-run failed jobs"), the signature nuget.org adds aside, and
-      # fails otherwise, as it was pushed some other way, or from another build. One it has taken and not yet indexed (some
-      # minutes) refuses the push with a conflict: run the job again once it's listed.
+      # package's (an earlier attempt of this run pushed it: "Re-run failed jobs"), the signature nuget.org adds aside, its
+      # symbols pushed again in case they were what failed; and fails otherwise, as it was pushed some other way, or from another
+      # build. One it has taken and not yet indexed (some minutes) refuses the push with a conflict: run the job again later.
       - name: Push to nuget.org
         run: |
           oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
@@ -177,9 +180,11 @@ jobs:
               rm -f "$RUNNER_TEMP/theirs/.signature.p7s"
               if diff -rq "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs" > /dev/null; then
                 echo "$id $VERSION is on nuget.org already, with these contents: pushed by an earlier attempt of this run."
+                dotnet nuget push "packages/$id.$VERSION.snupkg" --api-key "$key" --source https://api.nuget.org/v3/index.json \
+                  --skip-duplicate
                 continue
               fi
-              echo "::error::$id $VERSION is on nuget.org with other contents: it was pushed some other way, or from another build."
+              echo "::error::$id $VERSION is on nuget.org with other contents: it was pushed some other way, or from another build (Re-run all jobs packs again). Start a new run; for the release channel, raise VersionPrefix first."
               exit 1
             elif [ "$code" != 404 ]; then
               echo "::error::nuget.org answered $code for $id $VERSION."
@@ -189,7 +194,7 @@ jobs:
             dotnet nuget push "$file" --api-key "$key" --source https://api.nuget.org/v3/index.json 2>&1 |
               tee "$RUNNER_TEMP/push.log" || status=$?
             if [ "$status" != 0 ]; then
-              if grep -q '(Conflict)' "$RUNNER_TEMP/push.log"; then
+              if grep -qE '\b409\b|Conflict' "$RUNNER_TEMP/push.log"; then
                 echo "::error::nuget.org has $id $VERSION and hasn't listed it yet. Run this job again in some minutes: it compares what's there with this package."
               fi
               exit "$status"
@@ -201,14 +206,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # A tag made by hand may be annotated: its ref names a tag object, which names the commit (or another tag object).
-          if ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq '.object.type + " " + .object.sha' 2> /dev/null); then
+          if ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq '.object.type + " " + .object.sha' 2> "$RUNNER_TEMP/tag.err"); then
             while [ "${ref%% *}" = tag ]; do
               ref=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/${ref#* }" --jq '.object.type + " " + .object.sha')
             done
             sha=${ref#* }
             if [ "$sha" != "$GITHUB_SHA" ]; then echo "::error::v$VERSION already tags $sha, not $GITHUB_SHA."; exit 1; fi
-          else
+          elif grep -qE 'Not Found|HTTP 404' "$RUNNER_TEMP/tag.err"; then
             gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" > /dev/null
+          else
+            echo "::error::Couldn't look up the tag v$VERSION: $(cat "$RUNNER_TEMP/tag.err")"
+            exit 1
           fi
           echo "### Published $VERSION" >> "$GITHUB_STEP_SUMMARY"
           echo "nuget.org validates and indexes a push for some minutes before it can be installed. Tagged \`v$VERSION\`." >> "$GITHUB_STEP_SUMMARY"
