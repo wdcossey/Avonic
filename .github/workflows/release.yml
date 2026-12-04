@@ -81,21 +81,29 @@ jobs:
           # numbers, which jq puts before strings and a shorter array before a longer one it begins, as SemVer orders them.
           key='def key: split("+")[0] | (index("-") // length) as $i | (.[:$i] | split(".") | map(tonumber))
             + (if $i < length then [0] + (.[$i + 1:] | split(".") | map(if test("^[0-9]+$") then tonumber else . end)) else [1] end);'
+          notes=""
           for id in avonic avonic.components avonic.themes; do
             code=$(curl -sS -o "$RUNNER_TEMP/versions.json" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/index.json")
             if [ "$code" = 200 ]; then
               if jq -e --arg v "$lower" '.versions | index($v)' "$RUNNER_TEMP/versions.json" > /dev/null; then
                 if [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then echo "::error::$id $VERSION is already on nuget.org."; exit 1; fi
-                curl -sSf -o "$RUNNER_TEMP/there.nupkg" "https://api.nuget.org/v3-flatcontainer/$id/$lower/$id.$lower.nupkg"
+                case $id in avonic) name=Avonic ;; avonic.components) name=Avonic.Components ;; avonic.themes) name=Avonic.Themes ;; esac
+                got=$(curl -sS -L -o "$RUNNER_TEMP/there.nupkg" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/$lower/$id.$lower.nupkg")
+                if [ "$got" != 200 ]; then
+                  echo "::error::nuget.org lists $id $VERSION but answered $got for the package: run this again in some minutes."
+                  exit 1
+                fi
                 rm -rf "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs"
-                unzip -q "$(ls artifacts/packages/*.nupkg | grep -i "/$id\.$lower\.nupkg$")" -d "$RUNNER_TEMP/ours"
+                unzip -q "artifacts/packages/$name.$VERSION.nupkg" -d "$RUNNER_TEMP/ours"
                 unzip -q "$RUNNER_TEMP/there.nupkg" -d "$RUNNER_TEMP/theirs"
                 rm -f "$RUNNER_TEMP/theirs/.signature.p7s"
                 if ! diff -rq "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs"; then
-                  echo "::error::$id $VERSION is on nuget.org with other contents than this pack's: pushed some other way, or by an earlier attempt from a pack that came out different. Re-run failed jobs, if the pack job passed in that attempt; otherwise start a new run (for the release channel, raise VersionPrefix first)."
+                  echo "::error::$id $VERSION is on nuget.org with other contents than this pack's: pushed some other way, or by an earlier attempt from a pack that came out different. This run can't finish it: start a new run (for the release channel, raise VersionPrefix first). After a push that stops part way, Re-run failed jobs, which keeps the packages checked, rather than Re-run all jobs."
                   exit 1
                 fi
-                echo "$id $VERSION is on nuget.org already, the same as this pack: an earlier attempt of this run pushed it." | tee -a "$GITHUB_STEP_SUMMARY"
+                note="$id $VERSION is on nuget.org already, the same as this pack: an earlier attempt of this run pushed it."
+                echo "$note"
+                notes+="- $note"$'\n'
               fi
               highest=$(jq -r "$key"' .versions | max_by(key) // empty' "$RUNNER_TEMP/versions.json") || {
                 echo "::error::Couldn't read $id's versions on nuget.org as SemVer."
@@ -118,6 +126,7 @@ jobs:
           done
           echo "### Ready to publish $VERSION" >> "$GITHUB_STEP_SUMMARY"
           echo "Packed and smoke-tested from \`$GITHUB_SHA\`. Approve the \`nuget\` environment to push it." >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$notes" ]; then printf '\n%s' "$notes" >> "$GITHUB_STEP_SUMMARY"; fi
 
       - uses: actions/upload-artifact@v7
         with:
@@ -156,9 +165,10 @@ jobs:
       # server. Dependencies first.
       #
       # nuget.org is the record of what's been pushed: a version it already serves is skipped if its contents are this
-      # package's (an earlier attempt of this run pushed it: "Re-run failed jobs"), the signature nuget.org adds aside, its
-      # symbols pushed again in case they were what failed; and fails otherwise, as it was pushed some other way, or from another
-      # build. One it has taken and not yet indexed (some minutes) refuses the push with a conflict: run the job again later.
+      # package's (an earlier attempt of this run pushed it: "Re-run failed jobs"; the pack job checked the same of a repack),
+      # the signature nuget.org adds aside, its symbols pushed again in case they were what failed; and fails otherwise, as it was
+      # pushed some other way since the pack job looked. One it has taken and not yet indexed (some minutes) refuses the push
+      # with a conflict: run the job again later.
       - name: Push to nuget.org
         run: |
           oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
@@ -186,11 +196,14 @@ jobs:
               rm -f "$RUNNER_TEMP/theirs/.signature.p7s"
               if diff -rq "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs" > /dev/null; then
                 echo "$id $VERSION is on nuget.org already, with these contents: pushed by an earlier attempt of this run."
-                dotnet nuget push "packages/$id.$VERSION.snupkg" --api-key "$key" --source https://api.nuget.org/v3/index.json \
-                  --skip-duplicate || echo "::warning::$id $VERSION's symbols couldn't be pushed again: check its page on nuget.org, and push packages/$id.$VERSION.snupkg from the artifact by hand if they're missing."
+                if ! dotnet nuget push "packages/$id.$VERSION.snupkg" --api-key "$key" --source https://api.nuget.org/v3/index.json \
+                  --skip-duplicate; then
+                  echo "::error::$id $VERSION's symbols couldn't be pushed: run this job again later."
+                  exit 1
+                fi
                 continue
               fi
-              echo "::error::$id $VERSION is on nuget.org with other contents: it was pushed some other way, or from another build (Re-run all jobs packs again). Start a new run; for the release channel, raise VersionPrefix first."
+              echo "::error::$id $VERSION is on nuget.org with other contents: it was pushed some other way since the pack job looked. Start a new run; for the release channel, raise VersionPrefix first."
               exit 1
             elif [ "$code" != 404 ]; then
               echo "::error::nuget.org answered $code for $id $VERSION."
