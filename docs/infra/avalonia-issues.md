@@ -256,8 +256,9 @@ Every failing search was the one that spanned the moment the page left, 200 to 4
 210 ms after it, a push about 320 ms), and every one succeeded when tried again at once. An unanimated change, or one made inside the `Invoke`, is
 over before the next search starts, so it never fails. The nav shows it in `drive.ps1` only because its section polls for the
 status line while the transition runs; the shell's page swaps are each followed by a sleep. The toast's section meets it as a dismissed toast
-leaves, and the menu's after its touch swipe (every run on a Windows 10 VM, never on the desktop): each tries the search
-once more (`AllRetryingOnce`).
+leaves, the menu's after its touch swipe (every run on a Windows 10 VM, never on the desktop), and the loading's once (a Windows 10
+VM, 2026-12-04). Since then every search in `drive.ps1` is tried once more on E_FAIL (`RetryingOnce`), not only the sections that
+had met it.
 
 What else the provider could answer, measured with the hooked provider changed (`UiaRepro --fix`, run.ps1's `fix-*`, the same
 runs as above):
@@ -275,7 +276,7 @@ ends where the detached subtree's sibling navigation does. **That is the suggest
 peer whose chain no longer reaches a root, not null. Every immediate retry succeeded, in every run.
 
 A screen reader that searches just after a navigation would get the same failure; one that retries, or works from events, would
-recover. `drive.ps1`'s `AllRetryingOnce`, which its ion-nav and ion-back-button sections opt into, retries a `FindAll` failing with E_FAIL
+recover. `drive.ps1`'s `RetryingOnce`, which every one of its searches goes through, retries a `FindAll` or `FindFirst` failing with E_FAIL
 once, 300 ms later, and prints it, which is the least-bad
 workaround for a client. On Avonic's side, without hooking Avalonia, the window's root can only come through a peer of Avonic's own
 in the chain, as `GetAutomationRootCore` follows `GetParent()` and can't be overridden: the nav would wrap each page in a part

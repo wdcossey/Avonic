@@ -192,28 +192,27 @@ function Pixel($x, $y) {
     $bmp.Dispose()
     $c
 }
-function All($type) {
-    $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
-    $win.FindAll($TS::Descendants, $cond) | ForEach-Object { $_ }
-}
-# All, with a FindAll that fails with UIA's E_FAIL tried once more 300 ms later, and the retry printed. It's Avalonia's (#254,
-# docs/infra/avalonia-issues.md): a search under way when a page leaves the tree meets elements with no fragment root. Only the
-# sections that search while a page or an overlay leaves the tree meet it (ion-nav, ion-back-button: 5 and 2 retries in a run of each;
-# ion-toast, which stopped at it in 4 of 5 runs, 2026-11-24; ion-menu, after its touch swipe, in 5 of 5 on a Windows 10 VM, 2026-12-01),
-# and each opts in with its own All that calls this, so every other section still stops at the first failure. Any other error,
-# or a second failure, still stops the section.
-function AllRetryingOnce($type) {
-    $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
-    try { $found = @($win.FindAll($TS::Descendants, $cond)) }
+# A UIA search, with one that fails with UIA's E_FAIL tried once more 300 ms later, and the retry printed. It's Avalonia's (#254,
+# docs/infra/avalonia-issues.md): a search under way when a control leaves the tree (a page, a dismissed overlay, a backdrop) meets
+# elements with no fragment root, and fails as a whole; the same search a moment later succeeds, in every run and repro so far. Every
+# section's searches go through it, as any of them can meet a control leaving (ion-loading did, on a Windows 10 VM, 2026-12-04, its
+# first outside ion-nav, ion-back-button, ion-toast and ion-menu, which had opted in). Any other error, or a second failure, still
+# stops the section.
+function RetryingOnce([scriptblock]$search) {
+    try { $found = @(& $search) }
     catch {
         $com = $_.Exception.InnerException
         # E_FAIL (0x80004005) only, the one #254 gives: any other COM error is a real one, and stops the section.
         if ($com -isnot [System.Runtime.InteropServices.COMException] -or $com.HResult -ne -2147467259) { throw }
         Write-Host "  note  FindAll failed ($('0x{0:X8}' -f $com.HResult)), tried again after 300 ms"
         Start-Sleep -Milliseconds 300
-        $found = @($win.FindAll($TS::Descendants, $cond))
+        $found = @(& $search)
     }
     $found | ForEach-Object { $_ }
+}
+function All($type) {
+    $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
+    RetryingOnce { $win.FindAll($TS::Descendants, $cond) }
 }
 function Named($type, $like) { All $type | Where-Object { $_.Current.Name -like $like } | Select-Object -First 1 }
 function Texts { (All $CT::Text | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) }
@@ -1401,7 +1400,7 @@ try {
     Section 'ion-input-otp' {
         Open 'ion-input-otp'
         $code = Named $CT::Group 'One-time password input'
-        function Box($n) { $code.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition $AE::NameProperty, "Input $n of 4")) | Select-Object -First 1 }
+        function Box($n) { RetryingOnce { $code.FindAll($TS::Descendants, (New-Object Windows.Automation.PropertyCondition $AE::NameProperty, "Input $n of 4")) } | Select-Object -First 1 }
         function Boxes { (1..4 | ForEach-Object { $b = Box $_; if ($b) { Value $b } else { '-' } }) -join ',' }
         function Status { Texts | Where-Object { $_ -match '^ion(Complete|Change): ' } | Select-Object -First 1 }
 
@@ -1502,7 +1501,7 @@ try {
 
         OpenWith 'Open the action sheet'
         Shot 'action-sheet-presented'
-        Check 'a click on the trigger presents the sheet, named by its header' ([bool]($win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Albums')))) -and [bool](Named $CT::Button 'Favorite')) ((Texts | Select-Object -First 6) -join ' | ')
+        Check 'a click on the trigger presents the sheet, named by its header' ([bool](RetryingOnce { $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Albums'))) }) -and [bool](Named $CT::Button 'Favorite')) ((Texts | Select-Object -First 6) -join ' | ')
         ClickOn (Named $CT::Button 'Share')
         Check 'a button dismisses it with its data and no role' ([bool](WaitForText 'BasicSheet dismissed with share, role none')) (Status)
 
@@ -1693,9 +1692,6 @@ try {
     # Only what's on top is aimed at: while a menu is open the backdrop covers the page, so every click then is on the menu or the
     # backdrop.
     Section 'ion-menu' {
-        # FindAll tried once more on UIA's E_FAIL (#254, AllRetryingOnce): the check after the touch swipe searches while the open
-        # menu's backdrop leaves the tree; a Windows 10 VM met it in 5 runs of 5 there, 2026-12-01.
-        function All($type) { AllRetryingOnce $type }
         Open 'ion-menu'
         $w = $win.Current.BoundingRectangle
         function MenuStatus { Texts | Where-Object { $_ -cmatch '^(Start|End)Menu ' } | Select-Object -First 1 }
@@ -1826,8 +1822,6 @@ try {
     # timeout. The status line says what each was dismissed with; each check waits for a line that differs from the one before.
     # Only what's on top is aimed at: the toasts never cover the page buttons clicked here. Durations are 0 but the last, 2 s.
     Section 'ion-toast' {
-        # FindAll tried once more on UIA's E_FAIL (#254, AllRetryingOnce): a dismissed toast leaves the tree while the next search runs.
-        function All($type) { AllRetryingOnce $type }
         Open 'ion-toast'
         $w = $win.Current.BoundingRectangle
         function ToastStatus { FirstText '*dismissed with role*' }
@@ -1904,8 +1898,8 @@ try {
             Start-Sleep -Milliseconds 600
         }
         function Loading($message) {
-            $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $message)))
+            RetryingOnce { $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $message))) }
         }
         # The backdrop: the window's top centre, below the title bar and above the loading, which is in the middle.
         function Backdrop { Click ([int]($w.X + $w.Width / 2)) ([int]($w.Y + $w.Height * 0.15)); Start-Sleep -Milliseconds 400 }
@@ -2284,8 +2278,6 @@ try {
     # the nav (the extension) before the shell's own back, and leaves the request to the shell at the root. Names are distinctive:
     # the shell's own button is "Back". Checks are by names and regions, not wrapped text.
     Section 'ion-nav' {
-        # FindAll tried once more on UIA's E_FAIL (#254, AllRetryingOnce): WaitStack polls from the click on, while a page leaves.
-        function All($type) { AllRetryingOnce $type }
         Open 'ion-nav'
         $w = $win.Current.BoundingRectangle
         function NavStatus { FirstText 'Stack:*' }
@@ -2347,8 +2339,6 @@ try {
     }
 
     Section 'ion-back-button' {
-        # FindAll tried once more on UIA's E_FAIL (#254, AllRetryingOnce): this section searches right after a nav transition.
-        function All($type) { AllRetryingOnce $type }
         Open 'ion-back-button'
         $w = $win.Current.BoundingRectangle
         function NavStatus { FirstText 'Stack:*' }

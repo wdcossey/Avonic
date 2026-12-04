@@ -80,24 +80,25 @@ once if the window doesn't fit on the screen.
     `aria-label`, dismisses it with `cancel`; the bottom toast's cancel button; a button with no role (`none`); a handler returning
     false keeping the danger toast open, then its role; a real touch swipe up dismissing the middle toast and one down dismissing the
     stacked `IsOpen` toast, both with `gesture`; and a 2 s duration's `timeout`. A dismissed toast leaving the tree can fail a
-    search with UIA's E_FAIL (#254), so it takes the nav section's retry (`AllRetryingOnce`). Ran 2026-11-24: 14 of 14, three times.
+    search with UIA's E_FAIL (#254), which every section's searches try once more (`RetryingOnce`). Ran 2026-11-24: 14 of 14, three times.
   - `ion-loading` (#41): a loading made in code from a real click, found by its message, its centre in the middle 40% of the
     window; Escape dismisses one with `BackdropDismiss` with `backdrop`, and so does a click on the backdrop; with no backdrop, a
     click where a page button is reaches the transparent backdrop, dismissing the loading, and the button opens nothing; the
     coloured one and `IsOpen` present and a backdrop click dismisses them; the page's loading from its trigger stays on Escape and
-    its 2 s duration dismisses it with no role. **Not yet run.**
+    its 2 s duration dismisses it with no role. Ran 2026-12-04 on a Windows 10 VM: 13 of 13, once it retried as every section does
+    (the full run before had stopped at its first E_FAIL, #254).
   - `ion-nav` (#130): the root loads; a click on a message link pushes it with its subject, and the inbox under it is hidden; a link
     on the pushed page pushes a draft, and back links pop to the inbox; a view model pushed through its data template; a root link
     sets a new root; the factory button pushes drafts and Pop to root goes back; a touch swipe from the left edge does nothing while
     Swipe back is off, and goes back with it on; Alt+Left pops the nav and the sample page stays, and at the root it's left to the
     shell, which goes back to the index. Each read from the page's `Stack:` line once its transition has ended. A search while a
-    page leaves can fail with UIA's E_FAIL, Avalonia's (#254, `uia-findall/` below), so this section tries one once more (`AllRetryingOnce`).
+    page leaves can fail with UIA's E_FAIL, Avalonia's (#254, `uia-findall/` below), which every section tries once more (`RetryingOnce`).
     Ran 2026-11-24: 22 of 22, with 5 retries.
   - `ion-back-button` (#47): five icon-only back buttons with a default href above the nav, one disabled, and none on the root
     page; a click with nothing to pop asks the app for its default href (`DefaultHrefRequested`), the disabled one asks nothing; a
     push shows the pushed page's back button in its header, and a click, automation's `Invoke` and Enter each pop the nav, asking
     for no href; a deep link (page 5 as the root) shows its button by its `DefaultPage`, and a click sets page 1 as the root. With
-    the nav section's E_FAIL retry (`AllRetryingOnce`). Ran 2026-11-24: 22 of 22, with 2 retries.
+    the E_FAIL retry every section has (`RetryingOnce`). Ran 2026-11-24: 22 of 22, with 2 retries.
   - `typography`: frames only.
   - `ion-app` (#65): Alt+Left taken by the page's handler at priority 10 over the shell's 0, and with it off, the shell going back
     to the list at 0; a frame of `SetFocus`'s ring on row 1.
