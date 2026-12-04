@@ -123,7 +123,8 @@ after the shared-code clean-up ([#266](https://github.com/wdcossey/Avonic/issues
 the controls with no Material 3 counterpart are in [ADR 0003](decisions/0003-material-3-as-a-second-theme.md).
 
 **NuGet packages with a first release**: packed and checked by `tools/packaging/pack.cs` since 2026-12-01; 0.0.1-alpha is pushed
-by hand, then 0.1.0-beta and a 1.0.0-rc. An icon and a release workflow are still open; Roboto is documented for apps to embed, and a package of it comes later
+by hand, then each version through the release workflow (`.github/workflows/release.yml`, approved by the owner), on to 0.1.0-beta
+and a 1.0.0-rc; Roboto is documented for apps to embed, and a package of it comes later
 ([packaging](infra/packaging/README.md#not-yet)).
 
 **iOS and macOS heads** for the sample, beside the desktop and Android ones. Not started, and no date.

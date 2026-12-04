@@ -1,6 +1,7 @@
 # Packaging
 
-Status: packed and checked by `tools/packaging/pack.cs`; nothing is on nuget.org yet. The first push, 0.0.1-alpha, is by hand.
+Status: packed and checked by `tools/packaging/pack.cs`; nothing is on nuget.org yet. The first push, 0.0.1-alpha, is by hand;
+every later one goes through the [release workflow](#releasing).
 
 Three packages, one version for all three, from `Directory.Build.props`:
 
@@ -80,7 +81,8 @@ job's artifact name a commit Source Link can reach.
 
 ## Pushing, by hand
 
-Only the owner pushes, with their own key; CI doesn't, for now (a release workflow is later: see below).
+The first version only, 0.0.1-alpha, which claims the three IDs: nuget.org's docs don't say whether trusted publishing (below)
+can push the first version of an ID that doesn't exist yet. Only the owner pushes, with their own key.
 
 1. On nuget.org, **API keys**: a key with *Push new packages and package versions*, the glob pattern `Avonic*`, and a short
    expiry.
@@ -101,6 +103,43 @@ To try packages before a push, add `artifacts/packages/` to an app as a feed. Ev
 version, and NuGet's global cache keeps the first copy it saw, so pack a suffix of its own (`--suffix alpha.local.3`) or clear
 the cache (`dotnet nuget locals global-packages --clear`) to see a later one.
 
+## Releasing
+
+Every version after the first goes through [`release.yml`](../../../.github/workflows/release.yml), which the owner starts and
+approves (the human's choices, 2026-12-04):
+
+1. On GitHub, **Actions → Release → Run workflow**, on `main`, choosing the channel:
+
+   | Channel | Version |
+   |---|---|
+   | `alpha`, `beta`, `rc` | `VersionPrefix`, the channel and the workflow's run number: `0.0.1-alpha.7` |
+   | `release` | `VersionPrefix` alone: `0.0.1` |
+
+   The run number is GitHub's count of this workflow's runs, which never goes back, so a later run is always a later version
+   (NuGet compares `alpha.10` after `alpha.9`), and the numbers carry on across channels (`alpha.6`, then `beta.7`). Moving to
+   0.1.0 is an edit of `VersionPrefix`, and `-alpha` to `-beta` is only the choice here: the props' `VersionSuffix` is what a pack
+   by hand uses.
+2. The **pack** job, read-only, runs `pack.cs` at that version: the checks and the smoke run, as on every pull request. It fails if
+   the tag `v<version>` or the version on nuget.org already exists, and keeps the packages as the run's artifact.
+3. The **publish** job waits on the `nuget` environment, which only the owner approves and which takes only `main`; the run's
+   summary names the version. Approved, it pushes the artifact's packages (not packed again), dependencies first, each
+   `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. A run that fails part way is run again from the failed job:
+   what's already on nuget.org is skipped.
+
+It holds no secret: nuget.org's [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) gives the
+approved job a key that lasts an hour, for GitHub's OIDC token. The swap is a `curl` in the job, as the docs show it, rather than
+`NuGet/login`, as the repository's workflows use `actions/*` only. Only the publish job has `id-token: write`, for that token, and
+`contents: write`, for the tag.
+
+**Setting it up**, once, by the owner, after the first push by hand:
+
+1. On GitHub, **Settings → Environments → New environment** `nuget`: **Required reviewers**, the owner; **Deployment branches
+   and tags**, selected branches, `main`. Before the policy below: a run before the environment exists would make it with no
+   protection, and only the missing policy would stop that run.
+2. On nuget.org, **Trusted Publishing**: a policy for the owner's account, GitHub Actions, repository owner `wdcossey`, repository
+   `Avonic`, workflow file `release.yml`, environment `nuget`. Its first use binds it to the repository's IDs.
+3. `NUGET_USER` in `release.yml` is the nuget.org account the policy belongs to.
+
 ## The `Avonic` prefix
 
 The first push of an ID makes its pusher the owner, so 0.0.1-alpha claims `Avonic`, `Avonic.Components` and `Avonic.Themes`
@@ -119,6 +158,3 @@ under `Avonic.*`, such as a theme of their own. The page doesn't say whether a p
   it, as the sample does (`Avonic.Sample.Roboto`). A headless variant of that snippet (`UseSkia` and `UseHeadless` for `UsePlatformDetect`) was checked in a throwaway app on Linux with no Roboto
   installed: the theme's family and the default family resolved to the embedded files at 400, 500 and 700. An optional
   font package, such as `Avonic.Fonts.Roboto` with a `WithRoboto()` extension, comes later.
-- **A release workflow** that pushes from a tag, after the first versions by hand. The repository's CI rules
-  ([`ci.yml`](../../../.github/workflows/ci.yml): `contents: read`, `actions/*` only) shape it: an API key in a protected
-  environment, or nuget.org's trusted publishing, which needs `NuGet/login`, an action outside `actions/*`.

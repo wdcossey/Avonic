@@ -127,6 +127,9 @@ if (missing.Count > 0 || extra.Count > 0)
     return 1;
 }
 Console.WriteLine($"\nPacked {version}:\n{string.Join('\n', found.Select(f => $"  {Path.Combine(output, f)}"))}");
+// On GitHub Actions, the version as the step's output, for the release workflow (.github/workflows/release.yml).
+if (Environment.GetEnvironmentVariable("GITHUB_OUTPUT") is { Length: > 0 } githubOutput)
+    File.AppendAllText(githubOutput, $"version={version}\n");
 
 // What each package must hold besides its assembly: the XML doc file, for an app's IntelliSense, the licences of what it
 // carries from Ionic Framework and ionicons, which their MIT licences ask to go with it, and the icon, which its nuspec names.

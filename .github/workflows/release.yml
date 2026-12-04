@@ -1,0 +1,152 @@
+name: Release
+
+# Packs the three packages and, once the owner approves, pushes them to nuget.org and tags the commit
+# (docs/infra/packaging/README.md#releasing). Started by hand from main, choosing the channel: alpha, beta and rc are
+# prereleases numbered by this workflow's run (0.0.1-alpha.7); release is VersionPrefix in Directory.Build.props exactly.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'alpha, beta or rc: <prefix>-<channel>.<run number>. release: the prefix alone.'
+        type: choice
+        options: [alpha, beta, rc, release]
+        required: true
+
+# Read-only, whatever the repository's default token permissions become. Only the publish job, behind the approval, gets more.
+permissions:
+  contents: read
+
+# One release at a time; a second waits rather than cancelling the first.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+
+jobs:
+  # pack.cs: the three packages, their contents checked, and the smoke run, as on every pull request, at the version asked for.
+  # Then a check that neither the version nor its tag exists yet, so the approval below is asked only for one that can go out.
+  pack:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run the release from main, not $GITHUB_REF."
+          exit 1
+
+      # Full history, for pack.cs's check that the commit is pushed.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pack, and the smoke run
+        id: pack
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          if [ "$CHANNEL" = release ]; then
+            dotnet run tools/packaging/pack.cs -- --stable
+          else
+            dotnet run tools/packaging/pack.cs -- --suffix "$CHANNEL.$GITHUB_RUN_NUMBER"
+          fi
+
+      - name: The version is new
+        env:
+          VERSION: ${{ steps.pack.outputs.version }}
+        run: |
+          if [ -z "$VERSION" ]; then echo "::error::pack.cs gave no version."; exit 1; fi
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null || status=$?
+          if [ "$status" = 0 ]; then echo "::error::The tag v$VERSION already exists."; exit 1; fi
+          if [ "$status" != 2 ]; then echo "::error::Couldn't ask origin for its tags (git exited $status)."; exit 1; fi
+          lower=$(echo "$VERSION" | tr '[:upper:]' '[:lower:]')
+          for id in avonic avonic.components avonic.themes; do
+            code=$(curl -sS -o "$RUNNER_TEMP/versions.json" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/index.json")
+            if [ "$code" = 200 ]; then
+              if jq -e --arg v "$lower" '.versions | index($v)' "$RUNNER_TEMP/versions.json" > /dev/null; then
+                echo "::error::$id $VERSION is already on nuget.org."
+                exit 1
+              fi
+            elif [ "$code" != 404 ]; then
+              echo "::error::nuget.org answered $code for $id's versions."
+              exit 1
+            fi
+          done
+          echo "### Ready to publish $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "Packed and smoke-tested from \`$GITHUB_SHA\`. Approve the \`nuget\` environment to push it." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/packages
+          if-no-files-found: error
+
+  # Held by the `nuget` environment until the owner approves; the environment takes only main. The packages pushed are the
+  # ones the pack job checked, from its artifact, not packed again.
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    environment:
+      name: nuget
+      url: https://www.nuget.org/packages/Avonic/${{ needs.pack.outputs.version }}
+    permissions:
+      contents: write # the tag v<version>, made through the API once the packages are on nuget.org
+      id-token: write # nuget.org's trusted publishing: GitHub's OIDC token, swapped for a key that lasts an hour
+    env:
+      VERSION: ${{ needs.pack.outputs.version }}
+      # The nuget.org account the trusted publishing policy belongs to.
+      NUGET_USER: wdcossey
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # Trusted publishing, the swap NuGet/login does, done here so that no action outside actions/* runs with this job's
+      # permissions (https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). --skip-duplicate: the pack job found none
+      # of these versions on nuget.org, so a duplicate is only this job's own push, when it's run again after a failure part way.
+      # Each .snupkg goes with its .nupkg, to the symbol server. Dependencies first.
+      - name: Push to nuget.org
+        run: |
+          oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https%3A%2F%2Fwww.nuget.org" | jq -r '.value // empty')
+          if [ -z "$oidc" ]; then echo "::error::No OIDC token from GitHub."; exit 1; fi
+          echo "::add-mask::$oidc"
+          key=$(jq -n --arg user "$NUGET_USER" '{username: $user, tokenType: "ApiKey"}' |
+            curl -sSf -X POST https://www.nuget.org/api/v2/token \
+              -H "Content-Type: application/json" -H "Authorization: Bearer $oidc" --data @- | jq -r '.apiKey // empty')
+          if [ -z "$key" ]; then
+            echo "::error::nuget.org gave no key: is its trusted publishing policy there, for this repository, release.yml and the nuget environment?"
+            exit 1
+          fi
+          echo "::add-mask::$key"
+          for id in Avonic.Components Avonic.Themes Avonic; do
+            dotnet nuget push "packages/$id.$VERSION.nupkg" --api-key "$key" \
+              --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
+
+      - name: Tag the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq .object.sha 2> /dev/null); then
+            if [ "$sha" != "$GITHUB_SHA" ]; then echo "::error::v$VERSION already tags $sha, not $GITHUB_SHA."; exit 1; fi
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" > /dev/null
+          fi
+          echo "### Published $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "nuget.org validates and indexes a push for some minutes before it can be installed. Tagged \`v$VERSION\`." >> "$GITHUB_STEP_SUMMARY"
