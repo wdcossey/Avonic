@@ -127,9 +127,10 @@ approves (the human's choices, 2026-12-04):
 3. The **publish** job waits on the `nuget` environment, which only the owner approves and which takes only `main`; the run's
    summary names the version. Approved, it pushes the artifact's packages (not packed again), dependencies first, each
    `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. A run that stops part way is finished by **Re-run failed
-   jobs**: it pushes the rest of the same packages, skipping those its earlier attempts' logs say they pushed. Any other
-   version already on nuget.org fails the push. **Re-run all jobs** would pack again and push a mix of two builds, so the pack
-   job refuses it once an attempt has got to the push. Only one run waits behind one waiting for approval; a third cancels it.
+   jobs**: it pushes the rest of the same packages, skipping those its earlier attempts' logs say they pushed, and pushing again,
+   a duplicate allowed, one they began and never finished. Any other version already on nuget.org fails the push. **Re-run all jobs** would pack again and push a mix of two builds, so the pack
+   job refuses it once an attempt has begun to push; for the `release` channel a new run would have the same version, so Re-run
+   failed jobs is the only way to finish one. Only one run waits behind one waiting for approval; a third cancels it.
    Update the README's packages section if it names a version.
 
 It holds no secret: nuget.org's [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) gives the
