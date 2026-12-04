@@ -91,8 +91,15 @@ Each becomes a test in `AvonicAppTests`, named after its number.
 
 - F1 It shows `:ion-focused` on exactly the elements given, and takes it off everything else in the `TopLevel` (M6).
 - F2 A key in `FOCUS_KEYS` keeps it. Any other key, or a press, clears it (M6).
-- F3 Focus moved by code keeps it. Focus moved by keyboard, or focus leaving everything, clears it (M6).
+- F3 Focus moved by code from nothing keeps it. Focus moved by keyboard, or focus leaving everything, clears it (M6). Since #303, focus
+  moved by code from one element to another clears it too: Chromium's `activeElement` is the body during every `focusout` (F7).
 - F4 Given the element that already has keyboard focus, it lasts until focus moves on.
+- F5 On a focusable surface, a ring it was given stays while it has focus, and goes when focus leaves it, by code or by keyboard
+  (M6; #303).
+- F6 A ring from `setFocus` that the surface then reaches by Tab stays, as the keyboard's focusin gives it its own, and goes when
+  code moves focus on, as any `focusout` takes it (F7).
+- F7 With an element focused, `setFocus([a])`, then focus by code to another element: `a` loses it (#303,
+  [`ion-select/ref/ringAtPresent.json`](../ion-select/ref/ringAtPresent.json)).
 
 **T: what a page gets from `html` and `body`** (decided by the user, D1)
 

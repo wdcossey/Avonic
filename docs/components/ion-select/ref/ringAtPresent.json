@@ -1,0 +1,26 @@
+{
+ "ionic": "9.0.11",
+ "browser": "headless Chromium (playwright-core), render.js phone 390x844 @2x, mobile and touch, in an ion-app",
+ "note": "#303. Rings are elements with .ion-focused (shadow roots included); active is the deepest activeElement. focusout lines give document.activeElement during the event. With nothing focused and no tap first, focus-visible is still in keyboard mode (it starts in it), so b1's focusin replaces the set: the first case.",
+ "selectInterfaces": [
+  "alert by tap: 100ms: ring [BUTTON.select-interface-option.md.alert-radio-button] active BUTTON.select-interface-option.md | 1000ms: ring [] active DIV.alert-wrapper.ion-overlay-wrapper",
+  "alert by click: 100ms: ring [BUTTON.select-interface-option.md.alert-radio-button] active BUTTON.select-interface-option.md | 1000ms: ring [] active DIV.alert-wrapper.ion-overlay-wrapper",
+  "action-sheet by tap: 100ms: ring [BUTTON.action-sheet-button.ion-activatable.ion-focusable] active BUTTON.action-sheet-button.ion-activatable | 1000ms: ring [BUTTON.action-sheet-button.ion-activatable.ion-focusable] active BUTTON.action-sheet-button.ion-activatable",
+  "action-sheet by click: 100ms: ring [BUTTON.action-sheet-button.ion-activatable.ion-focusable] active BUTTON.action-sheet-button.ion-activatable | 1000ms: ring [BUTTON.action-sheet-button.ion-activatable.ion-focusable] active BUTTON.action-sheet-button.ion-activatable",
+  "popover by tap: 100ms: ring [ION-ITEM.item-radio-checked.select-interface-option.md] active ION-RADIO.sc-ion-select-popover-md.md | 1000ms: ring [ION-ITEM.item-radio-checked.select-interface-option.md] active ION-RADIO.sc-ion-select-popover-md.md",
+  "popover by click: 100ms: ring [ION-ITEM.item-radio-checked.select-interface-option.md] active ION-RADIO.sc-ion-select-popover-md.md | 1000ms: ring [ION-ITEM.item-radio-checked.select-interface-option.md] active ION-RADIO.sc-ion-select-popover-md.md",
+  "modal by tap: 100ms: ring [ION-ITEM.item-radio-checked.select-interface-option.md] active ION-RADIO.sc-ion-select-modal-md.md | 1000ms: ring [ION-ITEM.item-radio-checked.select-interface-option.md] active ION-RADIO.sc-ion-select-modal-md.md",
+  "modal by click: 100ms: ring [ION-ITEM.item-radio-checked.select-interface-option.md] active ION-RADIO.sc-ion-select-modal-md.md | 1000ms: ring [ION-ITEM.item-radio-checked.select-interface-option.md] active ION-RADIO.sc-ion-select-modal-md.md"
+ ],
+ "setFocusThenFocusMove": [
+  "nothing focused, setFocus(a), b1.focus(): ring on (none); active b1; focusin b1",
+  "b0.focus(), setFocus(a), b1.focus(): ring on (none); active b1; focusin b0 | focusout b0 active=BODY | focusin b1",
+  "tap b0, setFocus(a), b1.focus(): ring on (none); active b1; focusin b0 | focusout b0 active=BODY | focusin b1",
+  "tap blank, setFocus(a), b1.focus(): ring on a; active b1; focusin b1",
+  "tap b0, setFocus(a), d.focus(): ring on (none); active d; focusin b0 | focusout b0 active=BODY | focusin d",
+  "b0.focus(), setFocus(a), b0.blur(): ring on (none); active BODY; focusin b0 | focusout b0 active=BODY",
+  "b0.focus(), setFocus(a), (no move): ring on a; active b0; focusin b0",
+  "Tab to b0, setFocus(a), b1.focus(): ring on (none); active b1; focusin b0 | focusout b0 active=BODY | focusin b1",
+  "F5: tap blank, setFocus(b0), b0.focus(), b1.focus(): after b0.focus() b0; at the end ring on (none); active b1; focusin b0 | focusout b0 active=BODY | focusin b1"
+ ]
+}

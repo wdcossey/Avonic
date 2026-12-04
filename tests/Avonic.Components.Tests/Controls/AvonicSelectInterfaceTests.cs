@@ -485,6 +485,73 @@ public class AvonicSelectInterfaceTests
         Assert.Same(sheet.ButtonControls[3], stage.Focused);
     }
 
+    // ── B23: the ring at present (#303) ─────────────────────────────────────────────────────
+
+    /// <summary>What shows <c>:ion-focused</c> in the overlay.</summary>
+    private static List<Control> Ringed(AvonicOverlay overlay) =>
+        overlay.GetVisualDescendants().OfType<Control>().Where(c => c.Classes.Contains(FocusVisible.FocusedPseudoClass)).ToList();
+
+    /// <summary>A select in an <see cref="AvonicApp"/>, whose <c>setFocus</c> the select's <c>focusVisibleElement</c> goes through.</summary>
+    private static AvonicSelect MountInApp(Stage stage, Action<AvonicSelect> set)
+    {
+        var select = Mount(stage, set);
+        var page = (Control)stage.Page.Children[^1];
+        stage.Page.Children.Remove(page);
+        stage.Page.Children.Add(new AvonicApp { Content = page });
+        Stage.Settle();
+        stage.Render();
+        return select;
+    }
+
+    // Measured in Chromium (Ionic 9.0.11, by a real tap and by a click): a frame after will-present the chosen option is focused
+    // and shown focused; the alert's present() then focuses its wrapper, and that focusout clears the ring, as Chromium's
+    // activeElement is the body during any focusout. At 1 s: no ring, focus on .alert-wrapper.
+    [AvaloniaFact]
+    public void B23_The_Alerts_Ring_Goes_When_It_Focuses_Its_Wrapper()
+    {
+        using var stage = new Stage();
+        var select = MountInApp(stage, s => s.Value = "banana");
+        Tap(stage, select);
+        stage.After(40);
+        var alert = Assert.IsType<AvonicAlert>(select.Overlay);
+        Assert.Same(alert.InputControls[1], stage.Focused);
+        Assert.Equal([alert.InputControls[1]], Ringed(alert));
+
+        stage.After(Settled);
+        Assert.Same(alert.Wrapper, stage.Focused);
+        Assert.Empty(Ringed(alert));
+    }
+
+    // Measured the same way: the action sheet, the popover and the modal leave focus on the chosen option, so its ring stays.
+    [AvaloniaTheory]
+    [InlineData(SelectInterface.ActionSheet)]
+    [InlineData(SelectInterface.Popover)]
+    [InlineData(SelectInterface.Modal)]
+    public void B23_The_Other_Interfaces_Keep_The_Ring_On_The_Chosen_Option(SelectInterface kind)
+    {
+        using var stage = new Stage();
+        var select = MountInApp(stage, s => { s.Interface = kind; s.Value = "banana"; });
+        Tap(stage, select);
+        stage.After(Settled);
+        var overlay = select.Overlay!;
+        Control chosen = overlay is AvonicActionSheet sheet ? sheet.ButtonControls[1] : Rows(overlay)[1];
+        Assert.Equal([chosen], Ringed(overlay));
+    }
+
+    // Ionic's keydown in FOCUS_KEYS and its keyboard-mode focusin: Tab from the alert's wrapper shows the ring on what it reaches.
+    [AvaloniaFact]
+    public void B23_In_The_Alert_Tab_Shows_The_Ring_On_What_It_Reaches()
+    {
+        using var stage = new Stage();
+        var select = MountInApp(stage, s => s.Value = "banana");
+        var alert = Opened<AvonicAlert>(stage, select);
+        Assert.Empty(Ringed(alert));
+
+        Key(stage, PhysicalKey.Tab);
+        Assert.Same(alert.InputControls[1], stage.Focused);
+        Assert.Equal([alert.InputControls[1]], Ringed(alert));
+    }
+
     // ── B20: the modal ──────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

@@ -516,9 +516,10 @@ public class AvonicAppTests
         Assert.False(Shows(stage.A));
     }
 
-    // Measured M6: after a touch, b1.focus() leaves a; after Tab, focus on b1 clears a and shows b1's; a blur to the body clears it.
+    // Measured M6: after a touch, with nothing focused, b1.focus() leaves a (a focusin outside keyboard mode, and no focusout); after
+    // Tab, focus on b1 clears a and shows b1's; a blur to the body clears it.
     [AvaloniaFact]
-    public void F3_Focus_By_Code_Keeps_It_Focus_By_Keyboard_Or_Focus_Leaving_Everything_Clears_It()
+    public void F3_Focus_By_Code_From_Nothing_Keeps_It_Focus_By_Keyboard_Or_Focus_Leaving_Everything_Clears_It()
     {
         using var stage = new FocusStage();
         stage.App.SetFocus(stage.A);
@@ -1013,8 +1014,8 @@ public class AvonicAppTests
         Assert.Equal(0, stage.Content.KeyboardOffset);
     }
 
-    // Second review: a SetFocus ring reached by Tab, then focus moved by code: it goes, as Ionic's keyboard-mode focusin replaces
-    // the set.
+    // Second review: a SetFocus ring that Tab then reaches stays, now the keyboard's, as Ionic's keyboard-mode focusin replaces the
+    // set; then focus moved by code takes it off. Since #303 any focus leaving it would (F7), whichever kind of ring it is.
     [AvaloniaFact]
     public void F6_A_Ring_From_SetFocus_Reached_By_Tab_Goes_When_Code_Moves_Focus()
     {
@@ -1024,6 +1025,30 @@ public class AvonicAppTests
         Dispatcher.UIThread.RunJobs();
         Assert.True(Shows(stage.Second));
 
+        stage.First.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(Shows(stage.Second));
+    }
+
+    // #303, measured in Chromium: with b0 focused (by script or by a tap), setFocus([a]), then b1.focus(): the focusout from b0
+    // clears a, as Chromium's activeElement is the body during every focusout, and the focusin outside keyboard mode gives b1
+    // nothing. So does a focus move to a plain element (a tabindex=-1 div).
+    [AvaloniaFact]
+    public void F7_A_Ring_From_SetFocus_Goes_When_Code_Moves_Focus_From_An_Element()
+    {
+        using var stage = new FocusStage();
+        stage.First.Focus();
+        Dispatcher.UIThread.RunJobs();
+        stage.App.SetFocus(stage.A);
+        Assert.True(Shows(stage.A));
+
+        stage.Second.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(Shows(stage.A));
+        Assert.False(Shows(stage.Second));
+
+        // A ring given to the focused element itself goes as well when focus leaves it for another, by code.
+        stage.App.SetFocus(stage.Second);
         stage.First.Focus();
         Dispatcher.UIThread.RunJobs();
         Assert.False(Shows(stage.Second));
@@ -1534,9 +1559,11 @@ public class AvonicAppTests
         Assert.Null(stage.Key(stage.Root, "Top"));
     }
 
-    // Measured M6: after a touch, a scripted focus() keeps the ring setFocus gave; only focus to the body clears it.
+    // Measured M6: after a touch, with nothing focused, a scripted focus() keeps the ring setFocus gave. #303, measured in Chromium
+    // (a tap on nothing, setFocus([b0]), b0.focus(), b1.focus()): b0 keeps it until focus leaves it, by code too, as the focusout
+    // from b0 has the body as activeElement.
     [AvaloniaFact]
-    public void F5_On_A_Focusable_Surface_It_Stays_Through_Focus_Moved_By_Code()
+    public void F5_On_A_Focusable_Surface_It_Stays_Until_Focus_Leaves_It()
     {
         using var stage = new FocusStage();
         stage.App.SetFocus(stage.Second);
@@ -1546,9 +1573,11 @@ public class AvonicAppTests
 
         stage.First.Focus();
         Dispatcher.UIThread.RunJobs();
-        Assert.True(Shows(stage.Second));
+        Assert.False(Shows(stage.Second));
 
         stage.Second.Focus();
+        stage.App.SetFocus(stage.Second);
+        Assert.True(Shows(stage.Second));
         stage.First.Focus(NavigationMethod.Tab);
         Dispatcher.UIThread.RunJobs();
         Assert.False(Shows(stage.Second));

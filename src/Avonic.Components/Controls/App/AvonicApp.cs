@@ -35,9 +35,10 @@ public class AvonicApp : ContentControl
     /// Ionic <c>setFocus(elements)</c>: shows the focus ring, <c>:ion-focused</c>, on exactly <paramref name="elements"/>, as when
     /// focus reaches them by keyboard, and takes it off whatever had it. It doesn't move focus. For focus moved by code as the
     /// result of a user's action other than a key, such as a popover focusing its first element when it's presented: focus moved
-    /// by a key shows the ring by itself. It lasts until a press, a key that doesn't move focus, focus moving by keyboard, or
-    /// focus leaving everything. Nothing while the app isn't in a <see cref="TopLevel"/>, as Ionic's does nothing before it's
-    /// started focus-visible.
+    /// by a key shows the ring by itself. It lasts until a press, a key that doesn't move focus, or the next focus change: any
+    /// element losing focus clears it, as Ionic's <c>focusout</c> does in Chromium, and focus moved by keyboard shows the ring on
+    /// where it goes instead. So focus the element first, then call this, as Ionic's <c>focusVisibleElement</c> does. Nothing
+    /// while the app isn't in a <see cref="TopLevel"/>, as Ionic's does nothing before it's started focus-visible.
     /// </summary>
     /// <param name="elements">The elements to show it on; none takes it off everything.</param>
     public void SetFocus(IEnumerable<Control> elements)
