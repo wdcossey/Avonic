@@ -126,12 +126,12 @@ approves (the human's choices, 2026-12-04):
    It keeps the packages as the run's artifact.
 3. The **publish** job waits on the `nuget` environment, which only the owner approves and which takes only `main`; the run's
    summary names the version. Approved, it pushes the artifact's packages (not packed again), dependencies first, each
-   `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. A run that stops part way is finished by **Re-run failed
-   jobs**: it pushes the rest of the same packages, skipping those its earlier attempts' logs say they pushed, and pushing again,
-   a duplicate allowed, one they began and never finished. Any other version already on nuget.org fails the push. **Re-run all jobs** would pack again and push a mix of two builds, so the pack
-   job refuses it once an attempt has begun to push; for the `release` channel a new run would have the same version, so Re-run
-   failed jobs is the only way to finish one. Only one run waits behind one waiting for approval; a third cancels it.
-   Update the README's packages section if it names a version.
+   `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. nuget.org is the record of what's been pushed: a version it
+   already serves is skipped if its contents are the package's (the signature nuget.org adds aside), and fails the job
+   otherwise. So a run that stops part way is finished by **Re-run failed jobs**, which pushes the rest of the same packages
+   (a package nuget.org took and hasn't listed yet, some minutes, refuses the push with a conflict: run it again later).
+   **Re-run all jobs** fails at the pack job's check, as part of the version is out. Only one run waits behind one waiting for
+   approval; a third cancels it. Update the README's packages section if it names a version.
 
 It holds no secret: nuget.org's [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) gives the
 approved job a key that lasts an hour, for GitHub's OIDC token. The swap is a `curl` in the job, as the docs show it, rather than

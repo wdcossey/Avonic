@@ -32,9 +32,6 @@ jobs:
   # Then a check that neither the version nor its tag exists yet, so the approval below is asked only for one that can go out.
   pack:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read # this run's earlier attempts, to tell a re-run of a push that stopped part way
     outputs:
       version: ${{ steps.pack.outputs.version }}
     steps:
@@ -66,32 +63,13 @@ jobs:
 
       # Ahead of everything on nuget.org (by SemVer: 0.0.1-alpha.9 < 0.0.1-beta.8 < 0.0.1 < 0.0.2-alpha.10), so it's the one an
       # update finds, and no tag of it yet. The flat container lists a push only once nuget.org has indexed it, some minutes on: a
-      # version pushed just now passes here and fails at the push. When an earlier attempt of this run got as far as the push, this
-      # is "Re-run all jobs", which would pack again and push a mix of two builds: only "Re-run failed jobs", which pushes the rest
-      # of the packages this job checked, finishes such a run.
+      # version pushed just now passes here and fails at the push. A run that stopped part way through its pushes fails here when
+      # all its jobs are run again: "Re-run failed jobs" finishes it, from the packages this job checked.
       - name: The version is new
         env:
           VERSION: ${{ steps.pack.outputs.version }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$VERSION" ]; then echo "::error::pack.cs gave no version."; exit 1; fi
-          # This run's earlier attempts' publish logs: the lines the push step writes, "release: pushing|pushed|refused <id> <version>".
-          # inherit_errexit: a failed lookup inside the substitution fails the step, rather than reading as nothing pushed.
-          shopt -s inherit_errexit
-          earlier_pushes() {
-            for ((attempt = 1; attempt < GITHUB_RUN_ATTEMPT; attempt++)); do
-              jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$attempt/jobs" \
-                --jq '.jobs[] | select(.name == "publish") | .id')
-              for job in $jobs; do
-                log=$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs")
-                grep -oE 'release: (pushing|pushed|refused) [A-Za-z.]+ [0-9A-Za-z.+-]+$' <<< "${log//$'\r'/}" || true
-              done
-            done
-          }
-          if grep -q '^release: pushing ' <<< "$(earlier_pushes)"; then
-            echo "::error::An earlier attempt of this run began to push $VERSION. Use Re-run failed jobs, which pushes the rest of the packages that attempt checked."
-            exit 1
-          fi
           status=0
           git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null || status=$?
           if [ "$status" = 0 ]; then echo "::error::The tag v$VERSION already exists."; exit 1; fi
@@ -105,7 +83,9 @@ jobs:
             code=$(curl -sS -o "$RUNNER_TEMP/versions.json" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/index.json")
             if [ "$code" = 200 ]; then
               if jq -e --arg v "$lower" '.versions | index($v)' "$RUNNER_TEMP/versions.json" > /dev/null; then
-                echo "::error::$id $VERSION is already on nuget.org."
+                hint=""
+                if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then hint=" If an earlier attempt of this run pushed it, use Re-run failed jobs."; fi
+                echo "::error::$id $VERSION is already on nuget.org.$hint"
                 exit 1
               fi
               highest=$(jq -r "$key"' .versions | max_by(key) // empty' "$RUNNER_TEMP/versions.json") || {
@@ -147,7 +127,6 @@ jobs:
     permissions:
       contents: write # the tag v<version>, made through the API once the packages are on nuget.org
       id-token: write # nuget.org's trusted publishing: GitHub's OIDC token, swapped for a key that lasts an hour
-      actions: read # this run's earlier attempts, to tell a re-run of a push that stopped part way
     env:
       VERSION: ${{ needs.pack.outputs.version }}
       # The nuget.org account the trusted publishing policy belongs to.
@@ -164,14 +143,14 @@ jobs:
 
       # Trusted publishing, the swap NuGet/login does, done here so that no action outside actions/* runs with this job's
       # permissions (https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). The steps run with `-e -o pipefail`, so a
-      # failed curl ends the substitution with `|| true`, for the messages below. The log says "release: pushing <id> <version>"
-      # before each push, then "pushed", or "refused" when nuget.org already has it. Run again ("Re-run failed jobs"), the job reads
-      # its earlier attempts' logs: what they pushed is skipped; what they began to push and never finished (the runner lost, a
-      # time-out after nuget.org took it) is pushed again, a duplicate being their own; anything else already there fails, as it
-      # was pushed some other way. Each .snupkg goes with its .nupkg, to the symbol server. Dependencies first.
+      # failed curl ends the substitution with `|| true`, for the messages below. Each .snupkg goes with its .nupkg, to the symbol
+      # server. Dependencies first.
+      #
+      # nuget.org is the record of what's been pushed: a version it already serves is skipped if its contents are this
+      # package's (an earlier attempt of this run pushed it: "Re-run failed jobs"), the signature nuget.org adds aside, and
+      # fails otherwise, as it was pushed some other way, or from another build. One it has taken and not yet indexed (some
+      # minutes) refuses the push with a conflict: run the job again once it's listed.
       - name: Push to nuget.org
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https%3A%2F%2Fwww.nuget.org" | jq -r '.value // empty') || true
@@ -185,38 +164,36 @@ jobs:
             exit 1
           fi
           echo "::add-mask::$key"
-          # This run's earlier attempts' publish logs: the lines the push step writes, "release: pushing|pushed|refused <id> <version>".
-          # inherit_errexit: a failed lookup inside the substitution fails the step, rather than reading as nothing pushed.
-          shopt -s inherit_errexit
-          earlier_pushes() {
-            for ((attempt = 1; attempt < GITHUB_RUN_ATTEMPT; attempt++)); do
-              jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$attempt/jobs" \
-                --jq '.jobs[] | select(.name == "publish") | .id')
-              for job in $jobs; do
-                log=$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs")
-                grep -oE 'release: (pushing|pushed|refused) [A-Za-z.]+ [0-9A-Za-z.+-]+$' <<< "${log//$'\r'/}" || true
-              done
-            done
-          }
-          earlier=$(earlier_pushes)
+          lower=$(echo "$VERSION" | tr '[:upper:]' '[:lower:]')
           for id in Avonic.Components Avonic.Themes Avonic; do
-            again=()
-            if grep -qxF "release: pushed $id $VERSION" <<< "$earlier"; then
-              echo "$id $VERSION: pushed by an earlier attempt of this run."
-              continue
-            elif grep -qxF "release: pushing $id $VERSION" <<< "$earlier" && ! grep -qxF "release: refused $id $VERSION" <<< "$earlier"; then
-              echo "$id $VERSION: an earlier attempt began to push it; a duplicate is that push."
-              again=(--skip-duplicate)
+            file="packages/$id.$VERSION.nupkg"
+            there="$RUNNER_TEMP/there.nupkg"
+            lid=$(echo "$id" | tr '[:upper:]' '[:lower:]')
+            code=$(curl -sS -L -o "$there" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$lid/$lower/$lid.$lower.nupkg")
+            if [ "$code" = 200 ]; then
+              rm -rf "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs"
+              unzip -q "$file" -d "$RUNNER_TEMP/ours"
+              unzip -q "$there" -d "$RUNNER_TEMP/theirs"
+              rm -f "$RUNNER_TEMP/theirs/.signature.p7s"
+              if diff -rq "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs" > /dev/null; then
+                echo "$id $VERSION is on nuget.org already, with these contents: pushed by an earlier attempt of this run."
+                continue
+              fi
+              echo "::error::$id $VERSION is on nuget.org with other contents: it was pushed some other way, or from another build."
+              exit 1
+            elif [ "$code" != 404 ]; then
+              echo "::error::nuget.org answered $code for $id $VERSION."
+              exit 1
             fi
-            echo "release: pushing $id $VERSION"
             status=0
-            dotnet nuget push "packages/$id.$VERSION.nupkg" --api-key "$key" --source https://api.nuget.org/v3/index.json \
-              "${again[@]}" 2>&1 | tee "$RUNNER_TEMP/push.log" || status=$?
+            dotnet nuget push "$file" --api-key "$key" --source https://api.nuget.org/v3/index.json 2>&1 |
+              tee "$RUNNER_TEMP/push.log" || status=$?
             if [ "$status" != 0 ]; then
-              if grep -qiE '409|already exists' "$RUNNER_TEMP/push.log"; then echo "release: refused $id $VERSION"; fi
+              if grep -q '(Conflict)' "$RUNNER_TEMP/push.log"; then
+                echo "::error::nuget.org has $id $VERSION and hasn't listed it yet. Run this job again in some minutes: it compares what's there with this package."
+              fi
               exit "$status"
             fi
-            echo "release: pushed $id $VERSION"
           done
 
       - name: Tag the commit
