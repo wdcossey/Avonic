@@ -16,13 +16,19 @@ the repository. `Avonic.Components` and `Avonic.Themes` are `Apache-2.0 AND MIT`
 Framework (its code's logic, its md values, and its docs as theirs, below), and Components ionicons' artwork too; Ionic's
 notice ships in both at `licenses/ionic-framework/LICENSE`, ionicons' at `licenses/ionicons/LICENSE`. `Avonic` is `Apache-2.0`. Every
 description says Avonic isn't affiliated with or endorsed by Ionic, Inc. Every package shows the same readme on
-nuget.org: [`PACKAGE.md`](PACKAGE.md), which `Directory.Build.targets` packs as `README.md` into whatever is packable. Only the
-three projects under `src/` are: `Directory.Build.props` sets `IsPackable` false for the rest.
+nuget.org: [`PACKAGE.md`](PACKAGE.md), which `Directory.Build.targets` packs as `README.md` into whatever is packable, and the
+same icon, [`assets/icon/avonic.png`](../../../assets/icon/avonic.png) (512 by 512, `PackageIcon`), packed at the root. Only the
+three projects under `src/` are packable: `Directory.Build.props` sets `IsPackable` false for the rest.
+
+The icon is an A, its right leg's foot a dot, on a rounded purple tile. The human designed it (2026-12-04), and chose the letter at 1.5 times its drawn size, about half the tile's height, for 32 and 16 px. Its source is [`assets/icon/avonic.svg`](../../../assets/icon/avonic.svg). The PNG is that SVG drawn at 512 by 512 by
+headless Chromium, transparent outside the tile: larger than nuget.org's suggested 128, which a high-density screen shows blurred,
+and which nuget.org and Visual Studio scale down. Draw it again from the SVG if the SVG changes.
 
 The two libraries' XML doc files give an app IntelliSense: Ionic's own docs on Ionic's members, and a comment on every other
 public member, as a missing one fails the build. [`tools/xmldocs`](../../../tools/xmldocs/README.md) fills them.
 
-`pack.js` fails unless each library's package holds its XML doc file and its licences.
+`pack.js` fails unless each library's package holds its XML doc file and its licences, and each of the three holds `avonic.png` and
+names it as its icon.
 
 ## Versions
 
@@ -105,7 +111,6 @@ under `Avonic.*`, such as a theme of their own. The page doesn't say whether a p
 
 ## Not yet
 
-- **An icon** (`PackageIcon`, embedded): the human is designing one. nuget.org's guidance for a reserved prefix asks for one.
 - **Roboto as a package**: the theme asks for `Roboto, Helvetica Neue, sans-serif` and the packages don't ship it, as Ionic
   doesn't. The human decided (2026-12-01) to document it for now and ship it later: the package readme shows an app how to embed
   it, as the sample does (`Avonic.Sample.Roboto`). A headless variant of that snippet (`UseSkia` and `UseHeadless` for `UsePlatformDetect`) was checked in a throwaway app on Linux with no Roboto

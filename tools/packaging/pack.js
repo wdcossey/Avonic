@@ -117,26 +117,47 @@ if (missing.length || extra.length) {
 }
 console.log(`\nPacked ${version}:\n${found.map(f => `  ${path.join(out, f)}`).join('\n')}`);
 
-// What each package must hold besides its assembly: the XML doc file, for an app's IntelliSense, and the licences of what it
-// carries from Ionic Framework and ionicons, which their MIT licences ask to go with it.
+// What each package must hold besides its assembly: the XML doc file, for an app's IntelliSense, the licences of what it
+// carries from Ionic Framework and ionicons, which their MIT licences ask to go with it, and the icon, which its nuspec names.
 const required = {
-    'Avonic.Components': ['lib/net8.0/Avonic.Components.xml', 'licenses/ionic-framework/LICENSE', 'licenses/ionicons/LICENSE'],
-    'Avonic.Themes': ['lib/net8.0/Avonic.Themes.xml', 'licenses/ionic-framework/LICENSE'],
+    'Avonic.Components': ['lib/net8.0/Avonic.Components.xml', 'licenses/ionic-framework/LICENSE', 'licenses/ionicons/LICENSE', 'avonic.png'],
+    'Avonic.Themes': ['lib/net8.0/Avonic.Themes.xml', 'licenses/ionic-framework/LICENSE', 'avonic.png'],
+    'Avonic': ['avonic.png'],
 };
 let short = false;
 for (const [id, entries] of Object.entries(required)) {
-    const names = zipEntries(path.join(out, `${id}.${version}.nupkg`));
+    const file = path.join(out, `${id}.${version}.nupkg`);
+    const names = zipEntries(file);
     for (const entry of entries.filter(e => !names.includes(e))) {
         console.error(`${id}.${version}.nupkg has no ${entry}.`);
         short = true;
     }
+    if (!zipText(file, `${id}.nuspec`).includes('<icon>avonic.png</icon>')) {
+        console.error(`${id}.${version}.nupkg's nuspec doesn't name avonic.png as its icon.`);
+        short = true;
+    }
 }
 if (short) process.exit(1);
-console.log('Each package holds its XML docs and its licences.');
+console.log('Each package holds its XML docs, its licences and its icon.');
 
 // The names in a zip's central directory: its end record is in the last 64 KiB, and each entry's header is 46 bytes and its
 // name, extra field and comment.
 function zipEntries(file) {
+    return zipDirectory(file).map(e => e.name);
+}
+
+// One entry's text, read through its local header: stored as is, or deflated.
+function zipText(file, name) {
+    const entry = zipDirectory(file).find(e => e.name === name);
+    if (!entry) return '';
+    const data = fs.readFileSync(file);
+    const at = entry.local;
+    const start = at + 30 + data.readUInt16LE(at + 26) + data.readUInt16LE(at + 28);
+    const raw = data.subarray(start, start + entry.size);
+    return (entry.method === 8 ? require('zlib').inflateRawSync(raw) : raw).toString('utf8');
+}
+
+function zipDirectory(file) {
     const data = fs.readFileSync(file);
     let end = data.length - 22;
     while (end >= Math.max(0, data.length - 65557) && data.readUInt32LE(end) !== 0x06054b50) end--;
@@ -145,7 +166,12 @@ function zipEntries(file) {
     const names = [];
     for (let i = 0, at = data.readUInt32LE(end + 16); i < count; i++) {
         const nameLength = data.readUInt16LE(at + 28), extraLength = data.readUInt16LE(at + 30), commentLength = data.readUInt16LE(at + 32);
-        names.push(data.toString('utf8', at + 46, at + 46 + nameLength));
+        names.push({
+            name: data.toString('utf8', at + 46, at + 46 + nameLength),
+            method: data.readUInt16LE(at + 10),
+            size: data.readUInt32LE(at + 20),
+            local: data.readUInt32LE(at + 42),
+        });
         at += 46 + nameLength + extraLength + commentLength;
     }
     return names;
