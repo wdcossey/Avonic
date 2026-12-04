@@ -22,7 +22,7 @@ closed. A fresh session needs nothing but the repo and the issue:
 3. Open a PR into `main` titled `feat: <ion-tag>` using the PR template. CI must be green.
    The maintainer's review happens **once, at the PR**: plan, comparison, diff. Only the PR merge marks
    the control done: its README's `Status:` line lands and the issue closes with `Closes #N`.
-   A control's PR doesn't edit the `CLAUDE.md` or `docs/ROADMAP.md` tables; see
+   A control's PR doesn't edit the `CLAUDE.md` table; see
    [Rolling up the tables](#rolling-up-the-tables).
 
 An issue also says what it's about, when it's filed, with one label or more:
@@ -148,10 +148,10 @@ Status: done · [#N](https://github.com/wdcossey/Avonic/issues/N)
 
 ## Rolling up the tables
 
-The component table in `CLAUDE.md` and the Done table in `docs/ROADMAP.md` are shared files, so a
-control's PR leaves them alone and parallel PRs can't conflict on them. When every issue in a
+The component table in `CLAUDE.md` is a shared file, so a
+control's PR leaves it alone and parallel PRs can't conflict on it. When every issue in a
 priority tier is closed, or sooner if the maintainer asks, one session raises a single PR that adds the
-finished rows to both tables. Only one roll-up PR is open at a time.
+finished rows to it. Only one roll-up PR is open at a time.
 
 The same PR brings the pictures in `README.md` and `PREVIEW.md` up to date, as the maintainer asked (#196):
 
@@ -165,6 +165,6 @@ The same PR brings the pictures in `README.md` and `PREVIEW.md` up to date, as t
 4. Update the counts in `README.md`'s status, and its Status table: a row for each new component, linked to its docs, and the
    marks of the work beyond the components.
 
-The tables lag between roll-ups, so don't read a missing row as "not built". The current record is
+The table lags between roll-ups, so don't read a missing row as "not built". The current record is
 the status lines, which `git grep -l "^Status: done" docs/components docs/infra` lists, and blockers
 are checked against closed issues.
