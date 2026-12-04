@@ -282,9 +282,8 @@ public class AvonicAlertCaptureTests
     /// <summary>The checked option's icon, its 16 or 20 px box at 2x, as device pixels, from where its box is in the window.</summary>
     private static Color[,] IconPixels(Scene scene, Rect icon)
     {
-        // On whole device pixels, so that the two crops line up exactly.
+        // On whole device pixels across, so that the two crops line up exactly; both directions share the same top.
         Assert.Equal(Math.Round(icon.X * 2), icon.X * 2, 6);
-        Assert.Equal(Math.Round(icon.Y * 2), icon.Y * 2, 6);
         for (var i = 0; i < 2; i++)
         {
             Dispatcher.UIThread.RunJobs();
@@ -398,13 +397,25 @@ public class AvonicAlertCaptureTests
     [AvaloniaFact]
     public void Rtl_The_Radio_Dot_Is_In_The_Same_Place() => Run((scene, clock) =>
     {
-        // .alert-radio-inner is centred in the icon (inset-inline-start and top 3 in a 14 px padding box, 10 wide), so a mirror
+        // .alert-radio-inner is centred in the icon (inset-inline-start and top 3 in a 16 px padding box, 10 wide), so a mirror
         // doesn't move it; measured in Chromium: the icon at 94 and 276, the dot 5 in from the icon's left in both.
         var (ltr, rtl) = IconBothWays(scene, clock, AlertInputType.Radio);
         Assert.Equal(94, ltr.Icon.X, 0.5);
         Assert.Equal(390 - 94 - 20, rtl.Icon.X, 0.5);
         Assert.Equal(5, ltr.Inner.X - ltr.Icon.X, 0.1);
         Assert.Equal(5, rtl.Inner.X - rtl.Icon.X, 0.1);
+
+        // The primary dot is drawn, and the right-to-left one is the same, pixel for pixel.
+        var ink = 0;
+        foreach (var pixel in ltr.Pixels)
+        {
+            if (pixel.B > 200 && pixel.R < 60)
+            {
+                ink++;
+            }
+        }
+
+        Assert.InRange(ink, 100, 800);
         Assert.Equal(0, Differing(ltr.Pixels, rtl.Pixels));
     });
 
