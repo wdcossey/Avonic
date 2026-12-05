@@ -110,6 +110,11 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
 
 ## Deliberate differences and gaps
 
+- **The field's own text follows the caret of a value set in code** ([#337](https://github.com/wdcossey/Avonic/issues/337)). #332 keeps the page still, but the one-line
+  field's inner scroller acts on the caret's request before the text box handles it, so a long value set in code shows its end,
+  focused or not; and focus doesn't move the text to the caret. Measured on 9.0.11, a long value: unfocused, the input's
+  `scrollLeft` 0 (here 254.6); then focused, 191 (here 254.6); focused with the caret and `scrollLeft` at 0, a longer value in code,
+  0 (here 286.9). As before #332.
 - **A click on the label while the field has focus** keeps focus; Chromium blurs and focuses again (above).
 - **The date and time types** aren't declared, and a `number` field doesn't drop what isn't a number, as Chromium does.
 - **An icon-only `ion-button` in a slot**: `input.md.css` makes it 40 px round with 8 px padding. That needs the button's own

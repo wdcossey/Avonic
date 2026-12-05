@@ -111,6 +111,9 @@ Each row lines up, to the tests' tolerances.
 
 ## Deliberate differences and gaps
 
+- **Focus doesn't bring the caret into the textarea's lines** ([#337](https://github.com/wdcossey/Avonic/issues/337)): Avalonia's text box asks for nothing when it gets focus.
+  Measured on 9.0.11, `rows="2"` with 13 lines set in code, its lines at the top: focused, `scrollTop` 188, at the caret; here 0.
+  The page is still scrolled to the field. As before #332.
 - **`cols` on other platforms.** The width is `ceil(cols × c) + 4`, where `c` is the `x` glyph's advance, or that rounded when
   it rounds up, which is what Chromium on Windows does in a phone viewport (it takes `x` when the font reports no average width,
   and keeps 4 px for a mobile overlay scroll bar; 15 in a desktop context). The rounding is fitted, not read from Chromium's

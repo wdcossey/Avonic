@@ -145,4 +145,4 @@ The textarea shares its native field with the input and the searchbar (`Controls
 See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `cols` follows Chromium on Windows in a phone viewport, which
 Chromium on Android would make wider; a click on the label while focused keeps focus; an icon-only button in a slot keeps its own
 look; an app's background, border and top padding keys win where Ionic's host classes would; no `align-self: baseline` in an item;
-the notch has no `max-width`; the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller. Tried in a real window by `tools/real-window` before Ionic 9 (#201's layout not yet); not with a soft keyboard, or on a device.
+the notch has no `max-width`; focus doesn't bring the caret into the textarea's lines (#337); the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller. Tried in a real window by `tools/real-window` before Ionic 9 (#201's layout not yet); not with a soft keyboard, or on a device.

@@ -120,7 +120,7 @@ textarea (`Controls/TextField/`).
 
 ## Known gaps
 
-See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `dir` set on the searchbar itself mirrors everything; the typed text sits 0.5 px lower; only a tunnel key handler can stop Escape's clear; a disabled searchbar's buttons can't be reached, where Ionic's still can by Tab; the buttons have no automation invoke. Tried in a real window by `tools/real-window`; not with a soft
+See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `dir` set on the searchbar itself mirrors everything; the typed text sits 0.5 px lower; only a tunnel key handler can stop Escape's clear; a disabled searchbar's buttons can't be reached, where Ionic's still can by Tab; the buttons have no automation invoke; the field's own text follows the caret of a value set in code (#337). Tried in a real window by `tools/real-window`; not with a soft
 keyboard, or on a device.
 
 Measured in Chromium in #155, and not done: the host's `width: 100%` as a flex basis, and the `<input>`'s width from its `size`

@@ -72,6 +72,8 @@ anti-aliasing at the text and the shadow's edge.
 
 ## Deliberate differences and gaps
 
+- **The field's own text follows the caret of a value set in code**, focused or not, and focus doesn't move it to the caret, as
+  `ion-input`'s ([#337](https://github.com/wdcossey/Avonic/issues/337)); the page stays still since #332.
 - **`dir` on the searchbar itself** mirrors everything here; Ionic moves it to the native input, so only the text turns
   (measured in the first render, before the RTL row was wrapped). `lang` has no counterpart.
 - **The cancel button's default icon** is `config.get('backButtonIcon', arrowBackSharp)`, read when the searchbar is made: now
