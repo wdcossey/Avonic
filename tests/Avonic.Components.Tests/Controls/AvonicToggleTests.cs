@@ -1395,6 +1395,80 @@ public class AvonicToggleTests
         Assert.InRange(TranslateX(Part<Control>(toggle, "PART_IconWrapper")), 0, 15.9);
     });
 
+    [AvaloniaFact]
+    public void T21_A_Change_Of_Resources_Mid_Slide_Does_Not_Restart_It() => InstalledTheme.Run(_ =>
+    {
+        // CSS starts a transition only when the computed value changes, so a variable set again to the same value doesn't restart
+        // one (#331). Each pair slides together, one under dictionaries replaced part way through by others of the same values, as
+        // an app's theme service does, the other untouched: a restart would leave the first behind. Transitions run on the wall
+        // clock here, so the slide is made 5 s long and linear, to be part way through whatever the machine's speed; a spacing
+        // moves the handle too.
+        var slow = new Transitions
+        {
+            new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = TimeSpan.FromSeconds(5) },
+            new BrushTransition { Property = Border.BackgroundProperty, Duration = TimeSpan.FromSeconds(5) },
+        };
+
+        AvonicItem Item(AvonicToggle toggle)
+        {
+            var item = new AvonicItem { Content = toggle };
+            item.Resources.MergedDictionaries.Add(new ResourceDictionary { ["Avonic.Color.Primary"] = Primary });
+            item.Resources["Avonic.Toggle.HandleSpacing"] = 2.0;
+            item.Resources["Avonic.Toggle.HandleTransition"] = slow;
+            return item;
+        }
+
+        AvonicToggle[] swapped = [new() { Content = "Swapped" }, new() { Content = "Swapped", Color = "danger" }];
+        AvonicToggle[] still = [new() { Content = "Still" }, new() { Content = "Still", Color = "danger" }];
+        var items = swapped.Concat(still).Select(Item).ToArray();
+        var holder = new StackPanel();
+        holder.Children.AddRange(items);
+        using var scene = new Scene(holder);
+        GestureTests.Render();
+
+        static object Frame(AvonicToggle toggle) => (
+            TranslateX(Part<Control>(toggle, "PART_IconWrapper")),
+            TranslateX(Handle(toggle)),
+            Assert.IsAssignableFrom<ISolidColorBrush>(((Border)Handle(toggle)).Background).Color,
+            Assert.IsAssignableFrom<ISolidColorBrush>(((Border)Track(toggle)).Background).Color);
+
+        void Frames(int count)
+        {
+            for (var frame = 0; frame < count; frame++)
+            {
+                Thread.Sleep(20);
+                GestureTests.Render();
+                for (var i = 0; i < swapped.Length; i++)
+                {
+                    Assert.Equal(Frame(still[i]), Frame(swapped[i]));
+                }
+            }
+        }
+
+        double Slid() => TranslateX(Part<Control>(still[0], "PART_IconWrapper"));
+
+        foreach (var toggle in swapped.Concat(still))
+        {
+            toggle.Checked = true;
+        }
+
+        Settle();
+        Frames(3);
+        var before = Slid();
+        foreach (var item in items.Take(2))
+        {
+            item.Resources.MergedDictionaries[0] = new ResourceDictionary { ["Avonic.Color.Primary"] = Primary };
+            item.Resources["Avonic.Toggle.HandleSpacing"] = 2.0;
+        }
+
+        Settle();
+        Frames(5);
+
+        // Part way through the slide all along, and moving.
+        Assert.InRange(before, 0.01, Slid() - 0.01);
+        Assert.InRange(Slid(), 0, 15.9);
+    });
+
     // ── 22: on/off labels ────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

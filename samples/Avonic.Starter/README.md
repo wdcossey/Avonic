@@ -97,7 +97,8 @@ Avonic.Starter.Android/    MainActivity and the Application class
   runs, too.
 - **The primary colour.** `Services/AccentPalette.cs` sets `Avonic.Color.Primary`, `PrimaryContrast`, `PrimaryShade` and
   `PrimaryTint` in a dictionary that `ThemeService` merges into the application's resources after the dark palette, so its keys
-  win, and swaps whole: one change of resources, not one for each key. They're worked out as Ionic's color generator works them out: the shade is 12%
+  win, and swaps whole: one change of resources, not one for each key. The settings page asks for it only when the theme or the
+  colour changes: a change of resources goes through the whole UI, so the other settings leave it alone (#331). They're worked out as Ionic's color generator works them out: the shade is 12%
   towards black, the tint 10% towards white, the contrast black or white, whichever reads better (the tests check this against
   Ionic's own palettes). Each colour has a base for light and a lighter one for dark, as Ionic's primary has. Every control that is
   primary by default follows: the selected tab, the segment, the checkboxes, toggles, badges and the fab.

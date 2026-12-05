@@ -36,6 +36,9 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly ThemeService? _theme;
     private AppSettings _settings;
 
+    /// <summary>The theme and primary colour last given to the theme service: null until the first.</summary>
+    private (ThemeMode Theme, string PrimaryColor)? _applied;
+
     public SettingsViewModel(JsonStore store, ThemeService? theme)
     {
         _store = store;
@@ -141,7 +144,15 @@ public sealed class SettingsViewModel : ObservableObject
 
     private void Apply()
     {
-        _theme?.Apply(_settings.Theme, _settings.PrimaryColor);
+        // Only when the theme or the colour changes: the service replaces every colour key, which goes through the whole UI, and
+        // a toggle's slide isn't something to restart for a setting that has nothing to do with colour (#331).
+        var applied = (_settings.Theme, PrimaryColor);
+        if (applied != _applied)
+        {
+            _theme?.Apply(_settings.Theme, _settings.PrimaryColor);
+            _applied = applied;
+        }
+
         AvonicConfig.Animated = _settings.Animated;
         AvonicConfig.RippleEffect = _settings.RippleEffect;
         foreach (var swatch in Swatches)

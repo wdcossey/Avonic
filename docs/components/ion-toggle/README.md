@@ -86,6 +86,8 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
   is at the start.
 - **Outside an item** it's as wide as its content, unless `Justify` or `Alignment` is set.
 - **Helper text** is under the label, at 12 px. With `Classes="ion-touched ion-invalid"`, the error text replaces it.
+- **Transitions:** the handle slides and recolours over 160 ms, and the track recolours over 160 ms. A change of resources that
+  leaves the toggle's values as they were doesn't restart them, as CSS starts a transition only when a value changes (#331).
 - **RTL** is the toggle's `FlowDirection`: the handle starts at the right, and a drag left turns it on.
 - **Automation:** a button with the toggle pattern, named by the label and the helper text, which beats
   `AutomationProperties.Name` as `aria-labelledby` beats `aria-label`, with the hint as its help text, and both announced when
