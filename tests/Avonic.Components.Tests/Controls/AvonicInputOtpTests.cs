@@ -1315,4 +1315,85 @@ public class AvonicInputOtpTests
         Assert.Equal("0,-1", TabStops(otp));
         Assert.Equal("|", Shown(otp));
     }
+
+    // ── 23: an unfocused box doesn't scroll its content (#328) ──────────────────────────────
+
+    // Avalonia's text presenter brings its caret into view whenever it lays out its text, focused or not. Chromium never scrolls
+    // to an input that isn't focused: an ion-input-otp 3,000 px down an ion-content leaves it at 0 after it loads and after its
+    // value and length are set in code, and setFocus(0) then scrolls to it (a throwaway script on 9.0.11).
+    [AvaloniaFact]
+    public void B23_An_Unfocused_Box_Doesnt_Scroll_Its_Content_When_Its_Shown() => WithContent(otp => otp.Value = "12", (viewer, _, _) =>
+        Assert.Equal(0, viewer.Offset.Y));
+
+    [AvaloniaFact]
+    public void B23_A_Value_Or_Length_Set_While_Unfocused_Doesnt_Scroll_Its_Content() => WithContent(_ => { }, (viewer, otp, _) =>
+    {
+        // From the top, whatever showing it did, so that each change is tested by itself.
+        viewer.Offset = default;
+        Render();
+
+        otp.Value = "1234";
+        Render();
+        Assert.Equal(0, viewer.Offset.Y);
+
+        viewer.Offset = default;
+        Render();
+        otp.Length = 6;
+        otp.Value = "98";
+        Render();
+        Assert.Equal(0, viewer.Offset.Y);
+    });
+
+    // Only the caret's request is dropped: an unfocused box asked to come into view, by an app's code or by automation, as
+    // scrollIntoView() on an <input> does, still scrolls its content.
+    [AvaloniaFact]
+    public void B23_An_Unfocused_Box_Asked_To_Come_Into_View_Still_Does() => WithContent(otp => otp.Value = "12", (viewer, otp, _) =>
+    {
+        Assert.Equal(-1, FocusedBox(otp));
+        Assert.Equal(0, viewer.Offset.Y);
+
+        Boxes(otp)[1].BringIntoView();
+        Render();
+        Assert.Equal(-1, FocusedBox(otp));
+        Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
+    });
+
+    [AvaloniaFact]
+    public void B23_A_Focused_Box_Is_Still_Brought_Into_View_By_Focus_And_Typing() => WithContent(_ => { }, (viewer, otp, scene) =>
+    {
+        // setFocus(0) scrolls Chromium's content to the box (2618 in scroll.js).
+        viewer.Offset = default;
+        Render();
+        otp.SetFocus(0);
+        Render();
+        Assert.Equal(0, FocusedBox(otp));
+        Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
+
+        // Scrolled away with the box still focused, typing in it scrolls back to it (2204 in scroll.js).
+        viewer.Offset = default;
+        Render();
+        Assert.Equal(0, viewer.Offset.Y);
+        Type(scene, "5");
+        Render();
+        Assert.Equal("5", otp.Value);
+        Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
+    });
+
+    /// <summary>An OTP 3,000 px down an <see cref="AvonicContent"/> 300 high, in the theme, laid out and rendered.</summary>
+    private static void WithContent(Action<AvonicInputOtp> before, Action<ScrollViewer, AvonicInputOtp, Scene> test) => InstalledTheme.Run(_ =>
+    {
+        var otp = new AvonicInputOtp();
+        before(otp);
+        var content = new AvonicContent
+        {
+            Height = 300,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+            Content = new StackPanel { Children = { new Border { Height = 3000 }, otp, new Border { Height = 500 } } },
+        };
+        using var scene = new Scene(new StackPanel { Children = { content, new Button() } });
+        Render();
+        var viewer = content.GetVisualDescendants().OfType<ScrollViewer>().First(control => control.Name == "PART_Scroll");
+        Assert.True(viewer.Extent.Height > 3000, $"extent {viewer.Extent.Height}");
+        test(viewer, otp, scene);
+    });
 }
