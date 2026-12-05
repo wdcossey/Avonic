@@ -1,4 +1,5 @@
 using Avalonia;
+using Avonic.Fonts;
 
 namespace Avonic.Starter.Desktop;
 

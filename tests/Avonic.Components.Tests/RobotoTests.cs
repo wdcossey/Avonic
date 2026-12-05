@@ -15,7 +15,7 @@ namespace Avonic.Components.Tests;
 /// The theme's text is drawn with the Roboto files in <c>tools/fonts/roboto/</c>, the same bytes the Chromium tools load with
 /// <c>@font-face</c>, so that text measures the same on both sides of a comparison and on every machine. Each check compares the
 /// bytes of the font Avalonia drew with, so a fallback such as Segoe UI or DejaVu Sans fails it, and so does an installed Roboto
-/// of another build, or the right family at the wrong weight. See <c>Avonic.Sample.Roboto</c> and <c>tools/fonts/roboto/README.md</c>.
+/// of another build, or the right family at the wrong weight. See <c>Avonic.Fonts.Roboto</c> and <c>tools/fonts/roboto/README.md</c>.
 /// </summary>
 public class RobotoTests
 {

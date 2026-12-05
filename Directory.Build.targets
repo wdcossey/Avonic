@@ -32,7 +32,7 @@
     </ItemGroup>
   </Target>
 
-  <!-- What nuget.org shows on each package's page: one readme and one icon for the three, as they install together
+  <!-- What nuget.org shows on each package's page: one readme and one icon for all of them, as they install together
        (docs/infra/packaging/README.md). The icon is assets/icon/avonic.png, 512 by 512, drawn from assets/icon/avonic.svg. In
        the targets, as a project sets IsPackable after the props. -->
   <PropertyGroup Condition="'$(IsPackable)' == 'true'">

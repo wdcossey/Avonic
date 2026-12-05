@@ -54,7 +54,9 @@ src/Avonic.Themes/       md-mode templates + resource keys (one per Ionic CSS va
   Styles/                <Styles> files for ::slotted rules, which a ControlTheme can't reach
   Css/Typography.axaml   opt-in, merged by the app, not the theme: Ionic's typography.css, h1 to h6 and the headings' line
                          height (docs/infra/typography/README.md)
-src/Avonic/              umbrella NuGet package — references both, no code
+src/Avonic.Fonts.Roboto/ opt-in package: Roboto 400, 500, 700 (linked from tools/fonts/roboto/, OFL at licenses/roboto/) and
+                         Avonic.Fonts.Roboto.WithRoboto(), which maps the family Roboto to it and makes it the default family
+src/Avonic/              umbrella NuGet package — references Components and Themes, not the font package; no code
 tests/Avonic.Components.Tests/   Avalonia.Headless (Skia) + xUnit v3 behaviour tests; frame capture for the compare step;
                                  TestClock drives AvonicConfig's clock (one at a time, never back, no negative delay);
                                  ManualRenderTimer composes a frame only on a forced tick, by reflection into Avalonia
@@ -76,11 +78,12 @@ tools/                   described in tools/README.md:
   ionic-ref/             renders the real Ionic component in headless Chromium → docs/components/<tag>/ref/; compare-icons.js,
                          side.js, settle.js
   ionicons/              generates src/Avonic.Components/Icons/ from the ionicons package
-  fonts/roboto/          Roboto 400, 500, 700 (OFL) for the sample, the tests and the Chromium tools; the libraries don't ship it
+  fonts/roboto/          Roboto 400, 500, 700 (OFL): Avonic.Fonts.Roboto embeds them (the sample, the starter and the tests call
+                         WithRoboto()), and the Chromium tools load them; the theme and the components don't ship them
                          (tools/fonts/roboto/README.md)
   breakage/              breaks each behaviour in a copy of the repo, and checks that a test notices
   page-costs/            table.js: page-cost runs as a table; kept runs in docs/infra/performance/page-costs/
-  packaging/             pack.cs: the three packages, then smoke/ installs them (docs/infra/packaging/README.md)
+  packaging/             pack.cs: the four packages, then smoke/ installs them (docs/infra/packaging/README.md)
   xmldocs/               fill.cs: XML doc comments from Ionic's docs; every public member needs one (tools/xmldocs/README.md)
   kitchen-sink/          compare.js: the kitchen sink beside Ionic's markup (tools/kitchen-sink/README.md)
   real-window/           drives the real sample window; takes over the PC, so ask first; uia-findall/ (#254)

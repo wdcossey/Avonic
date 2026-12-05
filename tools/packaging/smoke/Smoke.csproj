@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <PackageReference Include="Avonic" Version="$(AvonicVersion)" />
+    <PackageReference Include="Avonic.Fonts.Roboto" Version="$(AvonicVersion)" />
     <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Themes.Simple" Version="$(AvaloniaVersion)" />

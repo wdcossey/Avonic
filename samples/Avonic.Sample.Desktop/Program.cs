@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Avalonia;
+using Avonic.Fonts;
 
 namespace Avonic.Sample.Desktop;
 

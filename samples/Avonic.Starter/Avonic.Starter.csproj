@@ -5,6 +5,7 @@
     See README.md. In the repository it references the libraries' projects; an app of your own references the package instead:
 
         <PackageReference Include="Avonic" Version="0.0.1-alpha" />
+        <PackageReference Include="Avonic.Fonts.Roboto" Version="0.0.1-alpha" />
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -23,14 +24,10 @@
     <PackageReference Include="Avalonia.Themes.Simple" />
   </ItemGroup>
 
-  <!-- Roboto, md's font, which Avonic doesn't ship: embedded as docs/infra/packaging/PACKAGE.md shows, and mapped in AppFonts.cs.
-       An app of your own keeps its copy in Assets/Fonts/Roboto/; here it's the repository's, linked to that path. -->
-  <ItemGroup>
-    <AvaloniaResource Include="../../tools/fonts/roboto/*.ttf" Link="Assets/Fonts/Roboto/%(Filename)%(Extension)" />
-  </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\..\src\Avonic\Avonic.csproj" />
+    <!-- Roboto, md's font, which the theme doesn't ship: the opt-in Avonic.Fonts.Roboto, mapped by WithRoboto() in each head. -->
+    <ProjectReference Include="..\..\src\Avonic.Fonts.Roboto\Avonic.Fonts.Roboto.csproj" />
   </ItemGroup>
 
 </Project>

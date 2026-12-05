@@ -62,36 +62,30 @@ Each control's docs, with what differs from Ionic and why, are on
 
 The theme asks for `Roboto, Helvetica Neue, sans-serif`, as Ionic's md mode does, and doesn't ship Roboto, as Ionic doesn't.
 On Android, Roboto is the system font. Elsewhere, unless it's installed, text falls back to the system's font, so an app that
-wants md's look embeds it:
+wants md's look installs `Avonic.Fonts.Roboto`, which `Avonic` doesn't bring:
 
-1. Get the static Roboto files: Avalonia can't load the variable font Google Fonts serves. They are in
-   [`Roboto_v3.015.zip`](https://github.com/googlefonts/roboto-3-classic/releases/tag/v3.015), under `unhinted/static/`: Regular,
-   Medium and Bold, the three weights md uses. Roboto is under the SIL Open Font License 1.1.
-2. Embed them in the app: `<AvaloniaResource Include="Assets/Fonts/Roboto/*.ttf" />`.
-3. Map the name `Roboto` to them where the app builds its `AppBuilder` (`Program.cs` on a desktop), so the theme finds them
-   unchanged:
-
-```csharp
-using Avalonia;
-using Avalonia.Media;
-using Avalonia.Media.Fonts;
-
-var roboto = new Uri("fonts:MyApp.Roboto", UriKind.Absolute);
-AppBuilder.Configure<App>()
-    .UsePlatformDetect()
-    .With(new FontManagerOptions
-    {
-        // Ionic sets the font on <html>, so text outside Avonic's controls is Roboto too.
-        DefaultFamilyName = roboto + "#Roboto",
-        FontFamilyMappings = new Dictionary<string, FontFamily> { ["Roboto"] = new(roboto + "#Roboto") },
-    })
-    .ConfigureFonts(fonts => fonts.AddFontCollection(
-        new EmbeddedFontCollection(roboto, new Uri("avares://MyApp/Assets/Fonts/Roboto", UriKind.Absolute))));
+```sh
+dotnet add package Avonic.Fonts.Roboto --prerelease
 ```
 
-Replace `MyApp` with the app's assembly name. A mapping is applied before the system's fonts are asked, so these files win
-over an installed Roboto. `FontManagerOptions` replaces any the app set before. A later version may offer Roboto as a package
-of its own.
+and calls `WithRoboto()` where it builds its `AppBuilder` (`Program.cs` on a desktop):
+
+```csharp
+using Avonic.Fonts;
+
+AppBuilder.Configure<App>()
+    .UsePlatformDetect()
+    .WithRoboto();
+```
+
+It holds Roboto 3.015 (static, unhinted) at 400, 500 and 700, the weights md uses, under the SIL Open Font License 1.1.
+`WithRoboto()` maps the name `Roboto` to those files, so the theme finds them unchanged, and makes them the default family, as
+Ionic sets its font on `<html>`. A mapping is applied before the system's fonts are asked, so these files win over an installed
+Roboto. `WithRoboto()` replaces any `FontManagerOptions` the app set before.
+
+To bring your own fonts instead, embed them (`<AvaloniaResource Include="Assets/Fonts/**" />`) and map the name `Roboto` to them
+with `FontManagerOptions.FontFamilyMappings` and `ConfigureFonts`, or set `Avonic.FontFamily` to another family in the app's
+`Resources`.
 
 ## Licence and attribution
 
@@ -99,4 +93,5 @@ Apache-2.0. Avonic recreates the API, behaviour and Material Design visuals of *
 independent implementation for AvaloniaUI and is not affiliated with or endorsed by Ionic, Inc. or the AvaloniaUI team. The
 bundled artwork is **Ionicons** (MIT); its notice ships in the `Avonic.Components` package at `licenses/ionicons/LICENSE`, and
 Ionic Framework's, for what Avonic ports from it and the docs it carries from Ionic's, in `Avonic.Components` and `Avonic.Themes`
-at `licenses/ionic-framework/LICENSE`.
+at `licenses/ionic-framework/LICENSE`. Roboto, in `Avonic.Fonts.Roboto`, is under the SIL Open Font License 1.1, its notice in
+that package at `licenses/roboto/OFL.txt`.

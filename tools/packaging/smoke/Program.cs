@@ -1,19 +1,23 @@
+using System.Security.Cryptography;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Controls;
+using Avonic.Fonts;
 
 namespace Smoke;
 
 /// <summary>
 /// Installs nothing itself: tools/packaging/pack.cs restores this app from the packed packages only, then runs it. Each check
 /// is something a package can lose without its own build noticing: the theme's templates and keys, the icons' embedded
-/// artwork, and the files an app merges by URI.
+/// artwork, the files an app merges by URI, and Roboto's embedded files, which the opt-in Avonic.Fonts.Roboto maps.
 /// </summary>
 public static class Program
 {
@@ -23,6 +27,8 @@ public static class Program
     {
         AppBuilder.Configure<App>()
             .UseSkia()
+            // As the package's readme says, for the opt-in Avonic.Fonts.Roboto.
+            .WithRoboto()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
 
@@ -51,6 +57,21 @@ public static class Program
         Check("the checked toggle draws in the primary colour", HasInk(frame, toggle, window, primaryBlue: true));
         Check("the icon draws (ionicons, embedded)", HasInk(frame, icon, window, primaryBlue: false));
 
+        // Avonic.Fonts.Roboto: the theme's Avonic.FontFamily (Roboto, Helvetica Neue, sans-serif) resolves to the package's own
+        // files at each weight md uses, not to an installed Roboto or a fallback, and the item's label is drawn with them.
+        var family = Application.Current!.TryGetResource("Avonic.FontFamily", null, out var familyValue) ? familyValue as FontFamily : null;
+        Check("the theme's font family key resolves", family is not null);
+        foreach (var (weight, file) in new[] { (FontWeight.Normal, "Roboto-Regular.ttf"), (FontWeight.Medium, "Roboto-Medium.ttf"), (FontWeight.Bold, "Roboto-Bold.ttf") })
+        {
+            Check($"the theme's font family at {(int)weight} is the embedded {file} (Avonic.Fonts.Roboto)",
+                family is not null &&
+                FontManager.Current.TryGetGlyphTypeface(new Typeface(family, FontStyle.Normal, weight), out var glyphs) &&
+                IsEmbedded(glyphs, file));
+        }
+        var label = item.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Text == "Notifications");
+        var run = label?.TextLayout.TextLines.SelectMany(line => line.TextRuns).OfType<ShapedTextRun>().FirstOrDefault();
+        Check("the item's label is drawn with the embedded Roboto-Regular.ttf", run is not null && IsEmbedded(run.GlyphRun.GlyphTypeface, "Roboto-Regular.ttf"));
+
         foreach (var uri in new[]
                  {
                      "avares://Avonic.Themes/Tokens/Palettes/Dark.axaml",
@@ -76,6 +97,20 @@ public static class Program
     {
         Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
         if (!ok) Failures.Add(what);
+    }
+
+    /// <summary>
+    /// Whether the typeface is the file of that name Avonic.Fonts.Roboto embeds, byte for byte, with no simulated weight.
+    /// </summary>
+    private static bool IsEmbedded(GlyphTypeface glyphs, string file)
+    {
+        if (glyphs.FontSimulations != FontSimulations.None || !glyphs.PlatformTypeface.TryGetStream(out var stream)) return false;
+        using (stream)
+        {
+            if (stream.CanSeek) stream.Position = 0;
+            using var embedded = AssetLoader.Open(new Uri($"{Roboto.Source}/{file}"));
+            return SHA256.HashData(stream).SequenceEqual(SHA256.HashData(embedded));
+        }
     }
 
     /// <summary>
