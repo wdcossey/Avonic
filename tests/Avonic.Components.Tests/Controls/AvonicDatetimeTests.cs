@@ -7,7 +7,9 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
@@ -913,5 +915,100 @@ public class AvonicDatetimeTests
         var toggle = Part<Button>(datetime, "PART_MonthYearButton");
         Assert.Equal(0.3, toggle.OpacityMask!.Opacity, 3);
         Assert.Equal(1, toggle.Opacity);
+    });
+
+    // ── #326: the focused day's ring ─────────────────────────────────────────────────────────
+
+    private static Border Ring(DatetimeCalendarDay day) => day.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_Focus");
+
+    /// <summary>A day clicked, as in the issue: Chromium focuses a clicked button, so the day is selected and focused.</summary>
+    private static DatetimeCalendarDay ClickedDay(Scene scene, TestClock clock, AvonicDatetime datetime, int day)
+    {
+        var target = Day(datetime, day);
+        Click(scene, target);
+        Settle(clock, 50);
+        Assert.Same(target, scene.Window.FocusManager!.GetFocusedElement());
+        Assert.Equal(1, Ring(target).Opacity);
+        return target;
+    }
+
+    private static void AssertCircle(Border ring, double diameter)
+    {
+        Assert.Equal(diameter, ring.Bounds.Width, 3);
+        Assert.Equal(diameter, ring.Bounds.Height, 3);
+        Assert.Equal(new CornerRadius(diameter / 2), ring.CornerRadius);
+    }
+
+    [AvaloniaFact]
+    public void A_Focused_Days_Ring_Is_A_Circle_Of_Its_Own_Size() => Run((scene, clock) =>
+    {
+        // .calendar-day { width: 42px; height: 42px; border-radius: 50% } and on :focus box-shadow: 0 0 0 4px: a circle 50 across.
+        // Chromium (#326): the ring 4 px wide all round, its edge on the diagonal 25 px from the day's centre, as a circle's.
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = June15 });
+        var day = ClickedDay(scene, clock, datetime, 15);
+        Assert.Equal(new CornerRadius(21), day.CornerRadius);
+        AssertCircle(Ring(day), 50);
+    });
+
+    [AvaloniaFact]
+    public void A_Day_Restyled_To_Another_Size_Is_Still_A_Circle_With_A_Circle_Round_It() => Run((scene, clock) =>
+    {
+        // ::part(calendar-day) { width: 44px; height: 44px }: the day is still 50%, and its shadow 4 more all round. Larger than
+        // Ionic's, as a radius of 21 on a smaller day would be scaled down to a circle anyway, as CSS scales radii that overlap.
+        scene.Window.Styles.Add(new Style(x => x.OfType<DatetimeCalendarDay>())
+        {
+            Setters = { new Setter(Layoutable.WidthProperty, 44d), new Setter(Layoutable.HeightProperty, 44d) },
+        });
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = June15 });
+        var day = ClickedDay(scene, clock, datetime, 15);
+        Assert.Equal(44, day.Bounds.Width, 3);
+        Assert.Equal(new CornerRadius(22), day.CornerRadius);
+        AssertCircle(Ring(day), 52);
+    });
+
+    [AvaloniaFact]
+    public void The_Ring_Follows_A_Restyled_Days_Radius_As_A_Spread_Shadow_Does() => Run((scene, clock) =>
+    {
+        // A spread shadow's corner is the box's radius plus the spread, or for a radius under the spread r + s(1 + (r/s - 1)^3)
+        // (CSS Backgrounds 3). Chromium, with a spread of 20: radius 0 → 0 (square), 2 → 7.7, 5 → 16.2, 10 → 27.3 (the formula's
+        // 7.4, 16.6, 27.5), 21 → 41, 30 → 50.4.
+        scene.Window.Styles.Add(new Style(x => x.OfType<DatetimeCalendarDay>())
+        {
+            Setters = { new Setter(TemplatedControl.CornerRadiusProperty, new CornerRadius(8)) },
+        });
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = June15 });
+        var day = ClickedDay(scene, clock, datetime, 15);
+        Assert.Equal(new CornerRadius(12), Ring(day).CornerRadius);
+
+        day.CornerRadius = new CornerRadius(0, 2, 4, 6);
+        Assert.Equal(new CornerRadius(0, 2 + 4 * (1 + Math.Pow(0.5 - 1, 3)), 8, 10), Ring(day).CornerRadius);
+    });
+
+    [AvaloniaFact]
+    public void A_Focused_Day_And_Its_Ring_Are_One_Colour() => Run((scene, clock) =>
+    {
+        // background: rgba(primary, 0.2), and the shadow the same, which CSS draws outside the box only: one colour, Chromium's
+        // rgb(204, 221, 251) on white, inside the day and in the ring alike (#326).
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = June15 });
+        ClickedDay(scene, clock, datetime, 15);
+        scene.Window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+        Settle(clock, 50);
+        var day = Day(datetime, 22);
+        Assert.Same(day, scene.Window.FocusManager!.GetFocusedElement());
+        for (var i = 0; i < 2; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+
+        var frame = scene.Window.CaptureRenderedFrame()!;
+        var box = Box(day, scene.Window);
+        var y = (int)(box.Center.Y * 2);
+        // At 2x: 6 in from the day's left edge, clear of its text, and 2 out, in the ring.
+        foreach (var x in new[] { (int)((box.X + 6) * 2), (int)((box.X - 2) * 2) })
+        {
+            var pixel = Frames.PixelAt(frame, x, y);
+            Assert.True(Math.Abs(pixel.R - 204) <= 2 && Math.Abs(pixel.G - 221) <= 2 && Math.Abs(pixel.B - 251) <= 2, $"{pixel} at {x}, {y}");
+        }
     });
 }

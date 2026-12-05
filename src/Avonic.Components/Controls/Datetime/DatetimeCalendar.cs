@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -32,9 +33,35 @@ public sealed class DatetimeCalendarDay : Button
     public static readonly AttachedProperty<Color?> AccentContrastColorProperty =
         AvaloniaProperty.RegisterAttached<DatetimeCalendarDay, Control, Color?>("AccentContrastColor", inherits: true);
 
+    /// <summary>
+    /// The focused day's ring, <c>box-shadow: 0 0 0 4px</c>, drawn as a border as wide as the spread around the day: its outer
+    /// radius is a spread shadow's, the day's radius plus the spread, or for a radius under the spread
+    /// <c>r + s(1 + (r/s - 1)^3)</c> (CSS Backgrounds 3, as Chromium draws it), and 0 for a square corner. The values are the day's
+    /// <see cref="CornerRadius"/> and the ring's <see cref="Thickness"/>, whose left side is the spread (a shadow's is one length).
+    /// </summary>
+    public static readonly IMultiValueConverter SpreadRadius = new SpreadRadiusConverter();
+
     static DatetimeCalendarDay()
     {
         IsTabStopProperty.OverrideDefaultValue<DatetimeCalendarDay>(false);
+    }
+
+    /// <summary>A corner's radius spread: 0 stays 0, as the formula gives.</summary>
+    internal static double Spread(double radius, double spread) =>
+        radius >= spread ? radius + spread : radius + spread * (1 + Math.Pow(radius / spread - 1, 3));
+
+    private sealed class SpreadRadiusConverter : IMultiValueConverter
+    {
+        public object? Convert(IList<object?> values, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        {
+            if (values.Count < 2 || values[0] is not CornerRadius r || values[1] is not Thickness t)
+            {
+                return AvaloniaProperty.UnsetValue;
+            }
+
+            var s = t.Left;
+            return new CornerRadius(Spread(r.TopLeft, s), Spread(r.TopRight, s), Spread(r.BottomRight, s), Spread(r.BottomLeft, s));
+        }
     }
 
     /// <summary>Gets the value of the <see cref="AccentColorProperty"/> attached property on an element.</summary>

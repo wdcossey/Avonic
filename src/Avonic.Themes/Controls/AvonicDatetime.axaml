@@ -73,7 +73,14 @@
         <Setter Property="Width" Value="42" />
         <Setter Property="Height" Value="42" />
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="CornerRadius" Value="21" />
+        <!-- border-radius: 50%, of the day's own size, so a day restyled to another size is still a circle. -->
+        <Setter Property="CornerRadius">
+            <MultiBinding Converter="{x:Static b:BorderRadius.ToCornerRadius}">
+                <Binding Source="50%" />
+                <Binding Path="Bounds.Size" RelativeSource="{RelativeSource Self}" />
+                <Binding Path="FlowDirection" RelativeSource="{RelativeSource Self}" />
+            </MultiBinding>
+        </Setter>
         <Setter Property="Padding" Value="0" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
@@ -83,11 +90,22 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="ClickMode" Value="Release" />
+        <!-- overflow: visible, as CSS's: the focus ring is drawn 4 outside the day. -->
+        <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
-                    <Border Name="PART_Focus" CornerRadius="21" Margin="-4" Opacity="0" IsHitTestVisible="False"
-                            Background="{Binding $parent[c:DatetimeCalendarDay].(c:DatetimeCalendarDay.AccentColor), Converter={x:Static b:ColorPalette.WithAlpha}, ConverterParameter=0.2}" />
+                    <!-- box-shadow: 0 0 0 4px, which CSS draws outside the day only: a border 4 wide, 4 out all round, its corners a
+                         spread shadow's (the day's radius plus 4), so its inside edge is the day's, under the day's own background. -->
+                    <Border Name="PART_Focus" Margin="-4" BorderThickness="4" Opacity="0" IsHitTestVisible="False"
+                            BorderBrush="{Binding $parent[c:DatetimeCalendarDay].(c:DatetimeCalendarDay.AccentColor), Converter={x:Static b:ColorPalette.WithAlpha}, ConverterParameter=0.2}">
+                        <Border.CornerRadius>
+                            <MultiBinding Converter="{x:Static c:DatetimeCalendarDay.SpreadRadius}">
+                                <Binding Path="CornerRadius" RelativeSource="{RelativeSource TemplatedParent}" />
+                                <Binding Path="BorderThickness" RelativeSource="{RelativeSource Self}" />
+                            </MultiBinding>
+                        </Border.CornerRadius>
+                    </Border>
                     <Border Name="PART_Day"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"

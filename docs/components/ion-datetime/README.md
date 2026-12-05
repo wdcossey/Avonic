@@ -122,6 +122,11 @@ All measured in Chromium or read from the `.js`; [COMPARISON.md](COMPARISON.md) 
   lists, or refused by `IsDateEnabled`, are disabled.
 - **The keyboard**: Tab reaches the calendar, which gives focus to the working day; the arrows move a day or a week, Home and End to
   the row's ends, Page Up and Down a month (with Shift a year); Enter and Space select. The arrows aren't mirrored in RTL, as in Ionic.
+- **A focused day** (by a click too, as Chromium focuses a clicked button) has the accent at 0.2 behind it and a ring of the same 4
+  wide, Ionic's `box-shadow: 0 0 0 4px`: a circle round the day's circle, one colour with the inside. A day is `border-radius: 50%`
+  of its own size, so a day restyled to another square size is still a circle with a circle round it, and the ring's corners
+  follow a restyled `CornerRadius` as a spread shadow's do (`DatetimeCalendarDay.SpreadRadius`; #326). Under a 4 px radius, and
+  for a rectangular day, `Border` can't draw it exactly (Known gaps).
 - **The month/year button** swaps the calendar for a month and a year wheel; a month or year chosen there is a selection.
 - **The time button** opens a popover of the hour, minute and AM/PM wheels, centred under it; Escape closes it.
 - **The wheels** are Ionic's: month, day and year in the locale's order (year first in Japanese, day first in British English); one
@@ -214,5 +219,8 @@ the header and the date column in some locales (`6月15日木` for Chromium's `6
 - **Arabic text is taller** than Chromium's: Roboto has no Arabic, and Avalonia's fallback font has taller lines (523.5 for 515).
 - **A day's selection isn't announced as selected** to assistive technology: Avalonia's button peer has no `aria-selected`; its name
   is Ionic's (`Today, Tuesday, June 20`).
+- **A focused day's ring is exact only for Ionic's shape and restyles near it** (COMPARISON.md, #326): for a day restyled to a corner
+  radius under 4 px a sliver up to about half a pixel across each corner is neither day nor ring, as a `Border`'s inside edge is its
+  outside less its thickness; a rectangular day's 50% is a pill, not an ellipse, as a `CornerRadius` has one radius per corner.
 - **The time popover is the overlay layer's**, as every Avonic popover: in a real popup window (another `TopLevel`) it can't be
   tested headless.
