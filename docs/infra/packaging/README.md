@@ -1,7 +1,8 @@
 # Packaging
 
-Status: packed and checked by `tools/packaging/pack.cs`; nothing is on nuget.org yet. The first push, 0.0.1-alpha, is by hand;
-every later one goes through the [release workflow](#releasing).
+Status: packed and checked by `tools/packaging/pack.cs`. The first version, 0.0.1-alpha, was pushed by hand on 2026-12-05, which
+claimed the four IDs; it has net8.0 only, and the next adds net9.0 to net11.0. Every later version goes through the
+[release workflow](#releasing).
 
 Four packages, one version for all four, from `Directory.Build.props`:
 
