@@ -36,6 +36,11 @@ public sealed class InputOtpBox : TextBox
         // reaches the box, so that an app's style for them wins.
         Bind(AutomationProperties.NameProperty, AutomationName, BindingPriority.Style);
         Bind(AutomationProperties.AccessibilityViewProperty, AutomationView, BindingPriority.Style);
+
+        // Avalonia's text presenter brings its caret into view whenever it lays out its text, focused or not: when the box is
+        // shown, and when a value set in code moves the caret. Chromium never scrolls to an input that isn't focused (#328), as
+        // NativeTextField does for the other text fields. The box has no scroller of its own, so here, on the way out of it.
+        AddHandler(RequestBringIntoViewEvent, OnRequestBringIntoView);
     }
 
     /// <summary>Its place in the row, from 0.</summary>
@@ -48,4 +53,12 @@ public sealed class InputOtpBox : TextBox
     internal StyleValue<AccessibilityView> AutomationView { get; } = new();
 
     internal void SetState(string pseudoClass, bool on) => PseudoClasses.Set(pseudoClass, on);
+
+    private void OnRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
+    {
+        if (!IsKeyboardFocusWithin)
+        {
+            e.Handled = true;
+        }
+    }
 }
