@@ -39,7 +39,9 @@ public sealed class InputOtpBox : TextBox
 
         // Avalonia's text presenter brings its caret into view whenever it lays out its text, focused or not: when the box is
         // shown, and when a value set in code moves the caret. Chromium never scrolls to an input that isn't focused (#328), as
-        // NativeTextField does for the other text fields. The box has no scroller of its own, so here, on the way out of it.
+        // NativeTextField does for the other text fields. Here, on the way out of the box, so that whatever its template holds,
+        // a scroller included, can't pass the caret's request on. A request for the box itself (BringIntoView(), automation) isn't
+        // the caret's, and goes on.
         AddHandler(RequestBringIntoViewEvent, OnRequestBringIntoView);
     }
 
@@ -56,7 +58,7 @@ public sealed class InputOtpBox : TextBox
 
     private void OnRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
     {
-        if (!IsKeyboardFocusWithin)
+        if (!IsKeyboardFocusWithin && !ReferenceEquals(e.TargetObject, this))
         {
             e.Handled = true;
         }

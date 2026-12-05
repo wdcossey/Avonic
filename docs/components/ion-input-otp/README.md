@@ -92,7 +92,8 @@ Each has a test in `AvonicInputOtpTests`, named by its number:
 22. A change of `Length` reads the boxes from `Value` again, as 1 does: a shorter one cuts `Value`, raising nothing, and a
     longer one adds empty boxes; the tab stop and the hidden boxes follow (Ionic 9.0.7).
 23. A box that isn't focused never scrolls the content around it, when it's shown or when `Value` or `Length` is set in code;
-    a focused box is still brought into view, by its focus and by typing ([#328](https://github.com/wdcossey/Avonic/issues/328)).
+    a focused box is still brought into view, by its focus and by typing, and any box by `BringIntoView()` or automation, as
+    `scrollIntoView()` does ([#328](https://github.com/wdcossey/Avonic/issues/328)).
 
 ## Resource keys
 

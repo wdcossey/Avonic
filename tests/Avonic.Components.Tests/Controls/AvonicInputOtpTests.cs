@@ -1344,6 +1344,20 @@ public class AvonicInputOtpTests
         Assert.Equal(0, viewer.Offset.Y);
     });
 
+    // Only the caret's request is dropped: an unfocused box asked to come into view, by an app's code or by automation, as
+    // scrollIntoView() on an <input> does, still scrolls its content.
+    [AvaloniaFact]
+    public void B23_An_Unfocused_Box_Asked_To_Come_Into_View_Still_Does() => WithContent(otp => otp.Value = "12", (viewer, otp, _) =>
+    {
+        Assert.Equal(-1, FocusedBox(otp));
+        Assert.Equal(0, viewer.Offset.Y);
+
+        Boxes(otp)[1].BringIntoView();
+        Render();
+        Assert.Equal(-1, FocusedBox(otp));
+        Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
+    });
+
     [AvaloniaFact]
     public void B23_A_Focused_Box_Is_Still_Brought_Into_View_By_Focus_And_Typing() => WithContent(_ => { }, (viewer, otp, scene) =>
     {
