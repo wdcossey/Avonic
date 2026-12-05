@@ -62,9 +62,11 @@ rounding of a pixel: the track at 338, 16.5 in an item, the stacked label's box 
   `TransformOperations` each time. Avalonia compares transforms by reference and restarts a transition from where it is when the
   value isn't equal, so a toggle switched on just before an app replaced a dictionary of the same values slid again from part way,
   over the whole 160 ms. CSS starts a transition only when the computed value changes. The converters now give one shared
-  transform for each offset (an immutable object), so an equal value is the same value. Turning one off was never affected: its
-  offset is a constant. The brushes weren't either: the tokens' brushes are the same objects after the change, and the brushes
-  `Color` makes are immutable, which Avalonia compares by value. Tested with a 5 s slide, frame by frame against an untouched toggle.
+  transform for each offset (an immutable object), so an equal value is the same value. Past 64 offsets, which only an app
+  animating its handle sizes would reach, a new offset isn't kept, and its toggles would restart. Turning one off was never
+  affected: its offset is a constant. The brushes weren't either: the tokens' brushes are the same objects after the change, and
+  the brushes `Color` makes are immutable, which Avalonia compares by value. Tested with a 10 s slide, frame by frame against an
+  untouched toggle.
 
 ## Behaviours
 

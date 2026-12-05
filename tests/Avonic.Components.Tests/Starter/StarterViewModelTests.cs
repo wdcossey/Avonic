@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avonic.Starter.Models;
 using Avonic.Starter.Services;
@@ -65,21 +66,23 @@ public class StarterViewModelTests
         using var data = new StarterTestData();
         var settings = new SettingsViewModel(data.Store, theme);
         var merged = Application.Current!.Resources.MergedDictionaries;
-        var before = merged.ToList();
 
+        // The same dictionaries, not equal ones: xunit would compare two dictionaries by their entries.
+        bool Kept(List<IResourceProvider> before) => before.SequenceEqual(merged, ReferenceEqualityComparer.Instance);
+
+        var before = merged.ToList();
         settings.Animated = false;
         settings.RippleEffect = false;
         settings.ConfirmDelete = false;
-        settings.PrimaryColor = settings.PrimaryColor;
-
-        Assert.Equal(before, merged);
+        settings.Reset(); // Every setting back, the theme and the colour as they were.
+        Assert.True(Kept(before));
 
         settings.PrimaryColor = "green";
-        Assert.NotEqual(before, merged);
-        var green = merged.ToList();
+        Assert.False(Kept(before));
 
+        var green = merged.ToList();
         settings.Theme = "dark";
-        Assert.NotEqual(green, merged);
+        Assert.False(Kept(green));
     });
 
     /// <summary>A swatch's command selects it: the primary changes, and only it is ticked.</summary>

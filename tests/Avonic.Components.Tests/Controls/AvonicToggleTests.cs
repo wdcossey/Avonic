@@ -1401,12 +1401,12 @@ public class AvonicToggleTests
         // CSS starts a transition only when the computed value changes, so a variable set again to the same value doesn't restart
         // one (#331). Each pair slides together, one under dictionaries replaced part way through by others of the same values, as
         // an app's theme service does, the other untouched: a restart would leave the first behind. Transitions run on the wall
-        // clock here, so the slide is made 5 s long and linear, to be part way through whatever the machine's speed; a spacing
-        // moves the handle too.
+        // clock here, which a test can't drive, so the slide is made 10 s long and linear, to be part way through whatever the
+        // machine's speed. A spacing moves the handle too, read again on the change as every DynamicResource is.
         var slow = new Transitions
         {
-            new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = TimeSpan.FromSeconds(5) },
-            new BrushTransition { Property = Border.BackgroundProperty, Duration = TimeSpan.FromSeconds(5) },
+            new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = TimeSpan.FromSeconds(10) },
+            new BrushTransition { Property = Border.BackgroundProperty, Duration = TimeSpan.FromSeconds(10) },
         };
 
         AvonicItem Item(AvonicToggle toggle)
@@ -1458,7 +1458,6 @@ public class AvonicToggleTests
         foreach (var item in items.Take(2))
         {
             item.Resources.MergedDictionaries[0] = new ResourceDictionary { ["Avonic.Color.Primary"] = Primary };
-            item.Resources["Avonic.Toggle.HandleSpacing"] = 2.0;
         }
 
         Settle();
