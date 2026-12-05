@@ -2,6 +2,8 @@
 #:property ManagePackageVersionsCentrally=false
 #:property TargetFramework=net10.0
 #:property TreatWarningsAsErrors=false
+// A file-based app is set up for native AOT by default, which brings the ILCompiler package in: this one runs with dotnet run only.
+#:property PublishAot=false
 
 // Fills the XML doc comments of Avonic's Ionic members from Ionic's own docs (node_modules/@ionic/docs/core.json), word for
 // word, as the packages' IntelliSense: a prop's text on its CLR property, an event's on its CLR event, a method's on its method,
