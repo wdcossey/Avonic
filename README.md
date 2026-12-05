@@ -1,5 +1,14 @@
 # Avonic
 
+[![build & tests](https://img.shields.io/github/actions/workflow/status/wdcossey/Avonic/ci.yml?branch=main&label=build%20%26%20tests&logo=github)](https://github.com/wdcossey/Avonic/actions/workflows/ci.yml)
+[![tests](https://img.shields.io/badge/tests-5%2C900%2B-2EA44F)](https://github.com/wdcossey/Avonic/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/vpre/Avonic?label=NuGet&logo=nuget)](https://www.nuget.org/packages/Avonic)
+[![downloads](https://img.shields.io/nuget/dt/Avonic?label=downloads&logo=nuget)](https://www.nuget.org/packages/Avonic)
+[![.NET 8 | 9 | 10 | 11](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![Avalonia 12](https://img.shields.io/badge/Avalonia-12-8B44AC?logo=avaloniaui)](https://avaloniaui.net/)
+[![Ionic 9 (md)](https://img.shields.io/badge/Ionic-9%20(md)-3880FF?logo=ionic&logoColor=white)](https://ionicframework.com/)
+[![license](https://img.shields.io/github/license/wdcossey/Avonic)](LICENSE)
+
 A faithful recreation of [Ionic Framework](https://ionicframework.com/)'s components for
 [AvaloniaUI](https://avaloniaui.net/) — mobile and tablet first, desktop supported.
 
@@ -27,7 +36,7 @@ Android.
   </tr>
 </table>
 
-> **Status: in development, with no release yet.** Every in-scope component of Ionic 9 is done: 90 elements. The router family
+> **Status: in development, with a first alpha on NuGet.** Every in-scope component of Ionic 9 is done: 90 elements. The router family
 > is out of scope, as an Avalonia app routes with its own. Each component's state is in [Status](#status) below; what comes next is
 > in [`docs/ROADMAP.md`](docs/ROADMAP.md). v1 was reviewed and discarded; see [`docs/LESSONS_LEARNED.md`](docs/LESSONS_LEARNED.md).
 
@@ -116,23 +125,28 @@ each name links to that component's docs, and its known gaps are in the [open is
 | A Material 3 theme ([ADR 0003](docs/decisions/0003-material-3-as-a-second-theme.md)) |  |  | 📋 |  |
 | iOS and macOS heads for the sample |  |  | 📋 |  |
 | The sample on desktop and Android | ✅ |  |  |  |
-| NuGet packages and a first release ([packaging](docs/infra/packaging/README.md)) |  | 🚧 |  |  |
+| NuGet packages and a first release, 0.0.1-alpha ([packaging](docs/infra/packaging/README.md)) | ✅ |  |  |  |
 | Ionic's `ios` mode as a skin ([ADR 0001](docs/decisions/0001-single-md-skin.md)) |  |  |  | ❌ |
 
 ## Packages
 
-| Package | Contents |
-|---|---|
-| `Avonic` | Everything — the one most apps want |
-| `Avonic.Components` | Controls only, no visual opinion — bring your own theme |
-| `Avonic.Themes` | The md-mode theme and resource keys |
-| `Avonic.Fonts.Roboto` | Opt-in: Roboto, md's font, and `WithRoboto()` to map it; `Avonic` doesn't bring it |
+| Package | NuGet | Contents |
+|---|---|---|
+| `Avonic` | [![Avonic](https://img.shields.io/nuget/vpre/Avonic?label=)](https://www.nuget.org/packages/Avonic) | Everything — the one most apps want |
+| `Avonic.Components` | [![Avonic.Components](https://img.shields.io/nuget/vpre/Avonic.Components?label=)](https://www.nuget.org/packages/Avonic.Components) | Controls only, no visual opinion — bring your own theme |
+| `Avonic.Themes` | [![Avonic.Themes](https://img.shields.io/nuget/vpre/Avonic.Themes?label=)](https://www.nuget.org/packages/Avonic.Themes) | The md-mode theme and resource keys |
+| `Avonic.Fonts.Roboto` | [![Avonic.Fonts.Roboto](https://img.shields.io/nuget/vpre/Avonic.Fonts.Roboto?label=)](https://www.nuget.org/packages/Avonic.Fonts.Roboto) | Opt-in: Roboto, md's font, and `WithRoboto()` to map it; `Avonic` doesn't bring it |
 
-Targets .NET 8, 9, 10 and 11 (8 and 9 are out of support, and offered for a limited time), Avalonia 12. None is on NuGet yet: the first, 0.0.1-alpha, is packed and checked by
-`dotnet run tools/packaging/pack.cs`, and will be pushed by hand ([packaging](docs/infra/packaging/README.md)). Until then, reference
-the projects from a clone.
+Targets .NET 8, 9, 10 and 11 (8 and 9 are out of support, and offered for a limited time), Avalonia 12. The first, 0.0.1-alpha, was pushed by hand on 2026-12-05
+and has net8.0 only; the next adds net9.0 to net11.0, through the release workflow ([packaging](docs/infra/packaging/README.md)).
+
+```sh
+dotnet add package Avonic --prerelease
+```
 
 ## Building
+
+Needs the .NET 11 SDK (`global.json`), and the .NET 10 runtime for the tests, and Node for the reference material.
 
 ```sh
 npm install                   # Ionic reference material (not committed)
