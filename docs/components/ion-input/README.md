@@ -119,7 +119,8 @@ Each has a test in `AvonicInputTests`, named after its number in [PLAN.md](PLAN.
 
 - Typing raises `IonInput` with each value; Enter, and leaving the field after an edit, raise `IonChange` once.
 - A value set in code raises nothing; an `IonInput` handler can replace what was typed (masking, trimming). It leaves the caret at
-  the end, as Chromium does, and doesn't scroll the page to an input that isn't focused.
+  the end, as Chromium does, and doesn't scroll the page to the input, focused or not; focus, typing, a composition and moving
+  the caret do ([#332](https://github.com/wdcossey/Avonic/issues/332)).
 - `Debounce` raises one `IonInput`, with the last value, after the wait.
 - `ClearOnEdit` (on for passwords) clears on the first key that edits, once per focus.
 - The clear button shows with a value, clears, raises `IonInput` with `""`, and leaves the field focused.

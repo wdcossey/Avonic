@@ -1467,25 +1467,43 @@ public class AvonicTextareaTests
     }
 
     [AvaloniaFact]
-    public void R04_A_Value_On_A_Textarea_That_Isnt_Focused_Doesnt_Scroll_The_Page() => WithScroller((viewer, textarea) =>
+    public void R04_A_Value_On_A_Textarea_That_Isnt_Focused_Doesnt_Scroll_The_Page() => WithScroller((viewer, textarea, _) =>
     {
         Assert.Equal(0, viewer.Offset.Y);
         textarea.Value = "changed\nand longer";
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(0, viewer.Offset.Y);
+    });
 
-        // Focused, its caret still comes into view.
+    // Measured on Ionic 9.0.11 (#332), an ion-textarea rows="2" 3,000 px down an ion-content: focused, its caret at 0 and its own
+    // lines at the top, the page scrolled back to 0, then thirteen lines set in code: the page stays at 0, and so do the
+    // textarea's own lines (scrollTop 0), though the caret is at the end. Then the user types y: the page 2308, its lines 187.
+    [AvaloniaFact]
+    public void R04_A_Value_Set_In_Code_On_A_Focused_Textarea_Scrolls_Neither_The_Page_Nor_Its_Lines() => WithScroller((viewer, textarea, scene) =>
+    {
+        var lines = Part<ScrollViewer>(Native(textarea), "PART_ScrollViewer");
         Native(textarea).Focus();
         Dispatcher.UIThread.RunJobs();
+        Assert.True(viewer.Offset.Y > 0, $"focus: offset {viewer.Offset.Y}");
         viewer.Offset = default;
         Dispatcher.UIThread.RunJobs();
-        textarea.Value = "typed";
+
+        textarea.Value = string.Join("\n", Enumerable.Range(0, 13).Select(i => $"line {i}"));
         Dispatcher.UIThread.RunJobs();
-        Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
+        Assert.Equal(textarea.Value!.Length, Native(textarea).CaretIndex);
+        Assert.True(lines.Extent.Height > lines.Viewport.Height, $"extent {lines.Extent.Height}, viewport {lines.Viewport.Height}");
+        Assert.Equal(0, lines.Offset.Y);
+        Assert.Equal(0, viewer.Offset.Y);
+
+        // The user's edit brings both to the caret.
+        Type(scene, PhysicalKey.Y, "y");
+        Assert.EndsWith("y", textarea.Value);
+        Assert.True(viewer.Offset.Y > 0, $"typed: offset {viewer.Offset.Y}");
+        Assert.True(lines.Offset.Y > 0, $"typed: lines {lines.Offset.Y}");
     });
 
     /// <summary>A textarea below the fold of a 300-high ScrollViewer, over the base theme.</summary>
-    private static void WithScroller(Action<ScrollViewer, AvonicTextarea> test)
+    private static void WithScroller(Action<ScrollViewer, AvonicTextarea, Scene> test)
     {
         var styles = Application.Current!.Styles;
         var baseTheme = new Avalonia.Themes.Simple.SimpleTheme();
@@ -1503,7 +1521,7 @@ public class AvonicTextareaTests
                 using var scene = new Scene(new StackPanel { Children = { viewer, new Button() } });
                 Dispatcher.UIThread.RunJobs();
                 Assert.True(viewer.Extent.Height > 300);
-                test(viewer, textarea);
+                test(viewer, textarea, scene);
             });
         }
         finally

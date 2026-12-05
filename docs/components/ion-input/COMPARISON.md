@@ -78,7 +78,7 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
 | 1 | `IonFocus`, then `IonInput` per edit with the value | Match |
 | 2 | Enter commits `IonChange` once | Match |
 | 3 | Blur commits `IonChange` if edited, then `IonBlur`; none without an edit, or after Enter committed it | Match |
-| 4 | A value set in code raises nothing; an `IonInput` handler can replace the value | Match |
+| 4 | A value set in code raises nothing; an `IonInput` handler can replace the value | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it doesn't scroll the page to the input, focused or not: measured on 9.0.11, an `ion-input` 3,000 px down an `ion-content`, focused (2600), scrolled back to 0, then `value` set in code, 0; End with the caret already at the end, 0; ArrowLeft, 2186; typing, 2186; Backspace, 2186; an IME composition starting, 2186; typing with an `ionInput` handler that sets the value upper case, 2230 (a throwaway script). Until then a focused input scrolled back to its caret (`R12_*`) |
 | 5 | `Debounce`: one `IonInput` with the last value, after the wait | Match, on `AvonicConfig`'s clock |
 | 6 | `ClearOnEdit` on the first editing key, once per focus; ignored keys don't use it | Match. Text with no key down (a soft keyboard) also clears, where Chromium's `keydown` is `Unidentified` |
 | 7 | The clear button: shown with a value, clears, keeps or takes focus; a press doesn't move focus; Tab and Enter reach it | Match |

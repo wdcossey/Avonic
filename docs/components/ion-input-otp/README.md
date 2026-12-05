@@ -91,9 +91,11 @@ Each has a test in `AvonicInputOtpTests`, named by its number:
 21. The colours of each state, measured.
 22. A change of `Length` reads the boxes from `Value` again, as 1 does: a shorter one cuts `Value`, raising nothing, and a
     longer one adds empty boxes; the tab stop and the hidden boxes follow (Ionic 9.0.7).
-23. A box that isn't focused never scrolls the content around it, when it's shown or when `Value` or `Length` is set in code;
-    a focused box is still brought into view, by its focus and by typing, and any box by `BringIntoView()` or automation, as
-    `scrollIntoView()` does ([#328](https://github.com/wdcossey/Avonic/issues/328)).
+23. A box that isn't focused never scrolls the content around it, when it's shown or when `Value` or `Length` is set in code
+    ([#328](https://github.com/wdcossey/Avonic/issues/328)), and neither does a focused one for a value set in code, or for
+    Backspace in a filled box, which Ionic writes itself ([#332](https://github.com/wdcossey/Avonic/issues/332)). A focused box
+    is still brought into view by its focus and by typing, and any box by `BringIntoView()` or automation, as
+    `scrollIntoView()` does.
 
 ## Resource keys
 
@@ -134,6 +136,6 @@ The per-size, per-shape and outline defaults are `Avonic.InputOtp.Md.SizeSmall`,
 
 - `autocomplete="one-time-code"`: Avalonia 12 has no content type for it, so a phone won't offer a code from a message by itself.
 - A paste reads the clipboard asynchronously, so a key typed during a slow read comes first.
-- A value set in code on a focused box that's scrolled out of view brings it back into view; Chromium doesn't scroll. The other
-  text fields do the same ([#332](https://github.com/wdcossey/Avonic/issues/332)).
+- Typing in a filled box that keeps focus, such as the first of `"123"`, doesn't bring it into view, where Chromium does: the box
+  writes the key over its character, which leaves the caret where it was, so nothing asks to scroll (#332).
 - Tried in a real window with keys and the mouse by `tools/real-window`; not on a device.

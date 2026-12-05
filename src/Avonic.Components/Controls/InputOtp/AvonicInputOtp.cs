@@ -154,6 +154,9 @@ public class AvonicInputOtp : ContentControl
     private bool _syncing;
     private bool _updatingClasses;
 
+    /// <summary>In <c>onInput</c>: the boxes are written after the user's edit reached the native input, which Chromium reveals.</summary>
+    private bool _inUserEdit;
+
     /// <summary>Past <c>componentWillLoad</c>: the watchers on <c>value</c>, <c>length</c> and <c>separators</c> run from then on.</summary>
     private bool _loaded;
     private IDisposable? _autofillFocus;
@@ -683,9 +686,14 @@ public class AvonicInputOtp : ContentControl
         _syncing = true;
         try
         {
-            box.Text = text;
-            box.CaretIndex = text.Length;
-            box.ClearSelection();
+            // A value set in code, or Ionic's own writes after a key or a paste it stops: Chromium doesn't scroll to the caret.
+            // What onInput writes follows the user's edit, which reached the native input first, and Chromium reveals.
+            using (_inUserEdit ? default : CaretStaysOutOfView.FromCode(box))
+            {
+                box.Text = text;
+                box.CaretIndex = text.Length;
+                box.ClearSelection();
+            }
         }
         finally
         {
@@ -1101,6 +1109,20 @@ public class AvonicInputOtp : ContentControl
 
     /// <summary><c>onInput</c>: an autofill, a refused character, a box filled, a character inserted, or one replaced.</summary>
     private void OnInput(InputOtpBox input, string value, int selectionStart, int selectionEnd, string? data)
+    {
+        var was = _inUserEdit;
+        _inUserEdit = true;
+        try
+        {
+            OnInputCore(input, value, selectionStart, selectionEnd, data);
+        }
+        finally
+        {
+            _inUserEdit = was;
+        }
+    }
+
+    private void OnInputCore(InputOtpBox input, string value, int selectionStart, int selectionEnd, string? data)
     {
         var index = input.Index;
         var length = Length;

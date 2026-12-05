@@ -95,6 +95,7 @@ Each has a test in `AvonicSearchbarTests`, named after its number in [PLAN.md](P
 - The cancel button acts on the press, not the release: `IonCancel`, `IonClear`, then the clear, a commit and the blur. Enter on it
   does nothing, as in Ionic.
 - Escape clears a `Search` field, as Chromium's search input does, unless a key handler handled it.
+- A value set in code doesn't scroll the page to the field, focused or not; focus and typing do, as `ion-input` ([#332](https://github.com/wdcossey/Avonic/issues/332)).
 - `Debounce`, `Maxlength`, the type and the keyboard hints, as `ion-input`.
 - md's look, measured: the white card with md's shadow, the icons, the toolbar's tighter padding, `Color`, disabled at 0.4, RTL.
 - An item takes it as `item-searchbar` and counts it as an input; the host is a search landmark.

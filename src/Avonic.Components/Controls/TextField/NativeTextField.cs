@@ -45,9 +45,8 @@ internal sealed class NativeTextField
     public bool WaitsForComposition { get; init; }
 
     /// <summary>
-    /// The text box's own requests to bring its caret into view are dropped while it isn't focused: Avalonia's text presenter
-    /// makes one whenever the caret moves, focused or not, and the caret moves to the end of an assigned value, where Chromium
-    /// never scrolls to an input that isn't focused.
+    /// The text box's own requests to bring its caret into view are dropped while it isn't focused, and for a value set in code
+    /// (<see cref="CaretStaysOutOfView"/>), at the text box. The textarea's field does it itself, at its text presenter.
     /// </summary>
     public bool StaysOutOfView { get; init; }
 
@@ -88,7 +87,10 @@ internal sealed class NativeTextField
             old.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
             old.RemoveHandler(InputElement.TextInputEvent, OnTextInput);
             old.PastingFromClipboard -= OnPasting;
-            old.RemoveHandler(Control.RequestBringIntoViewEvent, OnRequestBringIntoView);
+            if (StaysOutOfView)
+            {
+                CaretStaysOutOfView.Attach(old, null);
+            }
         }
 
         Native = native;
@@ -114,7 +116,7 @@ internal sealed class NativeTextField
         native.PastingFromClipboard += OnPasting;
         if (StaysOutOfView)
         {
-            native.AddHandler(Control.RequestBringIntoViewEvent, OnRequestBringIntoView);
+            CaretStaysOutOfView.Attach(native, native);
         }
     }
 
@@ -127,13 +129,21 @@ internal sealed class NativeTextField
             return;
         }
 
-        SetText(CurrentValue, CurrentValue.Length);
-        if (_inUserEdit)
+        if (!_inUserEdit)
         {
-            // Assigned during the user's edit, which the text box finishes by placing its caret after what was typed.
-            // Chromium leaves the caret at the end of an assigned value.
-            Dispatcher.UIThread.Post(() => native.CaretIndex = native.Text?.Length ?? 0, DispatcherPriority.Send);
+            // A value set in code: Chromium doesn't scroll to its caret, focused or not.
+            using (CaretStaysOutOfView.FromCode(native))
+            {
+                SetText(CurrentValue, CurrentValue.Length);
+            }
+
+            return;
         }
+
+        // Assigned during the user's edit, which Chromium reveals, as the edit reached the native field first. The text box
+        // finishes the edit by placing its caret after what was typed; Chromium leaves it at the end of an assigned value.
+        SetText(CurrentValue, CurrentValue.Length);
+        Dispatcher.UIThread.Post(() => native.CaretIndex = native.Text?.Length ?? 0, DispatcherPriority.Send);
     }
 
     /// <summary>Puts text and a caret in the text box, which isn't the user's edit.</summary>
@@ -300,14 +310,6 @@ internal sealed class NativeTextField
     private void OnPasting(object? sender, RoutedEventArgs e)
     {
         if (_host.GetValue(_maxlength) == 0)
-        {
-            e.Handled = true;
-        }
-    }
-
-    private void OnRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
-    {
-        if (Native is { IsKeyboardFocusWithin: false })
         {
             e.Handled = true;
         }

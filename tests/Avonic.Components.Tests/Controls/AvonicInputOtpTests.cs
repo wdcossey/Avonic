@@ -1316,7 +1316,7 @@ public class AvonicInputOtpTests
         Assert.Equal("|", Shown(otp));
     }
 
-    // ── 23: an unfocused box doesn't scroll its content (#328) ──────────────────────────────
+    // ── 23: an unfocused box doesn't scroll its content (#328), nor a value set in code (#332) ─
 
     // Avalonia's text presenter brings its caret into view whenever it lays out its text, focused or not. Chromium never scrolls
     // to an input that isn't focused: an ion-input-otp 3,000 px down an ion-content leaves it at 0 after it loads and after its
@@ -1377,6 +1377,51 @@ public class AvonicInputOtpTests
         Render();
         Assert.Equal("5", otp.Value);
         Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
+    });
+
+    // Nor is a focused box brought into view by a value set in code (#332): Chromium stays at 0 after value = '5' on the focused
+    // OTP (scroll.js on 9.0.11).
+    [AvaloniaFact]
+    public void B23_A_Value_Set_In_Code_On_A_Focused_Box_Doesnt_Scroll_Its_Content() => WithContent(_ => { }, (viewer, otp, _) =>
+    {
+        otp.SetFocus(0);
+        Render();
+        Assert.True(viewer.Offset.Y > 0, $"focus: offset {viewer.Offset.Y}");
+        viewer.Offset = default;
+        Render();
+
+        otp.Value = "5";
+        Render();
+        Assert.Equal(0, FocusedBox(otp));
+        Assert.Equal("5|||", Shown(otp));
+        Assert.Equal(0, viewer.Offset.Y);
+    });
+
+    // Measured on 9.0.11 (#332): with "123" in the boxes and the empty last box focused, scrolled back to 0, the user types 4:
+    // Chromium scrolls to 2422, as the key reached the native input before Ionic wrote the boxes, and the box keeps focus.
+    // Backspace there then leaves it at 0: Ionic stops the key and writes the boxes itself, in code.
+    [AvaloniaFact]
+    public void B23_Typing_In_A_Box_That_Keeps_Focus_Brings_It_Into_View_And_Backspace_Doesnt() => WithContent(otp => otp.Value = "123", (viewer, otp, scene) =>
+    {
+        Boxes(otp)[3].Focus();
+        Render();
+        Assert.Equal(3, FocusedBox(otp));
+        viewer.Offset = default;
+        Render();
+
+        Type(scene, "4");
+        Render();
+        Assert.Equal("1234", otp.Value);
+        Assert.Equal(3, FocusedBox(otp));
+        Assert.True(viewer.Offset.Y > 0, $"typed: offset {viewer.Offset.Y}");
+
+        viewer.Offset = default;
+        Render();
+        Key(scene, PhysicalKey.Backspace);
+        Render();
+        Assert.Equal("123", otp.Value);
+        Assert.Equal(3, FocusedBox(otp));
+        Assert.Equal(0, viewer.Offset.Y);
     });
 
     /// <summary>An OTP 3,000 px down an <see cref="AvonicContent"/> 300 high, in the theme, laid out and rendered.</summary>

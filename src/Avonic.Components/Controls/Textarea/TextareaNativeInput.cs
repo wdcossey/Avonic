@@ -58,7 +58,6 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
     private double _normal = double.NaN;
     private double _xAdvance;
     private bool _sizesToCharacters;
-    private TextPresenter? _presenter;
 
     static TextareaNativeInput()
     {
@@ -137,21 +136,10 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
     {
         base.OnApplyTemplate(e);
 
-        _presenter?.RemoveHandler(RequestBringIntoViewEvent, OnPresenterRequestBringIntoView);
-        _presenter = e.NameScope.Find<TextPresenter>("PART_TextPresenter");
-
         // Avalonia's text presenter brings its caret into view whenever the caret moves, focused or not, and the caret moves to
-        // the end of an assigned value. Chromium scrolls neither the page nor the textarea's own lines to a textarea that isn't
-        // focused. At the presenter, as the field's own scroller is the first to act on it.
-        _presenter?.AddHandler(RequestBringIntoViewEvent, OnPresenterRequestBringIntoView);
-    }
-
-    private void OnPresenterRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
-    {
-        if (!IsKeyboardFocusWithin)
-        {
-            e.Handled = true;
-        }
+        // the end of an assigned value. Chromium scrolls neither the page nor the textarea's own lines to the caret of a textarea
+        // that isn't focused, or of a value set in code. At the presenter, as the field's own scroller is the first to act on it.
+        CaretStaysOutOfView.Attach(this, e.NameScope.Find<TextPresenter>("PART_TextPresenter"));
     }
 
     /// <inheritdoc/>

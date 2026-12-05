@@ -51,7 +51,7 @@ anti-aliasing at the text and the shadow's edge.
 | 1 | `IonFocus`, then `IonInput` per edit | Match |
 | 2 | Enter commits `IonChange` once after an edit, a value set in code mid-edit included | Match |
 | 3 | Blur: the native change before `IonBlur`, Ionic's own check after it; nothing for an edit undone or a value set back | Match, each measured case |
-| 4 | A value set in code raises nothing; an `IonInput` handler can replace it | Match |
+| 4 | A value set in code raises nothing; an `IonInput` handler can replace it | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it doesn't scroll the page to the field, focused or not: measured on 9.0.11, an `ion-searchbar` 3,000 px down an `ion-content`, focused (2767), scrolled back to 0, then `value` set in code, 0; then typing, 2353 (a throwaway script). Until then a focused searchbar scrolled back to its caret |
 | 5 | `Debounce` | Match, on `AvonicConfig`'s clock |
 | 6 | The clear button with a value, by `ShowClearButton` | Match |
 | 7 | Clear: `IonClear` at once, `IonInput` `""` and focus 64 ms on; no focus taken by the press; a second click restarts | Match. Chromium's own timer ran 64 to 77 ms; here it's 64 exactly |

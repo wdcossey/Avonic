@@ -108,7 +108,8 @@ Each is in `Tokens/Textarea.axaml`. `CssUnset` ones fall back as Ionic's do; md'
 Each has a test in `AvonicTextareaTests`, named after its number in [PLAN.md](PLAN.md#behaviours).
 
 - Typing raises `IonInput` with each value; Enter types a line break. Leaving the field after a change raises `IonChange` once.
-- A value set in code raises nothing; an `IonInput` handler can replace what was typed.
+- A value set in code raises nothing; an `IonInput` handler can replace what was typed. It scrolls neither the page nor the
+  field's own lines to its caret, focused or not; typing does ([#332](https://github.com/wdcossey/Avonic/issues/332)).
 - `Debounce` raises one `IonInput`, with the last value, after the wait.
 - `ClearOnEdit` clears on the first key that edits, Enter included, once per focus.
 - A click on the label focuses the field; in an item, so does a tap on the item's padding.
