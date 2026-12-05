@@ -76,7 +76,7 @@ In a list with `Lines="Full"` the options have a 1 px line at the bottom, and en
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
 | [x] | default slot | `Content`, `ContentTemplate` | Uppercased when it's a string (`TextTransform`) |
 | [x] | slots `top`, `bottom`, `start`, `end`, `icon-only` | `TopContent`, `BottomContent`, `StartContent`, `EndContent`, `IconOnlyContent` (+ templates) | |
-| [x] | parts `native`, `inner`, `container` | `PART_Native`, `PART_Inner`, `PART_Container` | Also `PART_Host` (the host's background), `PART_Expander`, `PART_Ripple`, and a presenter per slot. `.button-native`'s 0.7em padding is `PART_Inner`'s margin, so that `PART_Ripple` fills `PART_Native`, padding included, as Ionic's `inset: 0` ripple does (#325) |
+| [x] | parts `native`, `inner`, `container` | `PART_Native`, `PART_Inner`, `PART_Container` | Also `PART_Host` (the host's background), `PART_Expander`, `PART_Ripple`, and a presenter per slot. `.button-native`'s 0.7em padding is `PART_Inner`'s margin, so that `PART_Ripple` fills `PART_Native`, padding included, as Ionic's `inset: 0` ripple does (#325). To restyle the padding, set `PART_Inner`'s `Margin` (`c\|AvonicItemOption /template/ :is(Panel)#PART_Inner`); a `Padding` on `PART_Native` would shrink the ripple again |
 | [x] | `--background` | `Avonic.ItemOption.Background` | Unset → primary |
 | [x] | `--color` | `Avonic.ItemOption.Color` | Unset → primary contrast |
 

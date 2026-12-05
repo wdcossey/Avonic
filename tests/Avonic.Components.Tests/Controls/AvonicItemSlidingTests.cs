@@ -1105,10 +1105,11 @@ public class AvonicItemSlidingTests
             Assert.Equal(OptionBox(option, null, scene.Window), native);
             Assert.Equal(native, ripple);
 
-            // The content stays 0.7em in from each side.
+            // The content stays 0.7em in from each side of the option.
+            var host = OptionBox(option, null, scene.Window);
             var inner = OptionBox(option, "PART_Inner", scene.Window);
-            Assert.Equal(native.Left + 9.8, inner.Left, 0.5);
-            Assert.Equal(native.Right - 9.8, inner.Right, 0.5);
+            Assert.Equal(host.Left + 9.8, inner.Left, 0.5);
+            Assert.Equal(host.Right - 9.8, inner.Right, 0.5);
         }
 
         // Chromium's 82.59 and 64.78, within Avalonia's rounding of the text and the icon.
@@ -1116,24 +1117,27 @@ public class AvonicItemSlidingTests
         Assert.InRange(iconOnly.Bounds.Width, 64, 66);
     });
 
-    [AvaloniaFact]
-    public void O06_A_Press_In_The_Padding_Ripples_From_Where_It_Was_Pressed() => InstalledTheme.Run(_ =>
+    [AvaloniaTheory]
+    [InlineData(FlowDirection.LeftToRight)]
+    [InlineData(FlowDirection.RightToLeft)]
+    public void O06_A_Press_In_The_Padding_Ripples_From_Where_It_Was_Pressed(FlowDirection flow) => InstalledTheme.Run(_ =>
     {
         var option = new AvonicItemOption { Content = "Favorite" };
-        using var scene = new Scene(new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Height = 48, Children = { option } });
+        using var scene = new Scene(new StackPanel { FlowDirection = flow, Orientation = Avalonia.Layout.Orientation.Horizontal, Height = 48, Children = { option } });
         using var clock = new TestClock();
         GestureTests.Render();
 
-        // 3 px in from the left edge, inside the 9.8 of padding.
+        // 3 px in from the option's start edge (the right one in RTL), inside the 9.8 of padding.
+        var rtl = flow == FlowDirection.RightToLeft;
         var host = OptionBox(option, null, scene.Window);
-        var at = new Point(host.Left + 3, host.Center.Y);
+        var at = new Point(rtl ? host.Right - 3 : host.Left + 3, host.Center.Y);
         scene.Window.MouseDown(at, MouseButton.Left, RawInputModifiers.None);
         clock.At(100);
 
         var ripple = option.GetVisualDescendants().OfType<AvonicRippleEffect>().Single(r => r.Name == "PART_Ripple");
         Assert.True(OptionBox(option, "PART_Ripple", scene.Window).Contains(at));
         var wave = Assert.Single(ripple.Ripples);
-        // The wave starts at the press, in the ripple's own space, and grows to the hypotenuse of the whole option.
+        // The wave starts at the press, in the ripple's own space, which RTL mirrors, and grows to the hypotenuse of the whole option.
         Assert.Equal(3, Canvas.GetLeft(wave) + wave.InitialSize / 2, 0.5);
         Assert.Equal(host.Width, ripple.Bounds.Width, 0.5);
 
