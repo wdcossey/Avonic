@@ -2,6 +2,8 @@
 #:property ManagePackageVersionsCentrally=false
 #:property TargetFramework=net10.0
 #:property TreatWarningsAsErrors=false
+// A file-based app is set up for native AOT by default, which brings the ILCompiler package in: this one runs with dotnet run only.
+#:property PublishAot=false
 
 // Packs Avonic, Avonic.Components, Avonic.Themes and Avonic.Fonts.Roboto into artifacts/packages, then installs them into a fresh app outside the
 // repository and runs it (tools/packaging/smoke), so that what goes to nuget.org is what was checked. A C# file-based app, so
