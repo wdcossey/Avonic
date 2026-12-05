@@ -132,9 +132,10 @@
             </Setter>
         </Style>
 
-        <!-- .button-native: padding-inline: 0.7em; padding-block: 0 -->
-        <Style Selector="^ /template/ Border#PART_Native">
-            <Setter Property="Padding">
+        <!-- .button-native: padding-inline: 0.7em; padding-block: 0. A margin on the part inside, not the Border's padding,
+             because the ripple is position: absolute; inset: 0, which fills .button-native's padding box, padding included (#325). -->
+        <Style Selector="^ /template/ StackPanel#PART_Inner">
+            <Setter Property="Margin">
                 <MultiBinding Converter="{x:Static b:Css.Box}">
                     <MultiBinding Converter="{x:Static b:Css.Em}" ConverterParameter="0.7">
                         <Binding Path="$parent[c:AvonicItemOption].FontSize" />

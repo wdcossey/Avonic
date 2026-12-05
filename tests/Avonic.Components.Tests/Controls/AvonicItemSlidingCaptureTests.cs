@@ -1,8 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Avonic.Components.Controls;
 
 namespace Avonic.Components.Tests.Controls;
@@ -91,6 +93,33 @@ public class AvonicItemSlidingCaptureTests
         Save(scene, "avonic-item-sliding-swipe.png");
         Assert.True(a.GetOpenAmount() > 180);
         finger.Up(40, 32, t + 716);
+    });
+
+    // a.open('end'), then a finger held on Favorite's centre for 400 ms, as Chromium's frame in COMPARISON.md: the ripple, fully
+    // grown, tints the whole option, padding included (#325).
+    [AvaloniaFact]
+    public void Press_Frame() => InstalledTheme.Run(_ =>
+    {
+        using var clock = new TestClock();
+        var (list, a, _) = Page();
+        using var scene = new Scene(new StackPanel { Children = { list } }, 390, 844);
+        scene.Window.Background = Brushes.White;
+        scene.Window.SetRenderScaling(2);
+        Dispatcher.UIThread.RunJobs();
+        a.Open(ItemOptionsSide.End);
+        clock.At(1000);
+        Dispatcher.UIThread.RunJobs();
+
+        var favorite = a.Items.OfType<AvonicItemOptions>().Single(o => o.Side == ItemOptionsSide.End).Items.OfType<AvonicItemOption>().First();
+        var centre = favorite.TranslatePoint(new Point(favorite.Bounds.Width / 2, favorite.Bounds.Height / 2), scene.Window)!.Value;
+        var finger = new Gestures.GestureTests.Finger(scene, clock).Down(centre.X, centre.Y, 1100);
+        clock.At(1500);
+        var ripple = favorite.GetVisualDescendants().OfType<AvonicRippleEffect>().Single(r => r.Name == "PART_Ripple");
+        ripple.Tick();
+        Save(scene, "avonic-item-sliding-press.png");
+        finger.Up(centre.X, centre.Y, 1516);
+
+        Assert.Single(ripple.Ripples);
     });
 
     private static void Save(Scene scene, string name)

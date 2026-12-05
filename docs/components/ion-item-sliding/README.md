@@ -76,7 +76,7 @@ In a list with `Lines="Full"` the options have a 1 px line at the bottom, and en
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
 | [x] | default slot | `Content`, `ContentTemplate` | Uppercased when it's a string (`TextTransform`) |
 | [x] | slots `top`, `bottom`, `start`, `end`, `icon-only` | `TopContent`, `BottomContent`, `StartContent`, `EndContent`, `IconOnlyContent` (+ templates) | |
-| [x] | parts `native`, `inner`, `container` | `PART_Native`, `PART_Inner`, `PART_Container` | Also `PART_Host` (the host's background), `PART_Expander`, `PART_Ripple`, and a presenter per slot |
+| [x] | parts `native`, `inner`, `container` | `PART_Native`, `PART_Inner`, `PART_Container` | Also `PART_Host` (the host's background), `PART_Expander`, `PART_Ripple`, and a presenter per slot. `.button-native`'s 0.7em padding is `PART_Inner`'s margin, so that `PART_Ripple` fills `PART_Native`, padding included, as Ionic's `inset: 0` ripple does (#325) |
 | [x] | `--background` | `Avonic.ItemOption.Background` | Unset → primary |
 | [x] | `--color` | `Avonic.ItemOption.Color` | Unset → primary contrast |
 
@@ -88,7 +88,7 @@ only one has options, the elastic 0.55 past the options' width, the full swipe 3
 `cubic-bezier(0.36, 0.66, 0.04, 1)` ease, the 600 ms close in which the options take no input and the gesture is off, the open
 item taking no taps, one open at a time, the 15 px edge, the methods, the options shown only on the open side and behind the item,
 RTL, `Disabled`, an enclosing `AvonicContent`'s `ScrollY` off during a drag, children found again when they change, a vertical
-drag scrolling a scroller, the expandable option's 600 ms `cubic-bezier(0.65, 0.05, 0.36, 1)` growth, and the outermost option padded by
+drag scrolling a scroller, a press's ripple over the whole option, padding included, the expandable option's 600 ms `cubic-bezier(0.65, 0.05, 0.36, 1)` growth, and the outermost option padded by
 `Avonic.SafeAreaLeft` or `Right` on its side.
 
 ## Extensions

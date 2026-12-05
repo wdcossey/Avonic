@@ -1084,6 +1084,70 @@ public class AvonicItemSlidingTests
         Assert.False(Avonic.Components.Behaviors.Activatable.GetIsEnabled(option));
     }
 
+    // ion-ripple-effect is position: absolute; inset: 0 in .button-native, which is position: relative with 0.7em of inline
+    // padding, so it fills the padding box. Measured in Chromium: the ripple's box is .button-native's, 82.59 by 48 for Favorite
+    // and 64.78 by 48 for the pin, and .button-native is the host's (#325).
+    [AvaloniaTheory]
+    [InlineData(FlowDirection.LeftToRight)]
+    [InlineData(FlowDirection.RightToLeft)]
+    public void O06_The_Ripple_Fills_The_Whole_Option_Padding_Included(FlowDirection flow) => InstalledTheme.Run(_ =>
+    {
+        var text = new AvonicItemOption { Content = "Favorite" };
+        var iconOnly = new AvonicItemOption { Color = "tertiary", IconOnlyContent = new AvonicIcon { IconName = "pin" } };
+        var row = new StackPanel { FlowDirection = flow, Orientation = Avalonia.Layout.Orientation.Horizontal, Height = 48, Children = { text, iconOnly } };
+        using var scene = new Scene(row);
+        GestureTests.Render();
+
+        foreach (var option in new[] { text, iconOnly })
+        {
+            var native = OptionBox(option, "PART_Native", scene.Window);
+            var ripple = OptionBox(option, "PART_Ripple", scene.Window);
+            Assert.Equal(OptionBox(option, null, scene.Window), native);
+            Assert.Equal(native, ripple);
+
+            // The content stays 0.7em in from each side.
+            var inner = OptionBox(option, "PART_Inner", scene.Window);
+            Assert.Equal(native.Left + 9.8, inner.Left, 0.5);
+            Assert.Equal(native.Right - 9.8, inner.Right, 0.5);
+        }
+
+        // Chromium's 82.59 and 64.78, within Avalonia's rounding of the text and the icon.
+        Assert.InRange(text.Bounds.Width, 82, 84);
+        Assert.InRange(iconOnly.Bounds.Width, 64, 66);
+    });
+
+    [AvaloniaFact]
+    public void O06_A_Press_In_The_Padding_Ripples_From_Where_It_Was_Pressed() => InstalledTheme.Run(_ =>
+    {
+        var option = new AvonicItemOption { Content = "Favorite" };
+        using var scene = new Scene(new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Height = 48, Children = { option } });
+        using var clock = new TestClock();
+        GestureTests.Render();
+
+        // 3 px in from the left edge, inside the 9.8 of padding.
+        var host = OptionBox(option, null, scene.Window);
+        var at = new Point(host.Left + 3, host.Center.Y);
+        scene.Window.MouseDown(at, MouseButton.Left, RawInputModifiers.None);
+        clock.At(100);
+
+        var ripple = option.GetVisualDescendants().OfType<AvonicRippleEffect>().Single(r => r.Name == "PART_Ripple");
+        Assert.True(OptionBox(option, "PART_Ripple", scene.Window).Contains(at));
+        var wave = Assert.Single(ripple.Ripples);
+        // The wave starts at the press, in the ripple's own space, and grows to the hypotenuse of the whole option.
+        Assert.Equal(3, Canvas.GetLeft(wave) + wave.InitialSize / 2, 0.5);
+        Assert.Equal(host.Width, ripple.Bounds.Width, 0.5);
+
+        scene.Window.MouseUp(at, MouseButton.Left, RawInputModifiers.None);
+    });
+
+    private static Rect OptionBox(AvonicItemOption option, string? part, Visual root)
+    {
+        var visual = part is null ? option : option.GetVisualDescendants().OfType<Control>().First(c => c.Name == part);
+        var box = new Rect(visual.Bounds.Size).TransformToAABB(visual.TransformToVisual(root)!.Value);
+        // Layout rounds to whole pixels; compare to the nearest half.
+        return new Rect(Math.Round(box.X * 2) / 2, Math.Round(box.Y * 2) / 2, Math.Round(box.Width * 2) / 2, Math.Round(box.Height * 2) / 2);
+    }
+
     [AvaloniaFact]
     public void O07_A_Disabled_Option_Takes_No_Click_And_No_Focus_And_Its_Content_Fades() => InstalledTheme.Run(_ =>
     {
