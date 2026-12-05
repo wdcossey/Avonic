@@ -78,7 +78,7 @@ The run restores Avalonia and Skia into its own cache, about 1.5 GB in the tempo
 folder a killed run left is deleted by the next run once it's a day old. Where that folder is
 a small RAM disk, point it at a disk: `TMPDIR=~/.cache/avonic-smoke dotnet run tools/packaging/pack.cs`.
 
-Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight checks there were then failed (checked 2026-12-01); without `WithRoboto()`, the four Roboto checks fail
+Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight checks it had then failed (checked 2026-12-01); without `WithRoboto()`, the four Roboto checks fail
 (checked 2026-12-05). CI runs
 `pack.cs` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the
 job's artifact name a commit Source Link can reach.
