@@ -60,8 +60,13 @@ public class KitchenSinkInteractionTests
             }
         }
 
-        public Point Centre(Visual visual) =>
-            visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), Scene.Window)!.Value;
+        /// <summary>A visual's centre in the window, which has to be inside it for input there to reach the visual.</summary>
+        public Point Centre(Visual visual)
+        {
+            var centre = visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), Scene.Window)!.Value;
+            Assert.True(new Rect(Scene.Window.ClientSize).Contains(centre), $"{visual} is outside the window, at {centre}");
+            return centre;
+        }
 
         /// <summary>A mouse click at a point in the window, then a second of frames.</summary>
         public void Click(Point at)
@@ -100,7 +105,7 @@ public class KitchenSinkInteractionTests
     // ── #324: the reorder completes ─────────────────────────────────────────────────────────
 
     [AvaloniaFact]
-    public void A_Reorder_Drag_Drops_The_Item_And_The_Next_Drag_Starts() => PreviewCaptureTests.Staged(dark: false, clock =>
+    public void A_Reorder_Drag_Drops_The_Item_And_The_Next_Drag_Drops_Too() => PreviewCaptureTests.Staged(dark: false, clock =>
     {
         using var page = new Page<ListsSection>(clock, fullHeight: true);
         var group = page.Section.GetLogicalDescendants().OfType<AvonicReorderGroup>().Single();
@@ -138,8 +143,19 @@ public class KitchenSinkInteractionTests
         page.Frames(2);
         Assert.Equal(2, starts);
         Assert.True(Selected(rows[2]), "The second drag didn't lift Third");
-        second.Up(again.X, again.Y - 16, page.Now + 16);
+
+        // Up to the top, and let go: it drops too.
+        for (var moved = 24; moved <= 96; moved += 8)
+        {
+            y = again.Y - moved;
+            second.Move(again.X, y, page.Now + 16);
+        }
+
+        page.Frames(12);
+        second.Up(again.X, y, page.Now + 16);
         page.Frames(2);
+        Assert.DoesNotContain(rows, Selected);
+        Assert.Equal(["Third", "Second", "First"], Order());
     });
 
     // ── #327: the loading closes on a backdrop tap ──────────────────────────────────────────
