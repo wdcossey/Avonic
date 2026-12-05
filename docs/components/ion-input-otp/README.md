@@ -92,7 +92,7 @@ Each has a test in `AvonicInputOtpTests`, named by its number:
 22. A change of `Length` reads the boxes from `Value` again, as 1 does: a shorter one cuts `Value`, raising nothing, and a
     longer one adds empty boxes; the tab stop and the hidden boxes follow (Ionic 9.0.7).
 23. A box that isn't focused never scrolls the content around it, when it's shown or when `Value` or `Length` is set in code;
-    a focused box is still brought into view ([#328](https://github.com/wdcossey/Avonic/issues/328)).
+    a focused box is still brought into view, by its focus and by typing ([#328](https://github.com/wdcossey/Avonic/issues/328)).
 
 ## Resource keys
 
@@ -133,4 +133,6 @@ The per-size, per-shape and outline defaults are `Avonic.InputOtp.Md.SizeSmall`,
 
 - `autocomplete="one-time-code"`: Avalonia 12 has no content type for it, so a phone won't offer a code from a message by itself.
 - A paste reads the clipboard asynchronously, so a key typed during a slow read comes first.
+- A value set in code on a focused box that's scrolled out of view brings it back into view; Chromium doesn't scroll. The other
+  text fields do the same ([#332](https://github.com/wdcossey/Avonic/issues/332)).
 - Tried in a real window with keys and the mouse by `tools/real-window`; not on a device.
