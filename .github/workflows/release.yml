@@ -1,6 +1,6 @@
 name: Release
 
-# Packs the three packages and, once the owner approves, pushes them to nuget.org and tags the commit
+# Packs the four packages and, once the owner approves, pushes them to nuget.org and tags the commit
 # (docs/infra/packaging/README.md#releasing). Started by hand from main, choosing the channel: alpha, beta and rc are
 # prereleases numbered by this workflow's run (0.0.1-alpha.7); release is VersionPrefix in Directory.Build.props exactly.
 on:
@@ -28,7 +28,7 @@ env:
   AVALONIA_TELEMETRY_OPTOUT: 1
 
 jobs:
-  # pack.cs: the three packages, their contents checked, and the smoke run, as on every pull request, at the version asked for.
+  # pack.cs: the four packages, their contents checked, and the smoke run, as on every pull request, at the version asked for.
   # Then a check that neither the version nor its tag exists yet, so the approval below is asked only for one that can go out.
   pack:
     runs-on: ubuntu-latest
