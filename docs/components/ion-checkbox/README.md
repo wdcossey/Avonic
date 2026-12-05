@@ -106,6 +106,8 @@ first frame, for the transition. `PART_NativeWrapper` holds the box and `PART_Fo
 - The label shows as soon as text arrives anywhere inside it, and hides when the last goes, with no other change (Ionic 8.8.2 and
   8.8.4's `MutationObserver`).
 - Automation: a check box with `On`, `Off` or `Indeterminate`, named by its label, described by the helper or the error.
+- The theme's `Transitions` sit under `:drawn`, which the checkbox sets from its first frame, so the first style runs none: a
+  transition can't be taken back once it's started.
 
 ## Extensions
 

@@ -183,6 +183,9 @@ shows less there. Until the button renders, it keeps the uncoloured toolbar's ru
 button directly in the toolbar shows it, white where it would stay transparent. They follow the visual tree, so a button in a flyout opened from a toolbar isn't
 in it, as a popover's content isn't inside the toolbar in Ionic's DOM.
 
+`ToolbarHostContext` (internal, `Controls/Toolbar/`) works out `:in-toolbar` and `:in-toolbar-color` from the visual ancestors;
+the rules read the pseudoclasses, not the ancestors.
+
 ## In a list header
 
 A null `Fill` is clear inside an `AvonicListHeader`, at any depth, as Ionic's `closest('ion-list-header')` makes it. A `Fill` you

@@ -145,6 +145,8 @@ The sheet (`:sheet`):
   is given its scrolling back at the top and after the dismiss. With `ExpandToScroll` false it scrolls at every breakpoint and
   is only as tall as what shows. A drag up on content that can scroll, fully open (at 1) or with `ExpandToScroll` false,
   scrolls it.
+- `ModalPagePanel` arranges `.ion-page` at the top, up to its animated `MaxHeight`, as a `Layoutable` held below its slot would be
+  centred.
 
 ## Resource keys
 

@@ -140,6 +140,9 @@ Deliberately not as Ionic ([ADR 0005](../../decisions/0005-dont-copy-an-ionic-bu
 - **A date clamped to `Max` stays inside it**: Ionic's `validateParts` can then cut its day to another month's length, past max.
 - **A time alone in a calendar presentation** shows today's month with the time, where Ionic draws "Invalid Date"; a negative
   `FirstDayOfWeek` counts back from Sunday, where Ionic's grid breaks.
+- The wheels' keys reach the picker by copy: while `Avonic.Datetime.WheelHighlightBackground` is set, the datetime copies it, from
+  `GetResourceObservable`, into its picker's `Resources` as `Avonic.Picker.HighlightBackground`; unset, the picker's own applies.
+  A nested `/template/` selector would do it in one rule, but Avalonia refuses one.
 
 ## Locale
 
