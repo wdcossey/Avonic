@@ -46,10 +46,9 @@ public sealed class DatetimeCalendarDay : Button
         IsTabStopProperty.OverrideDefaultValue<DatetimeCalendarDay>(false);
     }
 
+    /// <summary>A corner's radius spread: 0 stays 0, as the formula gives.</summary>
     internal static double Spread(double radius, double spread) =>
-        radius <= 0 || spread <= 0 ? radius
-        : radius >= spread ? radius + spread
-        : radius + spread * (1 + Math.Pow(radius / spread - 1, 3));
+        radius >= spread ? radius + spread : radius + spread * (1 + Math.Pow(radius / spread - 1, 3));
 
     private sealed class SpreadRadiusConverter : IMultiValueConverter
     {

@@ -72,11 +72,21 @@ says, the box's radius plus the spread, or `r + s(1 + (r/s - 1)^3)` for a radius
 2 → 7.7, 5 → 16.2, 10 → 27.3, 21 → 41, 30 → 50.4, against the formula's 0, 7.4, 16.6, 27.5, 41, 50).
 
 Now the day doesn't clip; its radius is `border-radius: 50%` of its own size (`BorderRadius.ToCornerRadius`), so a day restyled to
-another size is still a circle; and the ring is a border as wide as the spread, its corners a spread shadow's, from the day's radius
-(`DatetimeCalendarDay.SpreadRadius`), so its inside edge is the day's and the day's own background fills the rest, as CSS's. Avonic's
-ring reaches 25 px (49 to 50 device pixels at 2x, as Chromium's) and is rgb(204, 221, 251), inside and out. Both draw the same faint
-seam where the ring meets the day, a unit or two in 255 along the row and the diagonal. The ring staying while the day has focus,
-and the day having no ripple, are Ionic's and unchanged.
+another square size is still a circle; and the ring is a border as wide as the spread, its corners a spread shadow's, from the day's
+radius (`DatetimeCalendarDay.SpreadRadius`), so its inside edge is the day's and the day's own background fills the rest, as CSS's.
+Avonic's ring reaches 25 px (49 to 50 device pixels at 2x, as Chromium's) and is rgb(204, 221, 251), inside and out. Both draw the
+same faint seam where the ring meets the day, a unit or two in 255 along the row and the diagonal. The ring staying while the day
+has focus, and the day having no ripple, are Ionic's and unchanged.
+
+Two **deliberate differences**, reached only by restyling the day, which Avalonia's `Border` forces (worked out from the formulas,
+not measured):
+
+- **A day's corner radius under the 4 px spread:** a `Border` rounds its inside edge at the outer radius less its thickness, where
+  CSS clips the shadow to the box's own edge. Under 4 px the formula's outer radius less 4 is smaller than the day's (`r - 4(1 -
+  r/4)^3`: 1.5 for 2, 0 for 1, 2.94 for 3), so a sliver up to about half a pixel thick across each corner's diagonal is neither
+  day nor ring. From 4 up, and at 0, the edges meet exactly. Ionic's default is 21.
+- **A day restyled to a rectangle:** CSS's 50% is an ellipse at each corner; a `CornerRadius` has one radius per corner, so
+  `BorderRadius.ToCornerRadius` takes the smaller (a 48 x 36 day is a pill of radius 18, not 24 by 18), and the ring follows it.
 
 ## Behaviour
 

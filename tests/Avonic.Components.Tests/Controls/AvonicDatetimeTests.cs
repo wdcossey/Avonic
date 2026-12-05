@@ -953,15 +953,17 @@ public class AvonicDatetimeTests
     [AvaloniaFact]
     public void A_Day_Restyled_To_Another_Size_Is_Still_A_Circle_With_A_Circle_Round_It() => Run((scene, clock) =>
     {
-        // ::part(calendar-day) { width: 36px; height: 36px }: the day is still 50%, and its shadow 4 more all round.
+        // ::part(calendar-day) { width: 44px; height: 44px }: the day is still 50%, and its shadow 4 more all round. Larger than
+        // Ionic's, as a radius of 21 on a smaller day would be scaled down to a circle anyway, as CSS scales radii that overlap.
         scene.Window.Styles.Add(new Style(x => x.OfType<DatetimeCalendarDay>())
         {
-            Setters = { new Setter(Layoutable.WidthProperty, 36d), new Setter(Layoutable.HeightProperty, 36d) },
+            Setters = { new Setter(Layoutable.WidthProperty, 44d), new Setter(Layoutable.HeightProperty, 44d) },
         });
         var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = June15 });
         var day = ClickedDay(scene, clock, datetime, 15);
-        Assert.Equal(new CornerRadius(18), day.CornerRadius);
-        AssertCircle(Ring(day), 44);
+        Assert.Equal(44, day.Bounds.Width, 3);
+        Assert.Equal(new CornerRadius(22), day.CornerRadius);
+        AssertCircle(Ring(day), 52);
     });
 
     [AvaloniaFact]
