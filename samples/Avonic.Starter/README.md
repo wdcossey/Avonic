@@ -67,14 +67,13 @@ dotnet build samples/Avonic.Starter.Android -c Release
 ```
 Avonic.Starter/            the app, shared by its heads
   App.axaml(.cs)           the themes, and the view models made once for every window or activity
-  AppFonts.cs              Roboto, mapped for the theme (docs/infra/packaging/PACKAGE.md)
   Styles.axaml             the app's own styles: restyle Avonic's controls here
   MainWindow.axaml         the desktop's window
   Models/                  AppSettings and TodoItem, as they're saved
   Services/                JsonStore (saving), ThemeService (theme and colour), AccentPalette (the colours)
   ViewModels/              one per page, and a small ObservableObject and RelayCommand
   Views/                   MainView (the tabs) and one page per screen; TaskActions, the overlays made in code
-Avonic.Starter.Desktop/    Program.cs
+Avonic.Starter.Desktop/    Program.cs, with WithRoboto(): md's font, from Avonic.Fonts.Roboto
 Avonic.Starter.Android/    MainActivity and the Application class
 ```
 
@@ -118,18 +117,20 @@ Avonic.Starter.Android/    MainActivity and the Application class
    and the `Avonic.Starter` namespace.
    The projects set `Nullable` and `ImplicitUsings` themselves, as the repository's `Directory.Build.props` does, so a copy
    builds the same outside it.
-2. Replace the project reference to `src/Avonic/Avonic.csproj` with the package:
+2. Replace the project references to `src/Avonic/Avonic.csproj` and `src/Avonic.Fonts.Roboto/Avonic.Fonts.Roboto.csproj` with the
+   packages:
 
    ```xml
    <PackageReference Include="Avonic" Version="0.0.1-alpha" />
+   <PackageReference Include="Avonic.Fonts.Roboto" Version="0.0.1-alpha" />
    ```
+
+   `Avonic.Fonts.Roboto` is Roboto, md's font, which the heads map with `WithRoboto()` ([PACKAGE.md](../../docs/infra/packaging/PACKAGE.md#roboto)).
+   Leave it out, and the `WithRoboto()` calls, to use the system's font.
 
    The starter's other packages, `Avalonia`, `Avalonia.Themes.Simple`, `Avalonia.Desktop` and `Avalonia.Android`, come from the
    repository's `Directory.Packages.props`: give them a version (12.1.4) or a props file of your own.
-3. Copy Roboto's static Regular, Medium and Bold files into `Assets/Fonts/Roboto/` (where to get them:
-   [PACKAGE.md](../../docs/infra/packaging/PACKAGE.md#roboto)), and change the `AvaloniaResource` in the project to
-   `<AvaloniaResource Include="Assets/**" />`. Update the `avares://Avonic.Starter/` paths in `AppFonts.cs` and `App.axaml` to
-   your assembly's name, and `JsonStore.AppFolderName`, the folder the settings and tasks are saved in.
+3. Update the `avares://Avonic.Starter/` paths in `App.axaml` and `Services/ThemeService.cs` to your assembly's name, and `JsonStore.AppFolderName`, the folder the settings and tasks are saved in.
 4. In the Android head, give it your own `ApplicationId` and `ApplicationTitle`, the activity's `Label`, `android:label` in
    `Properties/AndroidManifest.xml`, and the style's name in `Resources/values/styles.xml` (and in the activity's `Theme`).
 5. Replace the tasks with what your app does: a model, a view model, and a page in `Views/`.

@@ -1,4 +1,4 @@
-# Roboto, for testing and the sample
+# Roboto, for testing, the sample and the package
 
 Ionic's md mode asks for `"Roboto", "Helvetica Neue", sans-serif`, and so does the theme's `Avonic.FontFamily`. Roboto isn't
 installed on most PCs, so each side used to fall back to its own font: Arial in Chromium, Segoe UI in Avalonia on Windows, and
@@ -7,7 +7,8 @@ something else again on CI's Ubuntu. Every comparison differed in its text, and 
 These files are loaded on both sides instead, so that text measures the same in Chromium and in Avalonia, on every machine, and a
 difference in a frame is a real one. Roboto is also Android's system font, which is what Avonic gets on a phone.
 
-**The libraries don't ship it,** as Ionic doesn't. An app that wants Roboto on a desktop adds it, as an Ionic app adds its own fonts.
+**The theme and the components don't ship it,** as Ionic doesn't. The opt-in package `Avonic.Fonts.Roboto` ships these files, and an
+app that wants Roboto on a desktop installs it and calls `WithRoboto()` ([packaging](../../../docs/infra/packaging/README.md#roboto)).
 
 ## The files
 
@@ -37,9 +38,9 @@ italic, so there's no italic file: Avalonia would slant the regular one, and Chr
 
 ## Who loads them
 
-- **The tests and the sample:** `samples/Avonic.Sample/Avonic.Sample.csproj` embeds these files, and
-  [`Roboto.cs`](../../../samples/Avonic.Sample/Roboto.cs)'s `WithRoboto()` registers them as a font collection and maps the family
-  name `Roboto` to it, through `FontManagerOptions.FontFamilyMappings`. `Program` and the tests' `TestApp` call it, so the theme
+- **The package, the tests, the sample and the starter:** `src/Avonic.Fonts.Roboto/Avonic.Fonts.Roboto.csproj` embeds these files,
+  linked, and [`Roboto.cs`](../../../src/Avonic.Fonts.Roboto/Roboto.cs)'s `WithRoboto()` registers them as a font collection and maps the family
+  name `Roboto` to it, through `FontManagerOptions.FontFamilyMappings`. The sample's and the starter's heads and the tests' `TestApp` call it, so the theme
   finds them through its unchanged `Avonic.FontFamily`. In Avalonia 12.1 a mapping is applied before the system's fonts are asked, so
   an installed Roboto doesn't win over these.
 - **The Chromium tools:** [`roboto.css`](roboto.css) loads them with `@font-face` as `Roboto`, and [`roboto.js`](roboto.js) links it

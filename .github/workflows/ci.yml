@@ -58,8 +58,8 @@ jobs:
           name: test-results
           path: TestResults
 
-  # The three packages, packed and installed into an app outside the repository from that folder alone, which checks that the
-  # theme, the icons and the files an app merges by URI work (docs/infra/packaging/README.md). Nothing is pushed. A pull request
+  # The four packages, packed and installed into an app outside the repository from that folder alone, which checks that the
+  # theme, the icons, Roboto and the files an app merges by URI work (docs/infra/packaging/README.md). Nothing is pushed. A pull request
   # packs its head commit, not GitHub's merge commit, which is on no branch, so that the packages kept as an artifact name a
   # commit that Source Link can reach. Its full history, for pack.cs's check that the commit is pushed.
   packages:

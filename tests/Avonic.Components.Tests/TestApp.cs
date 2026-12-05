@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Headless;
 using Avonic.Components;
-using Avonic.Sample;
+using Avonic.Fonts;
 
 [assembly: AvaloniaTestApplication(typeof(Avonic.Components.Tests.TestApp))]
 

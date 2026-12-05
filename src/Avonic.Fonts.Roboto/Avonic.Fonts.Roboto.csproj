@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Roboto for Avonic's theme, as an opt-in package: the umbrella package Avonic doesn't reference it. Only the font, and
+       WithRoboto() to map it: no reference to Avonic.Components or Avonic.Themes. See docs/infra/packaging/README.md. -->
+  <PropertyGroup>
+    <PackageId>Avonic.Fonts.Roboto</PackageId>
+    <RootNamespace>Avonic.Fonts</RootNamespace>
+    <Description>Roboto 3.015 (googlefonts/roboto-3-classic, static, unhinted) at 400, 500 and 700, the weights Avonic's md theme uses, embedded, and WithRoboto() to map the theme's font family to it. Roboto is under the SIL Open Font License 1.1 (its notice at licenses/roboto/OFL.txt). Not affiliated with or endorsed by Ionic, Inc.</Description>
+    <!-- Avonic's code, and Roboto's files (OFL 1.1, its notice at licenses/roboto/OFL.txt). -->
+    <PackageLicenseExpression>Apache-2.0 AND OFL-1.1</PackageLicenseExpression>
+    <PackageTags>avalonia;ionic;roboto;font;fonts</PackageTags>
+    <IsPackable>true</IsPackable>
+    <!-- The XML doc file, for IntelliSense in an app: a missing comment on a public member is a warning, and warnings are errors. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- The files the Chromium tools load too: tools/fonts/roboto/ stays the one copy (its README says where they come from). -->
+  <ItemGroup>
+    <AvaloniaResource Include="../../tools/fonts/roboto/*.ttf" Link="Fonts/Roboto/%(Filename)%(Extension)" />
+    <None Include="../../tools/fonts/roboto/OFL.txt" Pack="true" PackagePath="licenses/roboto" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+
+</Project>

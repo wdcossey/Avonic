@@ -3,6 +3,7 @@ using Android.App;
 using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
+using Avonic.Fonts;
 
 namespace Avonic.Sample.Android;
 

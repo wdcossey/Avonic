@@ -20,11 +20,6 @@
     <PackageReference Include="Avalonia.Themes.Simple" />
   </ItemGroup>
 
-  <!-- Roboto, for the sample and the tests, from the files the Chromium tools load: see Roboto.cs and tools/fonts/roboto/README.md. -->
-  <ItemGroup>
-    <AvaloniaResource Include="../../tools/fonts/roboto/*.ttf" Link="Fonts/Roboto/%(Filename)%(Extension)" />
-  </ItemGroup>
-
   <!-- The pictures the ion-img page ships with: see Assets/Img/README.md. -->
   <ItemGroup>
     <AvaloniaResource Include="Assets/**/*.png" />
@@ -32,6 +27,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Avonic\Avonic.csproj" />
+    <!-- Roboto, for the sample and the tests: WithRoboto(), from the files the Chromium tools load (tools/fonts/roboto/README.md). -->
+    <ProjectReference Include="..\..\src\Avonic.Fonts.Roboto\Avonic.Fonts.Roboto.csproj" />
   </ItemGroup>
 
 </Project>

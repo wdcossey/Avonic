@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Avonic.Components/Avonic.Components.csproj" />
+    <Project Path="src/Avonic.Fonts.Roboto/Avonic.Fonts.Roboto.csproj" />
     <Project Path="src/Avonic.Themes/Avonic.Themes.csproj" />
     <Project Path="src/Avonic/Avonic.csproj" />
   </Folder>

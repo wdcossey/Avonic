@@ -82,12 +82,12 @@ jobs:
           key='def key: split("+")[0] | (index("-") // length) as $i | (.[:$i] | split(".") | map(tonumber))
             + (if $i < length then [0] + (.[$i + 1:] | split(".") | map(if test("^[0-9]+$") then tonumber else . end)) else [1] end);'
           notes=""
-          for id in avonic avonic.components avonic.themes; do
+          for id in avonic avonic.components avonic.themes avonic.fonts.roboto; do
             code=$(curl -sS -o "$RUNNER_TEMP/versions.json" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/index.json")
             if [ "$code" = 200 ]; then
               if jq -e --arg v "$lower" '.versions | index($v)' "$RUNNER_TEMP/versions.json" > /dev/null; then
                 if [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then echo "::error::$id $VERSION is already on nuget.org."; exit 1; fi
-                case $id in avonic) name=Avonic ;; avonic.components) name=Avonic.Components ;; avonic.themes) name=Avonic.Themes ;; esac
+                case $id in avonic) name=Avonic ;; avonic.components) name=Avonic.Components ;; avonic.themes) name=Avonic.Themes ;; avonic.fonts.roboto) name=Avonic.Fonts.Roboto ;; esac
                 got=$(curl -sS -L -o "$RUNNER_TEMP/there.nupkg" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/$lower/$id.$lower.nupkg")
                 if [ "$got" != 200 ]; then
                   echo "::error::nuget.org lists $id $VERSION but answered $got for the package: run this again in some minutes."
@@ -184,7 +184,7 @@ jobs:
           fi
           echo "::add-mask::$key"
           lower=$(echo "$VERSION" | tr '[:upper:]' '[:lower:]')
-          for id in Avonic.Components Avonic.Themes Avonic; do
+          for id in Avonic.Components Avonic.Themes Avonic.Fonts.Roboto Avonic; do
             file="packages/$id.$VERSION.nupkg"
             there="$RUNNER_TEMP/there.nupkg"
             lid=$(echo "$id" | tr '[:upper:]' '[:lower:]')

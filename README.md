@@ -126,6 +126,7 @@ each name links to that component's docs, and its known gaps are in the [open is
 | `Avonic` | Everything — the one most apps want |
 | `Avonic.Components` | Controls only, no visual opinion — bring your own theme |
 | `Avonic.Themes` | The md-mode theme and resource keys |
+| `Avonic.Fonts.Roboto` | Opt-in: Roboto, md's font, and `WithRoboto()` to map it; `Avonic` doesn't bring it |
 
 Targets .NET 8, Avalonia 12. None is on NuGet yet: the first, 0.0.1-alpha, is packed and checked by
 `dotnet run tools/packaging/pack.cs`, and will be pushed by hand ([packaging](docs/infra/packaging/README.md)). Until then, reference

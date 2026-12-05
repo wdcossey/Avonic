@@ -3,32 +3,33 @@
 Status: packed and checked by `tools/packaging/pack.cs`; nothing is on nuget.org yet. The first push, 0.0.1-alpha, is by hand;
 every later one goes through the [release workflow](#releasing).
 
-Three packages, one version for all three, from `Directory.Build.props`:
+Four packages, one version for all four, from `Directory.Build.props`:
 
 | Package | Contents | Depends on |
 |---|---|---|
 | `Avonic` | No code: the one most apps want | `Avonic.Components`, `Avonic.Themes` |
 | `Avonic.Components` | The controls, their XML docs, and ionicons' artwork (embedded, its MIT notice at `licenses/ionicons/LICENSE`) | `Avalonia` |
 | `Avonic.Themes` | The md theme, its XML docs, its resource keys, the dark palette and `Css/Typography.axaml` | `Avonic.Components`, `Avalonia` |
+| `Avonic.Fonts.Roboto` | Opt-in: Roboto at 400, 500 and 700 (embedded, its OFL at `licenses/roboto/OFL.txt`), `WithRoboto()` and its XML docs ([below](#roboto)) | `Avalonia` |
 
 Each is `net8.0`, with a `.snupkg` of its symbols beside it. Source Link (in the .NET SDK) points the symbols at the commit on
 GitHub, and a pack by `pack.cs` or a build on GitHub Actions is deterministic (`ContinuousIntegrationBuild`), its paths relative to
 the repository. `Avonic.Components` and `Avonic.Themes` are `Apache-2.0 AND MIT`: both carry what Avonic ports from Ionic
 Framework (its code's logic, its md values, and its docs as theirs, below), and Components ionicons' artwork too; Ionic's
-notice ships in both at `licenses/ionic-framework/LICENSE`, ionicons' at `licenses/ionicons/LICENSE`. `Avonic` is `Apache-2.0`. Every
+notice ships in both at `licenses/ionic-framework/LICENSE`, ionicons' at `licenses/ionicons/LICENSE`. `Avonic.Fonts.Roboto` is `Apache-2.0 AND OFL-1.1`, its fonts' notice at `licenses/roboto/OFL.txt`. `Avonic` is `Apache-2.0`. Every
 description says Avonic isn't affiliated with or endorsed by Ionic, Inc. Every package shows the same readme on
 nuget.org: [`PACKAGE.md`](PACKAGE.md), which `Directory.Build.targets` packs as `README.md` into whatever is packable, and the
 same icon, [`assets/icon/avonic.png`](../../../assets/icon/avonic.png) (512 by 512, `PackageIcon`), packed at the root. Only the
-three projects under `src/` are packable: `Directory.Build.props` sets `IsPackable` false for the rest.
+four projects under `src/` are packable: `Directory.Build.props` sets `IsPackable` false for the rest.
 
 The icon is an A, its right leg's foot a dot, on a rounded purple tile. The maintainer designed it (2026-12-04), and chose the letter at 1.5 times its drawn size, about half the tile's height, for 32 and 16 px. Its source is [`assets/icon/avonic.svg`](../../../assets/icon/avonic.svg). The PNG is that SVG drawn at 512 by 512 by
 headless Chromium, transparent outside the tile: larger than nuget.org's suggested 128, which a high-density screen shows blurred,
 and which nuget.org and Visual Studio scale down. Draw it again from the SVG if the SVG changes.
 
-The two libraries' XML doc files give an app IntelliSense: Ionic's own docs on Ionic's members, and a comment on every other
+The libraries' XML doc files give an app IntelliSense: Ionic's own docs on Ionic's members, and a comment on every other
 public member, as a missing one fails the build. [`tools/xmldocs`](../../../tools/xmldocs/README.md) fills them.
 
-`pack.cs` fails unless each library's package holds its XML doc file and its licences, and each of the three holds `avonic.png` and
+`pack.cs` fails unless each library's package holds its XML doc file and its licences, and each of the four holds `avonic.png` and
 names it as its icon.
 
 ## Versions
@@ -56,11 +57,11 @@ dotnet run tools/packaging/pack.cs -- --stable           # no suffix: 0.0.1
 
 It refuses a working tree with changes, untracked files included (a new file under `src/` would be compiled in), as the packages name the commit and Source Link sends a debugger to
 it on GitHub (`--allow-dirty` packs anyway, for packages that won't be pushed), and warns when the commit isn't on a branch on
-`origin`, asked of GitHub (`--release`, which the release workflow passes, makes that an error). It empties `artifacts/packages/` (ignored by git), packs the three projects in Release into it, and fails unless it finds exactly the
-three `.nupkg` and three `.snupkg` of that version. Then the **smoke run**: it copies [`tools/packaging/smoke`](../../../tools/packaging/smoke)
+`origin`, asked of GitHub (`--release`, which the release workflow passes, makes that an error). It empties `artifacts/packages/` (ignored by git), packs the four projects in Release into it, and fails unless it finds exactly the
+four `.nupkg` and four `.snupkg` of that version. Then the **smoke run**: it copies [`tools/packaging/smoke`](../../../tools/packaging/smoke)
 to a temporary folder outside the repository, with `global.json` and a `nuget.config` that takes `Avonic*` only from
 `artifacts/packages/` and the rest from nuget.org, and an empty package cache of its own, so neither the repository's props nor
-a package of the same version from an earlier run can stand in. The app sets up the theme as `PACKAGE.md` says, shows its
+a package of the same version from an earlier run can stand in. The app sets up the theme and Roboto as `PACKAGE.md` says, shows its
 example and an icon in a headless Skia window, and checks:
 
 - the item's template is applied and it has a size (the theme loaded), and the toggle's is md's, with its `PART_Focus`, which
@@ -70,28 +71,31 @@ example and an icon in a headless Skia window, and checks:
   embedded, compressed ionicons are),
 - `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml` and `avares://Avonic.Themes/Css/Typography.axaml` load (what an app
   merges by URI is in the package).
+- with `WithRoboto()`, the theme's `Avonic.FontFamily` resolves at 400, 500 and 700 to the files `Avonic.Fonts.Roboto` embeds,
+  byte for byte, and the item's label is drawn with the regular one (the fonts are in the package, and the mapping works).
 
 The run restores Avalonia and Skia into its own cache, about 1.5 GB in the temporary folder, deleted after, on a Ctrl-C too; a
 folder a killed run left is deleted by the next run once it's a day old. Where that folder is
 a small RAM disk, point it at a disk: `TMPDIR=~/.cache/avonic-smoke dotnet run tools/packaging/pack.cs`.
 
-Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight fail (checked 2026-12-01). CI runs
+Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight checks there were then failed (checked 2026-12-01). CI runs
 `pack.cs` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the
 job's artifact name a commit Source Link can reach.
 
 ## Pushing, by hand
 
-The first version only, 0.0.1-alpha, which claims the three IDs: nuget.org's docs don't say whether trusted publishing (below)
+The first version only, 0.0.1-alpha, which claims the four IDs: nuget.org's docs don't say whether trusted publishing (below)
 can push the first version of an ID that doesn't exist yet. Only the owner pushes, with their own key.
 
 1. On nuget.org, **API keys**: a key with *Push new packages and package versions*, the glob pattern `Avonic*`, and a short
    expiry.
 2. `dotnet run tools/packaging/pack.cs`, and check it ends with `smoke: all checks passed`.
-3. Push the three, dependencies first. Each `.snupkg` beside its `.nupkg` goes with it, to the symbol server:
+3. Push the four, dependencies first. Each `.snupkg` beside its `.nupkg` goes with it, to the symbol server:
 
    ```sh
    dotnet nuget push artifacts/packages/Avonic.Components.0.0.1-alpha.nupkg --api-key <key> --source https://api.nuget.org/v3/index.json
    dotnet nuget push artifacts/packages/Avonic.Themes.0.0.1-alpha.nupkg     --api-key <key> --source https://api.nuget.org/v3/index.json
+   dotnet nuget push artifacts/packages/Avonic.Fonts.Roboto.0.0.1-alpha.nupkg --api-key <key> --source https://api.nuget.org/v3/index.json
    dotnet nuget push artifacts/packages/Avonic.0.0.1-alpha.nupkg            --api-key <key> --source https://api.nuget.org/v3/index.json
    ```
 
@@ -152,8 +156,8 @@ approved job a key that lasts an hour, for GitHub's OIDC token. The swap is a `c
 
 ## The `Avonic` prefix
 
-The first push of an ID makes its pusher the owner, so 0.0.1-alpha claims `Avonic`, `Avonic.Components` and `Avonic.Themes`
-(all three free on 2026-12-01, and no package matched "Avonic"). The prefix, `Avonic.*` for any later package, is reserved
+The first push of an ID makes its pusher the owner, so 0.0.1-alpha claims `Avonic`, `Avonic.Components`, `Avonic.Themes` and
+`Avonic.Fonts.Roboto` (the first three free on 2026-12-01, and no package matched "Avonic"). The prefix, `Avonic.*` for any later package, is reserved
 by asking nuget.org ([ID prefix reservation](https://learn.microsoft.com/en-us/nuget/nuget-org/id-prefix-reservation)): a mail
 to account@nuget.org with the owner's display name on nuget.org and the prefix. They judge whether it clearly identifies the
 owner and isn't a common word; packages already under it aren't required, but they're evidence.
@@ -161,10 +165,18 @@ owner and isn't a common word; packages already under it aren't required, but th
 The maintainer chose a **public** reservation (2026-12-01): the packages get the reserved-prefix mark, and anyone can still publish
 under `Avonic.*`, such as a theme of their own. The page doesn't say whether a private reservation can be made public later.
 
-## Not yet
+## Roboto
 
-- **Roboto as a package**: the theme asks for `Roboto, Helvetica Neue, sans-serif` and the packages don't ship it, as Ionic
-  doesn't. The maintainer decided (2026-12-01) to document it for now and ship it later: the package readme shows an app how to embed
-  it, as the sample does (`Avonic.Sample.Roboto`). A headless variant of that snippet (`UseSkia` and `UseHeadless` for `UsePlatformDetect`) was checked in a throwaway app on Linux with no Roboto
-  installed: the theme's family and the default family resolved to the embedded files at 400, 500 and 700. An optional
-  font package, such as `Avonic.Fonts.Roboto` with a `WithRoboto()` extension, comes later.
+The theme asks for `Roboto, Helvetica Neue, sans-serif`, as Ionic's md mode does, and doesn't ship Roboto, as Ionic doesn't.
+`Avonic.Fonts.Roboto` ships it, opt-in (the maintainer's decision, 2026-12-05): Roboto 3.015 from googlefonts/roboto-3-classic,
+static and unhinted, at 400, 500 and 700, the weights md uses, embedded in the assembly. The files are the ones in
+[`tools/fonts/roboto/`](../../../tools/fonts/roboto/README.md), linked, so that folder stays the one copy, which the Chromium tools
+load too. Roboto is under the SIL Open Font License 1.1, packed at `licenses/roboto/OFL.txt`.
+
+`Avonic.Fonts.Roboto.WithRoboto()`, an `AppBuilder` extension, registers the files as a font collection (`fonts:Avonic.Roboto`),
+maps the family name `Roboto` to it, so the theme finds them unchanged, and makes it the default family, as Ionic sets its font on
+`<html>`. In Avalonia 12.1 a mapping is applied before the system's fonts are asked, so these files win over an installed Roboto.
+It replaces any `FontManagerOptions` the app set before. The sample, the starter and the tests call it.
+
+The umbrella package `Avonic` doesn't reference it: Android has Roboto as its system font, and the three files are about 1.2 MB.
+The package references neither `Avonic.Components` nor `Avonic.Themes`: it's only the font.

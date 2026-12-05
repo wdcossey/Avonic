@@ -3,7 +3,7 @@
 #:property TargetFramework=net10.0
 #:property TreatWarningsAsErrors=false
 
-// Packs Avonic, Avonic.Components and Avonic.Themes into artifacts/packages, then installs them into a fresh app outside the
+// Packs Avonic, Avonic.Components, Avonic.Themes and Avonic.Fonts.Roboto into artifacts/packages, then installs them into a fresh app outside the
 // repository and runs it (tools/packaging/smoke), so that what goes to nuget.org is what was checked. A C# file-based app, so
 // that it needs only the .NET SDK the packing needs anyway. See docs/infra/packaging/README.md.
 //
@@ -28,7 +28,7 @@ var repo = FindRoot();
 // TMPDIR pointed at a folder that isn't there yet (docs/infra/packaging/README.md): dotnet pack needs it, and so does the smoke run.
 Directory.CreateDirectory(Path.GetTempPath());
 var output = Path.Combine(repo, "artifacts", "packages");
-string[] ids = ["Avonic", "Avonic.Components", "Avonic.Themes"];
+string[] ids = ["Avonic", "Avonic.Components", "Avonic.Themes", "Avonic.Fonts.Roboto"];
 
 bool Flag(string name) => args.Contains(name);
 string? suffix = null;
@@ -140,12 +140,14 @@ if (missing.Count > 0 || extra.Count > 0)
 Console.WriteLine($"\nPacked {version}:\n{string.Join('\n', found.Select(f => $"  {Path.Combine(output, f)}"))}");
 
 // What each package must hold besides its assembly: the XML doc file, for an app's IntelliSense, the licences of what it
-// carries from Ionic Framework and ionicons, which their MIT licences ask to go with it, and the icon, which its nuspec names.
+// carries from Ionic Framework and ionicons, which their MIT licences ask to go with it, and Roboto's, which the OFL asks to go
+// with the fonts (embedded in the DLL, so not listed), and the icon, which its nuspec names.
 var required = new Dictionary<string, string[]>
 {
     ["Avonic.Components"] = ["lib/net8.0/Avonic.Components.xml", "licenses/ionic-framework/LICENSE", "licenses/ionicons/LICENSE", "avonic.png"],
     ["Avonic.Themes"] = ["lib/net8.0/Avonic.Themes.xml", "licenses/ionic-framework/LICENSE", "avonic.png"],
     ["Avonic"] = ["avonic.png"],
+    ["Avonic.Fonts.Roboto"] = ["lib/net8.0/Avonic.Fonts.Roboto.xml", "licenses/roboto/OFL.txt", "avonic.png"],
 };
 var isShort = false;
 foreach (var (id, entries) in required)
