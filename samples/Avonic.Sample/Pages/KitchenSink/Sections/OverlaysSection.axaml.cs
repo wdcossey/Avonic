@@ -1,3 +1,5 @@
+using Avalonia.Interactivity;
+
 namespace Avonic.Sample.Pages.KitchenSink;
 
 /// <summary>
@@ -7,4 +9,7 @@ namespace Avonic.Sample.Pages.KitchenSink;
 public partial class OverlaysSection : KitchenSinkSection
 {
     public OverlaysSection() => InitializeComponent();
+
+    /// <summary>The full-screen modal's Close: Ionic's <c>dismiss()</c>, with no data and no role.</summary>
+    private void OnCloseModal(object? sender, RoutedEventArgs e) => _ = KsModal.Dismiss();
 }

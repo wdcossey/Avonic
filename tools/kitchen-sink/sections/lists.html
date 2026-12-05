@@ -108,12 +108,13 @@
     </ion-item-sliding>
   </ion-list>
 
-  <!-- A reorder group, enabled, with a handle at the end of each item -->
+  <!-- A reorder group, enabled, with a handle at the end of each item. Its ionReorderEnd completes the drag (the script at the
+       end), as an app's must: until then the item stays lifted and the group takes no other drag. -->
   <ion-list>
     <ion-list-header>
       <ion-label>Reorder</ion-label>
     </ion-list-header>
-    <ion-reorder-group disabled="false">
+    <ion-reorder-group id="ks-reorder" disabled="false">
       <ion-item>
         <ion-label>First</ion-label>
         <ion-reorder slot="end"></ion-reorder>
@@ -129,3 +130,6 @@
     </ion-reorder-group>
   </ion-list>
 </div>
+<script>
+  document.getElementById('ks-reorder').addEventListener('ionReorderEnd', ev => ev.detail.complete());
+</script>

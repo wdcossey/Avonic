@@ -130,12 +130,13 @@
             </c:AvonicItemSliding>
         </c:AvonicList>
 
-        <!-- A reorder group, enabled, with a handle at the end of each item -->
+        <!-- A reorder group, enabled, with a handle at the end of each item. Its ionReorderEnd completes the drag, as an app's
+             must: until then the item stays lifted and the group takes no other drag. -->
         <c:AvonicList>
             <c:AvonicListHeader>
                 <c:AvonicLabel Content="Reorder" />
             </c:AvonicListHeader>
-            <c:AvonicReorderGroup Disabled="False">
+            <c:AvonicReorderGroup Disabled="False" IonReorderEnd="OnReorderEnd">
                 <c:AvonicItem>
                     <c:AvonicLabel Content="First" />
                     <c:AvonicItem.EndContent>
