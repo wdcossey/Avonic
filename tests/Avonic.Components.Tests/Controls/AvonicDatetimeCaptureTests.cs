@@ -221,6 +221,24 @@ public class AvonicDatetimeCaptureTests
     });
 
     [AvaloniaFact]
+    public void Reference_FocusedDay() => Run((scene, clock) =>
+    {
+        // #326: the 15th clicked, so selected and focused, then Down to the 22nd, focused alone; each with its ring.
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = "2023-06-15T13:47:00" });
+        var june15 = datetime.CalendarMonths!.Months[1].Days.First(d => d.IsVisible && !d.IsPadding && d.Parts.Day == 15);
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+        AvonicPickerColumnTests.Click(scene, Box(june15, scene.Window).Center);
+        Settle(clock, 50);
+        Assert.Same(june15, scene.Window.FocusManager!.GetFocusedElement());
+        Save(scene, "avonic-datetime-focusedDay.png");
+        scene.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.ArrowDown, Avalonia.Input.RawInputModifiers.None);
+        Settle(clock, 50);
+        Save(scene, "avonic-datetime-focusedDayKey.png");
+        Near([16, 16, 350, 344], Box(datetime, scene.Window));
+    });
+
+    [AvaloniaFact]
     public void Reference_FirstDay() => Run((scene, clock) =>
     {
         var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, FirstDayOfWeek = 1, Value = "2023-06-15T13:47:00" });

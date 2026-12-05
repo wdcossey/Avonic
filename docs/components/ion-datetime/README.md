@@ -122,6 +122,10 @@ All measured in Chromium or read from the `.js`; [COMPARISON.md](COMPARISON.md) 
   lists, or refused by `IsDateEnabled`, are disabled.
 - **The keyboard**: Tab reaches the calendar, which gives focus to the working day; the arrows move a day or a week, Home and End to
   the row's ends, Page Up and Down a month (with Shift a year); Enter and Space select. The arrows aren't mirrored in RTL, as in Ionic.
+- **A focused day** (by a click too, as Chromium focuses a clicked button) has the accent at 0.2 behind it and a ring of the same 4
+  wide, Ionic's `box-shadow: 0 0 0 4px`: a circle round the day's circle, one colour with the inside. A day is `border-radius: 50%`
+  of its own size, so a day restyled to another size is still a circle with a circle round it, and the ring's corners follow a
+  restyled `CornerRadius` as a spread shadow's do (`DatetimeCalendarDay.SpreadRadius`; #326).
 - **The month/year button** swaps the calendar for a month and a year wheel; a month or year chosen there is a selection.
 - **The time button** opens a popover of the hour, minute and AM/PM wheels, centred under it; Escape closes it.
 - **The wheels** are Ionic's: month, day and year in the locale's order (year first in Japanese, day first in British English); one

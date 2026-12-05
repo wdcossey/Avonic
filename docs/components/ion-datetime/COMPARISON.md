@@ -41,6 +41,10 @@ an `ion-datetime` section for the batch's runner.
 |---|---|---|
 | ![](compare/side-localeEnGbWheel.png) | ![](compare/side-localeDe.png) | ![](compare/side-localeKoTime.png) |
 
+| A clicked day, selected and focused (#326) | Down to the 22nd, focused alone | The clicked day, closer |
+|---|---|---|
+| ![](compare/side-focusedDay.png) | ![](compare/side-focusedDayKey.png) | ![](compare/side-focusedDayZoom.png) |
+
 ## Layout
 
 Every host box is Chromium's (`Near` in each capture test): `date-time` 350 x 391, `date` 344, the wheels 200, the header 124, the
@@ -52,6 +56,27 @@ the time button 83 x 31 at 251).
 |---|---|---|---|
 | Arabic text | Chromium's fallback for Arabic | Avalonia's fallback, taller lines | **gap**: Roboto has no Arabic, and Avalonia's fallback font gives the header and the days taller lines, so the RTL page is 523.5 high, not 515. The positions are mirrored as Chromium's (the host 24 in, the arrows at the left) |
 | The chevrons | ionicons' `chevron-back` | the same artwork | match: the stroke looks a little thinner at 2x, as every icon does (`compare-icons.js`) |
+| A focused day's ring | a circle 50 across: `box-shadow: 0 0 0 4px` around the 42 px circle, its edge on the diagonal 25 from the centre; inside and in the ring one colour, rgb(204, 221, 251) on white | the same, by pixel | match, since [#326](https://github.com/wdcossey/Avonic/issues/326) (below) |
+
+### Found after sign-off: the focused day's ring ([#326](https://github.com/wdcossey/Avonic/issues/326))
+
+The ring was a rounded square, in two ways at once. The day clipped to its 42 x 42 box (a `Button` clips by default, where CSS's
+`overflow` is `visible`), so the ring, a 50 x 50 `Border` 4 outside it, showed only in the day's corners; and that `Border` kept the
+day's radius, 21, where a 50 px circle's is 25. And the ring was filled, under the day's own background, so a day focused but not
+selected was darker inside (rgb(163, 194, 248), the accent at 0.36) than its ring; CSS draws an outer shadow outside the box only.
+
+Measured in Chromium (the 15th clicked, then Down to the 22nd, as above; the frames are `ref/focusedDay.png` and
+`ref/focusedDayKey.png`, from a measurement script on `render.js`'s phone with the clock pinned, not in the repo): the ring reaches
+25 px from the day's centre across, down and along the diagonal, and Chromium draws a spread shadow's corner as CSS Backgrounds 3
+says, the box's radius plus the spread, or `r + s(1 + (r/s - 1)^3)` for a radius under the spread (a 20 px spread: radius 0 → 0,
+2 → 7.7, 5 → 16.2, 10 → 27.3, 21 → 41, 30 → 50.4, against the formula's 0, 7.4, 16.6, 27.5, 41, 50).
+
+Now the day doesn't clip; its radius is `border-radius: 50%` of its own size (`BorderRadius.ToCornerRadius`), so a day restyled to
+another size is still a circle; and the ring is a border as wide as the spread, its corners a spread shadow's, from the day's radius
+(`DatetimeCalendarDay.SpreadRadius`), so its inside edge is the day's and the day's own background fills the rest, as CSS's. Avonic's
+ring reaches 25 px (49 to 50 device pixels at 2x, as Chromium's) and is rgb(204, 221, 251), inside and out. Both draw the same faint
+seam where the ring meets the day, a unit or two in 255 along the row and the diagonal. The ring staying while the day has focus,
+and the day having no ripple, are Ionic's and unchanged.
 
 ## Behaviour
 
