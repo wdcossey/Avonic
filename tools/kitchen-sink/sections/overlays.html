@@ -80,12 +80,13 @@
 
   <ion-action-sheet id="ks-action-sheet" trigger="ks-open-action-sheet" header="Albums"></ion-action-sheet>
 
+  <!-- Full screen on a phone, with no backdrop left to tap: Close dismisses it. -->
   <ion-modal trigger="ks-open-modal">
     <ion-header>
       <ion-toolbar>
         <ion-title>Modal</ion-title>
         <ion-buttons slot="end">
-          <ion-button>Close</ion-button>
+          <ion-button onclick="this.closest('ion-modal').dismiss()">Close</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -115,7 +116,8 @@
 
   <ion-toast trigger="ks-open-toast" message="Saved to your library."></ion-toast>
 
-  <ion-loading trigger="ks-open-loading" message="Loading..."></ion-loading>
+  <!-- With no duration, a backdrop tap is the way out. -->
+  <ion-loading trigger="ks-open-loading" message="Loading..." backdrop-dismiss="true"></ion-loading>
 
   <ion-modal id="ks-picker-modal" trigger="ks-open-picker" initial-breakpoint="0.5">
     <ion-header>

@@ -106,14 +106,15 @@
             </c:AvonicActionSheet.Buttons>
         </c:AvonicActionSheet>
 
-        <c:AvonicModal Trigger="OpenModal">
+        <!-- Full screen on a phone, with no backdrop left to tap: Close dismisses it. -->
+        <c:AvonicModal Name="KsModal" Trigger="OpenModal">
             <DockPanel>
                 <c:AvonicHeader DockPanel.Dock="Top">
                     <c:AvonicToolbar>
                         <c:AvonicTitle Content="Modal" />
                         <c:AvonicToolbar.EndContent>
                             <c:AvonicButtons>
-                                <c:AvonicButton Content="Close" />
+                                <c:AvonicButton Content="Close" Click="OnCloseModal" />
                             </c:AvonicButtons>
                         </c:AvonicToolbar.EndContent>
                     </c:AvonicToolbar>
@@ -147,7 +148,8 @@
 
         <c:AvonicToast Trigger="OpenToast" Message="Saved to your library." />
 
-        <c:AvonicLoading Trigger="OpenLoading" Message="Loading..." />
+        <!-- With no duration, a backdrop tap is the way out. -->
+        <c:AvonicLoading Trigger="OpenLoading" Message="Loading..." BackdropDismiss="True" />
 
         <c:AvonicModal Trigger="OpenPicker" Breakpoints="0, 0.5" InitialBreakpoint="0.5">
             <DockPanel>
