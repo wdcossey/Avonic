@@ -66,6 +66,6 @@ evidence is in [PLAN.md](PLAN.md).
 ## If something goes wrong
 
 - **A control renders nothing.** Check that the file matches a glob above, then look at
-  `obj/<Configuration>/net8.0/XamlManifest.g.cs` in that project.
+  `obj/<Configuration>/<framework>/XamlManifest.g.cs` in that project (a library has one for each framework it targets).
 - **A page isn't on the index.** It's missing `[SamplePage]`, which
   `Sample_Every_Page_Is_Marked_For_Discovery` also catches for classes named `*Page`.

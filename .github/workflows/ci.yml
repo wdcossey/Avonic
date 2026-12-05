@@ -20,10 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Targets net8.0, but Avalonia 12's analyzers need a current Roslyn, so build with the latest SDK.
+      # The SDK global.json names (.NET 11), which builds the libraries for net8.0 to net11.0, and the tests and the sample for
+      # net10.0; and the .NET 10 runtime, which the tests run on.
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
+          dotnet-runtime: 10.0.x
 
       - uses: actions/setup-node@v7
         with:
@@ -58,10 +60,10 @@ jobs:
           name: test-results
           path: TestResults
 
-  # The four packages, packed and installed into an app outside the repository from that folder alone, which checks that the
-  # theme, the icons, Roboto and the files an app merges by URI work (docs/infra/packaging/README.md). Nothing is pushed. A pull request
-  # packs its head commit, not GitHub's merge commit, which is on no branch, so that the packages kept as an artifact name a
-  # commit that Source Link can reach. Its full history, for pack.cs's check that the commit is pushed.
+  # The four packages, packed and installed into an app outside the repository from that folder alone, once on each framework
+  # they target, which checks that the theme, the icons, Roboto and the files an app merges by URI work
+  # (docs/infra/packaging/README.md). Nothing is pushed. A pull request packs its head commit, not GitHub's merge commit, which
+  # is on no branch, so that the packages kept as an artifact name a commit that Source Link can reach. Its full history, for pack.cs's check that the commit is pushed.
   packages:
     runs-on: ubuntu-latest
     steps:
@@ -70,9 +72,15 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
+      # The SDK global.json names (.NET 11), with its runtime, and the runtimes of the other frameworks the packages target, as
+      # the smoke run runs once on each (docs/infra/packaging/README.md).
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
+          dotnet-runtime: |
+            8.0.x
+            9.0.x
+            10.0.x
 
       - name: Pack, and the smoke run
         run: dotnet run tools/packaging/pack.cs
@@ -90,9 +98,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The SDK global.json names (.NET 11), whose android workload the next step installs; the heads target net10.0-android.
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       - name: Android workload
         run: dotnet workload install android

@@ -6,7 +6,7 @@
 #:property PublishAot=false
 
 // Packs Avonic, Avonic.Components, Avonic.Themes and Avonic.Fonts.Roboto into artifacts/packages, then installs them into a fresh app outside the
-// repository and runs it (tools/packaging/smoke), so that what goes to nuget.org is what was checked. A C# file-based app, so
+// repository and runs it (tools/packaging/smoke), once for each framework the packages target, so that what goes to nuget.org is what was checked. A C# file-based app, so
 // that it needs only the .NET SDK the packing needs anyway. See docs/infra/packaging/README.md.
 //
 //   dotnet run tools/packaging/pack.cs                            pack the version Directory.Build.props sets, then the smoke run
@@ -108,6 +108,9 @@ else
     }
 }
 var avalonia = PropsValue("Directory.Packages.props", "AvaloniaVersion");
+// The frameworks every package targets, as the libraries do (AvonicLibraryTargetFrameworks): a lib folder each, and a smoke run each.
+var frameworks = PropsValue("Directory.Build.props", "AvonicLibraryTargetFrameworks")
+    .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
 // A clean folder, so that nothing from an earlier version can be pushed by mistake.
 if (Directory.Exists(output)) Directory.Delete(output, recursive: true);
@@ -141,15 +144,18 @@ if (missing.Count > 0 || extra.Count > 0)
 }
 Console.WriteLine($"\nPacked {version}:\n{string.Join('\n', found.Select(f => $"  {Path.Combine(output, f)}"))}");
 
-// What each package must hold besides its assembly: the XML doc file, for an app's IntelliSense, the licences of what it
-// carries from Ionic Framework and ionicons, which their MIT licences ask to go with it, and Roboto's, which the OFL asks to go
-// with the fonts (embedded in the DLL, so not listed), and the icon, which its nuspec names.
+// What each package must hold: for each framework, its assembly and, for an app's IntelliSense, its XML doc file (the umbrella
+// Avonic's assembly is empty, with no docs); the licences of what it carries from Ionic Framework and ionicons, which their MIT
+// licences ask to go with it, and Roboto's, which the OFL asks to go with the fonts (embedded in the DLL, so not listed), and the
+// icon, which its nuspec names.
+string[] Lib(string id, bool docs) =>
+    frameworks.SelectMany(f => docs ? new[] { $"lib/{f}/{id}.dll", $"lib/{f}/{id}.xml" } : [$"lib/{f}/{id}.dll"]).ToArray();
 var required = new Dictionary<string, string[]>
 {
-    ["Avonic.Components"] = ["lib/net8.0/Avonic.Components.xml", "licenses/ionic-framework/LICENSE", "licenses/ionicons/LICENSE", "avonic.png"],
-    ["Avonic.Themes"] = ["lib/net8.0/Avonic.Themes.xml", "licenses/ionic-framework/LICENSE", "avonic.png"],
-    ["Avonic"] = ["avonic.png"],
-    ["Avonic.Fonts.Roboto"] = ["lib/net8.0/Avonic.Fonts.Roboto.xml", "licenses/roboto/OFL.txt", "avonic.png"],
+    ["Avonic.Components"] = [.. Lib("Avonic.Components", docs: true), "licenses/ionic-framework/LICENSE", "licenses/ionicons/LICENSE", "avonic.png"],
+    ["Avonic.Themes"] = [.. Lib("Avonic.Themes", docs: true), "licenses/ionic-framework/LICENSE", "avonic.png"],
+    ["Avonic"] = [.. Lib("Avonic", docs: false), "avonic.png"],
+    ["Avonic.Fonts.Roboto"] = [.. Lib("Avonic.Fonts.Roboto", docs: true), "licenses/roboto/OFL.txt", "avonic.png"],
 };
 var isShort = false;
 foreach (var (id, entries) in required)
@@ -159,6 +165,15 @@ foreach (var (id, entries) in required)
     foreach (var entry in entries.Where(e => !names.Contains(e)))
     {
         Console.Error.WriteLine($"{id}.{version}.nupkg has no {entry}.");
+        isShort = true;
+    }
+    // Exactly the frameworks the libraries target: a lib folder left over or missing would install another build, or none.
+    var libFolders = names.Where(n => n.StartsWith("lib/", StringComparison.Ordinal) && n.Count(c => c == '/') >= 2)
+        .Select(n => n.Split('/')[1]).ToHashSet(StringComparer.Ordinal);
+    if (!libFolders.SetEquals(frameworks))
+    {
+        Console.Error.WriteLine($"{id}.{version}.nupkg has the lib folders {string.Join(", ", libFolders.Order(StringComparer.Ordinal))}, " +
+            $"not {string.Join(", ", frameworks)}.");
         isShort = true;
     }
     var nuspec = zip.GetEntry($"{id}.nuspec");
@@ -175,7 +190,7 @@ foreach (var (id, entries) in required)
     }
 }
 if (isShort) return 1;
-Console.WriteLine("Each package holds its XML docs, its licences and its icon.");
+Console.WriteLine($"Each package holds a lib folder for each of {string.Join(", ", frameworks)}, with its XML docs, and its licences and its icon.");
 
 if (Flag("--no-smoke"))
 {
@@ -214,7 +229,8 @@ void OnSignal(PosixSignalContext context)
 var temp = Directory.CreateTempSubdirectory("avonic-smoke-").FullName;
 var signals = new List<PosixSignalRegistration>();
 var deleted = false;
-int smoke;
+// The framework of each smoke run that failed, or couldn't start.
+var smokeFailed = new List<string>();
 try
 {
     var app = Path.Combine(temp, "app");
@@ -243,9 +259,18 @@ try
 
     signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGINT, OnSignal));
     signals.Add(PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnSignal));
-    smoke = Run("dotnet", ["run", "--project", app, "--configuration", "Release",
-        $"-p:AvonicVersion={version}", $"-p:AvaloniaVersion={avalonia}"],
-        app, new Dictionary<string, string> { ["NUGET_PACKAGES"] = Path.Combine(temp, "packages") });
+    // Once per framework, so that each lib folder is installed in an app of that framework and checked. The same folder and
+    // package cache for each: a run restores the app again for its framework.
+    foreach (var framework in frameworks)
+    {
+        if (interrupted) break;
+        Console.WriteLine($"\n=== Smoke run on {framework} ===");
+        var status = Run("dotnet", ["run", "--project", app, "--configuration", "Release",
+            $"-p:AvonicVersion={version}", $"-p:AvaloniaVersion={avalonia}", $"-p:SmokeFramework={framework}"],
+            app, new Dictionary<string, string> { ["NUGET_PACKAGES"] = Path.Combine(temp, "packages") });
+        Console.WriteLine($"=== {framework}: {(status == 0 ? "passed" : $"failed (exit {status})")} ===");
+        if (status != 0) smokeFailed.Add(framework);
+    }
 }
 finally
 {
@@ -267,11 +292,12 @@ if (interrupted)
     Console.Error.WriteLine(deleted ? "Interrupted; the smoke folder is deleted." : "Interrupted.");
     return 130;
 }
-if (smoke != 0)
+if (smokeFailed.Count > 0)
 {
-    Console.Error.WriteLine($"The smoke run failed (exit {smoke}): don't push these packages.");
-    return smoke;
+    Console.Error.WriteLine($"The smoke run failed on {string.Join(", ", smokeFailed)}: don't push these packages.");
+    return 1;
 }
+Console.WriteLine($"\nThe smoke run passed on {string.Join(", ", frameworks)}.");
 WriteVersionOutput();
 return 0;
 

@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- An app outside the repository that installs the packed packages from a local feed (tools/packaging/pack.cs
-       copies it to a temporary folder, with the feed and the versions), and checks that what's in them works. -->
+       copies it to a temporary folder, with the feed and the versions), and checks that what's in them works. pack.cs runs it
+       once for each framework the packages target, passing it as SmokeFramework, so that each lib folder is installed. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>$(SmokeFramework)</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

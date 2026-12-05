@@ -15,7 +15,7 @@ implementation; the look is Ionic's Material Design (`md`) mode, with every Ioni
 | `Avonic.Components` | Controls only, no visual opinion: bring your own theme |
 | `Avonic.Themes` | The md-mode theme and its resource keys |
 
-Targets .NET 8 and Avalonia 12.
+Targets .NET 8, 9, 10 and 11, and Avalonia 12. .NET 8 and 9 are out of support, and offered for a limited time.
 
 ```sh
 dotnet add package Avonic --prerelease

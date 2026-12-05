@@ -100,9 +100,10 @@ PREVIEW.md, docs/preview/   the showcase and every sample page, from PreviewCapt
 A control adds only its own files; templates, tokens and sample pages are auto-discovered
 ([convention](docs/infra/auto-discovery/README.md)).
 
-Stack: libraries target **net8.0**; tests and the sample target **net10.0** (xunit v3 needs the SDK's apphost, and Avalonia 12
-on Android needs net10.0), the Android head **net10.0-android**;
-built with the **.NET 10 SDK** (`global.json`). **Avalonia 12.1.4**, **xunit v3** — versions are
+Stack: libraries target **net8.0**, **net9.0**, **net10.0** and **net11.0** (`AvonicLibraryTargetFrameworks` in `Directory.Build.props`;
+net8.0 and net9.0 are out of support, and offered for a limited time, the maintainer's decision); tests and the sample target
+**net10.0** (xunit v3 needs an apphost, and Avalonia 12 on Android needs net10.0), the Android head **net10.0-android**;
+built with the **.NET 11 SDK** (`global.json`). **Avalonia 12.1.4**, **xunit v3** — versions are
 central in `Directory.Packages.props`; warnings are errors. The solution is `Avonic.slnx`, every
 project; `Avonic.NoAndroid.slnf` is every project but the Android heads, so it builds without the android workload: the gate
 and CI's build-test job use it.

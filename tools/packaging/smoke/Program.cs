@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using Avalonia;
 using Avalonia.Controls;
@@ -17,7 +19,8 @@ namespace Smoke;
 /// <summary>
 /// Installs nothing itself: tools/packaging/pack.cs restores this app from the packed packages only, then runs it. Each check
 /// is something a package can lose without its own build noticing: the theme's templates and keys, the icons' embedded
-/// artwork, the files an app merges by URI, and Roboto's embedded files, which the opt-in Avonic.Fonts.Roboto maps.
+/// artwork, the files an app merges by URI, and Roboto's embedded files, which the opt-in Avonic.Fonts.Roboto maps. pack.cs runs
+/// it once per framework the packages target, and each run checks that NuGet gave it the lib folder of its own framework.
 /// </summary>
 public static class Program
 {
@@ -31,6 +34,16 @@ public static class Program
             .WithRoboto()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
+
+        // The app's framework, and each library's: NuGet picks the nearest lib folder, so a package missing this framework's
+        // folder would give an older one, which still runs.
+        var framework = AppContext.TargetFrameworkName ?? "unknown";
+        Console.WriteLine($"  on {framework}, {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}");
+        foreach (var assembly in new[] { typeof(AvonicItem).Assembly, typeof(Avonic.Themes.AvonicTheme).Assembly, typeof(Roboto).Assembly })
+        {
+            var built = assembly.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkName;
+            Check($"{assembly.GetName().Name} is its {framework} build (lib folder of this framework)", built == framework);
+        }
 
         var view = new MainView();
         var window = new Window { Width = 400, Height = 300, Content = view };
@@ -89,7 +102,7 @@ public static class Program
             }
         }
 
-        Console.WriteLine(Failures.Count == 0 ? "smoke: all checks passed" : $"smoke: {Failures.Count} failed");
+        Console.WriteLine(Failures.Count == 0 ? $"smoke ({framework}): all checks passed" : $"smoke ({framework}): {Failures.Count} failed");
         return Failures.Count == 0 ? 0 : 1;
     }
 
