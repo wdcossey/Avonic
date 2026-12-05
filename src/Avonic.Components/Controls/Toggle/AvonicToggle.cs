@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Automation;
@@ -145,11 +146,28 @@ public class AvonicToggle : ContentControl, IItemControl
 
     private static double Number(object? value) => value is double number && double.IsFinite(number) ? number : 0;
 
+    /// <summary>
+    /// One transform for each offset, shared by every toggle, as a <see cref="TransformOperations"/> is immutable. Avalonia compares
+    /// transforms by reference, so a new one of the same offset, which the theme's bindings make again on any change of resources,
+    /// would restart the slide from where the handle is, where CSS starts a transition only when the value changes (#331). An app
+    /// has a few offsets, from its handle widths and spacings. Past <see cref="TranslationLimit"/>, from an app animating them, a new
+    /// offset isn't kept, so memory stays bounded and the offsets already kept, the theme's among them, stay shared.
+    /// </summary>
+    private static readonly ConcurrentDictionary<double, ITransform> Translations = new();
+
+    private const int TranslationLimit = 64;
+
     private static ITransform Translate(double x)
     {
+        if (Translations.TryGetValue(x, out var cached))
+        {
+            return cached;
+        }
+
         var builder = TransformOperations.CreateBuilder(1);
         builder.AppendTranslate(x, 0);
-        return builder.Build();
+        var transform = builder.Build();
+        return Translations.Count < TranslationLimit ? Translations.GetOrAdd(x, transform) : transform;
     }
 
     private Control? _track;

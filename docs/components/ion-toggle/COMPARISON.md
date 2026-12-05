@@ -57,6 +57,16 @@ rounding of a pixel: the track at 338, 16.5 in an item, the stacked label's box 
   group, so the theme fades with one, `Avonic.Toggle.Md.DisabledMask`. Recorded for Avalonia.
 - **A checked toggle slid into place when it was first shown.** The handle's travel was bound to the track's `Bounds`, which a
   layout fills in after the first frame, and the transition then ran. It's bound to the track's set `Width` now.
+- **A change of resources restarted the slide** ([#331](https://github.com/wdcossey/Avonic/issues/331)). The checked offsets are
+  `MultiBinding`s with `DynamicResource` inputs, which any change of resources evaluates again, and the converters built a new
+  `TransformOperations` each time. Avalonia compares transforms by reference and restarts a transition from where it is when the
+  value isn't equal, so a toggle switched on just before an app replaced a dictionary of the same values slid again from part way,
+  over the whole 160 ms. CSS starts a transition only when the computed value changes. The converters now give one shared
+  transform for each offset (an immutable object), so an equal value is the same value. Past 64 offsets, which only an app
+  animating its handle sizes would reach, a new offset isn't kept, and its toggles would restart. Turning one off was never
+  affected: its offset is a constant. The brushes weren't either: the tokens' brushes are the same objects after the change, and
+  the brushes `Color` makes are immutable, which Avalonia compares by value. Tested with a 10 s slide, frame by frame against an
+  untouched toggle.
 
 ## Behaviours
 
@@ -91,6 +101,7 @@ rounding of a pixel: the track at 338, 16.5 in an item, the stacked label's box 
 | 19 | Helper text; `ion-touched` and `ion-invalid`; neither | helper at 12 px; error in danger instead; no bottom | the same | match |
 | 20 | Colours, a `Color`, the tokens | as measured | the same, by pixel | match |
 | 21 | Transitions | 160 ms `cubic-bezier(.4, 0, .2, 1)` for the handle, 160 ms `ease` for the track | the same | match |
+| 21 | Variables set again to the same values mid-slide | the transition carries on | the same (#331) | match |
 | 22 | On/off labels | `remove-outline`, `checkmark-outline`, 18 px, black, then the contrast, a coloured ancestor's too | the same | match |
 | 15 | A stacked toggle's wrapped lines | centred, `text-align: center` | the same | match |
 | 23 | Accessibility | `switch`, named "Helper Helper text", "Helper" when invalid, "" with no label; `aria-labelledby` beats `aria-label` | a toggle-pattern button, the same names, the hint as help text, announced when it changes | match; `aria-required` and `aria-invalid` are a gap |

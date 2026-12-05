@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avonic.Starter.Models;
 using Avonic.Starter.Services;
@@ -52,6 +54,35 @@ public class StarterViewModelTests
         Assert.True(AvonicConfig.RippleEffect);
         Assert.Equal("system", settings.Theme);
         Assert.Equal(AccentPalette.DefaultKey, settings.PrimaryColor);
+    });
+
+    /// <summary>
+    /// Only the theme and the primary colour reload the application's resources: the other settings leave its dictionaries as they
+    /// are, so a toggle's slide isn't restarted by them (#331).
+    /// </summary>
+    [AvaloniaFact]
+    public void Only_The_Theme_And_The_Colour_Reload_The_Resources() => StarterStage.Run(theme =>
+    {
+        using var data = new StarterTestData();
+        var settings = new SettingsViewModel(data.Store, theme);
+        var merged = Application.Current!.Resources.MergedDictionaries;
+
+        // The same dictionaries, not equal ones: xunit would compare two dictionaries by their entries.
+        bool Kept(List<IResourceProvider> before) => before.SequenceEqual(merged, ReferenceEqualityComparer.Instance);
+
+        var before = merged.ToList();
+        settings.Animated = false;
+        settings.RippleEffect = false;
+        settings.ConfirmDelete = false;
+        settings.Reset(); // Every setting back, the theme and the colour as they were.
+        Assert.True(Kept(before));
+
+        settings.PrimaryColor = "green";
+        Assert.False(Kept(before));
+
+        var green = merged.ToList();
+        settings.Theme = "dark";
+        Assert.False(Kept(green));
     });
 
     /// <summary>A swatch's command selects it: the primary changes, and only it is ticked.</summary>
