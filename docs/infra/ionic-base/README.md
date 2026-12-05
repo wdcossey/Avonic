@@ -65,6 +65,10 @@ spinner, tab, tab-bar, tabs, text, thumbnail. Of the rest, only input, textarea 
 render made on 9.0.11 with `ion-badge`'s recorded command is byte-identical to the committed one: `render.js` and `boxes.js`
 serve what they need from `node_modules` and import nothing, so v9's `exports` map doesn't reach them.
 
+`core.json` now lists a `(default)` slot on most components, and still on none of `ion-list`, `ion-item-group`,
+`ion-reorder-group`, `ion-item-options`. The `Items` mapping rule doesn't read it: a default slot for many children the component
+lays out or reads is `Items` either way.
+
 ## What 8.8.19 changed, and what Avonic did
 
 From `node tools/ionic-diff.js 8.8.1 8.8.19`. The focus indicators of `ion-checkbox`, `ion-toggle`, `ion-radio` and `ion-item`

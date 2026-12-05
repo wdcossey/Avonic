@@ -70,6 +70,8 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
   other three, so `4,4,16,4` at the start and `16,4,4,4` at the end, and `16,7,4,7` beside a stacked or floating label. An
   app's plain `Margin` style beats it, as a page's rule beats `::slotted`, except beside a stacked or floating label. The rules are in the theme's `Styles/Item.axaml`
   and `Styles/ItemDivider.axaml`, after the item's rule for any child in a slot.
+- A child's `Tapped` handler, handled or not, doesn't stop the chip's `Click`; a child that handles the press does, except a stock
+  `Button`, and so does a handled `Click` from inside.
 
 ## Extensions
 

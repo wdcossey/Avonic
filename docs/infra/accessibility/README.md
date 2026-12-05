@@ -56,3 +56,6 @@ Linux desktop driver.
 - A landmark or live region set by the control is a default (`OverrideDefaultValue`, or style priority), so an app's own
   value wins. The checkbox's and radio group's live regions don't yet (#236).
 - A real-window check that finds an element by its name also proves the name a screen reader reads.
+- A text field (`AvonicInput`, `AvonicTextarea`) sets `IsRequiredForForm`, `HelpText` and `Name` on its native `TextBox` through
+  `NativeFieldAutomation`, bound in the field's constructor, before its styles, so an app's style for it wins. A plain `TextBox`
+  in an app's own template is bound when it's found, after its styles, which then lose.

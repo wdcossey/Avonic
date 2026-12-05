@@ -118,6 +118,9 @@ leave frame by frame, where the present puts it (edges, middle, safe areas, anch
 config, buttons and their handlers, the cancel handler, focus, input beside it, Escape, stacking, the swipe at each position, the
 layouts, colours, hover and ripple, white space, automation and Tab, `IsOpen` and `Trigger`, and changes while presented.
 
+`--white-space` is a string read by `ToastContent.WhiteSpaceText` and `.WhiteSpaceWrapping`, as a `TextBlock` keeps every space
+and line break.
+
 ## Extensions
 
 None. `Present(TopLevel)` is the overlay's.

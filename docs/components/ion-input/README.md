@@ -130,6 +130,9 @@ Each has a test in `AvonicInputTests`, named after its number in [PLAN.md](PLAN.
   and error text, the counter, disabled and read-only, all measured against Chromium.
 - The native input is named by the label and described by the helper or error text, and is marked required to automation when `Required`.
 - Disabled fades the input as one, at 0.38, through an `OpacityMask` (`Avonic.Input.Md.DisabledMask`), as its parts overlap.
+- The clear button and `AvonicInputPasswordToggle` take no focus through `KeepFocus.During(e)`, from an ancestor's tunnel handler:
+  every focusable element on the press's path is unfocusable until the press is handled, as Avalonia focuses in a class handler,
+  before the element's own handlers.
 
 ## Extensions
 

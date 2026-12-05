@@ -151,6 +151,8 @@ These are in [PLAN.md](PLAN.md#behaviours), numbered, each with tests named afte
   `Controls/Toolbar/KeyboardController.cs` is Ionic's `createKeyboardController`.
 - **A header's and footer's shadow is drawn over what comes after,** as `z-index: 10` does, through `ZIndex` 10.
 - **Automation:** a header is the `Banner` landmark and a footer the `ContentInfo` one.
+- **The clear `Fill` in `AvonicButtons` is a setter in `Styles/` on `:in-buttons`,** so a `Fill` set on the button wins, and its
+  own `:fill-*` pseudoclasses follow the resolved value.
 
 ## Extensions
 
