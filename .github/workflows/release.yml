@@ -46,9 +46,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The SDK global.json names (.NET 11), with its runtime, and the runtimes of the other frameworks the packages target, as
+      # the smoke run runs once on each (docs/infra/packaging/README.md).
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
+          dotnet-runtime: |
+            8.0.x
+            9.0.x
+            10.0.x
 
       - name: Pack, and the smoke run
         id: pack

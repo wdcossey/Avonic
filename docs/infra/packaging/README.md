@@ -12,7 +12,12 @@ Four packages, one version for all four, from `Directory.Build.props`:
 | `Avonic.Themes` | The md theme, its XML docs, its resource keys, the dark palette and `Css/Typography.axaml` | `Avonic.Components`, `Avalonia` |
 | `Avonic.Fonts.Roboto` | Opt-in: Roboto at 400, 500 and 700 (embedded, its OFL at `licenses/roboto/OFL.txt`), `WithRoboto()` and its XML docs ([below](#roboto)) | `Avalonia` |
 
-Each is `net8.0`, with a `.snupkg` of its symbols beside it. Source Link (in the .NET SDK) points the symbols at the commit on
+Each targets `net8.0`, `net9.0`, `net10.0` and `net11.0`, a lib folder for each (`AvonicLibraryTargetFrameworks` in
+`Directory.Build.props`), with a `.snupkg` of its symbols beside it. net8.0 and net9.0 are out of support, and offered for a limited
+time (the maintainer's decision, 2026-12-05). Avalonia 12.1 ships net8.0 and net10.0, so an app on net9.0 gets Avalonia's net8.0
+build, and one on net11.0 its net10.0 build. The libraries turn off the SDK's warning about a framework out of support
+(`CheckEolTargetFramework`, in `Directory.Build.targets`), which would be an error, as warnings are. A lib folder each makes the
+packages about four times the size of one. Source Link (in the .NET SDK) points the symbols at the commit on
 GitHub, and a pack by `pack.cs` or a build on GitHub Actions is deterministic (`ContinuousIntegrationBuild`), its paths relative to
 the repository. `Avonic.Components` and `Avonic.Themes` are `Apache-2.0 AND MIT`: both carry what Avonic ports from Ionic
 Framework (its code's logic, its md values, and its docs as theirs, below), and Components ionicons' artwork too; Ionic's
@@ -29,8 +34,9 @@ and which nuget.org and Visual Studio scale down. Draw it again from the SVG if 
 The libraries' XML doc files give an app IntelliSense: Ionic's own docs on Ionic's members, and a comment on every other
 public member, as a missing one fails the build. [`tools/xmldocs`](../../../tools/xmldocs/README.md) fills them.
 
-`pack.cs` fails unless each library's package holds its XML doc file and its licences, and each of the four holds `avonic.png` and
-names it as its icon.
+`pack.cs` fails unless each package has exactly those four lib folders, each library's assembly and XML doc file in each (the
+umbrella `Avonic`'s assembly is empty, with no docs), each library's package holds its licences, and each of the four holds
+`avonic.png` and names it as its icon.
 
 ## Versions
 
@@ -52,7 +58,8 @@ dotnet run tools/packaging/pack.cs -- --suffix alpha.2   # another suffix, witho
 dotnet run tools/packaging/pack.cs -- --stable           # no suffix: 0.0.1
 ```
 
-`pack.cs` is a C# file-based app, so it needs only the .NET 10 SDK that the packing needs anyway; on Linux and macOS
+`pack.cs` is a C# file-based app, so it needs only the .NET SDK that the packing needs anyway (.NET 11, as `global.json` says), and
+the .NET 8, 9 and 10 runtimes for the smoke run; on Linux and macOS
 `./tools/packaging/pack.cs` runs it too. `--no-smoke` packs only, and `--keep` keeps the smoke run's folder.
 
 It refuses a working tree with changes, untracked files included (a new file under `src/` would be compiled in), as the packages name the commit and Source Link sends a debugger to
@@ -61,9 +68,12 @@ it on GitHub (`--allow-dirty` packs anyway, for packages that won't be pushed), 
 four `.nupkg` and four `.snupkg` of that version. Then the **smoke run**: it copies [`tools/packaging/smoke`](../../../tools/packaging/smoke)
 to a temporary folder outside the repository, with `global.json` and a `nuget.config` that takes `Avonic*` only from
 `artifacts/packages/` and the rest from nuget.org, and an empty package cache of its own, so neither the repository's props nor
-a package of the same version from an earlier run can stand in. The app sets up the theme and Roboto as `PACKAGE.md` says, shows its
-example and an icon in a headless Skia window, and checks:
+a package of the same version from an earlier run can stand in. It runs the app once for each framework the packages target, each
+run headed by its framework, passing it as `SmokeFramework`, so each lib folder is installed in an app of its framework. The app
+sets up the theme and Roboto as `PACKAGE.md` says, shows its example and an icon in a headless Skia window, and checks:
 
+- each library is its build for the app's framework, as NuGet would give an app the nearest older lib folder if its own were
+  missing, and that still runs,
 - the item's template is applied and it has a size (the theme loaded), and the toggle's is md's, with its `PART_Focus`, which
   Avonic.Components' functional template doesn't have (the theme's templates are in the package),
 - `Avonic.Color.Primary` resolves (its keys are),
@@ -79,7 +89,8 @@ folder a killed run left is deleted by the next run once it's a day old. Where t
 a small RAM disk, point it at a disk: `TMPDIR=~/.cache/avonic-smoke dotnet run tools/packaging/pack.cs`.
 
 Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight checks it had then failed (checked 2026-12-01); without `WithRoboto()`, the four Roboto checks fail
-(checked 2026-12-05). CI runs
+(checked 2026-12-05). With `Avonic.Components`' `lib/net9.0` and its net9.0 dependency group taken out of the package, the run on
+net9.0 gets the net8.0 build, and only the check of its framework fails (checked 2026-12-05). CI runs
 `pack.cs` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the
 job's artifact name a commit Source Link can reach.
 

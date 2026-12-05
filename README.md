@@ -128,7 +128,7 @@ each name links to that component's docs, and its known gaps are in the [open is
 | `Avonic.Themes` | The md-mode theme and resource keys |
 | `Avonic.Fonts.Roboto` | Opt-in: Roboto, md's font, and `WithRoboto()` to map it; `Avonic` doesn't bring it |
 
-Targets .NET 8, Avalonia 12. None is on NuGet yet: the first, 0.0.1-alpha, is packed and checked by
+Targets .NET 8, 9, 10 and 11 (8 and 9 are out of support, and offered for a limited time), Avalonia 12. None is on NuGet yet: the first, 0.0.1-alpha, is packed and checked by
 `dotnet run tools/packaging/pack.cs`, and will be pushed by hand ([packaging](docs/infra/packaging/README.md)). Until then, reference
 the projects from a clone.
 

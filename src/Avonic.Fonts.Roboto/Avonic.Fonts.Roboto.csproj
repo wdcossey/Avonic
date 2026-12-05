@@ -3,6 +3,7 @@
   <!-- Roboto for Avonic's theme, as an opt-in package: the umbrella package Avonic doesn't reference it. Only the font, and
        WithRoboto() to map it: no reference to Avonic.Components or Avonic.Themes. See docs/infra/packaging/README.md. -->
   <PropertyGroup>
+    <TargetFrameworks>$(AvonicLibraryTargetFrameworks)</TargetFrameworks>
     <PackageId>Avonic.Fonts.Roboto</PackageId>
     <RootNamespace>Avonic.Fonts</RootNamespace>
     <Description>Roboto 3.015 (googlefonts/roboto-3-classic, static, unhinted) at 400, 500 and 700, the weights Avonic's md theme uses, embedded, and WithRoboto() to map the theme's font family to it. Roboto is under the SIL Open Font License 1.1 (its notice at licenses/roboto/OFL.txt). Not affiliated with or endorsed by Ionic, Inc.</Description>

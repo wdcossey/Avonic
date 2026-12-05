@@ -1,12 +1,21 @@
 <Project>
 
+  <!-- No TargetFramework here: every project names its own. The tests, the sample, the starter and the tools set one; the four
+       libraries under src/ set AvonicLibraryTargetFrameworks below as their TargetFrameworks. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- The frameworks the libraries under src/ (the packages) target, the one list of them: each library's TargetFrameworks.
+       net8.0 and net9.0 are out of support, and offered for a limited time (the maintainer's decision, 2026-12-05), so the
+       libraries turn off the SDK's warning about them (CheckEolTargetFramework, in Directory.Build.targets). Avalonia 12.1
+       ships net8.0 and net10.0: net9.0 gets its net8.0 build, and net11.0 its net10.0 one. -->
+  <PropertyGroup>
+    <AvonicLibraryTargetFrameworks>net8.0;net9.0;net10.0;net11.0</AvonicLibraryTargetFrameworks>
   </PropertyGroup>
 
   <!-- NuGet metadata shared by the packable projects under src/ -->

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <TargetFrameworks>$(AvonicLibraryTargetFrameworks)</TargetFrameworks>
     <PackageId>Avonic.Components</PackageId>
     <Description>Avonic controls: behaviour, properties, events and structure only — no visual opinion. Pair with Avonic.Themes or your own templates. Recreates Ionic Framework's components; not affiliated with or endorsed by Ionic, Inc.</Description>
     <!-- Avonic's code, with what it ports from Ionic Framework and Ionic's docs on its members (MIT, its notice at

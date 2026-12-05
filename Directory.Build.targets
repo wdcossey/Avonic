@@ -36,6 +36,10 @@
        (docs/infra/packaging/README.md). The icon is assets/icon/avonic.png, 512 by 512, drawn from assets/icon/avonic.svg. In
        the targets, as a project sets IsPackable after the props. -->
   <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <!-- The libraries target net8.0 and net9.0, which are out of support, on purpose and for a limited time
+         (Directory.Build.props): the SDK's warning about it (NETSDK1138) would be an error, as warnings are. The .NET 11.0.100 SDK
+         doesn't list them as out of support yet (checked 2026-12-05); a later one will. -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>avonic.png</PackageIcon>
   </PropertyGroup>

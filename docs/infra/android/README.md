@@ -23,7 +23,7 @@ the app is called Avonic, and it has no icon of its own, so Android shows its de
 
 ## Build
 
-It needs the .NET 10 SDK's `android` workload (`dotnet workload install android`), an Android SDK with platform 36, and JDK 17 or 21.
+It needs the `android` workload of the .NET SDK `global.json` names (.NET 11) (`dotnet workload install android`), an Android SDK with platform 36, and JDK 17 or 21.
 The build finds the ones Visual Studio installs. Otherwise pass them:
 
 ```

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <TargetFrameworks>$(AvonicLibraryTargetFrameworks)</TargetFrameworks>
     <PackageId>Avonic.Themes</PackageId>
     <Description>Default theme for Avonic.Components: a recreation of Ionic's Material Design mode, with every Ionic CSS variable exposed as a resource key. Not affiliated with or endorsed by Ionic, Inc.</Description>
     <!-- Avonic's code, with Ionic Framework's md values (MIT, its notice at licenses/ionic-framework/LICENSE). -->

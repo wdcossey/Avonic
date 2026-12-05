@@ -51,7 +51,7 @@ gaps between frames, the jank. A spike that wins on one and loses on the other s
 
 Not counted on, but each is worth a run when it arrives, against the same device's last run:
 
-- **.NET 11**, and its runtime and AOT improvements. Avonic builds with the .NET 10 SDK (`global.json`) and the sample targets
-  net10.0, so moving the sample's runtime is its own change.
+- **.NET 11**, and its runtime and AOT improvements. Avonic builds with the .NET 11 SDK (`global.json`), and the libraries have a
+  net11.0 build, but the sample targets net10.0, so moving the sample's runtime is its own change.
 - **Avalonia's rendering on Android**, should it move to another backend (there has been talk of Impeller). Not announced as a
   plan here; recorded so that a jump in a later run has a known suspect.
