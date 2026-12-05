@@ -234,6 +234,7 @@ public class AvonicDatetimeCaptureTests
         Save(scene, "avonic-datetime-focusedDay.png");
         scene.Window.KeyPressQwerty(Avalonia.Input.PhysicalKey.ArrowDown, Avalonia.Input.RawInputModifiers.None);
         Settle(clock, 50);
+        Assert.Equal(22, ((DatetimeCalendarDay)scene.Window.FocusManager.GetFocusedElement()!).Parts.Day);
         Save(scene, "avonic-datetime-focusedDayKey.png");
         Near([16, 16, 350, 344], Box(datetime, scene.Window));
     });
