@@ -109,7 +109,7 @@ From `textarea.js` and `textarea.md.css`, each checked in Chromium. Each becomes
 | 1 | Typing sets `Value` and raises `IonInput` each edit, after `IonFocus` | `onInput`; measured `type` |
 | 2 | Enter types a line break and raises `IonInput`, not `IonChange` | native `change` only on blur; measured `enter` |
 | 3 | Blur raises `IonChange` if the value differs from the value at focus (also when set in code while focused), then `IonBlur`; no edit raises only `IonFocus`, `IonBlur` | `onBlur`, `onChange`; measured `blur`, `focusBlurNoChange`, `grow-code` |
-| 4 | A value set in code raises nothing, and shows in the field; an `IonInput` handler can replace it | `valueChanged` |
+| 4 | A value set in code raises nothing, and shows in the field, scrolling neither the page nor the field's lines to its caret, focused or not ([#332](https://github.com/wdcossey/Avonic/issues/332)); an `IonInput` handler can replace it | `valueChanged`; measured in #332 |
 | 5 | `Debounce`: `IonInput` once, with the last value, after the wait | `debounceEvent` |
 | 6 | `ClearOnEdit`: the first key after focus that isn't Tab, Shift, Meta, Alt or Control clears the value (`IonInput ""`), Enter and arrows included; once per focus | `checkClearOnEdit`; measured `coeShift`, `coeEnter` (`""` then `"\n"`), `coeArrow` |
 | 7 | A click in the wrapper (label, padding) focuses the field; not on the bottom text or a button in a slot | `<label for>` |

@@ -95,6 +95,7 @@ Each has a test in `AvonicSearchbarTests`, named after its number in [PLAN.md](P
 - The cancel button acts on the press, not the release: `IonCancel`, `IonClear`, then the clear, a commit and the blur. Enter on it
   does nothing, as in Ionic.
 - Escape clears a `Search` field, as Chromium's search input does, unless a key handler handled it.
+- A value set in code doesn't scroll the page to the field, focused or not; focus and typing do, as `ion-input` ([#332](https://github.com/wdcossey/Avonic/issues/332)).
 - `Debounce`, `Maxlength`, the type and the keyboard hints, as `ion-input`.
 - md's look, measured: the white card with md's shadow, the icons, the toolbar's tighter padding, `Color`, disabled at 0.4, RTL.
 - An item takes it as `item-searchbar` and counts it as an input; the host is a search landmark.
@@ -119,7 +120,7 @@ textarea (`Controls/TextField/`).
 
 ## Known gaps
 
-See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `dir` set on the searchbar itself mirrors everything; the typed text sits 0.5 px lower; only a tunnel key handler can stop Escape's clear; a disabled searchbar's buttons can't be reached, where Ionic's still can by Tab; the buttons have no automation invoke. Tried in a real window by `tools/real-window`; not with a soft
+See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `dir` set on the searchbar itself mirrors everything; the typed text sits 0.5 px lower; only a tunnel key handler can stop Escape's clear; a disabled searchbar's buttons can't be reached, where Ionic's still can by Tab; the buttons have no automation invoke; the field's own text follows the caret of a value set in code (#337). Tried in a real window by `tools/real-window`; not with a soft
 keyboard, or on a device.
 
 Measured in Chromium in #155, and not done: the host's `width: 100%` as a flex basis, and the `<input>`'s width from its `size`

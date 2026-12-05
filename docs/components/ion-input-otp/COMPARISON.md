@@ -73,7 +73,7 @@ in the frame are asserted in `B21`.
 | 20 | Sizes 40, 48, 56; gaps 8 and 12; 16 above and below; shrinking to 40 and overflowing centred; 8 px round separators | Match to 0.6 px (`REST`) |
 | 21 | Every state's colours, the focused box's 2 px and caret, valid, invalid, a colour at 0.6 and 0.3 | Match (`REST` and `FOCUS` rows, each asserted) |
 | 22 | A change of `Length` reads the boxes from the value again (9.0.7) | Match (`length.js` on 9.0.11, a throwaway script setting `el.length` after load: `"1234"` at 4 → 6 shows `1,2,3,4,,`, tab `-1,-1,-1,-1,0,-1`, box 6 `aria-hidden`; → 3 `"123"`, tab `-1,-1,0`; → 4 `"123"` and `1,2,3,`, tab `-1,-1,-1,0`; empty at 4 → 6, tab `0,-1,-1,-1,-1,-1`, five hidden; no `ionInput`, `ionChange` or `ionComplete`; a focused box 3 keeps focus at 4 → 6). 8.8.19 has no `lengthChanged` (read, not measured), so the boxes kept their values and the value stayed, as Avonic did until #205 |
-| 23 | An unfocused box doesn't scroll its content; a focused one is brought into view | Match since [#328](https://github.com/wdcossey/Avonic/issues/328) (`scroll.js` on 9.0.11, a throwaway script: an `ion-input-otp` 3,000 px down an `ion-content` 844 high leaves `scrollTop` at 0 after load and after `value`, `length` and a box's value set in code; `setFocus(0)` scrolls to 2618, and typing in the focused box after scrolling back to 0 scrolls to 2204). **Gap:** a value set in code on a focused box, scrolled out of view, brings it back into view here; Chromium stays at 0, as it does for a focused `ion-input` (see Gaps). Until then Avalonia's text presenter brought each box's caret into view when it laid out its text, focused or not: the kitchen sink opened at 3,491 px, at this control, and the test's content at 2,748 |
+| 23 | An unfocused box doesn't scroll its content; a focused one is brought into view by focus and typing, not by a value set in code | Match since [#328](https://github.com/wdcossey/Avonic/issues/328) (`scroll.js` on 9.0.11, a throwaway script: an `ion-input-otp` 3,000 px down an `ion-content` 844 high leaves `scrollTop` at 0 after load and after `value`, `length` and a box's value set in code; `setFocus(0)` scrolls to 2618, and typing in the focused box after scrolling back to 0 scrolls to 2204). Since [#332](https://github.com/wdcossey/Avonic/issues/332), a focused box doesn't scroll for a value set in code either (Chromium stays at 0 after `value = '5'` on the focused OTP, and on a focused `ion-input`), nor for Backspace in a filled box, which Ionic stops and writes itself (0), while typing in the empty last box, which keeps focus, scrolls to 2422 (`measure.js` on 9.0.11, a throwaway script). Before #328 Avalonia's text presenter brought each box's caret into view when it laid out its text, focused or not: the kitchen sink opened at 3,491 px, at this control, and the test's content at 2,748 |
 
 ## Deliberate differences
 
@@ -89,11 +89,11 @@ in the frame are asserted in `B21`.
 - **`autocomplete="one-time-code"`**: Avalonia 12's `TextInputOptions` has no such content type, so a phone's keyboard won't
   offer the code from a message on its own. It types it if the user picks it, which is the autofill path.
 - **`cursor: not-allowed`** when disabled.
-- **A value set in code on a focused box** that's scrolled out of view brings it back into view, as Avalonia's text presenter
-  brings its moved caret into view; Chromium doesn't scroll (`scroll.js` on 9.0.11: `value = '5'` on the focused OTP, and on a
-  focused `ion-input`, leave `scrollTop` at 0). The box follows `NativeTextField`'s rule, which drops the request only while the
-  field isn't focused, so `ion-input`, `ion-textarea` and `ion-searchbar` do the same; they're fixed together or not at all
-  ([#332](https://github.com/wdcossey/Avonic/issues/332)).
+- **Typing in a filled box that keeps focus** doesn't bring it into view: with `"123"` and the first box focused, scrolled back
+  to 0, typing `4` gives `4123` with the first box still focused, and Chromium scrolls to 2422 (`measure.js` on 9.0.11, #332).
+  The key reaches Chromium's native input, which reveals its caret, before Ionic writes the boxes; here the box handles the key
+  and writes `4` over `1`, which leaves the caret at 1, so Avalonia's text presenter asks for nothing. It was so before #332 too.
+  Typing in an empty box moves the caret, and does bring it into view.
 - **The paste is read asynchronously.** Avalonia's clipboard is read with `await`, where Chromium hands `onPaste` the text
   with the event, so a key typed while a slow platform reads it lands first and the paste then replaces it. Headless reads it at
   once, so this can't be shown in a test; Ionic has no guard for it, so none is added. Its 8.8.3 check for read-only and disabled

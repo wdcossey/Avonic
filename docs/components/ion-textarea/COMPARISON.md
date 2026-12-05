@@ -79,7 +79,7 @@ Each row lines up, to the tests' tolerances.
 | 1 | `IonFocus`, then `IonInput` per edit | Match |
 | 2 | Enter types `\n` and raises only `IonInput` | Match. The line break is a line feed on every platform, as in Chromium, where Avalonia's `TextBox` would type `\r\n` on Windows |
 | 3 | Blur raises `IonChange` when the value isn't what it was at focus, also when set in code meanwhile, then `IonBlur` | Match |
-| 4 | A value in code raises nothing; an `IonInput` handler can replace it | Match |
+| 4 | A value in code raises nothing; an `IonInput` handler can replace it | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it scrolls neither the page nor the textarea's lines, focused or not: measured on 9.0.11, an `ion-textarea` `rows="2"` 3,000 px down an `ion-content`, focused, its caret and lines at the top, the page back at 0, then thirteen lines set in code: the page 0 and the textarea's `scrollTop` 0, the caret at the end; then typing, 2308 and 187 (a throwaway script). Until then a focused textarea scrolled to its caret (`R04_*`) |
 | 5 | `Debounce` | Match, on `AvonicConfig`'s clock |
 | 6 | `ClearOnEdit`: Shift doesn't count; Enter clears and then types; an arrow clears; once per focus | Match. Text with no key down (a soft keyboard) also clears, as for the input |
 | 7 | A click in the label focuses the field; not on the bottom or a slotted button | Match. **Difference** as the input's: while focused, Chromium blurs and refocuses |
@@ -111,6 +111,9 @@ Each row lines up, to the tests' tolerances.
 
 ## Deliberate differences and gaps
 
+- **Focus doesn't bring the caret into the textarea's lines** ([#337](https://github.com/wdcossey/Avonic/issues/337)): Avalonia's text box asks for nothing when it gets focus.
+  Measured on 9.0.11, `rows="2"` with 13 lines set in code, its lines at the top: focused, `scrollTop` 188, at the caret; here 0.
+  The page is still scrolled to the field. As before #332.
 - **`cols` on other platforms.** The width is `ceil(cols × c) + 4`, where `c` is the `x` glyph's advance, or that rounded when
   it rounds up, which is what Chromium on Windows does in a phone viewport (it takes `x` when the font reports no average width,
   and keeps 4 px for a mobile overlay scroll bar; 15 in a desktop context). The rounding is fitted, not read from Chromium's

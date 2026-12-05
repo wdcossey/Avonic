@@ -119,7 +119,8 @@ Each has a test in `AvonicInputTests`, named after its number in [PLAN.md](PLAN.
 
 - Typing raises `IonInput` with each value; Enter, and leaving the field after an edit, raise `IonChange` once.
 - A value set in code raises nothing; an `IonInput` handler can replace what was typed (masking, trimming). It leaves the caret at
-  the end, as Chromium does, and doesn't scroll the page to an input that isn't focused.
+  the end, as Chromium does, and doesn't scroll the page to the input, focused or not; focus, typing, a composition and moving
+  the caret do ([#332](https://github.com/wdcossey/Avonic/issues/332)).
 - `Debounce` raises one `IonInput`, with the last value, after the wait.
 - `ClearOnEdit` (on for passwords) clears on the first key that edits, once per focus.
 - The clear button shows with a value, clears, raises `IonInput` with `""`, and leaves the field focused.
@@ -165,4 +166,4 @@ See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): a click on t
 Chromium blurs and refocuses; no date or time types and no number filtering; an icon-only button in a slot keeps its own look;
 an app's background and border keys win at rest with a fill, where Ionic's fill wins; outside an item's start or end slot, a
 container that sizes to its content gives the input its text's width, where Chromium gives it 20 characters; the notch has no
-`max-width`; the label's `max-width` changes at once, where Ionic 9 eases it; a 2ch field shows its value's end; bottom text is 1 px taller; a slotted label's text isn't followed live for the screen reader; `Required` is set for automation, but nothing in Avalonia 12.1.4 reads it. Not tried in a real window, with a soft keyboard, or on a device.
+`max-width`; the field's own text follows the caret of a value set in code, and focus doesn't move it to the caret (#337); the label's `max-width` changes at once, where Ionic 9 eases it; a 2ch field shows its value's end; bottom text is 1 px taller; a slotted label's text isn't followed live for the screen reader; `Required` is set for automation, but nothing in Avalonia 12.1.4 reads it. Not tried in a real window, with a soft keyboard, or on a device.

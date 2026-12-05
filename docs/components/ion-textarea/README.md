@@ -108,7 +108,8 @@ Each is in `Tokens/Textarea.axaml`. `CssUnset` ones fall back as Ionic's do; md'
 Each has a test in `AvonicTextareaTests`, named after its number in [PLAN.md](PLAN.md#behaviours).
 
 - Typing raises `IonInput` with each value; Enter types a line break. Leaving the field after a change raises `IonChange` once.
-- A value set in code raises nothing; an `IonInput` handler can replace what was typed.
+- A value set in code raises nothing; an `IonInput` handler can replace what was typed. It scrolls neither the page nor the
+  field's own lines to its caret, focused or not; typing does ([#332](https://github.com/wdcossey/Avonic/issues/332)).
 - `Debounce` raises one `IonInput`, with the last value, after the wait.
 - `ClearOnEdit` clears on the first key that edits, Enter included, once per focus.
 - A click on the label focuses the field; in an item, so does a tap on the item's padding.
@@ -144,4 +145,4 @@ The textarea shares its native field with the input and the searchbar (`Controls
 See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `cols` follows Chromium on Windows in a phone viewport, which
 Chromium on Android would make wider; a click on the label while focused keeps focus; an icon-only button in a slot keeps its own
 look; an app's background, border and top padding keys win where Ionic's host classes would; no `align-self: baseline` in an item;
-the notch has no `max-width`; the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller. Tried in a real window by `tools/real-window` before Ionic 9 (#201's layout not yet); not with a soft keyboard, or on a device.
+the notch has no `max-width`; focus doesn't bring the caret into the textarea's lines (#337); the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller. Tried in a real window by `tools/real-window` before Ionic 9 (#201's layout not yet); not with a soft keyboard, or on a device.

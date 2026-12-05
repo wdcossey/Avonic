@@ -1069,4 +1069,72 @@ public class AvonicSearchbarTests
             AvonicConfig.BackButtonIcon = previous;
         }
     }
+
+    // ── 4: the page doesn't scroll to a value set in code (#332) ──────────────────────────────
+
+    // Avalonia's text presenter brings its caret into view whenever it moves, and a value puts the caret at its end. Measured on
+    // Ionic 9.0.11, an ion-searchbar 3,000 px down an ion-content: focused, 2767; scrolled back to 0 with focus kept,
+    // value = 'changed in code', 0; then the user types q, 2353. Unfocused, a value in code doesn't scroll either.
+    [AvaloniaFact]
+    public void B04_A_Value_Set_In_Code_Doesnt_Scroll_The_Page_Focused_Or_Not() => WithScroller((viewer, searchbar, _) =>
+    {
+        searchbar.Value = "unfocused";
+        Settle();
+        Assert.Equal(0, viewer.Offset.Y);
+
+        Native(searchbar).Focus();
+        Settle();
+        Assert.True(viewer.Offset.Y > 0, $"focus: offset {viewer.Offset.Y}");
+        viewer.Offset = default;
+        Settle();
+
+        searchbar.Value = "changed in code";
+        Settle();
+        Assert.Equal("changed in code", Native(searchbar).Text);
+        Assert.Equal(0, viewer.Offset.Y);
+    });
+
+    [AvaloniaFact]
+    public void B04_Typing_Still_Brings_A_Focused_Searchbar_Into_View() => WithScroller((viewer, searchbar, scene) =>
+    {
+        Native(searchbar).Focus();
+        Settle();
+        viewer.Offset = default;
+        Settle();
+        searchbar.Value = "changed in code";
+        Settle();
+        Assert.Equal(0, viewer.Offset.Y);
+
+        Type(scene, PhysicalKey.Q, "q");
+        Assert.Equal("changed in codeq", searchbar.Value);
+        Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
+    });
+
+    /// <summary>A searchbar below the fold of a 300-high ScrollViewer, over the base theme.</summary>
+    private static void WithScroller(Action<ScrollViewer, AvonicSearchbar, Scene> test)
+    {
+        var styles = Application.Current!.Styles;
+        var baseTheme = new Avalonia.Themes.Simple.SimpleTheme();
+        styles.Insert(0, baseTheme);
+        try
+        {
+            InstalledTheme.Run(_ =>
+            {
+                var searchbar = new AvonicSearchbar();
+                var viewer = new ScrollViewer
+                {
+                    Height = 300,
+                    Content = new StackPanel { Children = { new Border { Height = 400 }, searchbar, new Border { Height = 50 } } },
+                };
+                using var scene = new Scene(new StackPanel { Children = { viewer, new Button() } });
+                Settle();
+                Assert.True(viewer.Extent.Height > 300);
+                test(viewer, searchbar, scene);
+            });
+        }
+        finally
+        {
+            styles.Remove(baseTheme);
+        }
+    }
 }

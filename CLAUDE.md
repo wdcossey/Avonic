@@ -26,6 +26,7 @@ src/Avonic.Components/   controls: behaviour, properties, events, structure — 
                          MinContent (min-content width, for FlexRow and RowPanel); LabelledControlPanel (checkbox, radio, toggle)
   Controls/TextField/    shared by input, textarea, searchbar: NativeTextField (kept in step with Value; maxlength 0, keyboard,
                          debounce), LabelledTextField (label, automation, counter), FieldConverters, IInputHost (slotted margins),
+                         CaretStaysOutOfView (the caret scrolls to a field only as Chromium's does; input-otp's boxes too),
                          and the one-line native TextBox's ControlTheme
   Controls/List/         AvonicList; AvonicList.StuckDivider.cs draws a recycled sticky divider's row
   Controls/Item/         AvonicItem, IItemControl, ItemMultipleInputsObserver (Ionic's createItemMultipleInputsObserver: a
@@ -343,6 +344,7 @@ in the published npm package — do not look for `.tsx` or `.scss` files.
 | `opacity` on a control whose parts overlap | `OpacityMask`, a solid brush at that alpha, not `Opacity` | `AvonicToggle` disabled, 0.38 |
 | `isRTL(el)`, `isEndSide(side, el)` | The control's `FlowDirection`, inherited as `isRTL` reads the nearest `dir` | `AvonicItemSliding` |
 | A native `<input>` | `NativeTextField`: `Value` syncs on `Text`'s change, not the posted `TextChanged`, so only user edits raise input | `AvonicInput` |
+| Avalonia's text presenter bringing its caret into view whenever the caret moves (Chromium reveals it only for focus and the user's edits, caret moves and compositions) | `CaretStaysOutOfView` on the field's `TextBox`, at the box or its presenter: the caret's `RequestBringIntoView` is handled while the box isn't keyboard-focused, and while its text and caret are still what a value set in code wrote (`FromCode` around the write, not around what a control writes during the user's edit) until the user changes them. A request for the box itself goes on (`BringIntoView()`, automation, a scroller on focus). By the field's state, not by timing: Avalonia raises it at once, or posted at `AfterRender` | `NativeTextField`, `TextareaNativeInput` (its presenter, so its own lines stay too), `InputOtpBox` (#328, #332) |
 | An `<input>` as wide as its `size`, 20 (`width: auto` on the host) | `InputNativeInput` wants Chromium's width, `ceil(ceil(20 × x) + round(xMax − xMin) − x)`, `x` the `x` glyph's advance and `xMax − xMin` from the font's `head` table, at most what's available. A `<textarea>` there is as wide as its default `cols`, 20, by the `rows`, `cols` row. Both are `width: 100%`, so compressible: `MinContent` gives an `IInputHost`'s `TextBox` only its box, and an `AvonicSearchbar`'s | `AvonicInput` in an item's start or end slot; `AvonicTextarea` |
 | `<label for>` around a control | `NativeButton` with no keys on the host; a click through other focusable content does nothing | `AvonicInput` |
 | `pointerdown` with `preventDefault()`: a button that takes no focus | `Behaviors/KeepFocus.During(e)` in an ancestor's tunnel handler | `AvonicInput`'s clear button |

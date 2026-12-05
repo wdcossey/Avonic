@@ -1923,7 +1923,7 @@ public class AvonicInputTests
     // A value puts the caret at its end, and Avalonia's text presenter brings its caret into view whenever it moves. Chromium
     // never scrolls to an input that isn't focused. The base theme gives the ScrollViewer and the TextBox their templates.
     [AvaloniaFact]
-    public void R12_A_Value_On_An_Input_That_Isnt_Focused_Doesnt_Scroll_The_Page() => WithScroller(input => input.Value = "x", (viewer, input) =>
+    public void R12_A_Value_On_An_Input_That_Isnt_Focused_Doesnt_Scroll_The_Page() => WithScroller(input => input.Value = "x", (viewer, input, _) =>
     {
         Assert.Equal(0, viewer.Offset.Y);
 
@@ -1932,21 +1932,114 @@ public class AvonicInputTests
         Assert.Equal(0, viewer.Offset.Y);
     });
 
+    // Only the caret's request is dropped: the unfocused text box asked to come into view, by an app or automation, as
+    // scrollIntoView() on an <input> does, still scrolls the page.
     [AvaloniaFact]
-    public void R12_A_Focused_Input_Still_Brings_Its_Caret_Into_View() => WithScroller(_ => { }, (viewer, input) =>
+    public void R12_An_Unfocused_Input_Asked_To_Come_Into_View_Still_Does() => WithScroller(input => input.Value = "x", (viewer, input, _) =>
     {
-        Native(input).Focus();
-        Dispatcher.UIThread.RunJobs();
-        viewer.Offset = default;
-        Dispatcher.UIThread.RunJobs();
+        Assert.False(Native(input).IsKeyboardFocusWithin);
+        Assert.Equal(0, viewer.Offset.Y);
 
-        input.Value = "typed";
+        Native(input).BringIntoView();
         Dispatcher.UIThread.RunJobs();
         Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
     });
 
+    // Measured on Ionic 9.0.11 (#332), an ion-input 3,000 px down an ion-content: focused, 2600; scrolled back to 0 with focus
+    // kept, value = 'changed in code', 0; then End, with the caret already at the end, 0. A script's value doesn't scroll to the
+    // field, focused or not, and a key that leaves the caret where it was doesn't either.
+    [AvaloniaFact]
+    public void R12_A_Value_Set_In_Code_On_A_Focused_Input_Doesnt_Scroll_The_Page() => WithScroller(_ => { }, (viewer, input, scene) =>
+    {
+        FocusAndScrollAway(viewer, Native(input));
+
+        input.Value = "changed in code";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("changed in code", Native(input).Text);
+        Assert.Equal(0, viewer.Offset.Y);
+
+        Key(scene, PhysicalKey.End);
+        Assert.Equal(15, Native(input).CaretIndex);
+        Assert.Equal(0, viewer.Offset.Y);
+    });
+
+    // Measured, after the value in code: ArrowLeft, 2186; scrolled to 0, the user types z, 2186; Backspace, 2186. Focus, the
+    // user's edits and caret moves bring the field into view.
+    [AvaloniaFact]
+    public void R12_Focus_The_Users_Edits_And_Caret_Moves_Still_Bring_A_Focused_Input_Into_View() => WithScroller(_ => { }, (viewer, input, scene) =>
+    {
+        Native(input).Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(viewer.Offset.Y > 0, $"focus: offset {viewer.Offset.Y}");
+
+        ScrollAway(viewer);
+        input.Value = "changed in code";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, viewer.Offset.Y);
+        Key(scene, PhysicalKey.ArrowLeft);
+        Assert.True(viewer.Offset.Y > 0, $"ArrowLeft: offset {viewer.Offset.Y}");
+
+        ScrollAway(viewer);
+        input.Value = "again";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, viewer.Offset.Y);
+        Type(scene, PhysicalKey.Z, "z");
+        Assert.Equal("againz", input.Value);
+        Assert.True(viewer.Offset.Y > 0, $"typed: offset {viewer.Offset.Y}");
+
+        ScrollAway(viewer);
+        Key(scene, PhysicalKey.Backspace);
+        Assert.Equal("again", input.Value);
+        Assert.True(viewer.Offset.Y > 0, $"Backspace: offset {viewer.Offset.Y}");
+    });
+
+    // Measured: an ionInput handler that sets the value upper case, the user types a, 2230. What the input writes during the
+    // user's edit is still the user's edit.
+    [AvaloniaFact]
+    public void R12_Typing_Still_Brings_The_Input_Into_View_When_An_IonInput_Handler_Replaces_The_Value() => WithScroller(input =>
+        input.IonInput += (_, e) => input.Value = e.Value?.ToUpperInvariant(), (viewer, input, scene) =>
+    {
+        FocusAndScrollAway(viewer, Native(input));
+        input.Value = "x";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, viewer.Offset.Y);
+
+        Type(scene, PhysicalKey.A, "a");
+        Assert.Equal("XA", Native(input).Text);
+        Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
+    });
+
+    // Measured: after a value in code, an IME's composition starting, 2186. It changes neither the text nor the caret.
+    [AvaloniaFact]
+    public void R12_A_Composition_Still_Brings_The_Input_Into_View() => WithScroller(_ => { }, (viewer, input, _) =>
+    {
+        FocusAndScrollAway(viewer, Native(input));
+        input.Value = "changed in code";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, viewer.Offset.Y);
+
+        Native(input).GetVisualDescendants().OfType<Avalonia.Controls.Presenters.TextPresenter>().First().PreeditText = "ka";
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
+    });
+
+    private static void FocusAndScrollAway(ScrollViewer viewer, TextBox native)
+    {
+        native.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(native.IsKeyboardFocusWithin);
+        ScrollAway(viewer);
+    }
+
+    private static void ScrollAway(ScrollViewer viewer)
+    {
+        viewer.Offset = default;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, viewer.Offset.Y);
+    }
+
     /// <summary>An input below the fold of a 300-high ScrollViewer, over the base theme.</summary>
-    private static void WithScroller(Action<AvonicInput> before, Action<ScrollViewer, AvonicInput> test)
+    private static void WithScroller(Action<AvonicInput> before, Action<ScrollViewer, AvonicInput, Scene> test)
     {
         var styles = Application.Current!.Styles;
         var baseTheme = new Avalonia.Themes.Simple.SimpleTheme();
@@ -1965,7 +2058,7 @@ public class AvonicInputTests
                 using var scene = new Scene(new StackPanel { Children = { viewer, new Button() } });
                 Dispatcher.UIThread.RunJobs();
                 Assert.True(viewer.Extent.Height > 300);
-                test(viewer, input);
+                test(viewer, input, scene);
             });
         }
         finally

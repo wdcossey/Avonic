@@ -78,7 +78,7 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
 | 1 | `IonFocus`, then `IonInput` per edit with the value | Match |
 | 2 | Enter commits `IonChange` once | Match |
 | 3 | Blur commits `IonChange` if edited, then `IonBlur`; none without an edit, or after Enter committed it | Match |
-| 4 | A value set in code raises nothing; an `IonInput` handler can replace the value | Match |
+| 4 | A value set in code raises nothing; an `IonInput` handler can replace the value | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it doesn't scroll the page to the input, focused or not: measured on 9.0.11, an `ion-input` 3,000 px down an `ion-content`, focused (2600), scrolled back to 0, then `value` set in code, 0; End with the caret already at the end, 0; ArrowLeft, 2186; typing, 2186; Backspace, 2186; an IME composition starting, 2186; typing with an `ionInput` handler that sets the value upper case, 2230 (a throwaway script). Until then a focused input scrolled back to its caret (`R12_*`) |
 | 5 | `Debounce`: one `IonInput` with the last value, after the wait | Match, on `AvonicConfig`'s clock |
 | 6 | `ClearOnEdit` on the first editing key, once per focus; ignored keys don't use it | Match. Text with no key down (a soft keyboard) also clears, where Chromium's `keydown` is `Unidentified` |
 | 7 | The clear button: shown with a value, clears, keeps or takes focus; a press doesn't move focus; Tab and Enter reach it | Match |
@@ -110,6 +110,11 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
 
 ## Deliberate differences and gaps
 
+- **The field's own text follows the caret of a value set in code** ([#337](https://github.com/wdcossey/Avonic/issues/337)). #332 keeps the page still, but the one-line
+  field's inner scroller acts on the caret's request before the text box handles it, so a long value set in code shows its end,
+  focused or not; and focus doesn't move the text to the caret. Measured on 9.0.11, a long value: unfocused, the input's
+  `scrollLeft` 0 (here 254.6); then focused, 191 (here 254.6); focused with the caret and `scrollLeft` at 0, a longer value in code,
+  0 (here 286.9). As before #332.
 - **A click on the label while the field has focus** keeps focus; Chromium blurs and focuses again (above).
 - **The date and time types** aren't declared, and a `number` field doesn't drop what isn't a number, as Chromium does.
 - **An icon-only `ion-button` in a slot**: `input.md.css` makes it 40 px round with 8 px padding. That needs the button's own
