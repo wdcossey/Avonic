@@ -3,7 +3,8 @@
 > Ionic side: `node tools/ionic-ref/render.js ion-item-sliding --bare --html '<the snippet below>'` (Chromium, md, 390×844@2x)
 > → [`ref/`](ref/): `page.png`, `dump.json`, `README.md`, `page.html`. The open and swiped frames (`ref/open-end.png`,
 > `open-start.png`, `open-b.png`, `swipe.png`) and every behaviour below were measured with throwaway Playwright scripts on the
-> same page, calling `open()` and `close()`, and touching through CDP's `Input.dispatchTouchEvent`.
+> same page, calling `open()` and `close()`, and touching through CDP's `Input.dispatchTouchEvent`; `ref/press.png` is `a.open('end')`
+> and a finger held 400 ms on Favorite's centre, the same way (#325).
 > Avonic side: `AVONIC_CAPTURE_DIR=… dotnet test` → `AvonicItemSlidingCaptureTests.Reference_Page` (headless Skia, 2×) →
 > [`compare/`](compare/). **Not tried in a real window, and not tried on a device.**
 
@@ -24,6 +25,12 @@ Ionic on the left, Avonic on the right, the top of each frame: closed; `a.open('
 swipe on `a` from 300 to 40 in 8 px steps, held 700 ms.
 
 ![Ionic and Avonic side by side](compare/side.png)
+
+Pressed: `a` open, a finger held 400 ms on Favorite, the top of each frame ([`ref/press.png`](ref/press.png),
+[`compare/avonic-press.png`](compare/avonic-press.png), from `AvonicItemSlidingCaptureTests.Press_Frame`). The ripple tints the
+whole option in both.
+
+![Ionic and Avonic pressed, side by side](compare/side-press.png)
 
 | What | Ionic | Avonic | |
 |---|---|---|---|
@@ -61,7 +68,10 @@ swipe on `a` from 300 to 40 in 8 px steps, held 700 ms.
 | O1 | Packed to their side | as above | `O01` | match |
 | O2 | Expandable grows over 600 ms | `padding-left` 118 px, then 390; 0 at once on release | `O02` ×2 | match |
 | O3 | Lines in a list | `.list-md-lines-full .item-options-md` | `O03` | match |
-| O4–O8 | Option's look, colour, click, disabled, automation | `item-option.md.css`; a native `<button>` | `O04`–`O08` | match |
+| O4–O5 | Option's look and colour | `item-option.md.css` | `O04`, `O05` | match |
+| O6 | Click and command | a native `<button>` | `O06_A_Tap…`, `O06_An_Apps_Style…` | match |
+| O6 | The ripple fills the whole option | `ion-ripple-effect` is `inset: 0` in `.button-native` (`position: relative`, 0.7em of inline padding), so its box is the padding box: 82.59 × 48 for Favorite, 64.78 × 48 for the pin, each the host's box | `O06_The_Ripple_Fills_The_Whole_Option…` (LTR and RTL), `O06_A_Press_In_The_Padding…`; it covered only the content box, 9.8 in from each side, until #325 | match |
+| O7–O8 | Disabled, automation | a native `<button>` | `O07`, `O08` | match |
 | O9 | Safe area on the outermost option | read from the CSS: the safe areas are 0 in Chromium | `O09` (LTR and RTL) | match |
 
 ## Deliberate differences
