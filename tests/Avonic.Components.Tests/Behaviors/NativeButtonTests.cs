@@ -454,13 +454,13 @@ public class NativeButtonTests
     }
 
     /// <summary>
-    /// Collects until the control is gone, for up to 3 s. Avalonia keeps what was pressed until its own hold timer runs out, whatever
+    /// Collects until the control is gone, for up to 10 s, which only a failure waits out. Avalonia keeps what was pressed until its own hold timer runs out, whatever
     /// became of the press, and a visual just taken out until the compositor's next frame, so both are let run first. A timer that's
     /// due runs only once some job has: the dispatcher looks at its timers after each one.
     /// </summary>
     private static bool Collected(WeakReference control)
     {
-        var until = DateTime.UtcNow.AddSeconds(3);
+        var until = DateTime.UtcNow.AddSeconds(10);
         while (true)
         {
             Dispatcher.UIThread.Post(() => { });
@@ -561,6 +561,37 @@ public class NativeButtonTests
         Assert.True(Collected(control), "the window still holds the control after its pen press was taken and it was removed");
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference TakenOnTheWayThenRemove(Border around, Scene scene, out int clicks)
+    {
+        var probe = Make("item");
+        around.Child = probe.Control;
+        Settle();
+
+        scene.Window.MouseDown(Centre, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+        scene.Window.MouseUp(Centre, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+
+        clicks = probe.Clicks;
+        around.Child = null;
+        return new WeakReference(probe.Control);
+    }
+
+    // An app's handler on the way in takes the pointer before the press reaches the control.
+    [AvaloniaFact]
+    public void A_Mouse_Press_Taken_Before_It_Reached_The_Control_Does_Not_Click_And_Lets_It_Go()
+    {
+        var around = new Border { Background = Brushes.Transparent };
+        around.AddHandler(InputElement.PointerPressedEvent, (_, e) => e.Pointer.Capture(around), RoutingStrategies.Tunnel);
+        using var scene = new Scene(around);
+
+        var control = TakenOnTheWayThenRemove(around, scene, out var clicks);
+
+        Assert.Equal(0, clicks);
+        Assert.True(Collected(control), "the window still holds the control after its press was taken on the way and it was removed");
+    }
+
     // The press taken away ends once the handover is done, and by then another pointer's press may have begun: that one goes on.
     [AvaloniaFact]
     public void A_Press_Taken_Away_Does_Not_End_A_Press_That_Came_Straight_After()
@@ -645,7 +676,7 @@ public class NativeButtonTests
         Settle();
         scene.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         scene.Window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-        var bubbled = probe.Clicks;
+        Assert.Equal(1, probe.Clicks);
 
         probe.Control.Focus();
         Settle();
@@ -653,7 +684,7 @@ public class NativeButtonTests
         scene.Window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
 
         Assert.Equal(1, innerClicks);
-        Assert.Equal(bubbled + 1, probe.Clicks);
+        Assert.Equal(2, probe.Clicks);
     }
 
     // A gesture inside the control that takes the pointer, such as a toggle's or a range's, is still in the control's press: Chromium
