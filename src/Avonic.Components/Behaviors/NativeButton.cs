@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Controls;
 
@@ -66,6 +67,7 @@ internal sealed class NativeButton
         owner.AddHandler(InputElement.PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         owner.AddHandler(InputElement.PointerReleasedEvent, OnReleasedTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
         owner.AddHandler(InputElement.PointerReleasedEvent, OnReleased, RoutingStrategies.Bubble, handledEventsToo: true);
+        owner.AddHandler(InputElement.PointerCaptureLostEvent, OnCaptureLost, handledEventsToo: true);
         owner.AddHandler(Button.ClickEvent, OnStockButtonClick, RoutingStrategies.Bubble, handledEventsToo: true);
         owner.AddHandler(ClickInsideEvent, OnNativeButtonClickInside);
         owner.AddHandler(Control.ContextRequestedEvent, OnContextRequested, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -316,6 +318,28 @@ internal sealed class NativeButton
 
     /// <summary>A release on its way through, during which a stock button inside clicks, before <see cref="OnReleased"/>.</summary>
     private void OnReleasedTunnel(object? sender, PointerReleasedEventArgs e) => _routingPointer = true;
+
+    /// <summary>
+    /// The pointer went outside the control, or to nothing: an element or a gesture around took it, the control left the tree (which
+    /// moves the capture to where it was attached), or the platform cancelled the press. Such a press doesn't click (<see cref="HoldsPointer"/>), so it ends, and the window lets go of
+    /// this control: a mouse or a pen is one pointer for the life of the app, and no press of another one would end it. A gesture hands
+    /// the pointer over through nothing, so where it went is read once the handover is done: one inside the control, a toggle's or a
+    /// range's, is still in the press. Avalonia raises this on the control only when the pointer leaves it, not when it moves inside.
+    /// </summary>
+    private void OnCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        var pointer = e.Pointer;
+        if (pointer == _pointer)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (pointer == _pointer && !HoldsPointer(pointer))
+                {
+                    EndPress();
+                }
+            });
+        }
+    }
 
     /// <summary>A press that lost the pointer was cancelled, as <c>pointercancel</c> does, even if it's released over the control.</summary>
     private bool HoldsPointer(IPointer pointer) =>
