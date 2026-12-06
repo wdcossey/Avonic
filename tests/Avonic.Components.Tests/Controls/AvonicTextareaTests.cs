@@ -1486,10 +1486,6 @@ public class AvonicTextareaTests
     [AvaloniaFact]
     public void R07_Enter_Types_A_Line_Feed_On_Every_Platform_And_An_Apps_Line_Break_Is_Kept_As_One()
     {
-        var metadata = TextBox.NewLineProperty.GetMetadata(typeof(TextareaNativeInput));
-        Assert.NotSame(TextBox.NewLineProperty.GetMetadata(typeof(TextBox)), metadata);
-        Assert.Equal("\n", metadata.DefaultValue);
-
         var (textarea, _, scene) = Stub(new AvonicTextarea { Value = "12345678", Maxlength = 10 });
         using var _ = scene;
         var log = Log.Of(textarea);
@@ -1497,6 +1493,11 @@ public class AvonicTextareaTests
         Settle();
         var native = Native(textarea);
         native.CaretIndex = 8;
+
+        // Read once a native input exists, whose static constructor gives the default.
+        var metadata = TextBox.NewLineProperty.GetMetadata(native.GetType());
+        Assert.NotSame(TextBox.NewLineProperty.GetMetadata(typeof(TextBox)), metadata);
+        Assert.Equal("\n", metadata.DefaultValue);
         Assert.Equal("\n", native.NewLine);
         log.Take();
 

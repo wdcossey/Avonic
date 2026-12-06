@@ -662,7 +662,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
             old.PastingFromClipboard -= OnNativePasting;
         }
 
-        // After the field's own handler, which keeps a paste out at maxlength 0.
+        // After the field's own handler, which keeps a paste out at maxlength 0, so this one isn't called then.
         _field.Attach(e.NameScope.Find<TextareaNativeInput>("PART_NativeInput"));
         if (_field.Native is { } native)
         {
@@ -826,8 +826,8 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     {
         // Chromium counts a pasted line break as one against maxlength, where the text box would cut the pasted text to MaxLength
         // counting a CR LF as two, before OnNativeEdited makes it one: the text box is given the text with its line breaks as line
-        // feeds instead.
-        if (e.Handled || sender is not TextBox native)
+        // feeds instead. Not called for a paste already handled, as at maxlength 0, or by an app's handler on the text box.
+        if (sender is not TextBox native)
         {
             return;
         }
