@@ -36,7 +36,7 @@ converts to one, and `(double)value` is the number, or a pair's upper. A binding
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
 | [ ] | `name` | — | Not applicable: HTML form |
 | [x] | `pin` | `Pin` (`bool`) | |
-| [x] | `pinFormatter` | `PinFormatter` (`Func<double, string>`) | JavaScript's `Math.round` by default. Given the knob's value, which is on a step |
+| [x] | `pinFormatter` | `PinFormatter` (`Func<double, string>`) | JavaScript's `Math.round` by default. Given the knob's value, which is on a step. Called only while `Pin` is on, for each knob shown (B only with `DualKnobs`), as `renderKnob` does; its exceptions aren't caught |
 | [x] | `snaps` | `Snaps` (`bool`) | |
 | [x] | `step` | `Step` (`double`, 1) | Not finite: 1. 0 is a continuous value |
 | [x] | `ticks` | `Ticks` (`bool`, true) | With `Snaps` |
