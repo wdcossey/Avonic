@@ -195,10 +195,11 @@ public partial class AvonicDatetime
 
     /// <summary>
     /// The day a key's change is on its way to, for the next key to go on from, as the focused day still shows the old month; with its
-    /// day of the week, which Home and End need and the working parts don't keep.
+    /// day of the week, which Home and End need and the working parts don't keep: its column, counted from
+    /// <see cref="FirstDayOfWeek"/>, as a drawn day's is (Ionic's <c>data-day-of-week</c>), not its weekday.
     /// </summary>
     internal DatetimeParts? GridKeyTarget => _gridKeyChange && _gridTarget is { Year: { } y, Month: { } m, Day: { } d } target
-        ? target with { DayOfWeek = (int)new DateTime(y, m, d).DayOfWeek }
+        ? target with { DayOfWeek = ((int)new DateTime(y, m, d).DayOfWeek - FirstDayOfWeekIndex + 7) % 7 }
         : null;
 
     private void StartGridChange(DatetimeParts target)
