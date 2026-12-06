@@ -647,7 +647,7 @@ public class AvonicRangeTests
     });
 
     [AvaloniaFact]
-    public void R09_The_Formatter_Runs_Only_For_A_Pin_That_Is_Rendered_And_Then_For_Each_Knob_Rendered()
+    public void R09_The_Formatter_Runs_Only_For_A_Pin_That_Is_Rendered_And_Then_For_Each_Knob_Rendered() => InstalledTheme.Run(_ =>
     {
         // renderKnob writes pin && pinFormatter(value), and render makes knob B only with dualKnobs: no pin, no call; one knob,
         // no call for B, whose value an app never expects (Min).
@@ -716,7 +716,7 @@ public class AvonicRangeTests
         Assert.Equal([30.0], calls);
         Assert.Equal("Thirty", Part<TextBlock>(first, "PART_PinTextA").Text);
         Assert.Null(HandleB(first).PinText);
-    }
+    });
 
     // ── 10: focus ────────────────────────────────────────────────────────────────────────────
 
