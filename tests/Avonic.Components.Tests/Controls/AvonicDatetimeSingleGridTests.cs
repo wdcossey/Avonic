@@ -498,9 +498,9 @@ public class AvonicDatetimeSingleGridTests
     // ── The keyboard's fade ──────────────────────────────────────────────────────────────────
 
     /// <summary>The grid shown, with the day of <paramref name="value"/> focused by the keyboard, as Tab leaves it.</summary>
-    private static AvonicDatetime FocusedGrid(Scene scene, TestClock clock, string value)
+    private static AvonicDatetime FocusedGrid(Scene scene, TestClock clock, string value, Action<AvonicDatetime>? set = null)
     {
-        var datetime = Show(scene, clock, Grid(value));
+        var datetime = Show(scene, clock, Grid(value, set));
         datetime.CalendarGrid!.Focus(NavigationMethod.Tab);
         Dispatcher.UIThread.RunJobs();
         Assert.Same(Day(datetime, DateTime.Parse(value, System.Globalization.CultureInfo.InvariantCulture).Day), Focused(scene));
@@ -597,6 +597,31 @@ public class AvonicDatetimeSingleGridTests
         Settle(clock, 400);
         Assert.Equal("July 2023", MonthShown(datetime));
         Assert.Same(Day(datetime, 2), Focused(scene));
+    });
+
+    [AvaloniaTheory]
+    [InlineData(0, PhysicalKey.Home, 2)]
+    [InlineData(0, PhysicalKey.End, 8)]
+    [InlineData(1, PhysicalKey.Home, 3)]
+    [InlineData(1, PhysicalKey.End, 9)]
+    [InlineData(6, PhysicalKey.Home, 1)]
+    [InlineData(6, PhysicalKey.End, 7)]
+    public void Home_And_End_During_A_Key_Fade_Keep_To_The_Grids_Row(int firstDay, PhysicalKey key, int expected) => Run((scene, clock) =>
+    {
+        // Down from June 28 to Wednesday July 5, then the key during the fade. Ionic's getStartOfWeek and getEndOfWeek count from
+        // the day's column (data-day-of-week, from firstDayOfWeek), not its weekday: with Monday first, Home is Monday July 3 and
+        // End Sunday July 9; with Saturday first, Saturday July 1 and Friday July 7.
+        var datetime = FocusedGrid(scene, clock, "2023-06-28", d => d.FirstDayOfWeek = firstDay);
+        AvonicPickerColumnTests.Key(scene, PhysicalKey.ArrowDown);
+        Settle(clock, 30);
+        Assert.Equal("June 2023", MonthShown(datetime));
+        AvonicPickerColumnTests.Key(scene, key);
+        Settle(clock, 400);
+        Assert.Equal("July 2023", MonthShown(datetime));
+        var focused = Assert.IsType<DatetimeCalendarDay>(Focused(scene));
+        Assert.Equal($"7-{expected}", $"{focused.Parts.Month}-{focused.Parts.Day}");
+        Assert.Same(Day(datetime, expected), focused);
+        AssertRingShown(datetime, focused);
     });
 
     [AvaloniaTheory]
