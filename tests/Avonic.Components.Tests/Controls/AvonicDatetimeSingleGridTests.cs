@@ -600,27 +600,34 @@ public class AvonicDatetimeSingleGridTests
     });
 
     [AvaloniaTheory]
-    [InlineData(0, PhysicalKey.Home, 2)]
-    [InlineData(0, PhysicalKey.End, 8)]
-    [InlineData(1, PhysicalKey.Home, 3)]
-    [InlineData(1, PhysicalKey.End, 9)]
-    [InlineData(6, PhysicalKey.Home, 1)]
-    [InlineData(6, PhysicalKey.End, 7)]
-    public void Home_And_End_During_A_Key_Fade_Keep_To_The_Grids_Row(int firstDay, PhysicalKey key, int expected) => Run((scene, clock) =>
+    // Down from June 28 to Wednesday July 5.
+    [InlineData(0, "2023-06-28", PhysicalKey.Home, 7, 2)]
+    [InlineData(0, "2023-06-28", PhysicalKey.End, 7, 8)]
+    [InlineData(1, "2023-06-28", PhysicalKey.Home, 7, 3)]
+    [InlineData(1, "2023-06-28", PhysicalKey.End, 7, 9)]
+    [InlineData(6, "2023-06-28", PhysicalKey.Home, 7, 1)]
+    [InlineData(6, "2023-06-28", PhysicalKey.End, 7, 7)]
+    [InlineData(8, "2023-06-28", PhysicalKey.Home, 7, 3)]
+    // Down from June 24 to Saturday July 1: Home back into June drops the change, and June fades back in with the key's day.
+    [InlineData(0, "2023-06-24", PhysicalKey.Home, 6, 25)]
+    [InlineData(0, "2023-06-24", PhysicalKey.End, 7, 1)]
+    [InlineData(1, "2023-06-24", PhysicalKey.Home, 6, 26)]
+    [InlineData(6, "2023-06-24", PhysicalKey.Home, 7, 1)]
+    public void Home_And_End_During_A_Key_Fade_Keep_To_The_Grids_Row(int firstDay, string from, PhysicalKey key, int month, int day) => Run((scene, clock) =>
     {
-        // Down from June 28 to Wednesday July 5, then the key during the fade. Ionic's getStartOfWeek and getEndOfWeek count from
-        // the day's column (data-day-of-week, from firstDayOfWeek), not its weekday: with Monday first, Home is Monday July 3 and
-        // End Sunday July 9; with Saturday first, Saturday July 1 and Friday July 7.
-        var datetime = FocusedGrid(scene, clock, "2023-06-28", d => d.FirstDayOfWeek = firstDay);
+        // Down a week into July, then the key during the fade. Ionic's getStartOfWeek and getEndOfWeek count from the day's column
+        // (data-day-of-week, from firstDayOfWeek % 7), not its weekday: from Wednesday July 5 with Monday first, Home is Monday
+        // July 3 and End Sunday July 9; with Saturday first, Saturday July 1 and Friday July 7.
+        var datetime = FocusedGrid(scene, clock, from, d => d.FirstDayOfWeek = firstDay);
         AvonicPickerColumnTests.Key(scene, PhysicalKey.ArrowDown);
         Settle(clock, 30);
         Assert.Equal("June 2023", MonthShown(datetime));
         AvonicPickerColumnTests.Key(scene, key);
         Settle(clock, 400);
-        Assert.Equal("July 2023", MonthShown(datetime));
+        Assert.Equal(month == 6 ? "June 2023" : "July 2023", MonthShown(datetime));
         var focused = Assert.IsType<DatetimeCalendarDay>(Focused(scene));
-        Assert.Equal($"7-{expected}", $"{focused.Parts.Month}-{focused.Parts.Day}");
-        Assert.Same(Day(datetime, expected), focused);
+        Assert.Equal($"{month}-{day}", $"{focused.Parts.Month}-{focused.Parts.Day}");
+        Assert.Same(Day(datetime, day), focused);
         AssertRingShown(datetime, focused);
     });
 
