@@ -2,6 +2,10 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Avonic.Components.Controls;
 
@@ -20,6 +24,11 @@ namespace Avonic.Components.Controls;
 /// the request, it's judged by the field's state, not by when it comes.</para>
 /// <para>A request for the field itself, <c>BringIntoView()</c> from an app or automation, or a scroller bringing a
 /// newly focused field into view, isn't the caret's, and goes on, as <c>scrollIntoView()</c> and focus do.</para>
+/// <para>A field it <see cref="Follow"/>s is handled at its text presenter, so that the field's own scroller, the text's, doesn't
+/// act on a dropped request either, and Chromium's own scroll is kept (#337): focus by a key or from code brings the selection,
+/// or the caret, into view in the field's own scroller only, as Chromium's <c>focus()</c> reveals it, where Avalonia asks for
+/// nothing; a click doesn't, as it puts the caret where it's clicked; and a one-line field shows its start once it loses focus,
+/// as an <c>&lt;input&gt;</c> does, where a <c>&lt;textarea&gt;</c> keeps its lines.</para>
 /// </remarks>
 internal sealed class CaretStaysOutOfView
 {
@@ -27,6 +36,8 @@ internal sealed class CaretStaysOutOfView
 
     private readonly TextBox _field;
     private Control? _at;
+    private bool _following;
+    private bool _oneLine;
     private bool _writing;
     private bool _fromCode;
     private int _caret;
@@ -50,6 +61,48 @@ internal sealed class CaretStaysOutOfView
     }
 
     /// <summary>
+    /// Handles <paramref name="field"/>'s caret requests at its template's <c>PART_TextPresenter</c>, or at the field if it has none,
+    /// following each new template, and keeps the field's own scroll as Chromium's: the selection or caret brought into view on
+    /// focus that isn't a click, and, for a <paramref name="oneLine"/> field, its start shown when it loses focus.
+    /// </summary>
+    public static void Follow(TextBox field, bool oneLine)
+    {
+        var helper = Fields.GetValue(field, static field => new CaretStaysOutOfView(field));
+        helper._oneLine = oneLine;
+        if (helper._following)
+        {
+            return;
+        }
+
+        helper._following = true;
+        field.TemplateApplied += helper.OnTemplateApplied;
+        field.GotFocus += helper.OnGotFocus;
+        field.LostFocus += helper.OnLostFocus;
+        Attach(field, field.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault(IsFieldsPresenter) ?? (Control)field);
+
+        bool IsFieldsPresenter(TextPresenter presenter) => presenter.Name == "PART_TextPresenter" && presenter.TemplatedParent == field;
+    }
+
+    /// <summary>Stops <see cref="Follow"/>ing <paramref name="field"/>, and handling its caret requests.</summary>
+    public static void Unfollow(TextBox field)
+    {
+        if (!Fields.TryGetValue(field, out var helper))
+        {
+            return;
+        }
+
+        if (helper._following)
+        {
+            helper._following = false;
+            field.TemplateApplied -= helper.OnTemplateApplied;
+            field.GotFocus -= helper.OnGotFocus;
+            field.LostFocus -= helper.OnLostFocus;
+        }
+
+        Attach(field, null);
+    }
+
+    /// <summary>
     /// Around writing a value set in code to <paramref name="field"/>, its text and caret: the caret this puts there stays out of
     /// view until the user moves it. Not for what a control writes during the user's edit, which Chromium reveals, as the user's
     /// edit reached the native field first.
@@ -64,6 +117,89 @@ internal sealed class CaretStaysOutOfView
             _fromCode = false;
         }
     }
+
+    private void OnTemplateApplied(object? sender, TemplateAppliedEventArgs e) =>
+        Attach(_field, e.NameScope.Find<TextPresenter>("PART_TextPresenter") ?? (Control)_field);
+
+    /// <summary>
+    /// Chromium's <c>focus()</c> reveals the selection, or the caret, in the field's own scroller: from code, by a label or an
+    /// item, by Tab (which selects a one-line field's text, whose start then shows). Not the page, which a scroller brings to the
+    /// field (<c>ScrollViewer.BringIntoViewOnFocusChange</c>). Not for a click, which puts the caret where it's clicked. After
+    /// the field's own work on focus (Tab's select-all, and its caret's request), and after the next layout if the text isn't
+    /// laid out yet, a value set just before focus or a host that changes its layout on focus: at <c>Loaded</c>, after the layout
+    /// and after the caret's request, which Avalonia posts at its internal <c>AfterRender</c>.
+    /// </summary>
+    private void OnGotFocus(object? sender, FocusChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Source, _field) || e.NavigationMethod == NavigationMethod.Pointer || _at is not TextPresenter presenter)
+        {
+            return;
+        }
+
+        if (presenter.IsMeasureValid && presenter.IsArrangeValid)
+        {
+            RevealSelection(presenter);
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(() => RevealSelection(presenter), DispatcherPriority.Loaded);
+        }
+    }
+
+    /// <summary>An <c>&lt;input&gt;</c> that loses focus scrolls its text back to its start; a <c>&lt;textarea&gt;</c> doesn't.</summary>
+    private void OnLostFocus(object? sender, FocusChangedEventArgs e)
+    {
+        if (_oneLine && ReferenceEquals(e.Source, _field) && OwnScroller() is { } viewer && viewer.Offset.X != 0)
+        {
+            viewer.SetCurrentValue(ScrollViewer.OffsetProperty, viewer.Offset.WithX(0));
+        }
+    }
+
+    /// <summary>
+    /// The selection's box in the field's own scroller, the least scroll that shows it, or its start edge if it's wider or
+    /// taller than the scroller, as Chromium shows a one-line field's start when Tab selects its text; with no selection, the
+    /// caret, as the presenter's own request does.
+    /// </summary>
+    private void RevealSelection(TextPresenter presenter)
+    {
+        if (!ReferenceEquals(_at, presenter) || !_field.IsKeyboardFocusWithin
+            || presenter.FindAncestorOfType<ScrollContentPresenter>() is not { Child: { } text } scroller
+            || !_field.IsVisualAncestorOf(scroller) || presenter.TransformToVisual(text) is not { } toText)
+        {
+            return;
+        }
+
+        // The caret's box has no width, as the presenter's own; a selection's is its lines' boxes, from its start's.
+        var layout = presenter.TextLayout;
+        var start = Math.Min(_field.SelectionStart, _field.SelectionEnd);
+        var end = Math.Max(_field.SelectionStart, _field.SelectionEnd);
+        var box = (start == end
+                ? layout.HitTestTextPosition(presenter.CaretIndex).WithWidth(0)
+                : layout.HitTestTextRange(start, end - start)
+                    .Aggregate(layout.HitTestTextPosition(start).WithWidth(0), static (union, rect) => union.Union(rect)))
+            .TransformToAABB(toText);
+
+        // Its start edge if it's too wide or too tall, where the scroller starts, at offset 0: the left or the top of what it
+        // scrolls, which is the right in a right-to-left field, as the presenter is mirrored in it. So a one-line field whose
+        // text Tab selects shows the start of its line, as an <input>'s scrollLeft 0 does in either direction.
+        if (box.Width > scroller.Viewport.Width)
+        {
+            box = box.WithWidth(0);
+        }
+
+        if (box.Height > scroller.Viewport.Height)
+        {
+            box = box.WithHeight(0);
+        }
+
+        scroller.BringDescendantIntoView(text, box);
+    }
+
+    /// <summary>The scroller of the field's text, in its template, if the field is handled at its text presenter.</summary>
+    private ScrollViewer? OwnScroller() =>
+        _at is TextPresenter presenter && presenter.FindAncestorOfType<ScrollViewer>() is { } viewer && _field.IsVisualAncestorOf(viewer)
+            ? viewer
+            : null;
 
     private void OnRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
     {

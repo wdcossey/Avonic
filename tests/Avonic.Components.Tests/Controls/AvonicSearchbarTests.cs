@@ -1110,6 +1110,123 @@ public class AvonicSearchbarTests
         Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
     });
 
+    // ── 4: the searchbar's own text scrolls only as Chromium's does (#337) ───────────────────────
+
+    // Measured on Ionic 9.0.11 (#337, measure.js, a throwaway script), the native input's scrollLeft: a long value set in code on
+    // an unfocused searchbar, 0, its start; focused by code and typed into at the end, 328; blurred, 0; a longer value set in
+    // code while blurred, 0. Until #337, the text followed the caret.
+    [AvaloniaFact]
+    public void B04_An_Unfocused_Searchbars_Own_Text_Shows_Its_Start()
+    {
+        var searchbar = new AvonicSearchbar();
+        TextFieldOwnScroll.Run(searchbar, field =>
+        {
+            searchbar.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+            field.AssertShowsStart("a long value in code");
+
+            searchbar.SetFocus();
+            Settle();
+            field.Type(PhysicalKey.Z, "z");
+            field.AssertShowsEnd("typed at the end");
+            field.Blur();
+            field.AssertShowsStart("blurred");
+
+            searchbar.Value = TextFieldOwnScroll.LongValue + " x";
+            Settle();
+            field.AssertShowsStart("a longer value in code while blurred");
+            Assert.Equal(0, field.Page.Offset.Y);
+        });
+    }
+
+    // Measured: unfocused with a long value set in code, then setFocus(): scrollLeft 321, the caret, at the end; by Tab, the text
+    // selected, 0; a click in the middle, the caret there (20 of 82), 0. The page, with the searchbar in view, stays at 0.
+    [AvaloniaFact]
+    public void B04_Focus_Reveals_The_Caret_From_Code_The_Start_By_Tab_And_Nothing_By_A_Click()
+    {
+        var searchbar = new AvonicSearchbar();
+        TextFieldOwnScroll.Run(searchbar, field =>
+        {
+            searchbar.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+
+            searchbar.SetFocus();
+            Settle();
+            field.AssertShowsEnd("setFocus()");
+            field.Blur();
+            field.AssertShowsStart("blurred");
+
+            field.Tab();
+            Assert.True(field.Native.IsKeyboardFocusWithin);
+            Assert.Equal((0, TextFieldOwnScroll.LongValue.Length), (field.Native.SelectionStart, field.Native.SelectionEnd));
+            field.AssertShowsStart("Tab");
+            field.Blur();
+
+            field.Click(field.Native);
+            Assert.True(field.Native.IsKeyboardFocusWithin);
+            Assert.InRange(field.Native.CaretIndex, 1, TextFieldOwnScroll.LongValue.Length - 1);
+            field.AssertShowsStart("a click");
+            Assert.Equal(0, field.Page.Offset.Y);
+        });
+    }
+
+    // Measured: focused, the caret and scrollLeft at 0, a longer value set in code: 0; the caret at 0 again, then End: 364;
+    // scrolled back to 0, the user types z: 372.
+    [AvaloniaFact]
+    public void B04_A_Value_Set_In_Code_On_A_Focused_Searchbar_Leaves_Its_Own_Scroll()
+    {
+        var searchbar = new AvonicSearchbar();
+        TextFieldOwnScroll.Run(searchbar, field =>
+        {
+            searchbar.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+            searchbar.SetFocus();
+            Settle();
+            field.Native.CaretIndex = 0;
+            field.ScrollOwnToStart();
+
+            searchbar.Value = TextFieldOwnScroll.LongValue + " again";
+            Settle();
+            Assert.Equal(searchbar.Value!.Length, field.Native.CaretIndex);
+            field.AssertShowsStart("a longer value in code");
+
+            field.Native.CaretIndex = 0;
+            field.ScrollOwnToStart();
+            field.Key(PhysicalKey.End);
+            field.AssertShowsEnd("End");
+
+            field.ScrollOwnToStart();
+            field.Type(PhysicalKey.Z, "z");
+            field.AssertShowsEnd("typed");
+        });
+    }
+
+    // Measured: an ion-searchbar 3,000 px down an ion-content, focused by Tab, 2650, by setFocus(), 2687: the page scrolls to the
+    // searchbar, and its own reveal adds nothing. Here the page's scroller brings the text box just into view, as before #337.
+    [AvaloniaFact]
+    public void B04_Focus_Below_The_Fold_Scrolls_The_Page_Only_To_The_Searchbar()
+    {
+        var searchbar = new AvonicSearchbar();
+        TextFieldOwnScroll.Run(searchbar, field =>
+        {
+            searchbar.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+            var bottom = field.Native.TranslatePoint(new Point(0, field.Native.Bounds.Height), (Visual)field.Page.Content!)!.Value.Y;
+
+            searchbar.SetFocus();
+            Settle();
+            field.AssertShowsEnd("setFocus()");
+            Assert.Equal(bottom - field.Page.Viewport.Height, field.Page.Offset.Y, 0.5);
+
+            field.Blur();
+            field.Page.Offset = default;
+            Settle();
+            field.Tab();
+            field.AssertShowsStart("Tab");
+            Assert.Equal(bottom - field.Page.Viewport.Height, field.Page.Offset.Y, 0.5);
+        }, above: 400);
+    }
+
     /// <summary>A searchbar below the fold of a 300-high ScrollViewer, over the base theme.</summary>
     private static void WithScroller(Action<ScrollViewer, AvonicSearchbar, Scene> test)
     {

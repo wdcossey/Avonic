@@ -2023,6 +2023,195 @@ public class AvonicInputTests
         Assert.True(viewer.Offset.Y > 0, $"offset {viewer.Offset.Y}");
     });
 
+    // ── The input's own text scrolls only as Chromium's does (#337) ─────────────────────────────
+
+    // Measured on Ionic 9.0.11 (#337, measure.js, a throwaway script), the native input's scrollLeft: a long value set in code on
+    // an unfocused input, 0, its start; focused by code and typed into at the end, 198; blurred, 0 again; a longer value set in
+    // code while blurred, 0. An <input> that isn't focused shows its start. Until #337, the text followed the caret (254.6).
+    [AvaloniaFact]
+    public void R12_An_Unfocused_Inputs_Own_Text_Shows_Its_Start()
+    {
+        var input = new AvonicInput { Label = "Name" };
+        TextFieldOwnScroll.Run(input, field =>
+        {
+            input.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+            Assert.Equal(TextFieldOwnScroll.LongValue.Length, field.Native.CaretIndex);
+            field.AssertShowsStart("a long value in code");
+
+            input.SetFocus();
+            Settle();
+            field.Type(PhysicalKey.Z, "z");
+            field.AssertShowsEnd("typed at the end");
+            field.Blur();
+            field.AssertShowsStart("blurred");
+
+            input.Value = TextFieldOwnScroll.LongValue + " x";
+            Settle();
+            field.AssertShowsStart("a longer value in code while blurred");
+            Assert.Equal(0, field.Page.Offset.Y);
+        });
+    }
+
+    // Measured: unfocused with a long value set in code, then setFocus() or focus(): scrollLeft 191, the caret, at the end; a
+    // click on its label: 250; the page, with the input in view, stays at 0. Chromium's focus() reveals the selection.
+    [AvaloniaFact]
+    public void R12_Focus_From_Code_Or_Its_Label_Brings_The_Caret_Into_Its_Own_Text()
+    {
+        var input = new AvonicInput { Label = "Name" };
+        TextFieldOwnScroll.Run(input, field =>
+        {
+            input.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+            field.AssertShowsStart("unfocused");
+
+            input.SetFocus();
+            Settle();
+            Assert.True(field.Native.IsKeyboardFocusWithin);
+            field.AssertShowsEnd("setFocus()");
+            Assert.Equal(0, field.Page.Offset.Y);
+
+            field.Blur();
+            field.AssertShowsStart("blurred");
+            field.Click(Part<Avalonia.Controls.Presenters.ContentPresenter>(input, "PART_LabelContent"));
+            Assert.True(field.Native.IsKeyboardFocusWithin);
+            field.AssertShowsEnd("a click on its label");
+            Assert.Equal(0, field.Page.Offset.Y);
+
+            // A longer value and focus at once, before the text is laid out again: revealed after the layout, as Chromium's
+            // focus() lays the field out first.
+            field.Blur();
+            input.Value = TextFieldOwnScroll.LongValue + " and longer still";
+            input.SetFocus();
+            Settle();
+            field.AssertShowsEnd("a value then setFocus(), at once");
+        });
+    }
+
+    // Measured: focused by Tab, the text is selected, and the input shows its start, scrollLeft 0, whether the caret was at the
+    // end or elsewhere before (blurred after typing at the end, then Tab: 0).
+    [AvaloniaFact]
+    public void R12_Focus_By_Tab_Selects_The_Text_And_Shows_Its_Start()
+    {
+        var input = new AvonicInput { Label = "Name" };
+        TextFieldOwnScroll.Run(input, field =>
+        {
+            input.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+
+            field.Tab();
+            Assert.True(field.Native.IsKeyboardFocusWithin);
+            Assert.Equal((0, TextFieldOwnScroll.LongValue.Length), (field.Native.SelectionStart, field.Native.SelectionEnd));
+            field.AssertShowsStart("Tab");
+
+            // The caret elsewhere, then Tab: Avalonia's select-all moves the caret to the end, and asks for it.
+            field.Native.SelectionStart = field.Native.SelectionEnd = 5;
+            Settle();
+            field.Blur();
+            field.Tab();
+            Assert.Equal((0, TextFieldOwnScroll.LongValue.Length), (field.Native.SelectionStart, field.Native.SelectionEnd));
+            field.AssertShowsStart("Tab with the caret elsewhere before");
+            Assert.Equal(0, field.Page.Offset.Y);
+        });
+    }
+
+    // Measured: dir="rtl", the same long value, which is Latin: unfocused, scrollLeft 0, its line's start, the right, showing the
+    // end of the text beside the label; by Tab, the text selected, still 0. The start of a right-to-left line is its right.
+    [AvaloniaFact]
+    public void R12_Focus_By_Tab_Shows_The_Start_Of_A_Right_To_Left_Line()
+    {
+        var input = new AvonicInput { Label = "Name", FlowDirection = FlowDirection.RightToLeft };
+        TextFieldOwnScroll.Run(input, field =>
+        {
+            input.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+            field.AssertShowsStart("unfocused");
+
+            field.Tab();
+            Assert.Equal((0, TextFieldOwnScroll.LongValue.Length), (field.Native.SelectionStart, field.Native.SelectionEnd));
+            field.AssertShowsStart("Tab");
+        });
+    }
+
+    // Measured: a click in the middle of the unfocused input puts the caret there (28 of 82) and leaves scrollLeft at 0.
+    [AvaloniaFact]
+    public void R12_A_Click_Puts_The_Caret_Where_Clicked_And_Doesnt_Scroll_Its_Own_Text()
+    {
+        var input = new AvonicInput { Label = "Name" };
+        TextFieldOwnScroll.Run(input, field =>
+        {
+            input.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+
+            field.Click(field.Native);
+            Assert.True(field.Native.IsKeyboardFocusWithin);
+            Assert.InRange(field.Native.CaretIndex, 1, TextFieldOwnScroll.LongValue.Length - 1);
+            field.AssertShowsStart("a click");
+        });
+    }
+
+    // Measured: focused, the caret and scrollLeft at 0, a longer value set in code: 0, though the caret is at its end; End, the
+    // caret already there: 0; the caret at 0 again, then End: 234; scrolled back to 0, the user types z: 242.
+    [AvaloniaFact]
+    public void R12_A_Value_Set_In_Code_On_A_Focused_Input_Leaves_Its_Own_Scroll()
+    {
+        var input = new AvonicInput { Label = "Name" };
+        TextFieldOwnScroll.Run(input, field =>
+        {
+            input.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+            input.SetFocus();
+            Settle();
+            field.Native.CaretIndex = 0;
+            field.ScrollOwnToStart();
+
+            input.Value = TextFieldOwnScroll.LongValue + " again";
+            Settle();
+            Assert.Equal(input.Value!.Length, field.Native.CaretIndex);
+            field.AssertShowsStart("a longer value in code");
+            field.Key(PhysicalKey.End);
+            field.AssertShowsStart("End, the caret already at the end");
+
+            field.Native.CaretIndex = 0;
+            field.ScrollOwnToStart();
+            field.Key(PhysicalKey.End);
+            field.AssertShowsEnd("End");
+
+            field.ScrollOwnToStart();
+            field.Type(PhysicalKey.Z, "z");
+            Assert.EndsWith("z", input.Value);
+            field.AssertShowsEnd("typed");
+            Assert.Equal(0, field.Page.Offset.Y);
+        });
+    }
+
+    // Measured: an ion-input 3,000 px down an ion-content, focused by Tab, 2588, by setFocus(), 2618: the page scrolls to the
+    // input, and the input's own reveal adds nothing. Here the page's scroller brings the text box just into view
+    // (ScrollViewer.BringIntoViewOnFocusChange), as before #337; Chromium centres it.
+    [AvaloniaFact]
+    public void R12_Focus_Below_The_Fold_Scrolls_The_Page_Only_To_The_Input()
+    {
+        var input = new AvonicInput { Label = "Name" };
+        TextFieldOwnScroll.Run(input, field =>
+        {
+            input.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+            var bottom = field.Native.TranslatePoint(new Point(0, field.Native.Bounds.Height), (Visual)field.Page.Content!)!.Value.Y;
+
+            input.SetFocus();
+            Settle();
+            field.AssertShowsEnd("setFocus()");
+            Assert.Equal(bottom - field.Page.Viewport.Height, field.Page.Offset.Y, 0.5);
+
+            field.Blur();
+            field.Page.Offset = default;
+            Settle();
+            field.Tab();
+            field.AssertShowsStart("Tab");
+            Assert.Equal(bottom - field.Page.Viewport.Height, field.Page.Offset.Y, 0.5);
+        }, above: 400);
+    }
+
     private static void FocusAndScrollAway(ScrollViewer viewer, TextBox native)
     {
         native.Focus();

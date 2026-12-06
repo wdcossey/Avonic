@@ -1502,6 +1502,93 @@ public class AvonicTextareaTests
         Assert.True(lines.Offset.Y > 0, $"typed: lines {lines.Offset.Y}");
     });
 
+    // ── The textarea's own lines scroll only as Chromium's do (#337) ─────────────────────────────
+
+    // Measured on Ionic 9.0.11 (#337, measure.js, a throwaway script), an ion-textarea rows="2", the native textarea's scrollTop:
+    // thirteen lines set in code on the unfocused textarea, 0; then focused by setFocus() or focus(), 188, its caret's line, the
+    // last; by Tab, 188 (a textarea's text isn't selected); by a click on its first lines, 0, the caret where clicked; blurred,
+    // its lines stay (188). The page, with the textarea in view, stays at 0. Until #337, focus left its lines at the top.
+    [AvaloniaFact]
+    public void R04_Focus_By_Code_Or_Tab_Brings_The_Caret_Into_Its_Lines_A_Click_Doesnt()
+    {
+        var textarea = new AvonicTextarea { Label = "Name", Rows = 2 };
+        TextFieldOwnScroll.Run(textarea, field =>
+        {
+            textarea.Value = TextFieldOwnScroll.Lines;
+            Settle();
+            field.AssertShowsFirstLines("unfocused, lines in code");
+
+            textarea.SetFocus();
+            Settle();
+            field.AssertShowsLastLines("setFocus()");
+            field.Blur();
+            field.AssertShowsLastLines("blurred: a textarea keeps its lines");
+
+            field.Own.Offset = default;
+            Settle();
+            field.Tab();
+            Assert.True(field.Native.IsKeyboardFocusWithin);
+            Assert.Equal(field.Native.SelectionStart, field.Native.SelectionEnd);
+            field.AssertShowsLastLines("Tab");
+            field.Blur();
+
+            field.Own.Offset = default;
+            Settle();
+            field.Click(field.Native);
+            Assert.True(field.Native.IsKeyboardFocusWithin);
+            field.AssertShowsFirstLines("a click");
+            Assert.Equal(0, field.Page.Offset.Y);
+        });
+    }
+
+    // Measured: focused, the caret and scrollTop at 0, a longer value set in code: 0; the caret at 0 again, then Control+End: 205;
+    // the user types: 205.
+    [AvaloniaFact]
+    public void R04_A_Value_Set_In_Code_On_A_Focused_Textarea_Leaves_Its_Lines_A_Caret_Move_Doesnt()
+    {
+        var textarea = new AvonicTextarea { Label = "Name", Rows = 2 };
+        TextFieldOwnScroll.Run(textarea, field =>
+        {
+            textarea.Value = TextFieldOwnScroll.Lines;
+            Settle();
+            textarea.SetFocus();
+            Settle();
+            field.Native.CaretIndex = 0;
+            field.ScrollOwnToStart();
+
+            textarea.Value = TextFieldOwnScroll.Lines + "\nmore";
+            Settle();
+            Assert.Equal(textarea.Value!.Length, field.Native.CaretIndex);
+            field.AssertShowsFirstLines("a longer value in code");
+
+            field.Native.CaretIndex = 0;
+            field.ScrollOwnToStart();
+            field.Key(PhysicalKey.End, RawInputModifiers.Control);
+            field.AssertShowsLastLines("Control+End");
+        });
+    }
+
+    // A textarea taller than the page's scroller, its caret on its last line, below the scroller's bottom, all its lines shown.
+    // Chromium's focus() reveals the caret in the page too: measured, an ion-textarea rows="60" with 50 lines, focused by code or
+    // Tab, the page at 505, centring the caret's line. Here focus leaves the page to its scroller, which brings the text box's top
+    // into view (ScrollViewer.BringIntoViewOnFocusChange), as before #337: the field's own reveal stays in the field.
+    [AvaloniaFact]
+    public void R04_Focus_Leaves_The_Page_To_Its_Scroller_For_A_Textarea_Taller_Than_The_Page()
+    {
+        var textarea = new AvonicTextarea { Label = "Name", Rows = 30 };
+        TextFieldOwnScroll.Run(textarea, field =>
+        {
+            textarea.Value = string.Join("\n", Enumerable.Range(0, 29).Select(i => $"line {i}"));
+            Settle();
+            Assert.True(field.Native.Bounds.Height > field.Page.Viewport.Height, $"height {field.Native.Bounds.Height}");
+            var top = field.Native.TranslatePoint(default, (Visual)field.Page.Content!)!.Value.Y;
+
+            textarea.SetFocus();
+            Settle();
+            Assert.Equal(top, field.Page.Offset.Y, 0.5);
+        }, above: 100);
+    }
+
     /// <summary>A textarea below the fold of a 300-high ScrollViewer, over the base theme.</summary>
     private static void WithScroller(Action<ScrollViewer, AvonicTextarea, Scene> test)
     {
