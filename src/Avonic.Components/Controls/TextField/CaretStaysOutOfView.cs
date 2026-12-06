@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -41,6 +42,8 @@ internal sealed class CaretStaysOutOfView
     private bool _writing;
     private bool _fromCode;
     private int _caret;
+    private int _epoch;
+    private bool _waitingForMenu;
 
     private CaretStaysOutOfView(TextBox field)
     {
@@ -129,9 +132,17 @@ internal sealed class CaretStaysOutOfView
     /// laid out yet, a value set just before focus or a host that changes its layout on focus: at <c>Loaded</c>, after the layout
     /// and after the caret's request, which Avalonia posts at its internal <c>AfterRender</c>.
     /// </summary>
+    /// <remarks>A posted reveal is for this focus, with its caret: not if the field was focused again, or written from code,
+    /// before it runs, as Chromium's reveal came before them.</remarks>
     private void OnGotFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (!ReferenceEquals(e.Source, _field) || e.NavigationMethod == NavigationMethod.Pointer || _at is not TextPresenter presenter)
+        if (!ReferenceEquals(e.Source, _field))
+        {
+            return;
+        }
+
+        var epoch = ++_epoch;
+        if (e.NavigationMethod == NavigationMethod.Pointer || _at is not TextPresenter presenter)
         {
             return;
         }
@@ -142,22 +153,74 @@ internal sealed class CaretStaysOutOfView
         }
         else
         {
-            Dispatcher.UIThread.Post(() => RevealSelection(presenter), DispatcherPriority.Loaded);
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (epoch == _epoch)
+                {
+                    RevealSelection(presenter);
+                }
+            }, DispatcherPriority.Loaded);
         }
     }
 
     /// <summary>
-    /// An <c>&lt;input&gt;</c> that loses focus scrolls its text back to its start; a <c>&lt;textarea&gt;</c> doesn't. Not for
-    /// focus that goes to the field's own context menu, which Chromium's doesn't take, and which Avalonia's text box doesn't
-    /// count as a blur either, keeping its selection.
+    /// An <c>&lt;input&gt;</c> that loses focus scrolls its text back to its start; a <c>&lt;textarea&gt;</c> doesn't. Once the
+    /// focus has moved, and only if it has left the field: not for something focusable in the field's own template, nor for its
+    /// own context menu, which Chromium's doesn't take, and which Avalonia's text box doesn't count as a blur either, keeping its
+    /// selection. Then the field's start shows when the menu closes, if the focus doesn't come back.
     /// </summary>
     private void OnLostFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (_oneLine && ReferenceEquals(e.Source, _field) && _field.ContextFlyout is not { IsOpen: true }
-            && _field.ContextMenu is not { IsOpen: true } && OwnScroller() is { } viewer && viewer.Offset.X != 0)
+        if (_oneLine && ReferenceEquals(e.Source, _field))
+        {
+            Dispatcher.UIThread.Post(ShowStartIfBlurred, DispatcherPriority.Normal);
+        }
+    }
+
+    private void ShowStartIfBlurred()
+    {
+        if (_field.IsKeyboardFocusWithin || _waitingForMenu)
+        {
+            return;
+        }
+
+        if (_field.ContextFlyout is { IsOpen: true } flyout)
+        {
+            _waitingForMenu = true;
+            flyout.Closed += OnFlyoutClosed;
+            return;
+        }
+
+        if (_field.ContextMenu is { IsOpen: true } menu)
+        {
+            _waitingForMenu = true;
+            menu.Closed += OnMenuClosed;
+            return;
+        }
+
+        if (OwnScroller() is { } viewer && viewer.Offset.X != 0)
         {
             viewer.SetCurrentValue(ScrollViewer.OffsetProperty, viewer.Offset.WithX(0));
         }
+    }
+
+    private void OnFlyoutClosed(object? sender, EventArgs e)
+    {
+        ((FlyoutBase)sender!).Closed -= OnFlyoutClosed;
+        AfterMenu();
+    }
+
+    private void OnMenuClosed(object? sender, RoutedEventArgs e)
+    {
+        ((ContextMenu)sender!).Closed -= OnMenuClosed;
+        AfterMenu();
+    }
+
+    /// <summary>After the menu closes, and after the focus it gives back, if it does.</summary>
+    private void AfterMenu()
+    {
+        _waitingForMenu = false;
+        Dispatcher.UIThread.Post(ShowStartIfBlurred, DispatcherPriority.Loaded);
     }
 
     /// <summary>
@@ -232,6 +295,7 @@ internal sealed class CaretStaysOutOfView
             if (_helper is not null)
             {
                 _helper._writing = false;
+                _helper._epoch++;
                 _helper._fromCode = true;
                 _helper._caret = _helper._field.CaretIndex;
             }

@@ -2080,7 +2080,19 @@ public class AvonicInputTests
             menu.Hide();
             field.Native.Focus();
             Settle();
-            field.AssertShowsEnd("its menu closed");
+            field.AssertShowsEnd("its menu closed, focus back");
+
+            // The menu open, then focus elsewhere and the menu closed: the field has lost focus, and shows its start.
+            menu.ShowAt(field.Native);
+            Settle();
+            ((MenuItem)menu.Items[0]!).Focus();
+            Settle();
+            field.AssertShowsEnd("its menu open again");
+            field.Before.Focus();
+            menu.Hide();
+            Settle();
+            Assert.False(field.Native.IsKeyboardFocusWithin);
+            field.AssertShowsStart("its menu closed, focus elsewhere");
         });
     }
 
@@ -2116,6 +2128,15 @@ public class AvonicInputTests
             input.SetFocus();
             Settle();
             field.AssertShowsEnd("a value then setFocus(), at once");
+
+            // Then, in the same turn, a longer value set in code: Chromium's focus() revealed the caret before it, and the
+            // value doesn't scroll to its own (#332), so the field doesn't show the new value's end.
+            field.Blur();
+            input.Value = TextFieldOwnScroll.LongValue + " once more";
+            input.SetFocus();
+            input.Value = TextFieldOwnScroll.LongValue + " once more, and longer than that";
+            Settle();
+            Assert.True(field.Own.Offset.X < field.MaxX - 20, $"own offset {field.Own.Offset.X}, of {field.MaxX}");
         });
     }
 
