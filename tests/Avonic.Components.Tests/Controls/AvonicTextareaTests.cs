@@ -1454,46 +1454,56 @@ public class AvonicTextareaTests
 
         var clipboard = scene.Window.Clipboard!;
         clipboard.SetTextAsync(pasted).GetAwaiter().GetResult();
-        Settle();
-        Chord(scene, PhysicalKey.V);
-
-        Assert.Equal("1234567a\nb", textarea.Value);
-        Assert.Equal("1234567a\nb", native.Text);
-        Assert.Equal(10, native.CaretIndex);
-        Assert.Equal(["input:1234567a\nb"], log.Take());
-
-        // Undone as one edit, as Chromium undoes a paste.
-        Chord(scene, PhysicalKey.Z);
-        Assert.Equal("1234567", textarea.Value);
-        log.Take();
-
-        // And at maxlength 0, still nothing.
-        textarea.Value = "";
-        textarea.Maxlength = 0;
-        Chord(scene, PhysicalKey.V);
-        Assert.Equal("", textarea.Value);
-        Assert.Empty(log.Take());
-
-        // Nor when an app's handler on the way up, on the host or a panel around it, handles the paste, as Chromium's paste event's
-        // preventDefault() stops it.
-        textarea.Maxlength = 10;
-        void Block(object? sender, RoutedEventArgs e) => e.Handled = true;
-        foreach (var on in new Interactive[] { textarea, (Interactive)textarea.Parent! })
+        try
         {
-            on.AddHandler(TextBox.PastingFromClipboardEvent, Block);
+            Settle();
             Chord(scene, PhysicalKey.V);
-            on.RemoveHandler(TextBox.PastingFromClipboardEvent, Block);
+
+            Assert.Equal("1234567a\nb", textarea.Value);
+            Assert.Equal("1234567a\nb", native.Text);
+            Assert.Equal(10, native.CaretIndex);
+            Assert.Equal(["input:1234567a\nb"], log.Take());
+
+            // Undone as one edit, as Chromium undoes a paste.
+            Chord(scene, PhysicalKey.Z);
+            Assert.Equal("1234567", textarea.Value);
+            log.Take();
+
+            // And at maxlength 0, still nothing.
+            textarea.Value = "";
+            textarea.Maxlength = 0;
+            Chord(scene, PhysicalKey.V);
             Assert.Equal("", textarea.Value);
             Assert.Empty(log.Take());
-        }
 
-        // A paste into another textarea is its own.
-        other.SetFocus();
-        Settle();
-        Chord(scene, PhysicalKey.V);
-        Assert.Equal(pasted.Replace("\r\n", "\n").Replace('\r', '\n'), other.Value);
-        Assert.Equal("", native.Text);
-        clipboard.ClearAsync().GetAwaiter().GetResult();
+            // Nor when an app's handler anywhere on the way up, on the host, a panel around it or the window, even one added after
+            // the textarea, handles the paste, as Chromium's paste event's preventDefault() stops it.
+            textarea.Maxlength = 10;
+            void Block(object? sender, RoutedEventArgs e) => e.Handled = true;
+            foreach (var on in new Interactive[] { textarea, (Interactive)textarea.Parent!, scene.Window })
+            {
+                on.AddHandler(TextBox.PastingFromClipboardEvent, Block);
+                Chord(scene, PhysicalKey.V);
+                on.RemoveHandler(TextBox.PastingFromClipboardEvent, Block);
+                Assert.Equal("", textarea.Value);
+                Assert.Empty(log.Take());
+            }
+
+            // A paste into another textarea is its own, and after typing it's undone alone, as Chromium undoes it.
+            other.SetFocus();
+            Settle();
+            Type(scene, PhysicalKey.X, "x");
+            Type(scene, PhysicalKey.Y, "y");
+            Chord(scene, PhysicalKey.V);
+            Assert.Equal("xy" + pasted.Replace("\r\n", "\n").Replace('\r', '\n'), other.Value);
+            Assert.Equal("", native.Text);
+            Chord(scene, PhysicalKey.Z);
+            Assert.Equal("xy", other.Value);
+        }
+        finally
+        {
+            clipboard.ClearAsync().GetAwaiter().GetResult();
+        }
 
         static void Chord(Scene scene, PhysicalKey key)
         {
