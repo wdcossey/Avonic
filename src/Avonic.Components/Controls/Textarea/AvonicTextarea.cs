@@ -7,9 +7,12 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
+using Avalonia.Logging;
 using Avalonia.Media;
+using Avalonia.Reactive;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
@@ -215,6 +218,9 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     {
         // The host isn't a tab stop: the native textarea inside it is.
         FocusableProperty.OverrideDefaultValue<AvonicTextarea>(false);
+
+        // Once a paste's route is over, before the text box reads whether it was handled.
+        TextBox.PastingFromClipboardEvent.RouteFinished.Subscribe(new AnonymousObserver<RoutedEventArgs>(OnPasteRouteFinished));
     }
 
     /// <summary>Initializes a new instance of the <see cref="AvonicTextarea"/> class.</summary>
@@ -808,6 +814,46 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>A textarea's line breaks: CR LF and CR are each a line feed.</summary>
     private static string Normalise(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
+
+    private static void OnPasteRouteFinished(RoutedEventArgs e)
+    {
+        // Chromium counts a pasted line break as one against maxlength, where the text box would cut the pasted text to MaxLength
+        // counting a CR LF as two, before OnNativeEdited makes it one: the text box is given the text with its line breaks as line
+        // feeds instead. Taken over once the route is over, so not for a paste any handler on it has handled: the field's at
+        // maxlength 0, or an app's anywhere from the text box out, through a popup to its window, as Chromium's paste event can
+        // be cancelled.
+        if (e.Handled || e.Source is not TextareaNativeInput native || native.TemplatedParent is not AvonicTextarea textarea
+            || textarea._field.Native != native)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        textarea.PasteFromClipboard(native);
+    }
+
+    private async void PasteFromClipboard(TextBox native)
+    {
+        string? text;
+        try
+        {
+            text = TopLevel.GetTopLevel(native)?.Clipboard is { } clipboard ? await clipboard.TryGetTextAsync() : null;
+        }
+        catch (Exception exception)
+        {
+            // A platform that can't read its clipboard now: nothing is pasted, and a warning is logged, as the input OTP does. The
+            // text box's own paste logs only the exceptions it expects.
+            Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "[AvonicTextarea] The clipboard couldn't be read: {Error}",
+                exception);
+            return;
+        }
+
+        // What the text box's own paste does with it: put it in for the selection, cut to MaxLength, through its undo.
+        if (!string.IsNullOrEmpty(text) && _field.Native == native)
+        {
+            native.SelectedText = Normalise(text);
+        }
+    }
 
     private void NormaliseNative(TextBox native, string text)
     {
