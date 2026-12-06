@@ -61,8 +61,11 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
     {
         AffectsMeasure<TextareaNativeInput>(RowsProperty, ColsProperty, AutoGrowProperty, LineHeightProperty);
 
-        // A <textarea> takes Return. Its line break is a line feed, which AvonicTextarea makes of whatever the text box types.
+        // A <textarea> takes Return. Its line break is a line feed on every platform, where a TextBox's is Environment.NewLine,
+        // CR LF on Windows, which MaxLength counts as two. A default, so an app's value wins: AvonicTextarea makes a line feed of
+        // whatever the text box types.
         AcceptsReturnProperty.OverrideDefaultValue<TextareaNativeInput>(true);
+        NewLineProperty.OverrideDefaultValue<TextareaNativeInput>("\n");
     }
 
     /// <summary>Initializes a new instance of the <see cref="TextareaNativeInput"/> class.</summary>

@@ -7,8 +7,10 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
+using Avalonia.Logging;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -655,7 +657,18 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     {
         base.OnApplyTemplate(e);
 
+        if (_field.Native is { } old)
+        {
+            old.PastingFromClipboard -= OnNativePasting;
+        }
+
+        // After the field's own handler, which keeps a paste out at maxlength 0.
         _field.Attach(e.NameScope.Find<TextareaNativeInput>("PART_NativeInput"));
+        if (_field.Native is { } native)
+        {
+            native.PastingFromClipboard += OnNativePasting;
+        }
+
         _label.Attach(e.NameScope.Find<Control>("PART_Wrapper"), e.NameScope.Find<ContentPresenter>("PART_LabelContent"));
         if (_field.Native is not null)
         {
@@ -808,6 +821,42 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>A textarea's line breaks: CR LF and CR are each a line feed.</summary>
     private static string Normalise(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
+
+    private void OnNativePasting(object? sender, RoutedEventArgs e)
+    {
+        // Chromium counts a pasted line break as one against maxlength, where the text box would cut the pasted text to MaxLength
+        // counting a CR LF as two, before OnNativeEdited makes it one: the text box is given the text with its line breaks as line
+        // feeds instead.
+        if (e.Handled || sender is not TextBox native)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        PasteFromClipboard(native);
+    }
+
+    private async void PasteFromClipboard(TextBox native)
+    {
+        string? text;
+        try
+        {
+            text = TopLevel.GetTopLevel(native)?.Clipboard is { } clipboard ? await clipboard.TryGetTextAsync() : null;
+        }
+        catch (Exception exception)
+        {
+            // A platform that can't read its clipboard now: nothing is pasted, as the text box's own paste does.
+            Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "[AvonicTextarea] The clipboard couldn't be read: {Message}",
+                exception.Message);
+            return;
+        }
+
+        // What the text box's own paste does with it: put it in for the selection, cut to MaxLength, through its undo.
+        if (!string.IsNullOrEmpty(text) && _field.Native == native)
+        {
+            native.SelectedText = Normalise(text);
+        }
+    }
 
     private void NormaliseNative(TextBox native, string text)
     {

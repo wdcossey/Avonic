@@ -5,6 +5,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Input.TextInput;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -1429,6 +1430,87 @@ public class AvonicTextareaTests
         Assert.Equal("a1\n2\nb", native.Text);
         Assert.Equal(5, native.CaretIndex);
         Assert.Equal(["input:a1\n2\nb"], log.Take());
+    }
+
+    // Measured in Chromium 141: a <textarea maxlength="10"> holding 1234567, pasted a CR LF b, keeps 1234567 a LF b, the caret at 10,
+    // as a line break counts as one; a CR LF b c, and a CR b, keep the same. Avalonia's text box cuts what's pasted to MaxLength in
+    // its own terms, where a CR LF is two.
+    [AvaloniaTheory]
+    [InlineData("a\r\nb")]
+    [InlineData("a\r\nbc")]
+    [InlineData("a\rb")]
+    public void R07_A_Pasted_Line_Break_Counts_As_One_Against_Maxlength(string pasted)
+    {
+        var (textarea, _, scene) = Stub(new AvonicTextarea { Value = "1234567", Maxlength = 10 });
+        using var _ = scene;
+        var log = Log.Of(textarea);
+        textarea.SetFocus();
+        Settle();
+        var native = Native(textarea);
+        native.CaretIndex = 7;
+        log.Take();
+
+        var clipboard = scene.Window.Clipboard!;
+        clipboard.SetTextAsync(pasted).GetAwaiter().GetResult();
+        Settle();
+        Chord(scene, PhysicalKey.V);
+
+        Assert.Equal("1234567a\nb", textarea.Value);
+        Assert.Equal("1234567a\nb", native.Text);
+        Assert.Equal(10, native.CaretIndex);
+        Assert.Equal(["input:1234567a\nb"], log.Take());
+
+        // Undone as one edit, as Chromium undoes a paste.
+        Chord(scene, PhysicalKey.Z);
+        Assert.Equal("1234567", textarea.Value);
+        log.Take();
+
+        // And at maxlength 0, still nothing.
+        textarea.Value = "";
+        textarea.Maxlength = 0;
+        Chord(scene, PhysicalKey.V);
+        clipboard.ClearAsync().GetAwaiter().GetResult();
+        Assert.Equal("", textarea.Value);
+        Assert.Empty(log.Take());
+
+        static void Chord(Scene scene, PhysicalKey key)
+        {
+            scene.Window.KeyPressQwerty(key, RawInputModifiers.Control);
+            scene.Window.KeyReleaseQwerty(key, RawInputModifiers.Control);
+            Settle();
+        }
+    }
+
+    // Chromium's Enter types a line feed on every platform. A TextBox's NewLine is Environment.NewLine, CR LF on Windows, which
+    // MaxLength counts as two: here, on Linux, its default is a line feed already, so the test reads the textarea's own default.
+    [AvaloniaFact]
+    public void R07_Enter_Types_A_Line_Feed_On_Every_Platform_And_An_Apps_Line_Break_Is_Kept_As_One()
+    {
+        var metadata = TextBox.NewLineProperty.GetMetadata(typeof(TextareaNativeInput));
+        Assert.NotSame(TextBox.NewLineProperty.GetMetadata(typeof(TextBox)), metadata);
+        Assert.Equal("\n", metadata.DefaultValue);
+
+        var (textarea, _, scene) = Stub(new AvonicTextarea { Value = "12345678", Maxlength = 10 });
+        using var _ = scene;
+        var log = Log.Of(textarea);
+        textarea.SetFocus();
+        Settle();
+        var native = Native(textarea);
+        native.CaretIndex = 8;
+        Assert.Equal("\n", native.NewLine);
+        log.Take();
+
+        Key(scene, PhysicalKey.Enter);
+        Assert.Equal("12345678\n", textarea.Value);
+        Assert.Equal(["input:12345678\n"], log.Take());
+
+        // An app's NewLine wins, as Windows' did: its CR LF is still one line feed, and at the limit it still breaks the line.
+        native.NewLine = "\r\n";
+        Key(scene, PhysicalKey.Enter);
+        Assert.Equal("12345678\n\n", textarea.Value);
+        Assert.Equal("12345678\n\n", native.Text);
+        Assert.Equal(10, native.CaretIndex);
+        Assert.Equal(["input:12345678\n\n"], log.Take());
     }
 
     [AvaloniaFact]
