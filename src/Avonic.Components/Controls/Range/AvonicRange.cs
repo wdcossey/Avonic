@@ -1153,7 +1153,8 @@ public class AvonicRange : TemplatedControl, IItemControl
         var dual = DualKnobs;
         RangeSlider.SetStart(handle, ratio);
         handle.Value = value;
-        handle.PinText = (PinFormatter ?? DefaultPinFormatter)(value);
+        // pin && pinFormatter(value), on a knob render makes: B only with dualKnobs. No pin, no call and no text.
+        handle.PinText = Pin && (knob == RangeKnob.A || dual) ? (PinFormatter ?? DefaultPinFormatter)(value) : null;
         handle.SetState(":range-knob-pressed", _pressedKnob == knob);
         handle.SetState(":ion-focused", _focusedKnob == knob);
         handle.SetState(":lower", dual && IsLower(knob));

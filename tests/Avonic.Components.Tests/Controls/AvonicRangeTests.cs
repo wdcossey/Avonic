@@ -646,6 +646,78 @@ public class AvonicRangeTests
         AssertClose(Primary, Pixel(scene, (int)handle.Center.X, (int)handle.Y + 5));
     });
 
+    [AvaloniaFact]
+    public void R09_The_Formatter_Runs_Only_For_A_Pin_That_Is_Rendered_And_Then_For_Each_Knob_Rendered()
+    {
+        // renderKnob writes pin && pinFormatter(value), and render makes knob B only with dualKnobs: no pin, no call; one knob,
+        // no call for B, whose value an app never expects (Min).
+        string[] labels = ["Zero", "Ten", "Twenty", "Thirty", "Forty", "Fifty"];
+        var calls = new List<double>();
+        string Format(double value)
+        {
+            calls.Add(value);
+            return labels[(int)value / 10];
+        }
+
+        // Pin turned on, then DualKnobs.
+        var first = new AvonicRange { Max = 50, Step = 10, Value = 30, PinFormatter = Format };
+        // DualKnobs turned on, then Pin.
+        var second = new AvonicRange { Max = 50, Step = 10, Value = 30, PinFormatter = Format };
+        using var scene = new Scene(new StackPanel { Children = { first, second } });
+        GestureTests.Render();
+
+        first.Value = 40;
+        second.Value = 40;
+        first.Min = 10;
+        second.Min = 10;
+        Assert.Empty(calls);
+        Assert.Null(HandleA(first).PinText);
+
+        first.Pin = true;
+        Assert.Equal([40.0], calls);
+        Assert.Equal("Forty", Part<TextBlock>(first, "PART_PinTextA").Text);
+        Assert.Null(HandleB(first).PinText);
+
+        calls.Clear();
+        first.Value = 20;
+        Assert.Equal([20.0], calls);
+        Assert.Equal("Twenty", Part<TextBlock>(first, "PART_PinTextA").Text);
+
+        // dualKnobsChanged: a number is 0 and itself, 0 clamped to Min.
+        calls.Clear();
+        first.DualKnobs = true;
+        Assert.Equal([10.0, 20.0], calls.Order());
+        Assert.Equal("Twenty", Part<TextBlock>(first, "PART_PinTextA").Text);
+        Assert.Equal("Ten", Part<TextBlock>(first, "PART_PinTextB").Text);
+
+        calls.Clear();
+        second.DualKnobs = true;
+        second.Value = new RangeValue(30, 50);
+        Assert.Empty(calls);
+
+        second.Pin = true;
+        Assert.Equal([30.0, 50.0], calls.Order());
+        // A value set in code moves the knobs least, so either knob may hold either end.
+        Assert.Equal(labels[(int)HandleA(second).Value / 10], Part<TextBlock>(second, "PART_PinTextA").Text);
+        Assert.Equal(labels[(int)HandleB(second).Value / 10], Part<TextBlock>(second, "PART_PinTextB").Text);
+        Assert.Equal([30.0, 50.0], new[] { HandleA(second).Value, HandleB(second).Value }.Order());
+
+        // Off again: no call, and no text left behind.
+        calls.Clear();
+        second.Pin = false;
+        second.Value = new RangeValue(20, 40);
+        Assert.Empty(calls);
+        Assert.Null(HandleA(second).PinText);
+        Assert.Null(HandleB(second).PinText);
+
+        first.DualKnobs = false;
+        calls.Clear();
+        first.Value = 30;
+        Assert.Equal([30.0], calls);
+        Assert.Equal("Thirty", Part<TextBlock>(first, "PART_PinTextA").Text);
+        Assert.Null(HandleB(first).PinText);
+    }
+
     // ── 10: focus ────────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

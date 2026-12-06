@@ -24,7 +24,7 @@ public sealed class RangeKnobHandle : Panel
     public static readonly DirectProperty<RangeKnobHandle, double> ValueProperty =
         AvaloniaProperty.RegisterDirect<RangeKnobHandle, double>(nameof(Value), handle => handle.Value);
 
-    /// <summary>What the pin shows: <c>pinFormatter(value)</c>.</summary>
+    /// <summary>What the pin shows: <c>pinFormatter(value)</c>, or <see langword="null"/> while the knob has no pin.</summary>
     public static readonly DirectProperty<RangeKnobHandle, string?> PinTextProperty =
         AvaloniaProperty.RegisterDirect<RangeKnobHandle, string?>(nameof(PinText), handle => handle.PinText);
 
@@ -59,7 +59,7 @@ public sealed class RangeKnobHandle : Panel
         internal set => SetAndRaise(ValueProperty, ref _value, value);
     }
 
-    /// <summary>What the pin shows: <c>pinFormatter(value)</c>.</summary>
+    /// <summary>What the pin shows: <c>pinFormatter(value)</c>, or <see langword="null"/> while the knob has no pin.</summary>
     public string? PinText
     {
         get => _pinText;
