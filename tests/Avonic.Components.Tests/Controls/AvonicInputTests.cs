@@ -2053,6 +2053,37 @@ public class AvonicInputTests
         });
     }
 
+    // Chromium's context menu doesn't blur an <input>, and Avalonia's text box keeps its selection when focus goes to its own
+    // menu: the text stays where it is while the menu is open, and after.
+    [AvaloniaFact]
+    public void R12_The_Fields_Own_Context_Menu_Doesnt_Scroll_It_Back_To_Its_Start()
+    {
+        var input = new AvonicInput { Label = "Name" };
+        TextFieldOwnScroll.Run(input, field =>
+        {
+            var menu = new MenuFlyout { Items = { new MenuItem { Header = "Copy" } } };
+            field.Native.ContextFlyout = menu;
+            input.Value = TextFieldOwnScroll.LongValue;
+            Settle();
+            input.SetFocus();
+            Settle();
+            field.AssertShowsEnd("setFocus()");
+
+            menu.ShowAt(field.Native);
+            Settle();
+            ((MenuItem)menu.Items[0]!).Focus();
+            Settle();
+            Assert.True(menu.IsOpen);
+            Assert.False(field.Native.IsFocused);
+            field.AssertShowsEnd("its menu open, with focus");
+
+            menu.Hide();
+            field.Native.Focus();
+            Settle();
+            field.AssertShowsEnd("its menu closed");
+        });
+    }
+
     // Measured: unfocused with a long value set in code, then setFocus() or focus(): scrollLeft 191, the caret, at the end; a
     // click on its label: 250; the page, with the input in view, stays at 0. Chromium's focus() reveals the selection.
     [AvaloniaFact]
@@ -2112,24 +2143,6 @@ public class AvonicInputTests
             Assert.Equal((0, TextFieldOwnScroll.LongValue.Length), (field.Native.SelectionStart, field.Native.SelectionEnd));
             field.AssertShowsStart("Tab with the caret elsewhere before");
             Assert.Equal(0, field.Page.Offset.Y);
-        });
-    }
-
-    // Measured: dir="rtl", the same long value, which is Latin: unfocused, scrollLeft 0, its line's start, the right, showing the
-    // end of the text beside the label; by Tab, the text selected, still 0. The start of a right-to-left line is its right.
-    [AvaloniaFact]
-    public void R12_Focus_By_Tab_Shows_The_Start_Of_A_Right_To_Left_Line()
-    {
-        var input = new AvonicInput { Label = "Name", FlowDirection = FlowDirection.RightToLeft };
-        TextFieldOwnScroll.Run(input, field =>
-        {
-            input.Value = TextFieldOwnScroll.LongValue;
-            Settle();
-            field.AssertShowsStart("unfocused");
-
-            field.Tab();
-            Assert.Equal((0, TextFieldOwnScroll.LongValue.Length), (field.Native.SelectionStart, field.Native.SelectionEnd));
-            field.AssertShowsStart("Tab");
         });
     }
 

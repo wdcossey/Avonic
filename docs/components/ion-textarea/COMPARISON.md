@@ -114,7 +114,8 @@ Each row lines up, to the tests' tolerances.
 - **A textarea taller than the page doesn't scroll the page to its caret on focus.** Chromium's `focus()` reveals the caret in
   every scroller around it: measured on 9.0.11, an `ion-textarea` `rows="60"` with 50 lines, at the top of an 844 px
   `ion-content`, focused by code or Tab: the page at 505, the caret's line in view. Here the field's own reveal stays in the field
-  ([#337](https://github.com/wdcossey/Avonic/issues/337)), and the page is left to `ScrollViewer.BringIntoViewOnFocusChange`,
+  ([#337](https://github.com/wdcossey/Avonic/issues/337)), as the maintainer asked; Avalonia could pass the caret's box on to the
+  page's scroller after the field's. The page is left to `ScrollViewer.BringIntoViewOnFocusChange`,
   which brings the text box's top into view (`R04_Focus_Leaves_The_Page_To_Its_Scroller_For_A_Textarea_Taller_Than_The_Page`). A
   field no taller than the page is brought wholly into view, caret and all, as before.
 - **`cols` on other platforms.** The width is `ceil(cols × c) + 4`, where `c` is the `x` glyph's advance, or that rounded when

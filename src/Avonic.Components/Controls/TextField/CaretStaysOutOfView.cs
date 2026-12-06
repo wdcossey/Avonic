@@ -146,53 +146,41 @@ internal sealed class CaretStaysOutOfView
         }
     }
 
-    /// <summary>An <c>&lt;input&gt;</c> that loses focus scrolls its text back to its start; a <c>&lt;textarea&gt;</c> doesn't.</summary>
+    /// <summary>
+    /// An <c>&lt;input&gt;</c> that loses focus scrolls its text back to its start; a <c>&lt;textarea&gt;</c> doesn't. Not for
+    /// focus that goes to the field's own context menu, which Chromium's doesn't take, and which Avalonia's text box doesn't
+    /// count as a blur either, keeping its selection.
+    /// </summary>
     private void OnLostFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (_oneLine && ReferenceEquals(e.Source, _field) && OwnScroller() is { } viewer && viewer.Offset.X != 0)
+        if (_oneLine && ReferenceEquals(e.Source, _field) && _field.ContextFlyout is not { IsOpen: true }
+            && _field.ContextMenu is not { IsOpen: true } && OwnScroller() is { } viewer && viewer.Offset.X != 0)
         {
             viewer.SetCurrentValue(ScrollViewer.OffsetProperty, viewer.Offset.WithX(0));
         }
     }
 
     /// <summary>
-    /// The selection's box in the field's own scroller, the least scroll that shows it, or its start edge if it's wider or
-    /// taller than the scroller, as Chromium shows a one-line field's start when Tab selects its text; with no selection, the
-    /// caret, as the presenter's own request does.
+    /// The selection's box, or with no selection the caret's, as the presenter's own request has it, brought into view in the
+    /// field's own scroller with the least scroll. A box wider than the scroller that covers it stays where it is: a one-line
+    /// field whose text Tab selects is at its start, having gone back to it on blur, and shows its start, as Chromium does.
     /// </summary>
     private void RevealSelection(TextPresenter presenter)
     {
         if (!ReferenceEquals(_at, presenter) || !_field.IsKeyboardFocusWithin
-            || presenter.FindAncestorOfType<ScrollContentPresenter>() is not { Child: { } text } scroller
-            || !_field.IsVisualAncestorOf(scroller) || presenter.TransformToVisual(text) is not { } toText)
+            || presenter.FindAncestorOfType<ScrollContentPresenter>() is not { } scroller || !_field.IsVisualAncestorOf(scroller))
         {
             return;
         }
 
-        // The caret's box has no width, as the presenter's own; a selection's is its lines' boxes, from its start's.
         var layout = presenter.TextLayout;
         var start = Math.Min(_field.SelectionStart, _field.SelectionEnd);
         var end = Math.Max(_field.SelectionStart, _field.SelectionEnd);
-        var box = (start == end
-                ? layout.HitTestTextPosition(presenter.CaretIndex).WithWidth(0)
-                : layout.HitTestTextRange(start, end - start)
-                    .Aggregate(layout.HitTestTextPosition(start).WithWidth(0), static (union, rect) => union.Union(rect)))
-            .TransformToAABB(toText);
-
-        // Its start edge if it's too wide or too tall, where the scroller starts, at offset 0: the left or the top of what it
-        // scrolls, which is the right in a right-to-left field, as the presenter is mirrored in it. So a one-line field whose
-        // text Tab selects shows the start of its line, as an <input>'s scrollLeft 0 does in either direction.
-        if (box.Width > scroller.Viewport.Width)
-        {
-            box = box.WithWidth(0);
-        }
-
-        if (box.Height > scroller.Viewport.Height)
-        {
-            box = box.WithHeight(0);
-        }
-
-        scroller.BringDescendantIntoView(text, box);
+        var caret = layout.HitTestTextPosition(start == end ? presenter.CaretIndex : start).WithWidth(0);
+        var box = start == end
+            ? caret
+            : layout.HitTestTextRange(start, end - start).Aggregate(caret, static (union, rect) => union.Union(rect));
+        scroller.BringDescendantIntoView(presenter, box);
     }
 
     /// <summary>The scroller of the field's text, in its template, if the field is handled at its text presenter.</summary>
