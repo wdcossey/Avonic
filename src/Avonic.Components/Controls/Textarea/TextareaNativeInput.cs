@@ -1,7 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
-using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
@@ -74,6 +72,12 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
         _automation = new NativeFieldAutomation(this);
         _twoCh = new TwoCh(this);
         UpdateFontMetrics();
+
+        // Avalonia's text presenter brings its caret into view whenever the caret moves, focused or not, and the caret moves to
+        // the end of an assigned value. Chromium scrolls neither the page nor the textarea's own lines to the caret of a textarea
+        // that isn't focused, or of a value set in code, and its focus brings the caret into its lines, where Avalonia's asks for
+        // nothing. At the presenter, as the field's own scroller is the first to act on it; a textarea keeps its lines on blur.
+        CaretStaysOutOfView.Follow(this, oneLine: false);
     }
 
     NativeFieldAutomation INativeFieldAutomation.Automation => _automation;
@@ -129,17 +133,6 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
         {
             UpdateFontMetrics();
         }
-    }
-
-    /// <inheritdoc/>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-
-        // Avalonia's text presenter brings its caret into view whenever the caret moves, focused or not, and the caret moves to
-        // the end of an assigned value. Chromium scrolls neither the page nor the textarea's own lines to the caret of a textarea
-        // that isn't focused, or of a value set in code. At the presenter, as the field's own scroller is the first to act on it.
-        CaretStaysOutOfView.Attach(this, e.NameScope.Find<TextPresenter>("PART_TextPresenter"));
     }
 
     /// <inheritdoc/>

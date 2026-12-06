@@ -45,8 +45,10 @@ internal sealed class NativeTextField
     public bool WaitsForComposition { get; init; }
 
     /// <summary>
-    /// The text box's own requests to bring its caret into view are dropped while it isn't focused, and for a value set in code
-    /// (<see cref="CaretStaysOutOfView"/>), at the text box. The textarea's field does it itself, at its text presenter.
+    /// A one-line field's: the text box's own requests to bring its caret into view are dropped while it isn't focused, and for a
+    /// value set in code, at its text presenter, so that its text doesn't scroll to them either; focus that isn't a click
+    /// reveals its selection or caret, and it shows its start once it loses focus (<see cref="CaretStaysOutOfView.Follow"/>).
+    /// The textarea's field follows itself.
     /// </summary>
     public bool StaysOutOfView { get; init; }
 
@@ -89,7 +91,7 @@ internal sealed class NativeTextField
             old.PastingFromClipboard -= OnPasting;
             if (StaysOutOfView)
             {
-                CaretStaysOutOfView.Attach(old, null);
+                CaretStaysOutOfView.Unfollow(old);
             }
         }
 
@@ -116,7 +118,7 @@ internal sealed class NativeTextField
         native.PastingFromClipboard += OnPasting;
         if (StaysOutOfView)
         {
-            CaretStaysOutOfView.Attach(native, native);
+            CaretStaysOutOfView.Follow(native, oneLine: true);
         }
     }
 

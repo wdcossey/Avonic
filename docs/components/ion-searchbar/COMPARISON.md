@@ -51,7 +51,7 @@ anti-aliasing at the text and the shadow's edge.
 | 1 | `IonFocus`, then `IonInput` per edit | Match |
 | 2 | Enter commits `IonChange` once after an edit, a value set in code mid-edit included | Match |
 | 3 | Blur: the native change before `IonBlur`, Ionic's own check after it; nothing for an edit undone or a value set back | Match, each measured case |
-| 4 | A value set in code raises nothing; an `IonInput` handler can replace it | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it doesn't scroll the page to the field, focused or not: measured on 9.0.11, an `ion-searchbar` 3,000 px down an `ion-content`, focused (2767), scrolled back to 0, then `value` set in code, 0; then typing, 2353 (a throwaway script). Until then a focused searchbar scrolled back to its caret |
+| 4 | A value set in code raises nothing; an `IonInput` handler can replace it | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it doesn't scroll the page to the field, focused or not: measured on 9.0.11, an `ion-searchbar` 3,000 px down an `ion-content`, focused (2767), scrolled back to 0, then `value` set in code, 0; then typing, 2353 (a throwaway script). Until then a focused searchbar scrolled back to its caret. Since [#337](https://github.com/wdcossey/Avonic/issues/337) its own text scrolls as Chromium's: measured on 9.0.11, the native input's `scrollLeft` with an 82-character value set in code: unfocused, 0; by Tab, the text selected, 0; by a click, the caret where clicked, 0; by `setFocus()`, 321, the caret at the end; focused with the caret and `scrollLeft` at 0, a longer value in code, 0; End from the caret at 0, 364; typing, 372; blurred, 0. Avonic, headless, `B04_*`: 0, 0, 0, at the end (333.5 of 334), 0, at the end, at the end, 0. Below the fold, focus scrolls the page only to the field, as before (`measure.js`, a throwaway script) |
 | 5 | `Debounce` | Match, on `AvonicConfig`'s clock |
 | 6 | The clear button with a value, by `ShowClearButton` | Match |
 | 7 | Clear: `IonClear` at once, `IonInput` `""` and focus 64 ms on; no focus taken by the press; a second click restarts | Match. Chromium's own timer ran 64 to 77 ms; here it's 64 exactly |
@@ -72,8 +72,8 @@ anti-aliasing at the text and the shadow's edge.
 
 ## Deliberate differences and gaps
 
-- **The field's own text follows the caret of a value set in code**, focused or not, and focus doesn't move it to the caret, as
-  `ion-input`'s ([#337](https://github.com/wdcossey/Avonic/issues/337)); the page stays still since #332.
+- **Where focus scrolls the page**, blur clearing the selection, and the caret at the end of a left-to-right value in a
+  right-to-left field: as `ion-input`'s ([its comparison](../ion-input/COMPARISON.md#deliberate-differences-and-gaps)).
 - **`dir` on the searchbar itself** mirrors everything here; Ionic moves it to the native input, so only the text turns
   (measured in the first render, before the RTL row was wrapped). `lang` has no counterpart.
 - **The cancel button's default icon** is `config.get('backButtonIcon', arrowBackSharp)`, read when the searchbar is made: now

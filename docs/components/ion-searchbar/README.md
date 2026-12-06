@@ -96,6 +96,9 @@ Each has a test in `AvonicSearchbarTests`, named after its number in [PLAN.md](P
   does nothing, as in Ionic.
 - Escape clears a `Search` field, as Chromium's search input does, unless a key handler handled it.
 - A value set in code doesn't scroll the page to the field, focused or not; focus and typing do, as `ion-input` ([#332](https://github.com/wdcossey/Avonic/issues/332)).
+  Nor its own text: unfocused, the field shows its text's start, and goes back to it on blur; Tab selects the text and shows its
+  start; focus from code brings the caret into the field's text; a click puts the caret where it's clicked, as `ion-input`'s
+  ([#337](https://github.com/wdcossey/Avonic/issues/337)).
 - `Debounce`, `Maxlength`, the type and the keyboard hints, as `ion-input`.
 - md's look, measured: the white card with md's shadow, the icons, the toolbar's tighter padding, `Color`, disabled at 0.4, RTL.
 - An item takes it as `item-searchbar` and counts it as an input; the host is a search landmark.
@@ -104,7 +107,7 @@ Each has a test in `AvonicSearchbarTests`, named after its number in [PLAN.md](P
   a row 358 wide it's 126. `MinContent` takes its field as it does the input's and the textarea's. Compared headless in
   [compare/155-flex-row.png](compare/155-flex-row.png), Ionic on the left, from `AvonicSearchbarCaptureTests.Flex_Row_Page` and
   `node tools/ionic-ref/render.js ion-searchbar --bare --html '<div style="padding:16px;font-size:16px"><div style="display:flex;width:358px"><div style="flex:none;white-space:nowrap">Text that doesn't wrap</div><ion-searchbar value="A long search value that is wider than the box"></ion-searchbar></div></div>'`.
-  That frame shows a gap too: a value longer than the field shows its end, where Chromium's unfocused input shows its start.
+  A value longer than the field shows its start, as Chromium's unfocused input does, since [#337](https://github.com/wdcossey/Avonic/issues/337) (it showed its end before).
 
 ## Extensions
 
@@ -120,7 +123,7 @@ textarea (`Controls/TextField/`).
 
 ## Known gaps
 
-See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `dir` set on the searchbar itself mirrors everything; the typed text sits 0.5 px lower; only a tunnel key handler can stop Escape's clear; a disabled searchbar's buttons can't be reached, where Ionic's still can by Tab; the buttons have no automation invoke; the field's own text follows the caret of a value set in code (#337). Tried in a real window by `tools/real-window`; not with a soft
+See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `dir` set on the searchbar itself mirrors everything; the typed text sits 0.5 px lower; only a tunnel key handler can stop Escape's clear; a disabled searchbar's buttons can't be reached, where Ionic's still can by Tab; the buttons have no automation invoke; focus scrolls the page only to bring the field just into view, where Chromium centres it. Tried in a real window by `tools/real-window`; not with a soft
 keyboard, or on a device.
 
 Measured in Chromium in #155, and not done: the host's `width: 100%` as a flex basis, and the `<input>`'s width from its `size`

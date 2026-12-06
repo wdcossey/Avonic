@@ -79,7 +79,7 @@ Each row lines up, to the tests' tolerances.
 | 1 | `IonFocus`, then `IonInput` per edit | Match |
 | 2 | Enter types `\n` and raises only `IonInput` | Match. The line break is a line feed on every platform, as in Chromium, where Avalonia's `TextBox` would type `\r\n` on Windows |
 | 3 | Blur raises `IonChange` when the value isn't what it was at focus, also when set in code meanwhile, then `IonBlur` | Match |
-| 4 | A value in code raises nothing; an `IonInput` handler can replace it | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it scrolls neither the page nor the textarea's lines, focused or not: measured on 9.0.11, an `ion-textarea` `rows="2"` 3,000 px down an `ion-content`, focused, its caret and lines at the top, the page back at 0, then thirteen lines set in code: the page 0 and the textarea's `scrollTop` 0, the caret at the end; then typing, 2308 and 187 (a throwaway script). Until then a focused textarea scrolled to its caret (`R04_*`) |
+| 4 | A value in code raises nothing; an `IonInput` handler can replace it | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it scrolls neither the page nor the textarea's lines, focused or not: measured on 9.0.11, an `ion-textarea` `rows="2"` 3,000 px down an `ion-content`, focused, its caret and lines at the top, the page back at 0, then thirteen lines set in code: the page 0 and the textarea's `scrollTop` 0, the caret at the end; then typing, 2308 and 187 (a throwaway script). Until then a focused textarea scrolled to its caret (`R04_*`). Since [#337](https://github.com/wdcossey/Avonic/issues/337) focus brings the caret into its lines: measured on 9.0.11, `rows="2"` with thirteen lines set in code, its lines at the top: focused by `setFocus()`, `focus()` or Tab, `scrollTop` 188, the last line; by a click on its first lines, 0, the caret where clicked; blurred, the lines stay. Avonic, headless, `R04_*`: at the end (136 of 136) for code and Tab, 0 for a click, kept on blur; focused with the caret at 0, Control+End, at the end (Chromium 205, the end). With the textarea in view the page stays at 0 (`measure.js`, a throwaway script) |
 | 5 | `Debounce` | Match, on `AvonicConfig`'s clock |
 | 6 | `ClearOnEdit`: Shift doesn't count; Enter clears and then types; an arrow clears; once per focus | Match. Text with no key down (a soft keyboard) also clears, as for the input |
 | 7 | A click in the label focuses the field; not on the bottom or a slotted button | Match. **Difference** as the input's: while focused, Chromium blurs and refocuses |
@@ -111,9 +111,13 @@ Each row lines up, to the tests' tolerances.
 
 ## Deliberate differences and gaps
 
-- **Focus doesn't bring the caret into the textarea's lines** ([#337](https://github.com/wdcossey/Avonic/issues/337)): Avalonia's text box asks for nothing when it gets focus.
-  Measured on 9.0.11, `rows="2"` with 13 lines set in code, its lines at the top: focused, `scrollTop` 188, at the caret; here 0.
-  The page is still scrolled to the field. As before #332.
+- **A textarea taller than the page doesn't scroll the page to its caret on focus.** Chromium's `focus()` reveals the caret in
+  every scroller around it: measured on 9.0.11, an `ion-textarea` `rows="60"` with 50 lines, at the top of an 844 px
+  `ion-content`, focused by code or Tab: the page at 505, the caret's line in view. Here the field's own reveal stays in the field
+  ([#337](https://github.com/wdcossey/Avonic/issues/337)), as the maintainer asked; Avalonia could pass the caret's box on to the
+  page's scroller after the field's. The page is left to `ScrollViewer.BringIntoViewOnFocusChange`,
+  which brings the text box's top into view (`R04_Focus_Leaves_The_Page_To_Its_Scroller_For_A_Textarea_Taller_Than_The_Page`). A
+  field no taller than the page is brought wholly into view, caret and all, as before.
 - **`cols` on other platforms.** The width is `ceil(cols × c) + 4`, where `c` is the `x` glyph's advance, or that rounded when
   it rounds up, which is what Chromium on Windows does in a phone viewport (it takes `x` when the font reports no average width,
   and keeps 4 px for a mobile overlay scroll bar; 15 in a desktop context). The rounding is fitted, not read from Chromium's

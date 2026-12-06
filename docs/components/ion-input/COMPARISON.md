@@ -64,8 +64,8 @@ Ionic 9.0.11, a 390 px desktop page at 2×, with this body; Avonic: `AvonicInput
 
 ![](compare/side-slots.png)
 
-Each row lines up, to the tests' tolerances (B11, B23 to B26). One difference: the last row's 2ch field shows the end of its
-value (`ue`), where Chromium shows the start (`Va`): Avalonia's `TextBox` keeps the caret, at the end, in view.
+Each row lines up, to the tests' tolerances (B11, B23 to B26). The last row's 2ch field shows the start of its value (`Va`), as
+Chromium does, since [#337](https://github.com/wdcossey/Avonic/issues/337); it showed the end (`ue`) before.
 
 The rows line up to a pixel down to the password row. From there Avonic drifts by 1 to 2 px: the password row is 49 in both,
 but each 12 px line under a field is 15 px high in Avalonia and 14 in Chromium (Roboto's line height is 14.06 px, which
@@ -78,7 +78,7 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
 | 1 | `IonFocus`, then `IonInput` per edit with the value | Match |
 | 2 | Enter commits `IonChange` once | Match |
 | 3 | Blur commits `IonChange` if edited, then `IonBlur`; none without an edit, or after Enter committed it | Match |
-| 4 | A value set in code raises nothing; an `IonInput` handler can replace the value | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it doesn't scroll the page to the input, focused or not: measured on 9.0.11, an `ion-input` 3,000 px down an `ion-content`, focused (2600), scrolled back to 0, then `value` set in code, 0; End with the caret already at the end, 0; ArrowLeft, 2186; typing, 2186; Backspace, 2186; an IME composition starting, 2186; typing with an `ionInput` handler that sets the value upper case, 2230 (a throwaway script). Until then a focused input scrolled back to its caret (`R12_*`) |
+| 4 | A value set in code raises nothing; an `IonInput` handler can replace the value | Match. Since [#332](https://github.com/wdcossey/Avonic/issues/332) it doesn't scroll the page to the input, focused or not: measured on 9.0.11, an `ion-input` 3,000 px down an `ion-content`, focused (2600), scrolled back to 0, then `value` set in code, 0; End with the caret already at the end, 0; ArrowLeft, 2186; typing, 2186; Backspace, 2186; an IME composition starting, 2186; typing with an `ionInput` handler that sets the value upper case, 2230 (a throwaway script). Until then a focused input scrolled back to its caret (`R12_*`). Since [#337](https://github.com/wdcossey/Avonic/issues/337) the input's own text scrolls as Chromium's: measured on 9.0.11, the native input's `scrollLeft` with an 82-character value set in code: unfocused, 0; focused by Tab, the text selected, 0; by a click in its middle, the caret there and 0; by `setFocus()` or `focus()`, 191, the caret at the end; by a click on its label, 250; focused with the caret and `scrollLeft` at 0, a longer value in code, 0, then End, the caret already there, 0; End from the caret at 0, 234; typing, 242; blurred, 0 again; dir="rtl", unfocused and by Tab, 0. Avonic, headless, `R12_*` (#337): 0, 0, 0, at the end (110.6 of 111), at the end, 0, 0, at the end, at the end, and 0; right to left, 0 and 0 (a throwaway probe). With the input in view the page stays at 0, and below the fold focus scrolls the page only to the input, as before (`measure.js`, a throwaway script) |
 | 5 | `Debounce`: one `IonInput` with the last value, after the wait | Match, on `AvonicConfig`'s clock |
 | 6 | `ClearOnEdit` on the first editing key, once per focus; ignored keys don't use it | Match. Text with no key down (a soft keyboard) also clears, where Chromium's `keydown` is `Unidentified` |
 | 7 | The clear button: shown with a value, clears, keeps or takes focus; a press doesn't move focus; Tab and Enter reach it | Match |
@@ -110,11 +110,17 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
 
 ## Deliberate differences and gaps
 
-- **The field's own text follows the caret of a value set in code** ([#337](https://github.com/wdcossey/Avonic/issues/337)). #332 keeps the page still, but the one-line
-  field's inner scroller acts on the caret's request before the text box handles it, so a long value set in code shows its end,
-  focused or not; and focus doesn't move the text to the caret. Measured on 9.0.11, a long value: unfocused, the input's
-  `scrollLeft` 0 (here 254.6); then focused, 191 (here 254.6); focused with the caret and `scrollLeft` at 0, a longer value in code,
-  0 (here 286.9). As before #332.
+- **Where focus scrolls the page** is Avalonia's `ScrollViewer.BringIntoViewOnFocusChange`: the text box just into view, where
+  Chromium centres it (an input 3,000 px down an 844 px `ion-content`: Tab 2588, `focus()` 2618). The field's own reveal on
+  focus ([#337](https://github.com/wdcossey/Avonic/issues/337)) stays in the field, by the maintainer's choice, so a field taller
+  than the page, which only a textarea is, doesn't scroll the page to its caret, where Chromium's does (`ion-textarea/COMPARISON.md`).
+- **Blur clears the selection**, Avalonia's text box's default (`ClearSelectionOnLostFocus`), and leaves the caret where it was;
+  Chromium keeps the selection. So focus from code after Tab and blur reveals the caret, where Chromium reveals the selection
+  again. Avalonia could keep it, with the unfocused highlight hidden as Chromium's is, but that's a change of its own, not made
+  here (#337). Before #337 too.
+- **Right to left, the caret at the end of a left-to-right value** (Latin text in a `dir="rtl"` field) is drawn at the end of the
+  text, where Chromium draws it at the end of the line, its left. So focus from code reveals the other end of such a value
+  (Chromium `scrollLeft` −249, here 0). An unfocused field and Tab show the start of the line in both (#337).
 - **A click on the label while the field has focus** keeps focus; Chromium blurs and focuses again (above).
 - **The date and time types** aren't declared, and a `number` field doesn't drop what isn't a number, as Chromium does.
 - **An icon-only `ion-button` in a slot**: `input.md.css` makes it 40 px round with 8 px padding. That needs the button's own
@@ -136,7 +142,6 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
 - **The notch's `max-width`** for a label wider than the field isn't applied.
 - **Ionic 9 eases the label's `max-width` with the float** (150 ms), so a long label doesn't show its floating width at full size.
   Here the room changes at once and only the transform eases: visible only for a floating label wider than the field, for 150 ms.
-- **A 2ch field too narrow for its value** shows the value's end, where Chromium shows its start (above).
 - **Bottom text** is 1 px taller (Avalonia's line height for 12 px Roboto).
 - **A slotted label's text is read when it's set**, and when the slot's element is made, not each time its text changes, where
   Ionic's `aria-labelledby` follows the element. The field's own `Label` is always current.
