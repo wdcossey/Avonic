@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Input.TextInput;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -1441,8 +1442,9 @@ public class AvonicTextareaTests
     [InlineData("a\rb")]
     public void R07_A_Pasted_Line_Break_Counts_As_One_Against_Maxlength(string pasted)
     {
-        var (textarea, _, scene) = Stub(new AvonicTextarea { Value = "1234567", Maxlength = 10 });
-        using var _ = scene;
+        var textarea = new AvonicTextarea { Value = "1234567", Maxlength = 10 };
+        var other = new AvonicTextarea();
+        using var scene = new Scene(new StackPanel { Children = { textarea, other } });
         var log = Log.Of(textarea);
         textarea.SetFocus();
         Settle();
@@ -1469,9 +1471,29 @@ public class AvonicTextareaTests
         textarea.Value = "";
         textarea.Maxlength = 0;
         Chord(scene, PhysicalKey.V);
-        clipboard.ClearAsync().GetAwaiter().GetResult();
         Assert.Equal("", textarea.Value);
         Assert.Empty(log.Take());
+
+        // Nor when an app's handler on the way up, on the host or a panel around it, handles the paste, as Chromium's paste event's
+        // preventDefault() stops it.
+        textarea.Maxlength = 10;
+        void Block(object? sender, RoutedEventArgs e) => e.Handled = true;
+        foreach (var on in new Interactive[] { textarea, (Interactive)textarea.Parent! })
+        {
+            on.AddHandler(TextBox.PastingFromClipboardEvent, Block);
+            Chord(scene, PhysicalKey.V);
+            on.RemoveHandler(TextBox.PastingFromClipboardEvent, Block);
+            Assert.Equal("", textarea.Value);
+            Assert.Empty(log.Take());
+        }
+
+        // A paste into another textarea is its own.
+        other.SetFocus();
+        Settle();
+        Chord(scene, PhysicalKey.V);
+        Assert.Equal(pasted.Replace("\r\n", "\n").Replace('\r', '\n'), other.Value);
+        Assert.Equal("", native.Text);
+        clipboard.ClearAsync().GetAwaiter().GetResult();
 
         static void Chord(Scene scene, PhysicalKey key)
         {
