@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Automation;
@@ -13,6 +14,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
+using Avonic.Components.Gestures;
+using Avonic.Components.Tests.Gestures;
 
 namespace Avonic.Components.Tests.Behaviors;
 
@@ -434,6 +437,285 @@ public class NativeButtonTests
         Settle();
 
         Assert.Equal(0, probe.Clicks);
+    }
+
+    // ── A press that something else took the pointer from (#342) ─────────────────────────────
+
+    // A press whose pointer is taken by an element around the control is cancelled, as Chromium's pointercancel cancels it: no click
+    // (as measured, docs/components/ion-button/COMPARISON.md). It's over then, so the window watching for a second finger lets the
+    // control go. A mouse and a pen are one pointer for the life of the app, so no later press of another one would.
+
+    /// <summary>A box with a gesture on it, as an item-sliding's around its item: it takes the pointer 10 px along x.</summary>
+    private static (Border Box, Gesture Gesture, GestureTests.Log Log) Dragged(TestClock clock)
+    {
+        var box = new Border { Background = Brushes.Transparent };
+        var log = new GestureTests.Log(clock);
+        return (box, GestureTests.Make(box, log), log);
+    }
+
+    /// <summary>
+    /// Collects until the control is gone, for up to 10 s, which only a failure waits out. Avalonia keeps what was pressed until its own hold timer runs out, whatever
+    /// became of the press, and a visual just taken out until the compositor's next frame, so both are let run first. A timer that's
+    /// due runs only once some job has: the dispatcher looks at its timers after each one.
+    /// </summary>
+    private static bool Collected(WeakReference control)
+    {
+        var until = DateTime.UtcNow.AddSeconds(10);
+        while (true)
+        {
+            Dispatcher.UIThread.Post(() => { });
+            Settle();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Settle();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            if (!control.IsAlive)
+            {
+                return true;
+            }
+
+            if (DateTime.UtcNow > until)
+            {
+                return false;
+            }
+
+            Thread.Sleep(20);
+        }
+    }
+
+    /// <summary>
+    /// A mouse pressed on the control and dragged 30 px, so that the gesture on <paramref name="around"/> takes the pointer, then
+    /// released over the control, which is then taken out of the window. Its own method, so that no local of the test holds it; the
+    /// log is emptied too, as it keeps each event, and so what it was raised on.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference DragThenRemove(string kind, Border around, Scene scene, TestClock clock, GestureTests.Log log,
+        out bool taken, out int clicks)
+    {
+        var probe = Make(kind);
+        around.Child = probe.Control;
+        GestureTests.Render();
+        var end = new Point(Centre.X + 30, Centre.Y);
+
+        clock.At(1000);
+        scene.Window.MouseDown(Centre, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+        clock.At(1016);
+        scene.Window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+        Settle();
+        clock.At(1032);
+        scene.Window.MouseUp(end, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+
+        taken = log.Names.Contains("g.onStart");
+        log.All.Clear();
+        clicks = probe.Clicks;
+        around.Child = null;
+        return new WeakReference(probe.Control);
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Controls))]
+    public void A_Mouse_Press_A_Gesture_Around_Takes_Does_Not_Click_And_Lets_The_Control_Go(string kind)
+    {
+        using var clock = new TestClock();
+        var (box, gesture, log) = Dragged(clock);
+        using var drag = gesture;
+        using var scene = new Scene(box);
+
+        var control = DragThenRemove(kind, box, scene, clock, log, out var taken, out var clicks);
+
+        Assert.True(taken, "the gesture didn't take the pointer");
+        Assert.Equal(0, clicks);
+        Assert.True(Collected(control), "the window still holds the control after its press was taken and it was removed");
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference PenTakenThenRemove(Border around, Scene scene, out int clicks)
+    {
+        var probe = Make("item");
+        around.Child = probe.Control;
+        Settle();
+        var pen = new Pointer(Pointer.GetNextFreeId(), PointerType.Pen, true);
+
+        probe.Control.RaiseEvent(new PointerPressedEventArgs(probe.Control, pen, scene.Window, Centre, 0, Pressed, KeyModifiers.None));
+        pen.Capture(around);
+        around.RaiseEvent(new PointerReleasedEventArgs(around, pen, scene.Window, Centre, 0, Released, KeyModifiers.None, MouseButton.Left));
+        Settle();
+
+        clicks = probe.Clicks;
+        around.Child = null;
+        return new WeakReference(probe.Control);
+    }
+
+    [AvaloniaFact]
+    public void A_Pen_Press_An_Element_Around_Takes_Does_Not_Click_And_Lets_The_Control_Go()
+    {
+        var around = new Border { Background = Brushes.Transparent };
+        using var scene = new Scene(around);
+
+        var control = PenTakenThenRemove(around, scene, out var clicks);
+
+        Assert.Equal(0, clicks);
+        Assert.True(Collected(control), "the window still holds the control after its pen press was taken and it was removed");
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference TakenOnTheWayThenRemove(Border around, Scene scene, out int clicks)
+    {
+        var probe = Make("item");
+        around.Child = probe.Control;
+        Settle();
+
+        scene.Window.MouseDown(Centre, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+        scene.Window.MouseUp(Centre, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+
+        clicks = probe.Clicks;
+        around.Child = null;
+        return new WeakReference(probe.Control);
+    }
+
+    // An app's handler on the way in takes the pointer before the press reaches the control.
+    [AvaloniaFact]
+    public void A_Mouse_Press_Taken_Before_It_Reached_The_Control_Does_Not_Click_And_Lets_It_Go()
+    {
+        var around = new Border { Background = Brushes.Transparent };
+        around.AddHandler(InputElement.PointerPressedEvent, (_, e) => e.Pointer.Capture(around), RoutingStrategies.Tunnel);
+        using var scene = new Scene(around);
+
+        var control = TakenOnTheWayThenRemove(around, scene, out var clicks);
+
+        Assert.Equal(0, clicks);
+        Assert.True(Collected(control), "the window still holds the control after its press was taken on the way and it was removed");
+    }
+
+    // The press taken away ends once the handover is done, and by then another pointer's press may have begun: that one goes on.
+    [AvaloniaFact]
+    public void A_Press_Taken_Away_Does_Not_End_A_Press_That_Came_Straight_After()
+    {
+        var probe = Make("item");
+        var around = new Border { Background = Brushes.Transparent, Child = probe.Control };
+        using var scene = new Scene(around);
+        var pen = new Pointer(Pointer.GetNextFreeId(), PointerType.Pen, true);
+        var finger = Finger();
+
+        probe.Control.RaiseEvent(new PointerPressedEventArgs(probe.Control, pen, scene.Window, Centre, 0, Pressed, KeyModifiers.None));
+        pen.Capture(around);
+        around.RaiseEvent(new PointerReleasedEventArgs(around, pen, scene.Window, Centre, 0, Released, KeyModifiers.None, MouseButton.Left));
+        TouchDown(probe.Control, finger, scene, Centre);
+        Settle();
+        TouchUp(probe.Control, finger, scene, Centre);
+
+        Assert.Equal(1, probe.Clicks);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference RemovedMidPress(string kind, Border around, Scene scene, out int clicks)
+    {
+        var probe = Make(kind);
+        around.Child = probe.Control;
+        Settle();
+
+        scene.Window.MouseDown(Centre, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+        around.Child = null;
+        Settle();
+        scene.Window.MouseUp(Centre, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+
+        clicks = probe.Clicks;
+        return new WeakReference(probe.Control);
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Controls))]
+    public void Removed_During_A_Mouse_Press_It_Does_Not_Click_And_Is_Let_Go(string kind)
+    {
+        var around = new Border { Background = Brushes.Transparent };
+        using var scene = new Scene(around);
+
+        var control = RemovedMidPress(kind, around, scene, out var clicks);
+
+        Assert.Equal(0, clicks);
+        Assert.True(Collected(control), "the window still holds the control after it was removed during its press");
+    }
+
+    // The press that never finished isn't still going: Enter on the item, after one on an item inside it, raises its own Click.
+    [AvaloniaFact]
+    public void After_A_Press_A_Gesture_Took_A_Key_On_One_Inside_Does_Not_Swallow_Its_Own_Click()
+    {
+        using var clock = new TestClock();
+        var (box, gesture, log) = Dragged(clock);
+        using var drag = gesture;
+        var innerClicks = 0;
+        var inner = new AvonicItem { Button = true, Content = "x", Height = 30 };
+        inner.Click += (_, _) => innerClicks++;
+        var probe = Make("item", inner);
+        box.Child = probe.Control;
+        using var scene = new Scene(box);
+        GestureTests.Render();
+        var at = CentreOf(inner, scene);
+        var end = new Point(at.X + 30, at.Y);
+
+        clock.At(1000);
+        scene.Window.MouseDown(at, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+        clock.At(1016);
+        scene.Window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+        Settle();
+        clock.At(1032);
+        scene.Window.MouseUp(end, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+        Assert.Contains("g.onStart", log.Names);
+        Assert.Equal(0, probe.Clicks);
+
+        inner.Focus();
+        Settle();
+        scene.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        scene.Window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.Equal(1, probe.Clicks);
+
+        probe.Control.Focus();
+        Settle();
+        scene.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        scene.Window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+        Assert.Equal(1, innerClicks);
+        Assert.Equal(2, probe.Clicks);
+    }
+
+    // A gesture inside the control that takes the pointer, such as a toggle's or a range's, is still in the control's press: Chromium
+    // sends a mouse no pointercancel, and clicks what the press and the release have in common. So it clicks, released over it.
+    [AvaloniaTheory]
+    [MemberData(nameof(Controls))]
+    public void A_Mouse_Press_A_Gesture_Inside_Takes_Still_Clicks(string kind)
+    {
+        using var clock = new TestClock();
+        var (box, gesture, log) = Dragged(clock);
+        using var drag = gesture;
+        box.Width = 60;
+        box.Height = 30;
+        var probe = Make(kind, box);
+        using var scene = new Scene(probe.Control);
+        GestureTests.Render();
+        var at = CentreOf(box, scene);
+        var end = new Point(at.X + 30, at.Y);
+
+        clock.At(1000);
+        scene.Window.MouseDown(at, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+        clock.At(1016);
+        scene.Window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+        Settle();
+        Assert.Contains("g.onStart", log.Names);
+        clock.At(1032);
+        scene.Window.MouseUp(end, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+
+        Assert.Equal(1, probe.Clicks);
     }
 
     // ── S4, and what stops a click ───────────────────────────────────────────────────────────

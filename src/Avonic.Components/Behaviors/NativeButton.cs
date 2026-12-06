@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Controls;
 
@@ -66,6 +67,7 @@ internal sealed class NativeButton
         owner.AddHandler(InputElement.PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         owner.AddHandler(InputElement.PointerReleasedEvent, OnReleasedTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
         owner.AddHandler(InputElement.PointerReleasedEvent, OnReleased, RoutingStrategies.Bubble, handledEventsToo: true);
+        owner.AddHandler(InputElement.PointerCaptureLostEvent, OnCaptureLost, handledEventsToo: true);
         owner.AddHandler(Button.ClickEvent, OnStockButtonClick, RoutingStrategies.Bubble, handledEventsToo: true);
         owner.AddHandler(ClickInsideEvent, OnNativeButtonClickInside);
         owner.AddHandler(Control.ContextRequestedEvent, OnContextRequested, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -236,6 +238,12 @@ internal sealed class NativeButton
                 _watchedForFingers = top;
                 top.AddHandler(InputElement.PointerPressedEvent, OnAnyPress, RoutingStrategies.Tunnel, handledEventsToo: true);
             }
+
+            // Something on the way, an app's handler, may have taken the pointer already, which this control heard before the press.
+            if (!HoldsPointer(e.Pointer))
+            {
+                EndOnceTaken(e.Pointer);
+            }
         }
     }
 
@@ -316,6 +324,34 @@ internal sealed class NativeButton
 
     /// <summary>A release on its way through, during which a stock button inside clicks, before <see cref="OnReleased"/>.</summary>
     private void OnReleasedTunnel(object? sender, PointerReleasedEventArgs e) => _routingPointer = true;
+
+    /// <summary>
+    /// The pointer went outside the control, or to nothing: an element or a gesture around took it, the control left the tree (which
+    /// moves the capture to where it was attached), the platform cancelled the press, or an Avalonia gesture recogniser took it, which
+    /// leaves no element holding it. Avalonia raises this on the control only when the pointer leaves it, not when it moves inside.
+    /// </summary>
+    private void OnCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (e.Pointer == _pointer)
+        {
+            EndOnceTaken(e.Pointer);
+        }
+    }
+
+    /// <summary>
+    /// A press whose pointer something outside the control holds doesn't click (<see cref="HoldsPointer"/>), so it ends, and the window
+    /// lets go of this control: a mouse or a pen is one pointer for the life of the app, and no press of another one would end it. An
+    /// Avonic gesture hands the pointer over through nothing, so where it went is read once the handover is done: an element inside the
+    /// control holding it, a toggle's or a range's gesture, is still in the press.
+    /// </summary>
+    private void EndOnceTaken(IPointer pointer) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (pointer == _pointer && !HoldsPointer(pointer))
+            {
+                EndPress();
+            }
+        });
 
     /// <summary>A press that lost the pointer was cancelled, as <c>pointercancel</c> does, even if it's released over the control.</summary>
     private bool HoldsPointer(IPointer pointer) =>
