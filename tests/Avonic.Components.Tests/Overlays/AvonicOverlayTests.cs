@@ -494,8 +494,9 @@ public class AvonicOverlayTests
         {
             stage.Click(new Point(20, 20));
             stage.At(400);
-            // The continuation runs on the thread pool.
-            SpinWait.SpinUntil(() => sink.Errors.Count > 0, TimeSpan.FromSeconds(5));
+
+            // The log is posted to the dispatcher, which this runs.
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         }
         finally
         {

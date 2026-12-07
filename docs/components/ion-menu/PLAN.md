@@ -294,6 +294,7 @@ click on an `AvonicButton` or a stock `Button` inside toggles; hidden with `IsVi
 | B22 | Button automation: a button named `menu`, or the app's name; invoking it toggles | `aria-label` |
 | B23 | Toggle: a click inside (a stock `Button`, an `AvonicButton`, from a key) toggles; hidden like the button | menu-toggle.js |
 | B24 | Menu automation: a `Navigation` landmark named `menu`, or the app's name | `render()` |
+| B25 | A handler of `IonWillOpen`, `IonDidOpen`, `IonWillClose` or `IonDidClose` that throws, or of `IonWillOpen` in a swipe: logged, and the open or close goes on; nothing left animating, the content takes input after, the next open works (#341) | `emit()`, `dispatchEvent` |
 
 ## Deliberate differences
 

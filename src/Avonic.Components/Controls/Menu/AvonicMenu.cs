@@ -841,7 +841,10 @@ public partial class AvonicMenu : ContentControl
 
     // ── Animation ────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Ionic's <c>beforeAnimation</c>: shown, the content covered, and the will event.</summary>
+    /// <summary>
+    /// Ionic's <c>beforeAnimation</c>: shown, the content covered, and the will event, whose handler's exception is logged, as
+    /// <c>emit()</c> reports it, so that the menu isn't left animating (#341).
+    /// </summary>
     private void BeforeAnimation(bool shouldOpen, string? role)
     {
         // A cancel is of this operation only. Ionic clears it only in setOpen, so one from a swipe, which never gets there, would
@@ -865,11 +868,11 @@ public partial class AvonicMenu : ContentControl
         IsMenuAnimating = true;
         if (shouldOpen)
         {
-            RaiseEvent(new RoutedEventArgs(IonWillOpenEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonWillOpenEvent, this));
         }
         else
         {
-            RaiseEvent(new MenuCloseEventArgs(IonWillCloseEvent, role));
+            ReportException.Raise(this, new MenuCloseEventArgs(IonWillCloseEvent, role));
         }
     }
 
@@ -954,14 +957,14 @@ public partial class AvonicMenu : ContentControl
         }
     }
 
-    /// <summary>Ionic's <c>afterAnimation</c>: open or closed, and the did event.</summary>
+    /// <summary>Ionic's <c>afterAnimation</c>: open or closed, and the did event, whose handler's exception is logged (#341).</summary>
     private void AfterAnimation(bool isOpen, string? role)
     {
         IsOpenState = isOpen;
         IsMenuAnimating = false;
         if (isOpen)
         {
-            RaiseEvent(new RoutedEventArgs(IonDidOpenEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonDidOpenEvent, this));
 
             // Focus moves to the menu itself, unless it's already in it.
             var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
@@ -976,7 +979,7 @@ public partial class AvonicMenu : ContentControl
         {
             HideClosed();
             _animation?.Stop();
-            RaiseEvent(new MenuCloseEventArgs(IonDidCloseEvent, role));
+            ReportException.Raise(this, new MenuCloseEventArgs(IonDidCloseEvent, role));
             StopTrap();
         }
     }

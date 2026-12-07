@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
 
@@ -84,9 +85,10 @@ public partial class AvonicNav
         try
         {
             // Busy before the event, unlike Ionic, whose handler could start a second transition alongside this one
-            // (docs/infra/ionic-issues.md).
+            // (docs/infra/ionic-issues.md). A handler's exception is logged, as emit() reports it, and the transition goes on
+            // (#341), as do the page events'.
             _isTransitioning = true;
-            RaiseEvent(new RoutedEventArgs(IonNavWillChangeEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonNavWillChangeEvent, this));
             PrepareTI(ti);
             var leavingView = GetActive();
             var enteringView = GetEnteringView(ti, leavingView);
@@ -120,7 +122,9 @@ public partial class AvonicNav
                 ? await Transition(enteringView!, leavingView, ti)
                 : new NavResult(true, false);
             Success(result, ti);
-            RaiseEvent(new RoutedEventArgs(IonNavDidChangeEvent, this));
+
+            // Logged, not thrown: a throw here would run Failed after Success, calling done twice.
+            ReportException.Raise(this, new RoutedEventArgs(IonNavDidChangeEvent, this));
         }
         catch (Exception exception)
         {
@@ -138,10 +142,27 @@ public partial class AvonicNav
         return frame.Task;
     }
 
-    private static void Success(NavResult result, Instruction ti)
+    private void Success(NavResult result, Instruction ti)
     {
-        ti.Done?.Invoke(result.HasCompleted, result.RequiresTransition, result.EnteringView, result.LeavingView, result.Direction, null);
+        CallDone(ti, result.HasCompleted, result.RequiresTransition, result.EnteringView, result.LeavingView, result.Direction, null);
         ti.Result.TrySetResult(result.HasCompleted);
+    }
+
+    /// <summary>
+    /// The call's <c>done</c>, an app's callback, whose exception is logged. Ionic's throws into <c>runTransition</c>'s catch, which
+    /// calls <c>done</c> again from <c>failed</c>, and when that throws too, the nav stays busy for good and the call never settles
+    /// (ADR 0005, docs/infra/ionic-issues.md, #341).
+    /// </summary>
+    private void CallDone(
+        Instruction ti, bool hasCompleted, bool requiresTransition, ViewController? enteringView, ViewController? leavingView,
+        NavDirection? direction, Exception? reason)
+    {
+        if (ti.Done is { } done)
+        {
+            ReportException.Call(
+                this, "[ion-nav] A done callback threw: {Exception}",
+                () => done(hasCompleted, requiresTransition, enteringView, leavingView, direction, reason));
+        }
     }
 
     /// <summary>
@@ -154,11 +175,11 @@ public partial class AvonicNav
         _transInstr.Clear();
         foreach (var other in dropped)
         {
-            other.Done?.Invoke(false, false, null, null, null, null);
+            CallDone(other, false, false, null, null, null, null);
             other.Result.TrySetResult(false);
         }
 
-        ti.Done?.Invoke(false, false, null, null, null, reason);
+        CallDone(ti, false, false, null, null, null, reason);
         ti.Result.TrySetException(reason);
     }
 

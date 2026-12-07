@@ -118,6 +118,9 @@ pages above it, with its state and scroll position, and removed from the nav whe
   reads.
 - **Events.** `IonNavWillChange` inside the call that starts a transition; the page's will-leave and will-enter as it starts;
   did-enter, did-leave (then will-unload for a popped page) and `IonNavDidChange` at its end, before an awaiting caller continues.
+  A handler of any of these that throws is logged (Avalonia's `Logger`, `Error`) and the transition goes on to its end, as
+  `dispatchEvent` reports a listener's exception and returns (#341); the handlers after it on the route aren't called, which the
+  DOM's would be.
 - **The link.** A press on anything in it, or a button in it clicked by a key, does its direction on the closest nav once (a
   double tap pushes once). It isn't focusable and has no automation element of its own.
 
@@ -158,6 +161,8 @@ Ionic bugs Avonic doesn't copy (ADR 0005), each in [`docs/infra/ionic-issues.md`
 - The stack is kept when the nav is detached and attached again; Ionic empties it, so a nav in an inline modal shows nothing.
 - A call from an `IonNavWillChange` handler waits its turn (or is skipped with `SkipIfBusy`); in Ionic it runs alongside the
   transition that raised the event.
+- A `done` callback that throws is called once, and its exception logged; the call settles and the queue goes on. In Ionic it's
+  called again from the failure path, and when it throws again the nav stays busy for good (#341).
 
 ## Known gaps
 

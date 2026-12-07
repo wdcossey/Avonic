@@ -105,10 +105,7 @@ public class AvonicNavLink : ContentControl
     }
 
     /// <summary>Nobody awaits a click's call, so a page that can't be built is logged.</summary>
-    private void LogFault(Task<bool> call) => call.ContinueWith(
-        task => Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, "Avonic")?
-            .Log(this, "[ion-nav-link] The navigation failed: {0}", task.Exception!.InnerException!.Message),
-        CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+    private void LogFault(Task<bool> call) => ReportException.LogFault(this, "[ion-nav-link] The navigation failed: {Exception}", call);
 
     /// <summary>No role: an element of the page, whose content speaks for itself.</summary>
     protected override AutomationPeer OnCreateAutomationPeer() => new NoneAutomationPeer(this);
