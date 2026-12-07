@@ -157,6 +157,20 @@ public class AvonicModalSheetTests
         Assert.Equal(new Rect(0, 40, 390, 804), modal.Wrapper!.Bounds);
     }
 
+    /// <summary>The window's template applied again, as for a new theme, moves it to the new layer, where it still follows it (#344).</summary>
+    [AvaloniaFact]
+    public void S1_The_Roots_Top_Safe_Area_Is_Still_Followed_After_A_New_Overlay_Layer()
+    {
+        using var stage = new Stage();
+        stage.Window.Resources["Avonic.SafeAreaTop"] = 24d;
+        var modal = Presented(stage);
+
+        Avonic.Components.Tests.Overlays.AvonicOverlayTests.ApplyANewTemplate(stage.Window);
+        stage.Window.Resources["Avonic.SafeAreaTop"] = 30d;
+        stage.Window.UpdateLayout();
+        Assert.Equal(new Rect(0, 40, 390, 804), modal.Wrapper!.Bounds);
+    }
+
     [AvaloniaFact]
     public void S1_An_Apps_Height_Wins_And_Without_Both_Props_It_Is_Not_A_Sheet()
     {

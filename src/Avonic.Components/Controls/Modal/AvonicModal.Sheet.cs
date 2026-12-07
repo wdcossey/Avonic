@@ -665,10 +665,29 @@ public partial class AvonicModal
         }
 
         SetZeroEdges((Top: true, Bottom: false, Left: true, Right: true));
+        WatchOffsetTop();
+    }
+
+    private void WatchOffsetTop()
+    {
+        _offsetTopWatch?.Dispose();
+        _offsetTopWatch = null;
         if (Parent is IResourceHost root)
         {
             _offsetTopWatch = root.GetResourceObservable("Avonic.SafeAreaTop")
                 .Subscribe(new AnonymousObserver<object?>(value => _safeArea[OffsetTopKey] = value is double top ? top : 0d));
+        }
+    }
+
+    /// <summary>
+    /// Moved to a new host, as the top level's template was applied again (#344): a sheet that's still presented follows the
+    /// root's top safe area there, which leaving the old layer stopped following.
+    /// </summary>
+    private protected override void OnMovedToHost()
+    {
+        if (_isSheetModal && IsShown)
+        {
+            WatchOffsetTop();
         }
     }
 
