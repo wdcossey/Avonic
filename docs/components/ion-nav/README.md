@@ -59,6 +59,10 @@ Ionic's `NavComponent` (a tag name, an element, a framework's component, or a `V
 | A `ViewController` | its own component | a `ViewController` |
 | Any other object, a view model | by the nav's data templates (its own, its ancestors', the application's, where an app's view locator is), with the object as the page's `DataContext` | a framework's component through its delegate |
 
+**Trimming:** a `Type` is made by reflection, through an `object` the trimmer can't follow, so an app that trims fully
+(`TrimMode=full`, NativeAOT) keeps its constructor, `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor,
+typeof(MyPage))]`, or gives a `Func<Control>` ([trimming](../../infra/packaging/README.md#trimming-and-aot)).
+
 A page gets class `ion-page` (an `AvonicContent` in it takes it as its page), fills the nav, and inherits the nav's `DataContext`
 unless its form sets one. `GetActive().Component` is the form it was pushed as: the view model, for one.
 

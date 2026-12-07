@@ -33,6 +33,13 @@ toppings.IonChange += (_, e) => Save((object?[])e.Value!);    // with Multiple, 
 var overlay = await select.Open(PopoverEvent.From(e));       // the interface, presented; null if disabled or open
 ```
 
+**`CompareWith` as a property name** reads a dictionary's entry, or a public property, as Ionic's `currentValue[compareWith]`
+does: a value without it reads as nothing on both sides, and those compare equal, as `undefined === undefined` does. A type with no
+public property of the name is logged as a warning, once per type and name, with the name that differs only in case if there is one
+(Ionic's examples write `'id'`, a C# type has `Id`). An app that trims fully keeps the property, as the property is read by
+reflection: `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(MyValue))]`, or a function instead
+([trimming](../../infra/packaging/README.md#trimming-and-aot)).
+
 `Value` is two-way and set with `SetCurrentValue` when the user chooses; `IonChange` is raised only then, and only when the value
 isn't equal to what it was. An option with no `Value` has its text as its value. Its text is its `Content`: a string, or the text of
 the controls in it, white space collapsed.

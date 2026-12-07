@@ -97,10 +97,20 @@ internal static class PropertiesByName
             && property.GetIndexParameters().Length == 0 ? property : null;
 
     /// <summary>
+    /// The type is a property's, found by name, so it can't be annotated. A converter a type names in its
+    /// <c>[TypeConverter]</c> is kept with the type, and the built-in types' are always there; one a trimmed app lost converts
+    /// nothing, and the value is dropped and logged, as one the property can't take is.
+    /// </summary>
+    private const string ConverterJustification =
+        "A property's type, found by name, can't be annotated; a converter the trimmer lost drops the value, which is logged, as one the property can't take is.";
+
+    /// <summary>
     /// <paramref name="value"/> as a <paramref name="type"/>: as it is if it is one; a string as XAML reads it (an enum by name,
     /// case and hyphens ignored, then the type's <see cref="TypeConverter"/>); a number through <see cref="IConvertible"/>. Null
     /// fits a reference or nullable type. False if none of those gives one, or the conversion throws.
     /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = ConverterJustification)]
+    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = ConverterJustification)]
     public static bool TryConvert(object? value, Type type, out object? converted)
     {
         converted = value;

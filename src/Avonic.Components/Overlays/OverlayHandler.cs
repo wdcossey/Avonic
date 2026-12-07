@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Avalonia.Controls;
 using Avonic.Components.Behaviors;
@@ -14,23 +15,36 @@ internal static class OverlayHandler
     /// Ionic's <c>safeCall</c> awaited, as an overlay's <c>callButtonHandler</c> does: what the handler returned, and when it
     /// returned a <see cref="Task"/> or a <see cref="ValueTask"/>, what that finished with (null for one with no result).
     /// </summary>
+    /// <remarks>
+    /// The forms a handler most often returns are read as they are, which a trimmed or AOT app can always do: a
+    /// <c>Task&lt;bool&gt;</c> or <c>ValueTask&lt;bool&gt;</c> for <c>false</c>, which keeps the overlay open, and a
+    /// <c>Task&lt;object?&gt;</c> or <c>ValueTask&lt;object?&gt;</c>. Another result type is read by reflection
+    /// (<see cref="AsTask"/>, <see cref="TaskResult"/>).
+    /// </remarks>
     public static async Task<object?> Run(Func<object?> handler)
     {
-        var returned = handler();
-        // A ValueTask is a Task once asked for one.
-        if (returned is not null && returned.GetType() is { IsValueType: true } type
-            && (type == typeof(ValueTask) || type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>)))
+        switch (handler())
         {
-            returned = type.GetMethod(nameof(ValueTask.AsTask))!.Invoke(returned, null);
+            case Task<bool> task:
+                return await task;
+            case Task<object?> task:
+                return await task;
+            case ValueTask<bool> task:
+                return await task;
+            case ValueTask<object?> task:
+                return await task;
+            case ValueTask task:
+                await task;
+                return null;
+            case Task task:
+                await task;
+                return TaskResult(task);
+            case { } returned when AsTask(returned) is { } task:
+                await task;
+                return TaskResult(task);
+            case var returned:
+                return returned;
         }
-
-        if (returned is Task task)
-        {
-            await task;
-            returned = TaskResult(task);
-        }
-
-        return returned;
     }
 
     /// <summary>
@@ -50,7 +64,20 @@ internal static class OverlayHandler
         return DefaultBackdropOpacity;
     }
 
+    /// <summary>
+    /// A <c>ValueTask&lt;T&gt;</c> of another <c>T</c> as a <see cref="Task"/> (a value task is a task once asked for one), or null
+    /// for anything else.
+    /// </summary>
+    [DynamicDependency(nameof(ValueTask<object>.AsTask), typeof(ValueTask<>))]
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The only method read is ValueTask<T>.AsTask, which the DynamicDependency keeps.")]
+    private static Task? AsTask(object returned) =>
+        returned.GetType() is { IsValueType: true, IsGenericType: true } type && type.GetGenericTypeDefinition() == typeof(ValueTask<>)
+            ? (Task?)type.GetMethod(nameof(ValueTask<object>.AsTask), Type.EmptyTypes)!.Invoke(returned, null)
+            : null;
+
     /// <summary>A <c>Task&lt;T&gt;</c>'s result, or null for a plain <see cref="Task"/>.</summary>
+    [DynamicDependency(nameof(Task<object>.Result), typeof(Task<>))]
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The only property read is Task<T>.Result, which the DynamicDependency keeps.")]
     private static object? TaskResult(Task task)
     {
         var type = task.GetType();

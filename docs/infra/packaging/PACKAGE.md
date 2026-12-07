@@ -55,6 +55,15 @@ The controls are in `Avonic.Components.Controls`:
 - **Typography:** Ionic's `typography.css` is opt-in, as in Ionic: `avares://Avonic.Themes/Css/Typography.axaml`, in the app's
   `Resources`.
 
+**Trimming:** the packages are trimmable. Where an app hands Avonic a type it reads by reflection, an app that trims fully
+(`TrimMode=full`, NativeAOT) keeps what's read, as the trimmer can't see it:
+
+- a page given to `AvonicNav` or `AvonicTab` as a `Type`: keep its constructor,
+  `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor, typeof(MyPage))]` on code that runs, or give
+  the nav a control or a `Func<Control>`;
+- `CompareWith` as a property name on `AvonicSelect` or `AvonicRadioGroup`: keep the property,
+  `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(MyValue))]`, or compare with a function.
+
 Each control's docs, with what differs from Ionic and why, are on
 [GitHub](https://github.com/wdcossey/Avonic#status); the sample app shows every one.
 

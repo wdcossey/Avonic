@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
@@ -14,7 +15,15 @@ public class AvonicComponentsStyles : Styles
 {
     private static readonly Uri BaseUri = new("avares://Avonic.Components/");
 
+    /// <summary>The class Avalonia's XAML compiler adds to the assembly, whose <c>TryLoad</c> builds a file from its URI.</summary>
+    private const string XamlLoaderType = "CompiledAvaloniaXaml.!XamlLoader";
+
+    // Each file is loaded by URI, which Avalonia does through the assembly's compiled XAML loader, found by reflection
+    // (AvaloniaXamlLoader.Load): a trimmed app keeps it, and every file it builds, through the DynamicDependency
+    // (docs/infra/packaging/README.md, "Trimming and AOT").
     /// <summary>Initializes a new instance of the <see cref="AvonicComponentsStyles"/> class.</summary>
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods, XamlLoaderType, "Avonic.Components")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The compiled XAML loader the URIs are found through is kept by the DynamicDependency.")]
     public AvonicComponentsStyles(IServiceProvider? _ = null)
     {
         foreach (var path in OrderForMerge(XamlManifest.Paths))

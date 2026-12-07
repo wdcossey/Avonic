@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Specialized;
-using System.Reflection;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -12,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
 
@@ -215,18 +215,10 @@ public class AvonicRadioGroup : ItemsControl
     private bool Compare(object? current, object? compare) => CompareWith switch
     {
         Func<object?, object?, bool> compareWith => compareWith(current, compare),
-        string property => Equals(Read(current, property), Read(compare, property)),
+        string property => Equals(CompareWithUtils.Read(current, property, this, "ion-radio-group"), CompareWithUtils.Read(compare, property, this, "ion-radio-group")),
         // Array.isArray(compareValue) ? compareValue.includes(currentValue)
         _ when compare is IList values => values.Cast<object?>().Any(value => Equals(value, current)),
         _ => Equals(current, compare),
-    };
-
-    /// <summary><c>value[compareWith]</c>: an entry of a dictionary, or a public property.</summary>
-    private static object? Read(object? value, string property) => value switch
-    {
-        null => null,
-        IDictionary dictionary => dictionary.Contains(property) ? dictionary[property] : null,
-        _ => value.GetType().GetProperty(property, BindingFlags.Public | BindingFlags.Instance)?.GetValue(value),
     };
 
     /// <summary><c>onClick</c>, for a click on one of the group's radios, which has checked that it's enabled.</summary>

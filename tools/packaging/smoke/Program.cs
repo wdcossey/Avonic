@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
@@ -20,7 +21,9 @@ namespace Smoke;
 /// Installs nothing itself: tools/packaging/pack.cs restores this app from the packed packages only, then runs it. Each check
 /// is something a package can lose without its own build noticing: the theme's templates and keys, the icons' embedded
 /// artwork, the files an app merges by URI, and Roboto's embedded files, which the opt-in Avonic.Fonts.Roboto maps. pack.cs runs
-/// it once per framework the packages target, and each run checks that NuGet gave it the lib folder of its own framework.
+/// it once per framework the packages target, and each run checks that NuGet gave it the lib folder of its own framework; then
+/// once more published with TrimMode=full, where the files loaded by URI and the reflection in <see cref="ReflectionChecks"/>
+/// have to survive the trimmer.
 /// </summary>
 public static class Program
 {
@@ -85,6 +88,20 @@ public static class Program
         var run = label?.TextLayout.TextLines.SelectMany(line => line.TextRuns).OfType<ShapedTextRun>().FirstOrDefault();
         Check("the item's label is drawn with the embedded Roboto-Regular.ttf", run is not null && IsEmbedded(run.GlyphRun.GlyphTypeface, "Roboto-Regular.ttf"));
 
+        LoadByUri();
+        ReflectionChecks.Run(window, Check);
+
+        Console.WriteLine(Failures.Count == 0 ? $"smoke ({framework}): all checks passed" : $"smoke ({framework}): {Failures.Count} failed");
+        return Failures.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The files an app merges by URI, loaded as a <c>ResourceInclude</c> made in code does: through the assembly's compiled
+    /// XAML loader, found by reflection, which Avonic.Themes keeps for a trimmed app (docs/infra/packaging/README.md).
+    /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The check: Avonic.Themes keeps its compiled XAML's loader, so a trimmed app can load its files by URI.")]
+    private static void LoadByUri()
+    {
         foreach (var uri in new[]
                  {
                      "avares://Avonic.Themes/Tokens/Palettes/Dark.axaml",
@@ -101,9 +118,6 @@ public static class Program
                 Check($"{uri} loads ({e.GetType().Name}: {e.Message})", false);
             }
         }
-
-        Console.WriteLine(Failures.Count == 0 ? $"smoke ({framework}): all checks passed" : $"smoke ({framework}): {Failures.Count} failed");
-        return Failures.Count == 0 ? 0 : 1;
     }
 
     private static void Check(string what, bool ok)

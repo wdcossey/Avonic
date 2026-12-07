@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -87,6 +88,8 @@ public sealed class ViewController
     }
 
     /// <summary>The page forms, in order: a control, a <see cref="Type"/>, a factory, then anything else through a data template.</summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "A page's Type comes as an object, which can't carry an annotation: a " +
+        "trimmed app keeps its constructor, or gives a Func<Control>, as docs/components/ion-nav/README.md says.")]
     private static Control Build(AvonicNav nav, object component)
     {
         switch (component)

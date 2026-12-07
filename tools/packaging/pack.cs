@@ -231,6 +231,8 @@ var signals = new List<PosixSignalRegistration>();
 var deleted = false;
 // The framework of each smoke run that failed, or couldn't start.
 var smokeFailed = new List<string>();
+// The framework the trimmed smoke run publishes for: the latest LTS one the packages target.
+const string TrimmedFramework = "net10.0";
 try
 {
     var app = Path.Combine(temp, "app");
@@ -271,6 +273,36 @@ try
         Console.WriteLine($"=== {framework}: {(status == 0 ? "passed" : $"failed (exit {status})")} ===");
         if (status != 0) smokeFailed.Add(framework);
     }
+
+    // The same app published trimmed, with TrimMode=full: every assembly is trimmed, the app's and Avonic's, so the theme's
+    // files loaded by URI and the reflection the app's types go through (ReflectionChecks.cs) have to survive the trimmer
+    // (docs/infra/packaging/README.md, "Trimming and AOT"). Self-contained for this machine, on one framework, the latest LTS one;
+    // the app's warnings are errors, so a trim warning from the packages fails it too. NativeAOT isn't run (the same page says why).
+    if (!interrupted)
+    {
+        var label = $"{TrimmedFramework}, trimmed";
+        Console.WriteLine($"\n=== Smoke run on {label} ===");
+        var published = Path.Combine(temp, "trimmed");
+        int status;
+        if (!frameworks.Contains(TrimmedFramework))
+        {
+            Console.Error.WriteLine($"{TrimmedFramework} isn't one of the frameworks the packages target ({string.Join(", ", frameworks)}): change TrimmedFramework in pack.cs.");
+            status = 1;
+        }
+        else
+        {
+            status = Run("dotnet", ["publish", app, "--configuration", "Release", "--runtime", PortableRid(), "--self-contained",
+                "-p:PublishTrimmed=true", "-p:TrimMode=full", "--output", published,
+                $"-p:AvonicVersion={version}", $"-p:AvaloniaVersion={avalonia}", $"-p:SmokeFramework={TrimmedFramework}"],
+                app, new Dictionary<string, string> { ["NUGET_PACKAGES"] = Path.Combine(temp, "packages") });
+            if (status == 0 && !interrupted)
+            {
+                status = Run(Path.Combine(published, OperatingSystem.IsWindows() ? "Smoke.exe" : "Smoke"), [], published);
+            }
+        }
+        Console.WriteLine($"=== {label}: {(status == 0 ? "passed" : $"failed (exit {status})")} ===");
+        if (status != 0) smokeFailed.Add(label);
+    }
 }
 finally
 {
@@ -297,7 +329,7 @@ if (smokeFailed.Count > 0)
     Console.Error.WriteLine($"The smoke run failed on {string.Join(", ", smokeFailed)}: don't push these packages.");
     return 1;
 }
-Console.WriteLine($"\nThe smoke run passed on {string.Join(", ", frameworks)}.");
+Console.WriteLine($"\nThe smoke run passed on {string.Join(", ", frameworks)}, and on {TrimmedFramework} trimmed.");
 WriteVersionOutput();
 return 0;
 
@@ -308,6 +340,10 @@ void WriteVersionOutput()
     if (Environment.GetEnvironmentVariable("GITHUB_OUTPUT") is { Length: > 0 } githubOutput)
         File.AppendAllText(githubOutput, $"version={version}\n");
 }
+
+// This machine's runtime identifier in its portable form (linux-x64, win-arm64, osx-arm64), for which the runtime packs exist.
+static string PortableRid() =>
+    $"{(OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux")}-{RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}";
 
 // The repository's root: this file's folder two up, as `dotnet run` gives it, or the first folder up from here with Avonic.slnx.
 string FindRoot()

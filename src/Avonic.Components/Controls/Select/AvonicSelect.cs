@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Specialized;
-using System.Reflection;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -707,7 +706,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     internal bool CompareOptions(object? current, object? compare) => CompareWith switch
     {
         Func<object?, object?, bool> compareWith => compareWith(current, compare),
-        string property => Equals(Read(current, property), Read(compare, property)),
+        string property => Equals(CompareWithUtils.Read(current, property, this, "ion-select"), CompareWithUtils.Read(compare, property, this, "ion-select")),
         _ when AsList(compare) is { } values => values.Cast<object?>().Any(value => Equals(value, current)),
         _ => Equals(current, compare),
     };
@@ -764,14 +763,6 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
         return CompareOptions(current, now);
     }
-
-    /// <summary><c>value[compareWith]</c>: a dictionary's entry, or a public property.</summary>
-    private static object? Read(object? value, string property) => value switch
-    {
-        null => null,
-        IDictionary dictionary => dictionary.Contains(property) ? dictionary[property] : null,
-        _ => value.GetType().GetProperty(property, BindingFlags.Public | BindingFlags.Instance)?.GetValue(value),
-    };
 
     /// <summary><c>setValue</c>: the new value and <c>ionChange</c>, unless it's equal to the current one.</summary>
     internal void SetValueFromUser(object? value)

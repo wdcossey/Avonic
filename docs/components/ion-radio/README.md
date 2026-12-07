@@ -52,7 +52,7 @@ checks a radio and nothing unchecks it. Alone it's not a tab stop, as `tabindex=
 | ✓ | Ionic | Avonic | Notes |
 |---|---|---|---|
 | [x] | `allowEmptySelection` | `AllowEmptySelection` | A click or Space on the checked radio clears the value |
-| [x] | `compareWith` | `CompareWith` (`object?`) | A `Func<object?, object?, bool>`, given the group's value then the radio's, or a property name as a `string`; otherwise `Equals` |
+| [x] | `compareWith` | `CompareWith` (`object?`) | A `Func<object?, object?, bool>`, given the group's value then the radio's, or a property name as a `string`; otherwise `Equals`. A property name a value's type doesn't have reads as nothing on both sides, as Ionic's `undefined` does, and is logged, as `ion-select`'s is ([docs](../ion-select/README.md)) |
 | [x] | `errorText` | `ErrorText` | Shown instead of the helper text while the group has the classes `ion-touched` and `ion-invalid` |
 | [x] | `helperText` | `HelperText` | Above the radios |
 | [x] | `value` | `Value` (`object?`) | Null is nothing checked. An `IList` checks every radio whose value is in it |
