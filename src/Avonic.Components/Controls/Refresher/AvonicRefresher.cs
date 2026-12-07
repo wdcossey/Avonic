@@ -496,9 +496,11 @@ public class AvonicRefresher : ContentControl
         gesture.Enable(false);
         var animation = data.Animation!;
 
-        // A pull ended by the refresher or its scroll element leaving the tree, through the capture's loss or Disconnect, plays back
-        // as a cancel, however far it went, and never refreshes (#352). In Ionic disconnectedCallback destroys the gesture, which
-        // calls no onEnd: no refresh either, but no ionPullEnd, and the refresher stays pulling, its icon held, until a later pull.
+        // A pull ended by the refresher or its scroll element leaving the tree, through the capture's loss or Disconnect, ends as a
+        // cancel, however far it went, and never refreshes (#352). In Ionic disconnectedCallback destroys the gesture, which calls no
+        // onEnd: no refresh either, but no ionPullEnd, and the refresher stays pulling, its icon held, until a later pull. It ends at
+        // once, as there's nothing to see out of the tree: a play back still running when the page comes back would end the pull
+        // the new gesture starts.
         var leaving = TopLevel.GetTopLevel(this) is null || (_scrollEl is { } scrollEl && TopLevel.GetTopLevel(scrollEl) is null);
         if (_progress <= RefresherPullFrame.RefreshThreshold || leaving)
         {
@@ -512,14 +514,24 @@ public class AvonicRefresher : ContentControl
                 return;
             }
 
-            // progressEnd(0, progress, 500): back to 0, over what's left of 500 ms in reverse
-            animation.PlayBack(_progress, () =>
+            void Cancelled()
             {
                 DestroyAnimations();
                 gesture.Enable(IsEnabled);
                 State = RefresherState.Inactive;
                 RaiseEvent(new RefresherPullEndEventArgs(IonPullEndEvent, RefresherPullEndReason.Cancel));
-            });
+            }
+
+            if (leaving)
+            {
+                Cancelled();
+            }
+            else
+            {
+                // progressEnd(0, progress, 500): back to 0, over what's left of 500 ms in reverse
+                animation.PlayBack(_progress, Cancelled);
+            }
+
             return;
         }
 

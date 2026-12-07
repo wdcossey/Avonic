@@ -92,10 +92,10 @@ public class ManualRenderTimerTests
             // Drawn: nothing in flight.
         }
 
-        using var other = new Scene(new Border());
+        var other = new Scene(new Border());
         var ran = false;
         other.Window.RequestAnimationFrame(_ => ran = true);
-        other.Window.Close();
+        other.Dispose();
 
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Dispatcher.UIThread.RunJobs();

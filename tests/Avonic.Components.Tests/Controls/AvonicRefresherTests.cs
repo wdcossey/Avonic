@@ -851,19 +851,46 @@ public class AvonicRefresherTests
     }
 
     /// <summary>
+    /// The page put back 100 ms after it went with a pull held at 0.5, and pulled again at once: the first pull ended as it went,
+    /// with nothing left to play back, so it doesn't end the new one, which refreshes when let go (#352's review).
+    /// </summary>
+    [AvaloniaFact]
+    public void R10_A_Pull_Ended_By_The_Page_Going_Leaves_Nothing_To_End_A_Pull_After_It_Comes_Back()
+    {
+        using var page = new Page();
+        page.Drag(8 + 180).Wait(16);
+        var grid = (Grid)page.Content.Parent!;
+        grid.Children.Remove(page.Content);
+        var removed = page.At;
+        Assert.Equal([("ionPullEnd:Cancel", removed)], page.Log.Where(e => e.Name.StartsWith("ionPullEnd")));
+        page.Lift().Wait(100);
+        grid.Children.Add(page.Content);
+        page.Wait(16);
+
+        page.Drag(8 + 180).Wait(500);
+        Assert.Single(page.Names, n => n.StartsWith("ionPullEnd"));
+        page.Lift().Wait(200);
+        Assert.Contains("ionRefresh", page.Names);
+    }
+
+    /// <summary>
     /// <c>complete()</c>, then the page removed before its reset: Ionic's <c>raf</c>s and <c>transitionEndAsync</c>'s fallback go on,
-    /// and it raises <c>ionPullEnd</c> on the detached refresher, 733 ms after the call in Chromium (C). So does this, once.
+    /// and it raises <c>ionPullEnd</c> on the detached refresher, 733 ms after the call in Chromium (C): two frames, then the 700 ms
+    /// fallback, as no transition runs outside the document. So does this, once, at the same time.
     /// </summary>
     [AvaloniaFact]
     public void R9_A_Complete_Before_The_Page_Goes_Still_Ends_The_Pull()
     {
         using var page = Refreshing();
         page.LastRefresh!.Complete();
+        var called = page.At;
         page.Wait(16);
         ((Grid)page.Content.Parent!).Children.Remove(page.Content);
         page.Wait(1000);
 
-        Assert.Equal("ionPullEnd:Complete", Assert.Single(page.Names, n => n.StartsWith("ionPullEnd")));
+        var end = Assert.Single(page.Log, e => e.Name.StartsWith("ionPullEnd"));
+        Assert.Equal("ionPullEnd:Complete", end.Name);
+        Assert.InRange(end.At - called, 32 + 700, 32 + 700 + 16);
         Assert.False(((IPseudoClasses)page.Refresher.Classes).Contains(":active"));
     }
 

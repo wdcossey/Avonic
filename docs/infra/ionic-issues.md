@@ -388,7 +388,7 @@ after the app has let go of it, and some do work for it. Avonic does what each m
 `ion-content`. `disconnectedCallback` destroys the gesture, which calls no `onEnd`, so nothing ends the pull: no `ionPullEnd` when
 the finger lifts, and the refresher keeps `refresher-active refresher-pulling` and the pulling animation, held, until a later pull
 ends it. Put back in the DOM, it shows the held icon. **Avonic** ends the pull as a cancel when it leaves the tree, however far it
-went: it plays back and raises `ionPullEnd` `cancel`, and never refreshes, as Ionic's never does
+went: at once, with `ionPullEnd` `cancel` and the icon at rest, and it never refreshes, as Ionic's never does
 (`AvonicRefresherTests.R1_Removed_Mid_Pull_And_Back_An_Upward_Drag_Still_Scrolls`, `R8_A_Pull_Held_Past_The_Threshold_When_The_Page_Goes_Does_Not_Refresh`).
 Sure: measured. A pull let go before the removal is another matter, and isn't a bug: its `writeTask` and snap back go on, and
 `ionRefresh` comes from the detached refresher, followed by a `TypeError` from `this.gesture.enable` on the destroyed gesture (R0 to
