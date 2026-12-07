@@ -31,18 +31,22 @@ jobs:
       # The SDK global.json names (.NET 11), which builds the libraries for net8.0 to net11.0, and the tests and the sample for
       # net10.0; and the .NET 10 runtime, which the tests run on.
       - uses: actions/setup-dotnet@v6
-        id: dotnet
         with:
           global-json-file: global.json
           dotnet-runtime: 10.0.x
 
-      # NuGet's package folder, kept between runs. Keyed by the job, as each restores its own set, by the SDK setup-dotnet
-      # installed, and by the files that say what is restored. A miss restores from nuget.org, as without it; a pull request
-      # reads main's cache, and saves one of its own only on a miss.
+      # NuGet's package folder, kept between runs. Keyed by the job, as each restores its own set, by the SDK that runs (which
+      # may be newer than global.json's, as it rolls forward, and brings packages of its own), and by the files that say what is
+      # restored. A miss restores from nuget.org, as without it; a pull request reads main's cache, and saves one of its own
+      # only on a miss.
+      - name: SDK version, for the cache key
+        id: sdk
+        run: echo "version=$(dotnet --version)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-build-test-${{ steps.dotnet.outputs.dotnet-version }}-${{ hashFiles('global.json', 'Directory.Packages.props', 'Directory.Build.props', 'Directory.Build.targets', '**/*.csproj') }}
+          key: nuget-${{ runner.os }}-build-test-${{ steps.sdk.outputs.version }}-${{ hashFiles('global.json', 'Directory.Packages.props', 'Directory.Build.props', 'Directory.Build.targets', '**/*.csproj') }}
 
       - uses: actions/setup-node@v7
         with:
@@ -94,7 +98,6 @@ jobs:
       # The SDK global.json names (.NET 11), with its runtime, and the runtimes of the other frameworks the packages target, as
       # the smoke run runs once on each (docs/infra/packaging/README.md).
       - uses: actions/setup-dotnet@v6
-        id: dotnet
         with:
           global-json-file: global.json
           dotnet-runtime: |
@@ -102,14 +105,19 @@ jobs:
             9.0.x
             10.0.x
 
-      # NuGet's package folder, kept between runs. Keyed by the job, as each restores its own set, by the SDK setup-dotnet
-      # installed, and by the files that say what is restored. A miss restores from nuget.org, as without it; a pull request
-      # reads main's cache, and saves one of its own only on a miss.
+      # NuGet's package folder, kept between runs. Keyed by the job, as each restores its own set, by the SDK that runs (which
+      # may be newer than global.json's, as it rolls forward, and brings packages of its own), and by the files that say what is
+      # restored. A miss restores from nuget.org, as without it; a pull request reads main's cache, and saves one of its own
+      # only on a miss.
       # The smoke run restores into an empty folder of its own (pack.cs), which this leaves alone.
+      - name: SDK version, for the cache key
+        id: sdk
+        run: echo "version=$(dotnet --version)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-packages-${{ steps.dotnet.outputs.dotnet-version }}-${{ hashFiles('global.json', 'Directory.Packages.props', 'Directory.Build.props', 'Directory.Build.targets', '**/*.csproj') }}
+          key: nuget-${{ runner.os }}-packages-${{ steps.sdk.outputs.version }}-${{ hashFiles('global.json', 'Directory.Packages.props', 'Directory.Build.props', 'Directory.Build.targets', '**/*.csproj') }}
 
       - name: Pack, and the smoke run
         run: dotnet run tools/packaging/pack.cs
@@ -131,17 +139,21 @@ jobs:
 
       # The SDK global.json names (.NET 11), whose android workload the next step installs; the heads target net10.0-android.
       - uses: actions/setup-dotnet@v6
-        id: dotnet
         with:
           global-json-file: global.json
 
-      # NuGet's package folder, kept between runs. Keyed by the job, as each restores its own set, by the SDK setup-dotnet
-      # installed, and by the files that say what is restored. A miss restores from nuget.org, as without it; a pull request
-      # reads main's cache, and saves one of its own only on a miss.
+      # NuGet's package folder, kept between runs. Keyed by the job, as each restores its own set, by the SDK that runs (which
+      # may be newer than global.json's, as it rolls forward, and brings packages of its own), and by the files that say what is
+      # restored. A miss restores from nuget.org, as without it; a pull request reads main's cache, and saves one of its own
+      # only on a miss.
+      - name: SDK version, for the cache key
+        id: sdk
+        run: echo "version=$(dotnet --version)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-android-${{ steps.dotnet.outputs.dotnet-version }}-${{ hashFiles('global.json', 'Directory.Packages.props', 'Directory.Build.props', 'Directory.Build.targets', '**/*.csproj') }}
+          key: nuget-${{ runner.os }}-android-${{ steps.sdk.outputs.version }}-${{ hashFiles('global.json', 'Directory.Packages.props', 'Directory.Build.props', 'Directory.Build.targets', '**/*.csproj') }}
 
       - name: Android workload
         run: dotnet workload install android
