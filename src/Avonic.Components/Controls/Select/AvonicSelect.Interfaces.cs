@@ -109,11 +109,7 @@ public partial class AvonicSelect
     }
 
     /// <summary>An open from input, which nothing awaits: a fault is logged, as an unhandled rejection is.</summary>
-    private static void LogFault(Task task) => task.ContinueWith(
-        static t => Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, "Avonic")?.Log(null, "[ion-select] open: {0}", t.Exception),
-        CancellationToken.None,
-        TaskContinuationOptions.OnlyOnFaulted,
-        TaskScheduler.Default);
+    private void LogFault(Task task) => ReportException.LogFault(this, "[ion-select] open: {Exception}", task);
 
     /// <summary><c>overlay.onDidDismiss().then</c>: not expanded, <c>ionDismiss</c>, and the select focused again.</summary>
     private async Task WaitForDismiss(AvonicOverlay overlay)

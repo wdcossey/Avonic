@@ -560,12 +560,7 @@ public class AvonicDatetimeButton : TemplatedControl
         _pendingPresent = null;
     }
 
-    private void LogFault(Task task) =>
-        task.ContinueWith(
-            t => Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(this, "The overlay's present failed: {Exception}", t.Exception!.InnerException),
-            CancellationToken.None,
-            TaskContinuationOptions.OnlyOnFaulted,
-            TaskScheduler.Default);
+    private void LogFault(Task task) => ReportException.LogFault(this, "The overlay's present failed: {Exception}", task);
 
     // ── Active: the datetime is shown ────────────────────────────────────────────────────────
 

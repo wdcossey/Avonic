@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using Avonic.Components.Behaviors;
 using Avonic.Components.Overlays;
 
 namespace Avonic.Components.Controls;
@@ -107,8 +108,9 @@ public partial class AvonicNav
                 return;
             }
 
+            // Nobody awaits it, so a pop that fails is logged, as the back button's own handlers are (HardwareBackButton).
             e.Handled = true;
-            _ = nav.Pop(new NavOptions { SkipIfBusy = true });
+            ReportException.LogFault(nav, "[ion-nav] The back request's pop failed: {Exception}", nav.Pop(new NavOptions { SkipIfBusy = true }));
         }
     }
 }

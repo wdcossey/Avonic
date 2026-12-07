@@ -797,14 +797,7 @@ public class AvonicAlert : AvonicOverlay
             UpdateOption(option);
         }
 
-        try
-        {
-            selected.Handler?.Invoke(selected);
-        }
-        catch (Exception e)
-        {
-            Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(this, "The alert's input handler failed: {Exception}", e);
-        }
+        ReportException.Call(this, "The alert's input handler failed: {Exception}", () => selected.Handler?.Invoke(selected));
     }
 
     private void OnButtonClicked(object? sender, EventArgs e)

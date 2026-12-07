@@ -219,6 +219,31 @@ public class AvonicNavLinkTests
     }
 
     [AvaloniaFact]
+    public void N24_A_back_request_whose_pop_fails_is_logged()
+    {
+        var sink = new ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            // The page under it was left with this builder, which a pop back uses, and which fails going back.
+            using var stage = Loaded(new TestPage("one"));
+            AnimationBuilder failsBack = (baseElement, options) => ((NavTransitionOptions)options!).Direction == NavDirection.Back
+                ? throw new InvalidOperationException("no way back")
+                : AvonicNav.MdTransitionAnimation(baseElement, options);
+            stage.Done(stage.Nav.Push(new TestPage("two"), opts: new NavOptions { AnimationBuilder = failsBack }));
+
+            Assert.True(Back(stage.Window).Handled);
+            stage.After(600);
+            Assert.Contains(sink.Messages, m => m.Contains("back request's pop failed", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    [AvaloniaFact]
     public void N24_A_nav_on_a_hidden_page_takes_no_back_request()
     {
         var inner = new AvonicNav { Root = new TestPage("a") };

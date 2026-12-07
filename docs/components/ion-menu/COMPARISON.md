@@ -117,3 +117,8 @@ The sample page, closed, with its start menu open, and with its end menu open: [
   so each window has one open at a time, and a menu animating in one doesn't refuse an open in another. A static call is for the
   active window's menus, or the one activated or given a menu last, which a document doesn't need. A desktop popup counts as
   the window it belongs to. The animations registered are the process's.
+- **A handler that throws** (#341). `emit()` is the DOM's `dispatchEvent`, which reports a listener's exception and calls the
+  listeners after it; Avalonia's `RaiseEvent` passes it to the caller, which left the menu animating, the content covered, for good.
+  The will and did events are raised through `Behaviors/ReportException`, which logs the exception (`Error`) and lets the open or
+  close go on (`B25_*`). The handlers after the throwing one on the route aren't called: Avalonia doesn't expose an element's
+  handlers, so they can't be called one by one.
