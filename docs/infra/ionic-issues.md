@@ -320,7 +320,8 @@ such a call is skipped (`skipIfBusy`) or queued behind
 
 **Read from `nav.js` in Ionic 9.0.11 (#341), not run.** `runTransition` calls `success(result, ti)`, which calls `ti.done(...)` before
 `ti.resolve`, inside the `try` whose `catch` calls `failed(rejectReason, ti)`. So a `done` that throws is called a second time, from
-`fireError`, with the exception as its reason; when it throws again, as the same callback usually does, the exception leaves the
+`fireError`, as `ti.done(false, false, rejectReason)`: the exception in the third place, `enteringView`, not as a reason (a quirk of
+its own; Avonic passes it as `error`); when it throws again, as the same callback usually does, the exception leaves the
 `catch`, so `this.isTransitioning = false` and `nextTrns()` never run: the call never settles, and every later call is queued
 behind a transition that never ends (or skipped, with `skipIfBusy`). A minimal page:
 

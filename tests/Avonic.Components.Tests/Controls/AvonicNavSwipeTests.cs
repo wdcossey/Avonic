@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avonic.Components.Animation;
 using Avonic.Components.Controls;
 using static Avonic.Components.Tests.Controls.AvonicNavTests;
 
@@ -89,6 +90,28 @@ public class AvonicNavSwipeTests
         finally
         {
             AvonicConfig.SwipeBackEnabled = false;
+        }
+    }
+
+    [AvaloniaFact]
+    public void N23_A_swipe_whose_pop_fails_is_logged()
+    {
+        var sink = new ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            AnimationBuilder failsBack = (baseElement, options) => ((NavTransitionOptions)options!).Direction == NavDirection.Back
+                ? throw new InvalidOperationException("no way back")
+                : AvonicNav.MdTransitionAnimation(baseElement, options);
+            using var stage = TwoDeep(nav => { nav.NavSwipeGesture = true; nav.Animation = failsBack; });
+            Swipe(stage, 10, 260, 10);
+            stage.After(800);
+            Assert.Contains(sink.Messages, m => m.Contains("swipe's pop failed", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
         }
     }
 

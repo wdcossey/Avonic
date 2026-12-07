@@ -4,7 +4,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -498,7 +497,7 @@ public abstract class AvonicOverlay : TemplatedControl
     internal void DismissFromInput(string? role) => LogFault(Dismiss(null, role), "dismiss");
 
     private protected void LogFault(Task task, string what) =>
-        ReportException.LogFault(this, $"The overlay's {what} failed: {{Exception}}", task);
+        ReportException.LogFault(this, "The overlay's {What} failed: {Exception}", what, task);
 
     private async Task PresentCore(TopLevel topLevel)
     {

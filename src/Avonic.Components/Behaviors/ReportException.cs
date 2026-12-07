@@ -55,8 +55,19 @@ internal static class ReportException
     /// caller's synchronization context (the UI thread's dispatcher) when it has one, as the browser reports it on its event loop.
     /// </summary>
     public static void LogFault(object? source, string messageTemplate, Task task) =>
+        OnFault(task, exception => Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(source, messageTemplate, exception));
+
+    /// <summary>
+    /// <see cref="LogFault(object?, string, Task)"/> with a template of two properties: <paramref name="property"/>, then the
+    /// exception.
+    /// </summary>
+    public static void LogFault<T>(object? source, string messageTemplate, T property, Task task) =>
+        OnFault(task, exception => Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(source, messageTemplate, property, exception));
+
+    /// <summary>The fault's one exception, or the aggregate when there are several.</summary>
+    private static void OnFault(Task task, Action<Exception> log) =>
         task.ContinueWith(
-            t => Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(source, messageTemplate, t.Exception!.InnerException),
+            t => log(t.Exception!.InnerExceptions.Count == 1 ? t.Exception.InnerExceptions[0] : t.Exception),
             CancellationToken.None,
             TaskContinuationOptions.OnlyOnFaulted,
             SynchronizationContext.Current is null ? TaskScheduler.Default : TaskScheduler.FromCurrentSynchronizationContext());

@@ -111,8 +111,11 @@ public partial class AvonicNav
             return;
         }
 
-        _ = Pop(new NavOptions { Direction = NavDirection.Back, ProgressAnimation = true });
+        // Nobody awaits it, so a pop that fails is logged (#341).
+        ReportException.LogFault(this, SwipePopFailed, Pop(new NavOptions { Direction = NavDirection.Back, ProgressAnimation = true }));
     }
+
+    private const string SwipePopFailed = "[ion-nav] The swipe's pop failed: {Exception}";
 
     private double DeltaX(GestureDetail detail) => _rtl ? -detail.DeltaX : detail.DeltaX;
 
@@ -167,7 +170,7 @@ public partial class AvonicNav
                 _unblockSwipeClicks = null;
                 if (shouldComplete)
                 {
-                    _ = Pop(new NavOptions { Direction = NavDirection.Back });
+                    ReportException.LogFault(this, SwipePopFailed, Pop(new NavOptions { Direction = NavDirection.Back }));
                 }
 
                 unblock();
