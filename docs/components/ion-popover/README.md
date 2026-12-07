@@ -112,6 +112,9 @@ context request's point; `new PopoverEvent(element)` places it by any element, a
 - **Submenus**: a popover in another's content has no backdrop, and sits 5 px back over its side (`Avonic.Popover.Md.NestedOffsetX`).
   Dismissing the parent dismisses it; dismissing it dismisses the parent too, unless `dismissParentPopover` is false (Left, a click
   elsewhere in the parent, the pointer back in the parent off its trigger). A click on its trigger never dismisses the parent.
+  Its parent is the closest popover around it each time it's put in a tree, and it listens to it only while it's there, where
+  Ionic finds the parent once and never stops listening: a child taken out isn't kept by its parent, and one moved follows its new
+  parent; taken out of every popover, it's no longer nested (#343, [Ionic issue](../../infra/ionic-issues.md)).
 - **Focus**: the popover at present; the first focusable in it after a keyboard activation; back to what had it after.
 - **Content**: 250 wide, as tall as its content up to 90% of the window; longer content scrolls in the box, and an
   `AvonicContent` fits the box and scrolls itself. The safe areas are 0 inside.

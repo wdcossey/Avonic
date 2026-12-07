@@ -516,6 +516,127 @@ public class AvonicPopoverInteractionTests
         Assert.False(child.IsShown);
     }
 
+    // #343: a parent whose content makes its items again, each with a nested popover. Ionic's listener on the parent is never
+    // removed, so the parent keeps every child it ever had (docs/infra/ionic-issues.md); here it goes with the child.
+    [AvaloniaFact]
+    public void B13_A_Nested_Popover_Taken_Out_Isnt_Kept_By_Its_Parent()
+    {
+        using var stage = new Stage();
+        var (parent, _) = Menu();
+        stage.Page.Children.Add(parent);
+        Stage.Settle();
+        var weak = AddAndTakeOut(parent);
+        Assert.True(Leaks.Collected(weak));
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference AddAndTakeOut(AvonicPopover parent)
+    {
+        var list = (StackPanel)parent.Content!;
+        var child = Popover();
+        list.Children.Add(child);
+        Stage.Settle();
+        Assert.Same(parent, child.ParentPopover);
+        list.Children.Remove(child);
+        Stage.Settle();
+        return new WeakReference(child);
+    }
+
+    // Out of its parent, it's no longer nested: presented from code, it has its backdrop, and its dismiss leaves the old parent.
+    [AvaloniaFact]
+    public void B13_A_Nested_Popover_Taken_Out_And_Presented_Isnt_Nested()
+    {
+        using var stage = new Stage();
+        var (parent, _) = Menu();
+        var child = Popover();
+        ((StackPanel)parent.Content!).Children.Add(child);
+        stage.Page.Children.Add(parent);
+        Stage.Settle();
+        Assert.Same(parent, child.ParentPopover);
+
+        ((StackPanel)parent.Content!).Children.Remove(child);
+        Stage.Settle();
+        Assert.Null(child.ParentPopover);
+        _ = parent.Present(stage.Window);
+        stage.After(Entered);
+        _ = child.Present(stage.Window);
+        stage.After(Entered);
+        Assert.True(child.Backdrop!.IsVisible);
+        _ = child.Dismiss();
+        stage.After(2 * Left);
+        Assert.False(child.IsShown);
+        Assert.True(parent.IsShown);
+    }
+
+    // The same while the child is shown: its place goes with the parent's old content, so it's dismissed (parent-removed) and put
+    // back there, out of the tree, which nothing will detach again.
+    [AvaloniaFact]
+    public void B13_A_Nested_Popover_Shown_When_Its_Parents_Content_Is_Replaced_Isnt_Kept_By_It()
+    {
+        using var stage = new Stage();
+        var parent = new AvonicPopover();
+        stage.Page.Children.Add(parent);
+        Stage.Settle();
+        var weak = ShowAndReplace(stage, parent);
+        Assert.True(Leaks.Collected(weak));
+    }
+
+    /// <summary>The content made here, so that nothing of the test's holds it once it's replaced.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndReplace(Stage stage, AvonicPopover parent)
+    {
+        var child = Popover();
+        parent.Content = new StackPanel { Children = { child } };
+        _ = parent.Present(stage.Window);
+        stage.After(Entered);
+        _ = child.Present(stage.Window);
+        stage.After(Entered);
+        Assert.True(child.IsShown);
+        Assert.Same(parent, child.ParentPopover);
+        parent.Content = new StackPanel();
+        stage.After(2 * Left);
+        Assert.False(child.IsShown);
+        return new WeakReference(child);
+    }
+
+    // #343: a nested popover moved to another parent follows the new one, where Ionic's keeps following the first.
+    [AvaloniaFact]
+    public void B13_A_Nested_Popover_Moved_To_Another_Parent_Follows_The_New_One()
+    {
+        using var stage = new Stage();
+        var (first, _) = Menu();
+        var (second, _) = Menu();
+        var child = Popover();
+        ((StackPanel)first.Content!).Children.Add(child);
+        stage.Page.Children.Add(first);
+        stage.Page.Children.Add(second);
+        Stage.Settle();
+        Assert.Same(first, child.ParentPopover);
+
+        ((StackPanel)first.Content!).Children.Remove(child);
+        ((StackPanel)second.Content!).Children.Add(child);
+        Stage.Settle();
+        Assert.Same(second, child.ParentPopover);
+
+        // The first's dismiss leaves it; the second's takes it with it.
+        _ = second.Present(stage.Window);
+        stage.After(Entered);
+        _ = child.Present(stage.Window);
+        stage.After(Entered);
+        _ = first.Present(stage.Window);
+        stage.After(Entered);
+        _ = first.Dismiss();
+        stage.After(2 * Left);
+        Assert.False(first.IsShown);
+        Assert.True(child.IsShown);
+
+        // The child's dismiss is its own, posted at the second's willDismiss, so it ends a frame or so after the second's.
+        _ = second.Dismiss();
+        stage.After(2 * Left);
+        Assert.False(child.IsShown);
+        Assert.False(second.IsShown);
+    }
+
     [AvaloniaFact]
     public void B13_Dismiss_With_DismissParentPopover_False_Leaves_The_Parent()
     {

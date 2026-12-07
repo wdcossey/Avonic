@@ -132,7 +132,7 @@ public partial class AvonicPopover : AvonicOverlay
     private ContentPresenter? _presenter;
     private ScrollViewer? _scroll;
     private bool _mounted;
-    private bool _loaded;
+    private AvonicPopover? _listenedTo;
     private AvonicPopover? _parentPopover;
     private IDisposable? _direction;
     private IDisposable? _origin;
@@ -544,6 +544,12 @@ public partial class AvonicPopover : AvonicOverlay
         _direction?.Dispose();
         _direction = null;
         _presentEvent = null;
+
+        // Back in a place that has left the tree, which nothing will detach again: the parent and its listener go now.
+        if (!((ILogical)this).IsAttachedToLogicalTree)
+        {
+            LeaveParent();
+        }
     }
 
     /// <inheritdoc/>
@@ -611,21 +617,56 @@ public partial class AvonicPopover : AvonicOverlay
     }
 
     /// <summary>
-    /// Ionic's <c>componentWillLoad</c>: the parent popover, the closest one around it, found once; and <c>componentDidLoad</c>'s
-    /// listener to the parent's <c>ionPopoverWillDismiss</c>, which dismisses this one alone.
+    /// Ionic's <c>componentWillLoad</c>: the parent popover, the closest one around it; and <c>componentDidLoad</c>'s listener to the
+    /// parent's <c>ionPopoverWillDismiss</c>, which dismisses this one alone. Ionic finds the parent once and never removes the
+    /// listener, so a parent keeps every nested popover it ever had, and one moved keeps following the old parent: here the
+    /// listener is there while this one is in the tree, and the parent is found again at each attach (#343, ADR 0005,
+    /// docs/infra/ionic-issues.md). The overlay host isn't a place: there it's presented, and its place is the placeholder.
     /// </summary>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
-        if (_loaded || Parent is OverlayHost)
+        if (Parent is OverlayHost)
         {
             return;
         }
 
-        _loaded = true;
         _parentPopover = this.GetLogicalAncestors().OfType<AvonicPopover>().FirstOrDefault();
-        _parentPopover?.AddHandler(IonPopoverWillDismissEvent, OnParentWillDismiss);
+        ListenTo(_parentPopover);
         UpdateNested();
+    }
+
+    /// <summary>
+    /// Ionic's <c>disconnectedCallback</c>, which has no such listener: removed, with the parent, unless it's only moved for its
+    /// presentation. Out of its parent, it's no longer nested: presented from code, it has its backdrop, and its dismiss leaves the
+    /// old parent.
+    /// </summary>
+    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromLogicalTree(e);
+        if (!IsMovedForPresentation)
+        {
+            LeaveParent();
+        }
+    }
+
+    private void LeaveParent()
+    {
+        ListenTo(null);
+        _parentPopover = null;
+        UpdateNested();
+    }
+
+    private void ListenTo(AvonicPopover? parent)
+    {
+        if (ReferenceEquals(parent, _listenedTo))
+        {
+            return;
+        }
+
+        _listenedTo?.RemoveHandler(IonPopoverWillDismissEvent, OnParentWillDismiss);
+        _listenedTo = parent;
+        parent?.AddHandler(IonPopoverWillDismissEvent, OnParentWillDismiss);
     }
 
     /// <inheritdoc/>

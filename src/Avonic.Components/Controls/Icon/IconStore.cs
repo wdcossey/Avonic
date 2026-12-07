@@ -8,7 +8,8 @@ namespace Avonic.Components.Controls;
 
 /// <summary>
 /// Where artwork comes from: <c>addIcons</c>'s map, the bundled ionicons, and sources. Parsed artwork is
-/// cached for the life of the app, as <c>ioniconContent</c> is. UI thread only, like the controls.
+/// cached, as <c>ioniconContent</c> is: a name's for the life of the app, a source's among the last
+/// <see cref="SourceCacheCapacity"/> used, and only once it has loaded. UI thread only, like the controls.
 /// </summary>
 internal static partial class IconStore
 {
@@ -16,9 +17,28 @@ internal static partial class IconStore
 
     private static readonly Dictionary<string, string> s_registered = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, SvgArtwork> s_named = new(StringComparer.Ordinal);
-    private static readonly Dictionary<string, SvgArtwork> s_sources = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, LinkedListNode<(string Source, SvgArtwork Artwork)>> s_sources = new(StringComparer.Ordinal);
+
+    /// <summary>The cached sources, the one used last first.</summary>
+    private static readonly LinkedList<(string Source, SvgArtwork Artwork)> s_sourceOrder = new();
     private static byte[]? s_bundleBytes;
     private static Dictionary<string, Range>? s_bundleIndex;
+
+    /// <summary>
+    /// How many sources' artwork is kept: past it, the one used longest ago goes, and is parsed again if it's asked for. Ionic's
+    /// <c>ioniconContent</c> keeps every one, so an app binding <c>Src</c> to generated <c>data:</c> SVGs grows it for good (#343).
+    /// Names are kept apart, for good, so the bundled ionicons and <c>addIcons</c>'s never go.
+    /// </summary>
+    internal const int SourceCacheCapacity = 256;
+
+    /// <summary>Opens an <c>avares:</c> asset. Tests replace it, for an asset that can't be loaded and then can.</summary>
+    internal static Func<Uri, Stream> OpenAsset { get; set; } = uri => AssetLoader.Open(uri);
+
+    /// <summary>Whether <paramref name="source"/>'s artwork is cached, for tests.</summary>
+    internal static bool IsSourceCached(string source) => s_sources.ContainsKey(source);
+
+    /// <summary>How many sources' artwork is cached, for tests.</summary>
+    internal static int CachedSourceCount => s_sources.Count;
 
     internal static IReadOnlyCollection<string> BundledNames => BundleIndex.Keys;
 
@@ -124,10 +144,26 @@ internal static partial class IconStore
 
     public static SvgArtwork GetSource(string source)
     {
-        if (!s_sources.TryGetValue(source, out var artwork))
+        if (s_sources.TryGetValue(source, out var cached))
         {
-            artwork = LoadText(source) is { } svg ? SvgArtwork.Parse(svg) : SvgArtwork.Empty;
-            s_sources[source] = artwork;
+            s_sourceOrder.Remove(cached);
+            s_sourceOrder.AddFirst(cached);
+            return cached.Value.Artwork;
+        }
+
+        // One that can't be loaded is blank, as safeFallback gives, and not kept, where Ionic keeps the blank for good: an asset
+        // that fails once may load the next time it's asked for (#343).
+        if (LoadText(source) is not { } svg)
+        {
+            return SvgArtwork.Empty;
+        }
+
+        var artwork = SvgArtwork.Parse(svg);
+        s_sources[source] = s_sourceOrder.AddFirst((source, artwork));
+        if (s_sources.Count > SourceCacheCapacity)
+        {
+            s_sources.Remove(s_sourceOrder.Last!.Value.Source);
+            s_sourceOrder.RemoveLast();
         }
 
         return artwork;
@@ -148,7 +184,7 @@ internal static partial class IconStore
 
         try
         {
-            using var stream = AssetLoader.Open(new Uri(source));
+            using var stream = OpenAsset(new Uri(source));
             using var reader = new StreamReader(stream, Encoding.UTF8);
             return reader.ReadToEnd();
         }

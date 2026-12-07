@@ -218,9 +218,19 @@ public class AvonicItemSliding : ItemsControl
         }
 
         CloseOpened();
+        var before = _state;
         SetState(SlidingState.Enabled);
         AvonicConfig.RequestFrame(this, () =>
         {
+            // Taken out of the tree before the frame: not made the open one, which the static would keep, with its page, until
+            // another item opens (#343), and left as it was before, so that put back closed, its item takes taps. Ionic's raf opens
+            // it all the same (docs/infra/ionic-issues.md).
+            if (!_attached)
+            {
+                SetState(before);
+                return;
+            }
+
             CalculateOptsWidth();
             var width = openRight ? _optsWidthRightSide : -_optsWidthLeftSide;
             s_openSlidingItem = this;

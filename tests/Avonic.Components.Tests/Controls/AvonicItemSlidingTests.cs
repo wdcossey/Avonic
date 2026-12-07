@@ -896,6 +896,51 @@ public class AvonicItemSlidingTests
         Assert.Null(f.Item.RenderTransform);
     }
 
+    // #343: open() makes it the open sliding item at the next frame, a static. Taken out before the frame (open, then the page
+    // popped), it isn't made the open one, which would keep it, and its page, until another opened. Ionic's raf does it anyway
+    // (docs/infra/ionic-issues.md).
+    [AvaloniaFact]
+    public void S20_Opened_And_Taken_Out_Within_A_Frame_It_Isnt_Kept_As_The_Open_Item()
+    {
+        using var clock = new TestClock();
+        var page = new StackPanel();
+        using var scene = new Scene(page);
+        var weak = OpenAndTakeOut(page);
+        clock.At(1000);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(Leaks.Collected(weak));
+    }
+
+    // And put back after the frame, it's closed: its item takes taps, and nothing is left half open.
+    [AvaloniaFact]
+    public void S20_Opened_And_Taken_Out_Within_A_Frame_Then_Put_Back_It_Is_Closed()
+    {
+        using var f = Make();
+        var page = (StackPanel)f.Sliding.Parent!;
+        f.Sliding.Open(ItemOptionsSide.End);
+        page.Children.Remove(f.Sliding);
+        f.At(1000);
+        page.Children.Add(f.Sliding);
+        GestureTests.Render();
+        Assert.True(f.Item.IsHitTestVisible);
+        Assert.False(((IPseudoClasses)f.Sliding.Classes).Contains(":active-slide"));
+        Assert.Equal(0, f.ItemX);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference OpenAndTakeOut(StackPanel page)
+    {
+        var sliding = new AvonicItemSliding();
+        sliding.Items.Add(new AvonicItem { MinHeight = 48, Content = "Item" });
+        sliding.Items.Add(new AvonicItemOptions { Items = { Option(70, "Favorite") } });
+        page.Children.Add(sliding);
+        GestureTests.Render();
+        sliding.Open(ItemOptionsSide.End);
+        page.Children.Remove(sliding);
+        Dispatcher.UIThread.RunJobs();
+        return new WeakReference(sliding);
+    }
+
     [AvaloniaFact]
     public void O02_Options_Taken_Out_Mid_Swipe_Lose_The_Expansion()
     {

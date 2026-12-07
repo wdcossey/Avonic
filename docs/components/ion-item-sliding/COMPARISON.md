@@ -81,6 +81,9 @@ whole option in both.
 - **`visibility: hidden` is `IsVisible` false** for the options on the closed side, as they're under the item either way and take no
   input or focus in both.
 - **One open item per process**, not per document.
+- **An item taken out of the tree before `Open()`'s frame isn't made the open one** (#343). Ionic's `requestAnimationFrame` sets
+  `openSlidingItem` all the same, after `disconnectedCallback` cleared it, so the variable keeps the removed item until another opens
+  ([Ionic issue](../../infra/ionic-issues.md), ADR 0005).
 - **`disabled` is `Disabled`, not `IsEnabled`,** as Avalonia's inherited `IsEnabled` would disable the item too, where Ionic's
   `disabled` only stops the gesture. `IsEnabled` false, here or on an ancestor, keeps Avalonia's meaning, and also turns the
   gesture off, ending a drag where it is, as a disabled control gets no more moves.

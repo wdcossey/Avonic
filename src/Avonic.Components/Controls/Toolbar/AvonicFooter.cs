@@ -32,6 +32,9 @@ public class AvonicFooter : ItemsControl
     /// <summary>Ionic's <c>keyboardCtrl</c>, from the attach to the detach.</summary>
     private KeyboardController? _keyboard;
 
+    /// <summary>The height a close was still waiting for when the controller was destroyed, for the next one.</summary>
+    private double? _droppedWait;
+
     /// <summary>
     /// Ionic's <c>keyboardVisible</c> state. Not reset at a detach, as Ionic doesn't reset it: a footer moved while the keyboard is
     /// open keeps it until the keyboard's next change.
@@ -51,28 +54,54 @@ public class AvonicFooter : ItemsControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _keyboard?.Dispose();
+        DisposeKeyboard();
         _keyboard = TopLevel.GetTopLevel(this) is { } top ? KeyboardController.Create(top, OnKeyboardChanged) : null;
         UpdateToolbarPadding();
+
+        // A close still waiting for the app to resize back when the footer left: Ionic's observer would still be waiting, so the
+        // new controller waits for that height, and the footer, moved, still gets its padding back when the app does (#343).
+        if (_droppedWait is { } height && _keyboard is { } keyboard)
+        {
+            _droppedWait = null;
+            OnKeyboardChanged(false, keyboard.WaitFor(height));
+        }
     }
 
     /// <summary><c>disconnectedCallback</c>: the keyboard controller is destroyed.</summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _keyboard?.Dispose();
-        _keyboard = null;
+        DisposeKeyboard();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>The controller is destroyed, and a wait it drops is kept, for the next one, which the window doesn't hold.</summary>
+    private void DisposeKeyboard()
+    {
+        if (_keyboard is { } keyboard)
+        {
+            _droppedWait = keyboard.PendingHeight ?? _droppedWait;
+            keyboard.Dispose();
+            _keyboard = null;
+        }
     }
 
     /// <summary>
     /// The keyboard controller's callback: when the keyboard closes, Ionic waits for the app to resize back first, so that the
-    /// footer doesn't flicker before it does; then the state changes, and the footer renders again.
+    /// footer doesn't flicker before it does; then the state changes, and the footer renders again. A wait cancelled, as the footer
+    /// left the tree before the app resized back, changes nothing here: the next attach waits again (#343).
     /// </summary>
     private async void OnKeyboardChanged(bool open, Task? waitForResize)
     {
         if (!open && waitForResize is not null)
         {
-            await waitForResize;
+            try
+            {
+                await waitForResize;
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
         }
 
         _keyboardVisible = open;

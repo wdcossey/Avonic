@@ -59,6 +59,8 @@ public class AvonicDatetimeButton : TemplatedControl
     private bool _attached;
     private AvonicDatetime? _datetime;
     private AvonicOverlay? _overlay;
+    private AvonicOverlay? _listenedOverlay;
+    private AvonicDatetime? _listenedDatetime;
     private DatetimePresentation _presentation = DatetimePresentation.DateTime;
     private bool _active;
     private Selected _selected;
@@ -147,17 +149,22 @@ public class AvonicDatetimeButton : TemplatedControl
         }
         else if (_ready && _datetime is not null)
         {
-            // The listener was off while detached: the text as it would have followed.
+            // The listeners were off while detached: the text as it would have followed.
             _datetime.ValueChange += OnValueChange;
+            Listen(true);
             SetDateTimeText();
         }
         else if (_datetime is not null)
         {
+            Listen(true);
             WaitForDatetime(_datetime);
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// What the button listens to on the overlay and the datetime goes with it, so that a long-lived overlay and datetime don't keep
+    /// every button made for them (in an item template, on a page made again), and comes back when it does (#343).
+    /// </summary>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromLogicalTree(e);
@@ -168,8 +175,53 @@ public class AvonicDatetimeButton : TemplatedControl
             _datetime.AttachedToLogicalTree -= OnDatetimeAttached;
         }
 
+        Listen(false);
         CancelPendingPresent();
     }
+
+    /// <summary>
+    /// The overlay's present and dismiss, once the datetime is found, and the datetime's coming and going from a window, once it has
+    /// loaded: each added once, while the button is in the tree.
+    /// </summary>
+    private void Listen(bool on)
+    {
+        var overlay = on ? _overlay : null;
+        if (!ReferenceEquals(overlay, _listenedOverlay))
+        {
+            if (_listenedOverlay is { } previous)
+            {
+                previous.DidPresent -= OnOverlayPresentedOrDismissed;
+                previous.DidDismiss -= OnOverlayPresentedOrDismissed;
+            }
+
+            _listenedOverlay = overlay;
+            if (overlay is not null)
+            {
+                overlay.DidPresent += OnOverlayPresentedOrDismissed;
+                overlay.DidDismiss += OnOverlayPresentedOrDismissed;
+            }
+        }
+
+        var datetime = on && _ready ? _datetime : null;
+        if (!ReferenceEquals(datetime, _listenedDatetime))
+        {
+            if (_listenedDatetime is { } previous)
+            {
+                previous.AttachedToVisualTree -= OnDatetimeVisualChanged;
+                previous.DetachedFromVisualTree -= OnDatetimeVisualChanged;
+            }
+
+            _listenedDatetime = datetime;
+            if (datetime is not null)
+            {
+                datetime.AttachedToVisualTree += OnDatetimeVisualChanged;
+                datetime.DetachedFromVisualTree += OnDatetimeVisualChanged;
+            }
+        }
+    }
+
+    // Its enter and leave move the datetime by a render transform, which causes no layout pass: a check at each end.
+    private void OnOverlayPresentedOrDismissed(object? sender, RoutedEventArgs e) => CheckActive();
 
     /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -215,9 +267,7 @@ public class AvonicDatetimeButton : TemplatedControl
         if (_overlay is not null)
         {
             AddOverlayClass(_overlay);
-            // Its enter and leave move the datetime by a render transform, which causes no layout pass: a check at each end.
-            _overlay.DidPresent += (_, _) => CheckActive();
-            _overlay.DidDismiss += (_, _) => CheckActive();
+            Listen(_attached);
         }
 
         // componentOnReady: once the datetime has loaded, which it does when it's attached, after its styles, so that what an app's
@@ -256,8 +306,7 @@ public class AvonicDatetimeButton : TemplatedControl
             datetime.ValueChange += OnValueChange;
         }
 
-        datetime.AttachedToVisualTree += OnDatetimeVisualChanged;
-        datetime.DetachedFromVisualTree += OnDatetimeVisualChanged;
+        Listen(_attached);
         SetDateTimeText();
         UpdateWatch();
     }

@@ -118,6 +118,8 @@ public class AvonicAlert : AvonicOverlay
     private string[] _cssClasses = [];
     private INotifyCollectionChanged? _watchedButtons;
     private INotifyCollectionChanged? _watchedInputs;
+    private bool _inTree;
+    private AlertInput[] _seenInputs = [];
     private GridViewport? _viewport;
     private bool _buttonsPending;
     private bool _inputsPending;
@@ -399,12 +401,20 @@ public class AvonicAlert : AvonicOverlay
         base.OnPropertyChanged(change);
         if (change.Property == ButtonsProperty)
         {
-            Watch(ref _watchedButtons, change.NewValue as INotifyCollectionChanged, OnButtonsCollectionChanged);
+            if (_inTree)
+            {
+                Watch(ref _watchedButtons, change.NewValue as INotifyCollectionChanged, OnButtonsCollectionChanged);
+            }
+
             ButtonsChanged();
         }
         else if (change.Property == InputsProperty)
         {
-            Watch(ref _watchedInputs, change.NewValue as INotifyCollectionChanged, OnInputsCollectionChanged);
+            if (_inTree)
+            {
+                Watch(ref _watchedInputs, change.NewValue as INotifyCollectionChanged, OnInputsCollectionChanged);
+            }
+
             InputsChanged();
         }
         else if (change.Property == HeaderProperty || change.Property == SubHeaderProperty)
@@ -422,10 +432,27 @@ public class AvonicAlert : AvonicOverlay
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// The lists are followed only while the alert is in a tree, so that lists an app keeps don't keep every alert they were given
+    /// to; a change to an observable one while it was out is read when it's back. A plain list changed in place still isn't seen,
+    /// as Ionic doesn't see an array changed in place.
+    /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        _inTree = true;
+        Watch(ref _watchedButtons, Buttons as INotifyCollectionChanged, OnButtonsCollectionChanged);
+        Watch(ref _watchedInputs, Inputs as INotifyCollectionChanged, OnInputsCollectionChanged);
+        if (Buttons is INotifyCollectionChanged && !Buttons.SequenceEqual(_processedButtons))
+        {
+            ButtonsChanged();
+        }
+
+        if (_inputsProcessed && Inputs is INotifyCollectionChanged && !Inputs.SequenceEqual(_seenInputs))
+        {
+            InputsChanged();
+        }
+
         // The media queries matter only while it's shown, which is while it's in the overlay host: the grid's breakpoints, which
         // say when one is crossed.
         if (Parent is OverlayHost)
@@ -440,6 +467,9 @@ public class AvonicAlert : AvonicOverlay
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        _inTree = false;
+        Watch(ref _watchedButtons, null, OnButtonsCollectionChanged);
+        Watch(ref _watchedInputs, null, OnInputsCollectionChanged);
         _viewport?.Changed -= UpdateBreakpoint;
         _viewport = null;
         _wrapCheck?.Dispose();
@@ -513,6 +543,7 @@ public class AvonicAlert : AvonicOverlay
     {
         _inputsProcessed = true;
         var inputs = Inputs ?? [];
+        _seenInputs = [.. inputs];
         var first = inputs.FirstOrDefault(i => !i.Disabled);
         var focusable = inputs.FirstOrDefault(i => i.Checked && !i.Disabled) ?? first;
         var types = inputs.Select(i => i.Type).ToHashSet();

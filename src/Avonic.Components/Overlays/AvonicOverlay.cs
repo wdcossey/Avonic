@@ -210,6 +210,12 @@ public abstract class AvonicOverlay : TemplatedControl
     /// <summary>Not <c>overlay-hidden</c>: from the start of its enter animation to the end of its dismiss.</summary>
     internal bool IsShown => _hidden is null;
 
+    /// <summary>
+    /// Out of its place for its presentation, or on the way there or back: a detach from the logical tree then isn't Ionic's
+    /// <c>disconnectedCallback</c>, as the element isn't removed, only moved.
+    /// </summary>
+    internal bool IsMovedForPresentation => _moving || _presented || _placement is not null;
+
     /// <summary>The focus trap's <c>lastFocus</c>.</summary>
     internal IInputElement? LastFocus { get; set; }
 
@@ -483,7 +489,7 @@ public abstract class AvonicOverlay : TemplatedControl
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromLogicalTree(e);
-        if (!_moving && !_presented && _placement is null)
+        if (!IsMovedForPresentation)
         {
             _trigger.Remove();
         }

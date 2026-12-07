@@ -248,6 +248,57 @@ public sealed class AvonicIconTests : IDisposable
     [InlineData("data:image/svg+xml;base64,not-base64!")]
     public void A_Source_That_Cant_Load_Is_Blank(string src) => AssertBlankWith(Icon(src));
 
+    // #343: ionicons keeps a failed load's blank for good; here an asset that failed once is asked for again.
+    [AvaloniaFact]
+    public void A_Source_That_Failed_Once_Loads_When_It_Can()
+    {
+        const string src = "avares://Avonic.Components.Tests/Controls/Flaky.svg";
+        var previous = IconStore.OpenAsset;
+        var available = false;
+        IconStore.OpenAsset = uri => uri.ToString() == src
+            ? available ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes("""<svg viewBox="0 0 512 512"><rect width="512" height="512"/></svg>""")) : throw new FileNotFoundException(src)
+            : previous(uri);
+        try
+        {
+            AssertBlankWith(Icon(src));
+            available = true;
+            AssertPaints(Icon(src));
+        }
+        finally
+        {
+            IconStore.OpenAsset = previous;
+        }
+    }
+
+    // #343: an app binding Src to generated data: SVGs. The sources' cache keeps the last ones used, and never the names.
+    [AvaloniaFact]
+    public void The_Sources_Cache_Keeps_The_Last_Ones_Used_And_The_Names_For_Good()
+    {
+        static string Source(int i) => Svg($"""<rect id="r{i}" width="512" height="512"/>""");
+        var heart = IconStore.GetNamed("heart");
+        var first = IconStore.GetSource(Source(0));
+        for (var i = 1; i < IconStore.SourceCacheCapacity; i++)
+        {
+            IconStore.GetSource(Source(i));
+        }
+
+        // The first is used again, so the one used longest ago is the second.
+        Assert.Same(first, IconStore.GetSource(Source(0)));
+        for (var i = 0; i < 10; i++)
+        {
+            IconStore.GetSource(Svg($"""<circle r="{i + 1}"/>"""));
+        }
+
+        Assert.True(IconStore.CachedSourceCount <= IconStore.SourceCacheCapacity);
+        Assert.True(IconStore.IsSourceCached(Source(0)));
+        Assert.False(IconStore.IsSourceCached(Source(1)));
+        Assert.Same(heart, IconStore.GetNamed("heart"));
+
+        // One that's gone is parsed again when it's asked for.
+        AssertPaints(Icon(Source(1)));
+        Assert.True(IconStore.IsSourceCached(Source(1)));
+    }
+
     // ── addIcons ─────────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]
