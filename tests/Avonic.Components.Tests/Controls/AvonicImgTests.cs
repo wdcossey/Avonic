@@ -1049,15 +1049,37 @@ public class AvonicImgTests
         var request = Assert.Single(loader.Requests);
 
         page.Children.Remove(img);
-        Assert.True(request.Token.IsCancellationRequested);
         Dispatcher.UIThread.RunJobs();
+        Assert.True(request.Token.IsCancellationRequested);
         Assert.Equal(["willLoad"], events);
         Assert.Null(img.Picture);
         Assert.Single(loader.Requests);
     }
 
     [AvaloniaFact]
-    public void B19_A_Picture_That_Arrives_After_It_Was_Removed_Is_Dropped()
+    public void B19_Moved_Out_And_Back_In_One_Turn_It_Keeps_Its_Fetch()
+    {
+        using var loader = new FakeLoader();
+        var img = new AvonicImg { Src = "a.png" };
+        var events = Record(img);
+        var other = new Border();
+        var page = Page(img, other);
+        using var scene = new Scene(page);
+        Layout(scene);
+
+        page.Children.Remove(img);
+        page.Children.Add(img);
+        Layout(scene);
+        var request = Assert.Single(loader.Requests);
+        Assert.False(request.Token.IsCancellationRequested);
+
+        loader.Finish(0);
+        Assert.Equal(["willLoad", "didLoad"], events);
+        Assert.Same(request.Picture, img.Picture);
+    }
+
+    [AvaloniaFact]
+    public void B19_A_Picture_That_Arrived_Before_The_Fetch_Was_Stopped_Shows_As_In_Ionic()
     {
         using var loader = new FakeLoader();
         var img = new AvonicImg { Src = "a.png" };
@@ -1075,9 +1097,14 @@ public class AvonicImgTests
         page.Children.Remove(img);
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(["willLoad"], events);
-        Assert.Null(img.Picture);
-        Assert.Throws<ObjectDisposedException>(() => late.Lock().Dispose());
+        // Its result was there before the stop ran: taken, and raised on the detached control, as Ionic's <img> does
+        Assert.Equal(["willLoad", "didLoad"], events);
+        Assert.Same(late, img.Picture);
+
+        page.Children.Add(img);
+        Layout(scene);
+        Assert.Single(loader.Requests);
+        Assert.Equal(["willLoad", "didLoad"], events);
     }
 
     [AvaloniaFact]
@@ -1115,6 +1142,7 @@ public class AvonicImgTests
         using var scene = new Scene(page);
         Layout(scene);
         page.Children.Remove(img);
+        Dispatcher.UIThread.RunJobs();
         page.Children.Add(img);
         Layout(scene);
 
@@ -1131,6 +1159,7 @@ public class AvonicImgTests
         using var scene = new Scene(page);
         Layout(scene);
         page.Children.Remove(img);
+        Dispatcher.UIThread.RunJobs();
 
         // Ionic's <img> isn't lazy: once load() has set its src, it loads in view or not
         var hidden = new Panel { IsVisible = false };
@@ -1198,6 +1227,7 @@ public class AvonicImgTests
         img.Src = "b.png";
         Layout(scene);
         page.Children.Remove(img);
+        Dispatcher.UIThread.RunJobs();
         Assert.True(loader.Requests[1].Token.IsCancellationRequested);
         Assert.Same(old, img.Picture);
 
@@ -1207,6 +1237,47 @@ public class AvonicImgTests
         loader.Finish(2);
         Assert.Equal(["willLoad", "didLoad", "willLoad", "didLoad"], events);
         Assert.Same(loader.Requests[2].Picture, img.Picture);
+    }
+
+    [AvaloniaFact]
+    public void B19_A_New_Src_While_It_Is_Away_Is_Fetched_And_The_Stopped_One_Is_Not()
+    {
+        using var loader = new FakeLoader();
+        var img = new AvonicImg { Src = "a.png" };
+        var events = Record(img);
+        var page = Page(img);
+        using var scene = new Scene(page);
+        Layout(scene);
+        page.Children.Remove(img);
+        Dispatcher.UIThread.RunJobs();
+
+        img.Src = "b.png";
+        page.Children.Add(img);
+        Layout(scene);
+        Assert.Equal(["a.png", "b.png"], loader.Requests.Select(request => request.Src));
+        loader.Finish(1);
+        Assert.Equal(["willLoad", "willLoad", "didLoad"], events);
+        Assert.Same(loader.Requests[1].Picture, img.Picture);
+    }
+
+    [AvaloniaFact]
+    public void B19_A_Null_Src_While_It_Is_Away_Changes_Nothing_And_The_Stopped_One_Is_Fetched_Again()
+    {
+        using var loader = new FakeLoader();
+        var img = new AvonicImg { Src = "a.png" };
+        var events = Record(img);
+        var page = Page(img);
+        using var scene = new Scene(page);
+        Layout(scene);
+        page.Children.Remove(img);
+        Dispatcher.UIThread.RunJobs();
+
+        img.Src = null;
+        page.Children.Add(img);
+        Layout(scene);
+        Assert.Equal(["a.png", "a.png"], loader.Requests.Select(request => request.Src));
+        loader.Finish(1);
+        Assert.Equal(["willLoad", "didLoad"], events);
     }
 }
 

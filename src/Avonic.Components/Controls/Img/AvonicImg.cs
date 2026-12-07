@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
@@ -214,12 +215,10 @@ public class AvonicImg : TemplatedControl
             _didLoad = true;
             AddIO();
         }
-        else if (_resumeSrc is { } src)
+        else if (_resumeSrc is not null)
         {
-            // Back, a fetch stopped when it was detached starts again, in view or not, as Ionic's <img> has its src whatever
-            // its place. load() ran once, so ionImgWillLoad isn't raised again: only the fetch's result is.
-            _resumeSrc = null;
-            StartFetch(src, ++_generation);
+            // Posted, so that nothing of it runs, or is raised, in the middle of attaching the tree
+            Dispatcher.UIThread.Post(ResumeFetch);
         }
     }
 
@@ -232,15 +231,44 @@ public class AvonicImg : TemplatedControl
         _hiddenChain.Dispose();
         StopCheckAfterLayout();
 
-        // A deliberate difference (#346): Ionic's <img> goes on fetching and decoding a picture for a page that's gone, and
-        // raises ionImgDidLoad on the detached element. Here the fetch stops, its result is dropped, and it starts again if the
-        // control comes back. The generation first, as a cancelled fetch can carry on at once, inside Cancel.
+        // A deliberate difference (#346): Ionic's <img> goes on fetching a picture for a page that's gone, and raises
+        // ionImgDidLoad on the detached element. Here the fetch stops, and starts again if the control comes back. Posted, so
+        // that a move, out and back in the same turn, keeps its request.
         if (_cancel is not null)
         {
-            _resumeSrc = _fetchSrc;
-            _generation++;
-            CancelFetch();
+            Dispatcher.UIThread.Post(StopFetchIfDetached);
         }
+    }
+
+    /// <summary>
+    /// Stops the fetch of a control that's still detached, and keeps its src for <see cref="ResumeFetch"/>. A result that came
+    /// before this ran was taken, as Ionic takes it. The generation first, as a cancelled fetch can carry on at once, inside Cancel.
+    /// </summary>
+    private void StopFetchIfDetached()
+    {
+        if (_attached || _cancel is null)
+        {
+            return;
+        }
+
+        _resumeSrc = _fetchSrc;
+        _generation++;
+        CancelFetch();
+    }
+
+    /// <summary>
+    /// Back, a fetch stopped when it was detached starts again, in view or not, as Ionic's <c>&lt;img&gt;</c> has its src whatever
+    /// its place. <c>load()</c> ran once, so <c>ionImgWillLoad</c> isn't raised again: only the fetch's result is.
+    /// </summary>
+    private void ResumeFetch()
+    {
+        if (!_attached || _resumeSrc is not { } src)
+        {
+            return;
+        }
+
+        _resumeSrc = null;
+        StartFetch(src, ++_generation);
     }
 
     /// <inheritdoc/>
@@ -248,10 +276,20 @@ public class AvonicImg : TemplatedControl
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == SrcProperty && _didLoad)
+        if (change.Property == SrcProperty)
         {
-            // srcChanged
-            AddIO();
+            // A new src while a stopped fetch waits for the control to come back: the app has moved on, so the old one isn't
+            // fetched again, where Ionic's, never stopped, would go on. A null src changes nothing, as in Ionic.
+            if (change.NewValue is not null)
+            {
+                _resumeSrc = null;
+            }
+
+            if (_didLoad)
+            {
+                // srcChanged
+                AddIO();
+            }
         }
         else if (change.Property == AltProperty || change.Property == HeightProperty)
         {
@@ -410,6 +448,7 @@ public class AvonicImg : TemplatedControl
         var src = Src;
         var generation = ++_generation;
         CancelFetch();
+        _resumeSrc = null;
 
         if (src is null)
         {

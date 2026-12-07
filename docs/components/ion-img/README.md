@@ -106,8 +106,8 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
   further down waits for a scroll. That's a `ScrollViewer`'s viewport, or any ancestor's that clips. Hidden, it waits until it's
   shown; detached, until it's attached.
 - **It loads once.** Once it has started, it watches nothing more.
-- **Removed while it loads, it stops,** and drops what arrives. Added back, it fetches again, and raises `IonImgDidLoad` or
-  `IonError` then, not `IonImgWillLoad` a second time. Removed once it has loaded, it keeps its picture.
+- **Removed while it loads, it stops** once the turn ends, so a move keeps its request. Added back, it fetches again, and raises
+  `IonImgDidLoad` or `IonError` then, not `IonImgWillLoad` a second time. Removed once it has loaded, it keeps its picture.
 - **Before the picture comes,** the broken-image icon and the alt text show, in the inherited font and colour, the text from x 16
   as in Chromium; with no `Alt`, nothing, unless it has a size of its own, when the empty box shows. While a first picture
   loads, nothing shows. While another loads, the old one stays.

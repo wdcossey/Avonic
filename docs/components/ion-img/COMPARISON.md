@@ -83,7 +83,7 @@ number.
 | 16 | The loader | the browser's | Avonic's own: `http(s)`, `data:` in base64, `avares:`, `file:` and paths. SVG doesn't load: a deliberate difference |
 | 17 | Decoding | `decoding="async"` | match: on the thread pool |
 | 18 | The broken image | the icon at the top left, the text from x 16; the box, 20 in a line 24, or the size it has; the icon only after a failure with no alt; nothing while loading | match, but for the artwork |
-| 19 | Removed while it loads | the fetch goes on; `ionImgDidLoad` on the detached element; added back, nothing more | a deliberate difference (#346): the fetch is cancelled, and made again when it's attached, with no second `IonImgWillLoad`; its `IonImgDidLoad` or `IonError` comes then |
+| 19 | Removed while it loads | the fetch goes on; `ionImgDidLoad` on the detached element; added back, nothing more | a deliberate difference (#346): the fetch is cancelled once the turn ends (a move keeps it), and made again when it's attached, with no second `IonImgWillLoad`; its `IonImgDidLoad` or `IonError` comes then |
 
 ## Found here, not by the tests
 

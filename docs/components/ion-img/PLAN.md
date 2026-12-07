@@ -95,7 +95,7 @@ Each becomes a test in `AvonicImgTests`.
 | 16 | The loader: a file path, a `file:` URI, a `data:` URI in base64, an `avares:` asset and `http:` (from a server on the loopback) each load; anything else, or a picture that doesn't decode, fails | Avonic's own: see "Loading" |
 | 17 | The picture is read and decoded off the UI thread | `decoding="async"` |
 | 18 | Where there's no picture, the broken image shows exactly when Chromium shows its own: the icon with the alt text, at the top left, the text from x 16; with no alt and a failure, the box with the icon in it, 358 × 20 in a line 24 high, or the host's size; with no alt and no `src`, the box alone where the host has a size, and nothing otherwise; nothing while loading | Chromium's `<img>`; measured |
-| 19 | Removed while it loads, its fetch is cancelled, and nothing of it is raised or shown; added back, in view or not, it fetches again, with no second `IonImgWillLoad`, and raises `IonImgDidLoad` or `IonError` when that ends. Removed after it loaded, it keeps its picture and fetches nothing when it's back | A deliberate difference (#346), measured: see below |
+| 19 | Removed while it loads, its fetch is cancelled once the turn ends, and nothing of it is raised or shown; moved, out and back in one turn, it keeps it. Added back, in view or not, it fetches again, with no second `IonImgWillLoad`, and raises `IonImgDidLoad` or `IonError` when that ends; given a new `Src` while away, it fetches only that one, when it's in view. Removed after it loaded, it keeps its picture and fetches nothing when it's back | A deliberate difference (#346), measured: see below |
 
 ## Design
 
@@ -143,7 +143,7 @@ The bytes are read and decoded into a `Bitmap` on the thread pool, as `decoding=
 result comes back to the UI thread. A newer `Src` drops an older result, and cancels its request, and a picture that's replaced
 is disposed. A request ends at once when it's cancelled, so the newer one is counted first, and the older one finds itself
 superseded rather than failed. A control that's removed keeps its picture, as an element does, since it may come back. One
-removed while it loads stops its request, and drops its result, and starts it again when it's attached (#346). Whatever Avalonia's `Bitmap` decodes loads: PNG, JPEG, WebP,
+removed while it loads stops its request once the turn ends, so that a move keeps it, and starts it again when it's attached (#346). Whatever Avalonia's `Bitmap` decodes loads: PNG, JPEG, WebP,
 GIF's first frame, BMP. SVG doesn't, so it fails: see "Deliberate differences".
 
 The loader is `AvonicImg.Loader`, an internal `Func<string, CancellationToken, Task<Bitmap>>` on the control, in its own folder,
@@ -208,7 +208,7 @@ None. `Loader` is internal, for tests.
 | SVG doesn't load, and raises `IonError` | Avalonia's `Bitmap` doesn't decode SVG, and a decoder would be a package |
 | No cache: the same URL in two images is fetched twice, where a browser's cache fetches it once | A cache is a policy an app should choose; see "For you to decide" in the PR |
 | A relative path is a file, relative to the working directory, where a browser resolves it against the page | There's no page. `avares://` names an app's own asset |
-| A request is cancelled when the control is detached, and made again when it's attached, where Ionic's `disconnectedCallback` cancels nothing: its `<img>` goes on fetching, and raises `ionImgDidLoad` on the detached element. So a control removed while it loads raises nothing until it's back, and then only the new request's `IonImgDidLoad` or `IonError`, never a second `IonImgWillLoad`; one never added back raises nothing. A request is also cancelled when `Src` changes, its result dropped | #346: a popped page's pictures went on downloading, and decoding into bitmaps nothing would show. Ionic's side measured in Chromium ("Measured", above) |
+| A request is cancelled when the control is detached, and made again when it's attached, where Ionic's `disconnectedCallback` cancels nothing: its `<img>` goes on fetching, and raises `ionImgDidLoad` on the detached element. So a control removed while it loads raises nothing until it's back, and then only the new request's `IonImgDidLoad` or `IonError`, never a second `IonImgWillLoad`; one never added back raises nothing; one given a new `Src` while away never fetches the old one. The stop waits for the turn to end, so a move keeps its request, and a result that came first is taken, as Ionic takes it. A request is also cancelled when `Src` changes, its result dropped | #346: a popped page's pictures went on downloading, and decoding into bitmaps nothing would show. Ionic's side measured in Chromium ("Measured", above) |
 
 ## Dependencies
 
