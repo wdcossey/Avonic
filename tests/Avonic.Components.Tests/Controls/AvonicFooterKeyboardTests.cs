@@ -208,6 +208,59 @@ public sealed class AvonicFooterKeyboardTests
         window.Close();
     }
 
+    // #343: a footer taken out while the controller waits for the app to resize back, as after a rotation with the keyboard up,
+    // whose height may never come back. Ionic's observer isn't disconnected, so its root keeps the footer and the page
+    // (docs/infra/ionic-issues.md); here the wait ends with the controller, and the top level lets go.
+    [AvaloniaFact]
+    public void K5_A_Footer_Taken_Out_While_Waiting_For_The_Resize_Isnt_Kept_By_The_Window()
+    {
+        var (window, page) = Window();
+        var pane = new FakePane();
+        using var hook = new PaneFor(window, pane);
+        var weak = WaitThenTakeOut(window, page, pane);
+        Assert.True(Leaks.Collected(weak));
+        window.Close();
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference WaitThenTakeOut(Window window, Panel page, FakePane pane)
+    {
+        var footer = new AvonicFooter();
+        page.Children.Add(footer);
+        Dispatcher.UIThread.RunJobs();
+        pane.Set(InputPaneState.Open);
+        Resize(window, 500);
+        pane.Set(InputPaneState.Closed);
+        Assert.False(Padded(footer));
+        page.Children.Remove(footer);
+        Dispatcher.UIThread.RunJobs();
+        return new WeakReference(footer);
+    }
+
+    // The wait ends as if the app were back at its height: the keyboard closed, so a footer put back has its padding, where one
+    // left waiting for a height that never comes would never get it.
+    [AvaloniaFact]
+    public void K5_A_Footer_Put_Back_After_Its_Wait_Ended_Has_Its_Padding()
+    {
+        var (window, page) = Window();
+        var pane = new FakePane();
+        using var hook = new PaneFor(window, pane);
+        var footer = new AvonicFooter();
+        page.Children.Add(footer);
+        Dispatcher.UIThread.RunJobs();
+        pane.Set(InputPaneState.Open);
+        Resize(window, 500);
+        pane.Set(InputPaneState.Closed);
+        Assert.False(Padded(footer));
+
+        page.Children.Remove(footer);
+        Dispatcher.UIThread.RunJobs();
+        page.Children.Add(footer);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(Padded(footer));
+        window.Close();
+    }
+
     // With no input pane, a desktop's, there are no events, as on the web: the padding stays.
     [AvaloniaFact]
     public void K4_With_No_Input_Pane_The_Padding_Stays()

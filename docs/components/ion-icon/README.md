@@ -156,7 +156,9 @@ Add `class="ionicon"` to the root for Ionic's default stroke on every element.
 ## Cost
 
 The artwork adds 160 KB to `Avonic.Components.dll`. It's decompressed on the first icon lookup, about 7 ms on a desktop,
-and the 758 KB of text stays in memory. Each icon is parsed once, and that's cached. See
+and the 758 KB of text stays in memory. Each icon is parsed once, and that's cached: a name's for good, and a `Src`'s among the
+256 used last, so an app binding `Src` to generated `data:` SVGs doesn't grow it for good; a source that fails to load isn't
+cached, so it's tried again the next time (#343). Ionicons keeps both for good. See
 [PLAN.md](PLAN.md#measured-cost).
 
 ## Updating ionicons

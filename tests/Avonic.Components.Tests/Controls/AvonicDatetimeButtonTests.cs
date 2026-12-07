@@ -616,6 +616,67 @@ public class AvonicDatetimeButtonTests
         Assert.Equal(ExpandCollapseState.Collapsed, Expanded(DateButton(button)));
     });
 
+    // #343: a long-lived overlay and datetime, and a button made again and again (in an ItemTemplate, on a rebuilt page). Ionic's
+    // listeners are the button's; here they're on the overlay and the datetime, so they go when the button goes, and come back when
+    // it's back, once.
+    [AvaloniaTheory]
+    [InlineData(Place.Modal, false)]
+    [InlineData(Place.Modal, true)]
+    [InlineData(Place.Page, false)]
+    public void B7_A_Button_Removed_Isnt_Kept_By_The_Overlay_Or_The_Datetime(Place place, bool backFirst) => Run((scene, clock) =>
+    {
+        var weak = StageAndRemove(scene, clock, place, backFirst);
+        Assert.True(Leaks.Collected(weak));
+    });
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference StageAndRemove(Scene scene, TestClock clock, Place place, bool backFirst)
+    {
+        var (button, _) = Stage(scene, clock, new AvonicDatetime { Value = June15 }, place);
+        var page = (StackPanel)button.Parent!;
+        page.Children.Remove(button);
+        if (backFirst)
+        {
+            // Loaded again, then gone for good: what it listens to is added once each time, and removed once.
+            page.Children.Insert(0, button);
+            Settle(clock, 100);
+            page.Children.Remove(button);
+        }
+
+        Settle(clock, 100);
+        return new WeakReference(button);
+    }
+
+    // The sheet of B7_Active_In_A_Sheet_That_Slides_Up, after the button left the page and came back: a sheet's enter is a render
+    // transform alone, so only the check at the present's end sees it, from the modal's listener; and with the content unmounted,
+    // the datetime comes into the window at the present, which only the datetime's listener sees.
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void B7_A_Button_Back_In_The_Page_Listens_Again(bool mounted) => Run((scene, clock) =>
+    {
+        var datetime = new AvonicDatetime { Value = June15 };
+        var (button, _) = Stage(scene, clock, datetime);
+        var modal = (AvonicModal)datetime.Parent!;
+        modal.Breakpoints = [0, 1];
+        modal.InitialBreakpoint = 1;
+        if (!mounted)
+        {
+            modal.KeepContentsMounted = false;
+            Settle(clock, 100);
+            Assert.Null(TopLevel.GetTopLevel(datetime));
+        }
+
+        var page = (StackPanel)button.Parent!;
+        page.Children.Remove(button);
+        Settle(clock, 100);
+        page.Children.Insert(0, button);
+        Settle(clock, 100);
+        Tap(scene, clock, DateButton(button));
+        Assert.True(modal.IsShown);
+        Assert.True(button.IsDatetimeActive);
+    });
+
     [AvaloniaFact]
     public void B7_Not_Shown_Without_A_Template_Or_Size() =>
         Assert.False(AvonicDatetimeButton.IsShown(new AvonicDatetime(), new Window()));

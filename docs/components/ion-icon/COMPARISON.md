@@ -105,6 +105,7 @@ The numbers are from [PLAN.md](PLAN.md#behaviours). Each is covered in `AvonicIc
 | In a custom SVG, a malformed path draws nothing, and so do valid numbers like `+1` | Ionic's browser keeps the part before an error. Avalonia's parser doesn't, and no built-in icon is affected |
 | A custom SVG has to be well-formed XML, with at most 256 levels of nesting | Ionic's `innerHTML` is more forgiving. No built-in icon is affected |
 | The slot's `!important` font size is a binding at `Animation` priority | Nothing in Avalonia is above it, so an app's own animation of the slotted control's `FontSize` competes with it. See [PLAN.md](PLAN.md#font-icons-ionicons-810-204) |
+| A source's artwork is cached among the 256 used last, and a failed load isn't cached (#343) | ionicons keeps every URL's content for good, a failed load's blank included, so generated `data:` sources grow it without bound, and an asset that failed once stays blank ([Ionic issue](../../infra/ionic-issues.md)). Names are cached for good, as there |
 | Slotted text measures at infinity, and Avalonia's `line-height` is 28.125 at 24 px where Chromium's is 28 | A flex item would wrap at min-content; an icon glyph is one word |
 
 ## Gaps

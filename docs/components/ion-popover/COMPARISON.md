@@ -76,6 +76,9 @@ Ionic's on the left of each.
   as a tap and an item's click, two dismisses where Ionic has one click; the second, coming once the first is done, would dismiss
   the parent again, and could close a menu opened again meanwhile. So the parent is dismissed only by a dismiss of a submenu that's
   shown. An app's `Dismiss()` on a closed submenu leaves its parent open.
+- **A submenu's parent is found at each attach, and listened to only while it's in a tree** (#343). Ionic finds the parent once and
+  never removes its listener, so a parent keeps every submenu it ever had, and a submenu moved follows the old parent
+  ([Ionic issue](../../infra/ionic-issues.md), ADR 0005). Here a submenu taken out isn't kept, and one moved follows its new parent.
 - **Layout to whole pixels.** Avalonia rounds layout to device pixels (whole ones at a scale of 1): 90% of 844 is 760 here, 759.59
   in Chromium at 2x.
 

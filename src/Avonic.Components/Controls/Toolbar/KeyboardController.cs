@@ -37,6 +37,9 @@ internal sealed class KeyboardController : IDisposable
     /// </summary>
     private TaskCompletionSource? _resized;
 
+    /// <summary>The height <see cref="_resized"/> waits for.</summary>
+    private double _waitedHeight;
+
     private KeyboardController(TopLevel top, IInputPane pane, Action<bool, Task?> callback)
     {
         _top = top;
@@ -87,24 +90,35 @@ internal sealed class KeyboardController : IDisposable
         }
 
         // Its continuations run later, as a promise's do, not inside the top level's notification.
-        var resized = _resized = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        void OnTopChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.Property == TopLevel.ClientSizeProperty && _top.ClientSize.Height == initial)
-            {
-                _top.PropertyChanged -= OnTopChanged;
-                _resized = null;
-                resized.TrySetResult();
-            }
-        }
-
+        _resized = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _waitedHeight = initial;
         _top.PropertyChanged += OnTopChanged;
-        return resized.Task;
+        return _resized.Task;
+    }
+
+    private void OnTopChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == TopLevel.ClientSizeProperty && _top.ClientSize.Height == _waitedHeight)
+        {
+            EndWait();
+        }
+    }
+
+    /// <summary>The wait is over: the top level lets go of this controller, and whoever awaits it goes on.</summary>
+    private void EndWait()
+    {
+        if (_resized is { } resized)
+        {
+            _top.PropertyChanged -= OnTopChanged;
+            _resized = null;
+            resized.TrySetResult();
+        }
     }
 
     /// <summary>
-    /// <c>destroy</c>: no more events. A wait already handed out still completes when the app resizes, as Ionic's observer isn't
-    /// disconnected either.
+    /// <c>destroy</c>: no more events, and a wait still pending ends as if the app were back at its height. Ionic's resize observer
+    /// isn't disconnected, so the app's root keeps its footer, and the page, until it's that height again, which after a rotation
+    /// may be never (#343, ADR 0005, docs/infra/ionic-issues.md).
     /// </summary>
     public void Dispose()
     {
@@ -113,5 +127,7 @@ internal sealed class KeyboardController : IDisposable
             pane.StateChanged -= OnStateChanged;
             _pane = null;
         }
+
+        EndWait();
     }
 }

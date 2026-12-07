@@ -1075,6 +1075,54 @@ public class AvonicAlertTests
         Assert.Equal("w", ((AlertRadioButton)alert.InputControls[3]).Label);
     }
 
+    // #343: an app that keeps its lists on a view model and makes an alert for each confirmation. Ionic's watchers belong to the
+    // element, so a list the app keeps doesn't keep the element: the alert follows its lists only while it's in a tree.
+    [AvaloniaFact]
+    public void B21_Lists_The_App_Keeps_Dont_Keep_A_Dismissed_Alert()
+    {
+        using var stage = new Stage();
+        var buttons = new Avalonia.Collections.AvaloniaList<AlertButton> { "OK" };
+        var inputs = new Avalonia.Collections.AvaloniaList<AlertInput>(Radios("a"));
+        var weak = PresentAndDismiss(stage, buttons, inputs);
+        Assert.True(Leaks.Collected(weak));
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference PresentAndDismiss(Stage stage, Avalonia.Collections.AvaloniaList<AlertButton> buttons,
+        Avalonia.Collections.AvaloniaList<AlertInput> inputs)
+    {
+        var alert = Shown(stage, new AvonicAlert { Buttons = buttons, Inputs = inputs });
+        Assert.Single(alert.ButtonControls);
+        _ = alert.Dismiss();
+        stage.After(Left);
+        Assert.False(alert.IsVisible);
+        return new WeakReference(alert);
+    }
+
+    [AvaloniaFact]
+    public void B21_A_Change_To_The_Lists_While_Dismissed_Is_Read_At_The_Next_Present()
+    {
+        using var stage = new Stage();
+        var buttons = new Avalonia.Collections.AvaloniaList<AlertButton> { "OK" };
+        var inputs = new Avalonia.Collections.AvaloniaList<AlertInput>(Radios("a"));
+        var alert = Shown(stage, new AvonicAlert { Buttons = buttons, Inputs = inputs });
+        _ = alert.Dismiss();
+        stage.After(Left);
+
+        buttons.Add("Cancel");
+        inputs.Add(new AlertInput { Type = AlertInputType.Radio, Label = "b" });
+        Shown(stage, alert);
+        Assert.Equal(["OK", "Cancel"], alert.ButtonControls.Select(b => b.Text));
+        Assert.Equal(["a", "b"], alert.InputControls.Select(c => ((AlertRadioButton)c).Label));
+
+        // And followed again once it's back.
+        buttons.Add("Later");
+        inputs.Add(new AlertInput { Type = AlertInputType.Radio, Label = "c" });
+        Stage.Settle();
+        Assert.Equal(3, alert.ButtonControls.Count);
+        Assert.Equal(3, alert.InputControls.Count);
+    }
+
     [AvaloniaFact]
     public void Mixed_Radios_And_Checkboxes_Warn_And_Render_As_The_First()
     {

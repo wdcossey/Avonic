@@ -59,7 +59,8 @@ inputs, so the app's `AlertInput`s aren't changed; an input's `Handler` gets the
 
 `Buttons` and `Inputs` start as observable lists, which XAML adds to; a new list, or a change to an observable one, renders again,
 also while the alert is open, as Ionic's watchers do. A plain `List` changed in place isn't seen, as Ionic doesn't see an array
-changed in place.
+changed in place. An observable list is followed only while the alert is in a tree, so lists an app keeps on a view model don't
+keep every alert they were given to; a change made while it was out is read when it's back (#343).
 
 ## Checklist
 

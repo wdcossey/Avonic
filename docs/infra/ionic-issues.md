@@ -355,6 +355,32 @@ a value of `display`, so the declaration is dropped, `!important` and all. Nothi
 meant. **Avonic** shows the menu's backdrop only while the menu is open, which a side in a visible pane never is (its `IsActive()`
 is false there, as Ionic's `isActive()`), so it has nothing to copy. Sure: read, and measured.
 
+## `ion-popover` and others: listeners and caches that outlive their element
+
+**Read in Ionic 9.0.11's and ionicons 8.1.0's code, not measured (#343).** Each keeps an element, and what it holds (often its page),
+after the app has let go of it, and some do work for it. Avonic does what each means, without the leak
+([ADR 0005](../decisions/0005-dont-copy-an-ionic-bug.md)). Sure of the code; the leaks themselves weren't measured in Chromium.
+
+- **`ion-popover`** (`popover.js`): `componentWillLoad` finds the parent once (`el.closest('ion-popover:not(#id)')`), and
+  `componentDidLoad` adds a listener to its `ionPopoverWillDismiss` that `disconnectedCallback` never removes. A parent whose content
+  makes its items again, each with a nested popover, keeps every child it ever had, and dismisses each again on every dismiss; a child
+  moved to another parent keeps following the first, and isn't dismissed with the new one. A minimal page: an `ion-popover` whose
+  content is rebuilt (an `*ngFor`, a `map`) with an `ion-popover` per item. **Avonic** finds the parent at each attach and listens to
+  it only while the child is in a tree (or moved out for its presentation).
+- **`ion-footer`** (`utils/keyboard/keyboard-controller.js`): `createResizePromiseIfNeeded` observes the resize container with a
+  `ResizeObserver` that's disconnected only when the container is back at its first height, and `destroy` leaves it. After a rotation
+  with the keyboard up, that height may never come back, so the app's root keeps the footer and its page after the page is gone.
+  **Avonic** ends the wait when the controller is destroyed, as if the height had come back.
+- **`ion-item-sliding`** (`item-sliding.js`): `open()` sets the module's `openSlidingItem` in a `requestAnimationFrame` it doesn't
+  keep, after `disconnectedCallback` has cleared it if the item was removed within the frame, so the variable keeps the removed item
+  until another opens. **Avonic** skips the frame's work for an item no longer in a tree.
+- **`ion-datetime-button`** (`datetime-button.js`): the `IntersectionObserver` on the datetime and the `ionValueChange` listener are
+  never removed, so a long-lived datetime keeps every button made for it. **Avonic**'s listeners on the datetime and its overlay
+  are there only while the button is in a tree.
+- **ionicons** (`request.js`): `ioniconContent` and `requests` keep every URL's content for the life of the page, a failed load's
+  blank included, so an app binding `src` to generated `data:` URLs grows them for good, and a source that failed once stays blank.
+  **Avonic** keeps a name's artwork for good, a source's among the 256 used last, and doesn't keep a failed load.
+
 ## Docs: typos in `core.json`'s component docs (Ionic 9.0.11)
 
 **Read in `@ionic/docs/core.json`, Ionic 9.0.11 (#291).** Found while carrying Ionic's docs into Avonic's XML docs: the props',
