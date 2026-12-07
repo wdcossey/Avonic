@@ -52,6 +52,8 @@ seen in the 64 ms frame. The nav's pages now take a transition's `opacity` as an
 | N8 | `z-index`, `pointer-events` | 101 / 100 forward, 99 / 100 back; neither page takes a tap mid-transition (X4) | `ZIndex` the same; `IsHitTestVisible` false at style priority during it | Match |
 | N9 | `can-go-back` | On the entering page when one is under it (M2) | `:can-go-back` | Match |
 | N10 | Queue, `skipIfBusy` | One at a time; `skipIfBusy` false at once (M5) | The same | Match |
+| N25 | A handler that throws (#341) | `dispatchEvent` reports it, calls the listeners after it, and the transition goes on (read from `utils/transition`, `nav.js`) | Logged, and the transition goes on (`Behaviors/ReportException`); the handlers after it on the route aren't called, as Avalonia doesn't expose an element's handlers | Match, but for the later handlers |
+| N25 | A `done` callback that throws (#341) | Called again from `failed`; thrown again, the nav stays busy for good (read from `nav.js`) | Called once, logged; the call settles, the queue goes on | Deliberate (ADR 0005) |
 | N10 | A call from an `ionNavWillChange` handler | Runs alongside the transition (read from `nav.js`) | Waits its turn, or is skipped | Deliberate (ADR 0005) |
 | N11 | Failures | Rejects with the message, a warning, will-change but no did-change; nav works after (M4, X6) | Faulted task, the same message and warning | Match |
 | N12 | Middle views removed | Will-leave, did-leave, will-unload at once, before the transition (M6, M7) | The same | Match |

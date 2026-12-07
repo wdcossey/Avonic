@@ -17,7 +17,7 @@ using Avonic.Themes;
 namespace Avonic.Components.Tests.Controls;
 
 /// <summary>
-/// <c>ion-menu</c>, md, on the test clock: B1 to B19 and B24 in docs/components/ion-menu/PLAN.md, from <c>menu.js</c>,
+/// <c>ion-menu</c>, md, on the test clock: B1 to B19, B24 and B25 in docs/components/ion-menu/PLAN.md, from <c>menu.js</c>,
 /// <c>utils/menu-controller</c>, <c>menu.md.css</c> and the measurements in <c>ref/measurements.txt</c>. A 390 x 844 window holds a
 /// grid with the menu, then the main content, as Ionic's examples put them. Frames come every 16 ms, so an open played at 0 shows
 /// local time t at the first frame at or after 16 + t: 144 at 160, and it ends at the frame at 320.
@@ -1266,6 +1266,121 @@ public class AvonicMenuTests
             MenuController.RegisterAnimation(MenuType.Push, MenuAnimations.Push);
         }
     }
+
+    // ── B25: an app's handler that throws (#341) ─────────────────────────────────────────────
+
+    /// <summary>
+    /// The menu's events reach an app through <c>emit()</c>, the DOM's <c>dispatchEvent</c>, which reports a listener's exception
+    /// and returns: <c>beforeAnimation</c> and <c>afterAnimation</c> go on. Each test adds a handler of one event that throws, after
+    /// the stage's log, and checks that the error was logged.
+    /// </summary>
+    private static void WithThrowing(Action<AvonicMenu> addThrowing, Action<Stage> test)
+    {
+        var sink = new ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var stage = new Stage();
+            addThrowing(stage.Menu);
+            test(stage);
+            Assert.Contains(sink.Messages, m => m.Contains("threw", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    private static void AssertClosedAndUsable(Stage stage)
+    {
+        Assert.False(stage.Menu.IsOpen());
+        Assert.False(MenuController.IsAnimating());
+        Assert.False(stage.Menu.IsVisible);
+        Assert.True(stage.Main.IsHitTestVisible);
+        Assert.NotEqual(IsOffscreenBehavior.Offscreen, AutomationProperties.GetIsOffscreenBehavior(stage.Main));
+    }
+
+    [AvaloniaFact]
+    public void B25_A_Throwing_IonWillOpen_Handler_Is_Logged_And_The_Menu_Still_Opens_And_Closes() => WithThrowing(
+        menu => menu.IonWillOpen += (_, _) => throw new InvalidOperationException("app"),
+        stage =>
+        {
+            var opened = stage.Menu.Open();
+            Stage.Settle();
+            Assert.False(opened.IsFaulted);
+            stage.At(Done);
+            Assert.True(opened.IsCompletedSuccessfully && opened.Result);
+            Assert.Equal(["ionWillOpen@0", "ionDidOpen@320"], stage.Log);
+            Assert.True(stage.Menu.IsOpen());
+            Assert.False(MenuController.IsAnimating());
+
+            var closed = stage.Menu.Close();
+            stage.At(1000);
+            Assert.True(closed.IsCompletedSuccessfully && closed.Result);
+            AssertClosedAndUsable(stage);
+        });
+
+    [AvaloniaFact]
+    public void B25_A_Throwing_IonDidOpen_Handler_Still_Leaves_The_Menu_Open_And_Focused() => WithThrowing(
+        menu => menu.IonDidOpen += (_, _) => throw new InvalidOperationException("app"),
+        stage =>
+        {
+            stage.MainButton.Focus();
+            var opened = stage.Menu.Open();
+            stage.At(Done);
+            Assert.True(opened.IsCompletedSuccessfully && opened.Result);
+            Assert.True(stage.Menu.IsOpen());
+            Assert.Same(stage.Menu, stage.Focused);
+        });
+
+    [AvaloniaFact]
+    public void B25_A_Throwing_IonWillClose_Handler_Still_Closes_It_And_The_Next_Open_Works() => WithThrowing(
+        menu => menu.IonWillClose += (_, _) => throw new InvalidOperationException("app"),
+        stage =>
+        {
+            stage.Opened();
+            var closed = stage.Menu.Close();
+            Stage.Settle();
+            Assert.False(closed.IsFaulted);
+            stage.At(1000);
+            Assert.True(closed.IsCompletedSuccessfully && closed.Result);
+            Assert.Equal(["ionWillClose()@16", "ionDidClose()@336"], stage.Log);
+            AssertClosedAndUsable(stage);
+
+            var opened = stage.Menu.Open();
+            stage.At(2000);
+            Assert.True(opened.IsCompletedSuccessfully && opened.Result);
+            Assert.True(stage.Menu.IsOpen());
+        });
+
+    [AvaloniaFact]
+    public void B25_A_Throwing_IonDidClose_Handler_Still_Ends_The_Close_And_Lets_Focus_Leave() => WithThrowing(
+        menu => menu.IonDidClose += (_, _) => throw new InvalidOperationException("app"),
+        stage =>
+        {
+            stage.Opened();
+            var closed = stage.Menu.Close();
+            stage.At(1000);
+            Assert.True(closed.IsCompletedSuccessfully && closed.Result);
+            AssertClosedAndUsable(stage);
+
+            // The focus trap is off once it's closed: the main content takes focus and keeps it.
+            stage.MainButton.Focus();
+            Stage.Settle();
+            Assert.Same(stage.MainButton, stage.Focused);
+        });
+
+    [AvaloniaFact]
+    public void B25_A_Throwing_IonWillOpen_Handler_Doesnt_Stop_A_Swipe_Opening_It() => WithThrowing(
+        menu => menu.IonWillOpen += (_, _) => throw new InvalidOperationException("app"),
+        stage =>
+        {
+            Swipe(stage, 10, 210, 8);
+            stage.After(1000);
+            Assert.True(stage.Menu.IsOpen());
+            Assert.False(MenuController.IsAnimating());
+        });
 
     // ── B24: automation ──────────────────────────────────────────────────────────────────────
 

@@ -321,7 +321,8 @@ Each a test on `TestClock` that fails without the behaviour; names in brackets a
 | N21 | A failure drops the instructions queued behind it, and each completes false (D2) | `failed`; X1b |
 | N22 | `InsertPages` and `SetPages` take a bare page form in the list (D1) | `convertToViews`; M8 |
 | N23 | Swipe back (if offered): starts only from the edge, when it can go back and nothing is queued; drives the transition; completes or cancels by Ionic's rule; mirrored in RTL; `SwipeGesture` null takes the config at load | `swipe-back.js`, `onStart`, `onEnd`; M20 |
-| N24 | Hardware back (E1): pops at priority 0 while it can go back and is visible; the innermost nav first; left alone at the root, and under an overlay's 100 | E1 |
+| N24 | Hardware back (E1): pops at priority 0 while it can go back and is visible; the innermost nav first; left alone at the root, and under an overlay's 100; a pop that fails is logged (#341) | E1 |
+| N25 | A handler that throws, of a page's event on a push, a pop or a page removed from the middle, or of `IonNavWillChange` or `IonNavDidChange`: logged, and the transition goes on: the stack, `GetActive` and `CanGoBack` right, the leaving page hidden or removed, `done` called once, the queue runs. A `done` that throws: called once, logged, the call settles (ADR 0005) (#341) | `lifecycle()`, `emit()`, `dispatchEvent`; `success`, `failed` |
 | L1 | `AvonicNavLink`: `Forward` pushes `Component` with `ComponentProps`, `Root` sets the root, `Back` pops, each with `SkipIfBusy` and `RouterAnimation`; on the closest nav | `navLink`; M17 |
 | L2 | A press on plain content in the link, an `AvonicButton` in it clicked by a tap or by Enter and Space, a stock `Button` in it: each navigates once; a double tap pushes once | the host's `onClick`; M17, X2c |
 | L3 | No nav around it, or no `Component` for `Forward` and `Root`: nothing happens | `navLink` |

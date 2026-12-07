@@ -17,7 +17,7 @@ using Avonic.Themes;
 namespace Avonic.Components.Tests.Controls;
 
 /// <summary>
-/// <c>ion-nav</c>, md, on the test clock: N1 to N22 in docs/components/ion-nav/PLAN.md, from <c>nav.js</c>,
+/// <c>ion-nav</c>, md, on the test clock: N1 to N22 and N25 in docs/components/ion-nav/PLAN.md, from <c>nav.js</c>,
 /// <c>utils/transition</c>, <c>md.transition.js</c> and <c>ref/measurements.txt</c>. Frames come every 16 ms. A push of a new
 /// page waits a frame for it (Ionic's <c>componentOnReady</c>), so at 16 its will-events come and its animation plays, which
 /// starts at the frame at 32 and ends at the first frame past 312: 320. A pop of a page already built plays at once: it starts at
@@ -1084,6 +1084,175 @@ public class AvonicNavTests
         stage.After(600);
         Assert.Equal(["one", "two"], Names(nav));
         Assert.True(nav.GetActive()!.Element!.IsVisible);
+    }
+
+    // ── N25: an app's handler that throws (#341) ─────────────────────────────────────────────
+
+    /// <summary>
+    /// The nav's events and the page events reach an app through <c>emit()</c> and <c>lifecycle()</c>, the DOM's
+    /// <c>dispatchEvent</c>, which reports a listener's exception and returns: the transition goes on to its end. Each test runs
+    /// with the error sink on, and checks that the error was logged.
+    /// </summary>
+    private static void WithSink(Action<Stage> test)
+    {
+        var sink = new ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var stage = new Stage(nav => nav.Root = new TestPage("one"));
+            stage.Done(Task.FromResult(true));
+            test(stage);
+            Assert.Contains(sink.Messages, m => m.Contains("threw", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    private static void Throws(Control page, RoutedEvent<RoutedEventArgs> routedEvent) =>
+        page.AddHandler(routedEvent, (_, _) => throw new InvalidOperationException("app"));
+
+    [AvaloniaTheory]
+    [InlineData("willEnter")]
+    [InlineData("didEnter")]
+    [InlineData("willLeave")]
+    [InlineData("didLeave")]
+    public void N25_A_throwing_page_handler_on_a_push_leaves_the_stack_right_and_the_queue_runs(string which) => WithSink(stage =>
+    {
+        var one = stage.Nav.GetActive()!.Element!;
+        var two = new TestPage("two");
+        switch (which)
+        {
+            case "willEnter": Throws(two, AvonicNav.IonViewWillEnterEvent); break;
+            case "didEnter": Throws(two, AvonicNav.IonViewDidEnterEvent); break;
+            case "willLeave": Throws(one, AvonicNav.IonViewWillLeaveEvent); break;
+            default: Throws(one, AvonicNav.IonViewDidLeaveEvent); break;
+        }
+
+        var done = new List<string>();
+        var push = stage.Nav.Push(two, done: (completed, _, _, _, _, error) => done.Add($"{completed} {error?.Message}"));
+        var next = stage.Nav.Push(new TestPage("three"));
+        stage.At(600 + PushDone);
+        Assert.True(Ended(push));
+        Assert.Equal(["True "], done);
+        Assert.Equal(["ionNavWillChange@600", "willLeave one@616", "willEnter two@616", "didEnter two@920", "didLeave one@920",
+                      "ionNavDidChange@920"], stage.Log.Take(6));
+        Assert.Same(two, stage.Nav.GetActive()!.Element);
+        Assert.True(stage.Nav.CanGoBack());
+        Assert.False(one.IsVisible);
+        Assert.True(one.IsHitTestVisible);
+        Assert.True(two.IsHitTestVisible);
+
+        stage.After(600);
+        Assert.True(Ended(next));
+        Assert.Equal(["one", "two", "three"], Names(stage.Nav));
+    });
+
+    [AvaloniaTheory]
+    [InlineData("willLeave")]
+    [InlineData("didLeave")]
+    [InlineData("willUnload")]
+    [InlineData("didEnter")]
+    public void N25_A_throwing_page_handler_on_a_pop_removes_the_page_and_the_queue_runs(string which) => WithSink(stage =>
+    {
+        var one = stage.Nav.GetActive()!.Element!;
+        var two = new TestPage("two");
+        stage.Stack(two);
+        switch (which)
+        {
+            case "willLeave": Throws(two, AvonicNav.IonViewWillLeaveEvent); break;
+            case "didLeave": Throws(two, AvonicNav.IonViewDidLeaveEvent); break;
+            case "willUnload": Throws(two, AvonicNav.IonViewWillUnloadEvent); break;
+            default: Throws(one, AvonicNav.IonViewDidEnterEvent); break;
+        }
+
+        var pop = stage.Nav.Pop();
+        var next = stage.Nav.Push(new TestPage("three"));
+        stage.After(PopDone);
+        Assert.True(Ended(pop));
+        Assert.Equal(["one"], Names(stage.Nav));
+        Assert.Same(one, stage.Nav.GetActive()!.Element);
+        Assert.False(stage.Nav.CanGoBack());
+        Assert.Null(two.Parent);
+        Assert.True(one.IsVisible);
+
+        stage.After(600);
+        Assert.True(Ended(next));
+        Assert.Equal(["one", "three"], Names(stage.Nav));
+    });
+
+    [AvaloniaFact]
+    public void N25_A_throwing_page_handler_on_a_page_removed_from_the_middle_still_removes_it() => WithSink(stage =>
+    {
+        var two = new TestPage("two");
+        stage.Stack(two, new TestPage("three"));
+        Throws(two, AvonicNav.IonViewWillUnloadEvent);
+
+        var pop = stage.Nav.PopToRoot();
+        stage.After(600);
+        Assert.True(Ended(pop));
+        Assert.Equal(["one"], Names(stage.Nav));
+        Assert.Null(two.Parent);
+    });
+
+    [AvaloniaFact]
+    public void N25_A_throwing_IonNavDidChange_handler_calls_done_once_and_the_queue_runs() => WithSink(stage =>
+    {
+        stage.Nav.IonNavDidChange += (_, _) => throw new InvalidOperationException("app");
+        var done = new List<string>();
+        var push = stage.Nav.Push(new TestPage("two"), done: (completed, _, _, _, _, error) => done.Add($"{completed} {error?.Message}"));
+        var next = stage.Nav.Push(new TestPage("three"));
+        stage.At(600 + PushDone);
+        Assert.True(Ended(push));
+        Assert.Equal(["True "], done);
+        stage.After(600);
+        Assert.True(Ended(next));
+        Assert.Equal(["one", "two", "three"], Names(stage.Nav));
+    });
+
+    [AvaloniaFact]
+    public void N25_A_throwing_IonNavWillChange_handler_still_runs_the_transition() => WithSink(stage =>
+    {
+        stage.Nav.IonNavWillChange += (_, _) => throw new InvalidOperationException("app");
+        var push = stage.Nav.Push(new TestPage("two"));
+        stage.At(600 + PushDone);
+        Assert.True(Ended(push));
+        Assert.Equal(["one", "two"], Names(stage.Nav));
+        Assert.Contains("ionNavDidChange@920", stage.Log);
+    });
+
+    [AvaloniaFact]
+    public void N25_A_throwing_done_callback_is_called_once_and_the_call_settles_and_the_queue_runs() => WithSink(stage =>
+    {
+        // Ionic's throws into runTransition's catch, which calls done again from failed, and the nav stays busy (ionic-issues.md).
+        var calls = 0;
+        var push = stage.Nav.Push(new TestPage("two"), done: (_, _, _, _, _, _) =>
+        {
+            calls++;
+            throw new InvalidOperationException("app");
+        });
+        var next = stage.Nav.Push(new TestPage("three"));
+        stage.At(600 + PushDone);
+        Assert.True(Ended(push));
+        Assert.Equal(1, calls);
+        Assert.Contains("ionNavDidChange@920", stage.Log);
+        stage.After(600);
+        Assert.True(Ended(next));
+        Assert.Equal(["one", "two", "three"], Names(stage.Nav));
+    });
+
+    internal sealed class ErrorSink : Avalonia.Logging.ILogSink
+    {
+        public List<string> Messages { get; } = [];
+
+        public bool IsEnabled(Avalonia.Logging.LogEventLevel level, string area) => level >= Avalonia.Logging.LogEventLevel.Warning;
+
+        public void Log(Avalonia.Logging.LogEventLevel level, string area, object? source, string messageTemplate) => Messages.Add(messageTemplate);
+
+        public void Log(Avalonia.Logging.LogEventLevel level, string area, object? source, string messageTemplate, params object?[] propertyValues) =>
+            Messages.Add(messageTemplate);
     }
 
     internal static string[] Names(AvonicNav nav) =>

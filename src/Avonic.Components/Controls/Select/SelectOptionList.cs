@@ -294,17 +294,8 @@ internal sealed class SelectOptionList
     }
 
     /// <summary><c>safeCall(option.handler, values)</c>: an exception is logged, not thrown.</summary>
-    private static void CallHandler(SelectOverlayOption option, object? values)
-    {
-        try
-        {
-            option.Handler?.Invoke(values);
-        }
-        catch (Exception exception)
-        {
-            Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, "Avonic")?.Log(option, "[ion-select] handler: {0}", exception);
-        }
-    }
+    private static void CallHandler(SelectOverlayOption option, object? values) =>
+        ReportException.Call(option, "[ion-select] handler: {Exception}", () => option.Handler?.Invoke(values));
 
     // ── Keys ─────────────────────────────────────────────────────────────────────────────────
 

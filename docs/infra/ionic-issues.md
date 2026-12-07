@@ -316,6 +316,26 @@ present) and has no "destroyed" (`N20_A_nav_moved_to_another_parent_keeps_its_st
 such a call is skipped (`skipIfBusy`) or queued behind
 (`AvonicNavTests.N10_A_call_from_an_IonNavWillChange_handler_waits_its_turn`). Fairly sure, from the code.
 
+## `ion-nav`: a `done` callback that throws is called again, and then the nav stays busy for good
+
+**Read from `nav.js` in Ionic 9.0.11 (#341), not run.** `runTransition` calls `success(result, ti)`, which calls `ti.done(...)` before
+`ti.resolve`, inside the `try` whose `catch` calls `failed(rejectReason, ti)`. So a `done` that throws is called a second time, from
+`fireError`, with the exception as its reason; when it throws again, as the same callback usually does, the exception leaves the
+`catch`, so `this.isTransitioning = false` and `nextTrns()` never run: the call never settles, and every later call is queued
+behind a transition that never ends (or skipped, with `skipIfBusy`). A minimal page:
+
+```html
+<ion-app><ion-nav root="page-one"></ion-nav></ion-app>
+<script>
+  const nav = document.querySelector('ion-nav');
+  nav.push('page-two', null, null, () => { throw new Error('app'); }); // done called twice; never settles
+  nav.push('page-three');                                              // never runs
+</script>
+```
+
+**Avonic** calls `done` once and logs its exception, as the DOM reports a listener's; the call settles and the queue goes on
+(`AvonicNavTests.N25_A_throwing_done_callback_is_called_once_and_the_call_settles_and_the_queue_runs`). Fairly sure, from the code.
+
 ## `ion-split-pane`: the old main keeps its mark when `contentId` changes, so two children share the room
 
 **Measured in Ionic 9.0.11, md, headless Chromium (#78; `docs/components/ion-split-pane/ref/measurements.txt`, S20).**

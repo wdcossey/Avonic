@@ -125,7 +125,9 @@ list is from `utils/menu-controller`. Every row is in [PLAN.md](PLAN.md#fidelity
 
 - **Open and close**: shown at the call, `IonWillOpen` (or `IonWillClose` with its role), then 300 ms of md's animation, then
   `IonDidOpen` (`IonDidClose`) and the task's `true`. Opening eases on `cubic-bezier(0, 0, 0.2, 1)`, closing plays it back on
-  `cubic-bezier(0.4, 0, 0.6, 1)`. `AvonicConfig.Animated` off makes it 0 ms.
+  `cubic-bezier(0.4, 0, 0.6, 1)`. `AvonicConfig.Animated` off makes it 0 ms. A handler of one of the four events that throws is
+  logged (Avalonia's `Logger`, `Error`) and the open or close goes on, as `dispatchEvent` reports a listener's exception and
+  returns (#341); the handlers after it on the route aren't called, which the DOM's would be.
 - **Types**: overlay slides the 304-wide container in from `-(width + 8)` over a backdrop at 0.25 with a shadow; push slides the
   container in and the content out by its width, the content with a shadow; reveal moves only the content. The end side is the far
   edge, and in right to left the start side is; the movement is physical, as Ionic's `translateX`. Up to 340 wide the container

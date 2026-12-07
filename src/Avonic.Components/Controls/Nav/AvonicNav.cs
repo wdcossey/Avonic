@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Logging;
 using Avonic.Components.Animation;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
 
@@ -342,9 +343,7 @@ public partial class AvonicNav : TemplatedControl
         }
 
         // Nobody awaits it, so a root that can't be built is logged, as Ionic's rejection shows as an unhandled one.
-        SetRoot(Root, RootParams).ContinueWith(
-            task => Logger.TryGet(LogEventLevel.Error, "Avonic")?.Log(this, "[ion-nav] The root could not be set: {0}", task.Exception!.InnerException!.Message),
-            CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+        ReportException.LogFault(this, "[ion-nav] The root could not be set: {Exception}", SetRoot(Root, RootParams));
     }
 
     internal void AddPage(Control page)
@@ -361,8 +360,17 @@ public partial class AvonicNav : TemplatedControl
         LogicalChildren.Remove(page);
     }
 
-    private static void Lifecycle(Control? page, RoutedEvent<RoutedEventArgs> routedEvent) =>
-        page?.RaiseEvent(new RoutedEventArgs(routedEvent, page));
+    /// <summary>
+    /// Ionic's <c>lifecycle(el, eventName)</c>: the page's event, through <c>dispatchEvent</c>, which reports a handler's exception
+    /// and returns, so that the transition goes on to its end (#341).
+    /// </summary>
+    private static void Lifecycle(Control? page, RoutedEvent<RoutedEventArgs> routedEvent)
+    {
+        if (page is not null)
+        {
+            ReportException.Raise(page, new RoutedEventArgs(routedEvent, page));
+        }
+    }
 
     private static void Warn(Control control, string message) =>
         Logger.TryGet(LogEventLevel.Warning, "Avonic")?.Log(control, message);

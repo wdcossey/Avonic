@@ -9,6 +9,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Animation;
+using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
 
 namespace Avonic.Components.Overlays;
@@ -497,11 +498,7 @@ public abstract class AvonicOverlay : TemplatedControl
     internal void DismissFromInput(string? role) => LogFault(Dismiss(null, role), "dismiss");
 
     private protected void LogFault(Task task, string what) =>
-        task.ContinueWith(
-            t => Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(this, "The overlay's {What} failed: {Exception}", what, t.Exception!.InnerException),
-            CancellationToken.None,
-            TaskContinuationOptions.OnlyOnFaulted,
-            TaskScheduler.Default);
+        ReportException.LogFault(this, $"The overlay's {what} failed: {{Exception}}", task);
 
     private async Task PresentCore(TopLevel topLevel)
     {
