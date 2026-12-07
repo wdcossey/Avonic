@@ -1225,6 +1225,20 @@ public class AvonicOverlayTests
         Assert.Same(second, stage.Focused);
     }
 
+    /// <summary>Focus on the overlay itself, where its present puts it and the scoped trap keeps no last focus, is there after too.</summary>
+    [AvaloniaFact]
+    public void O16_Focus_On_The_Overlay_Itself_Stays_After_A_New_Layer()
+    {
+        using var stage = new Stage();
+        var overlay = new TestOverlay(TestOverlay.Button("Inside")) { Scoped = true };
+        overlay.Present(stage.Window);
+        stage.At(200);
+        Assert.Same(overlay, stage.Focused);
+
+        stage.ApplyANewTemplate();
+        Assert.Same(overlay, stage.Focused);
+    }
+
     /// <summary>
     /// Collects until it's gone, for up to 10 s, which only a failure waits out, each time from a fresh turn of the dispatcher, as
     /// a conservative collector (Android's) can see what the last turn's stack held, and after a rendered frame, as the compositor

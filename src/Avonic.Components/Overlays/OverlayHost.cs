@@ -85,10 +85,18 @@ internal sealed class OverlayHost : Panel
 
         _layer.Children.Remove(this);
 
-        // Focus in the top overlay was lost as the old layer left the tree: it goes back where it was, as nothing moved it.
-        if (next.Focused is null && next.GetPresentedOverlay(o => o.StealsFocus) is { LastFocus: { } last } top && Contains(top, last))
+        // Focus was lost as the old layer left the tree: it goes back to the top overlay that takes focus, where its trap last saw it,
+        // or to the overlay itself, where its present puts it and where the scoped trap keeps no last focus.
+        if (next.Focused is null && next.GetPresentedOverlay(o => o.StealsFocus) is { } top)
         {
-            last.Focus();
+            if (top.LastFocus is { } last && Contains(top, last))
+            {
+                last.Focus();
+            }
+            else
+            {
+                top.Focus();
+            }
         }
     }
 
