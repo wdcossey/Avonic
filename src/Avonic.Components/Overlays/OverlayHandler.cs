@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Avalonia.Controls;
+using Avalonia.Logging;
 using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Overlays;
@@ -18,32 +19,41 @@ internal static class OverlayHandler
     /// <remarks>
     /// The forms a handler most often returns are read as they are, which a trimmed or AOT app can always do: a
     /// <c>Task&lt;bool&gt;</c> or <c>ValueTask&lt;bool&gt;</c> for <c>false</c>, which keeps the overlay open, and a
-    /// <c>Task&lt;object?&gt;</c> or <c>ValueTask&lt;object?&gt;</c>. Another result type is read by reflection
-    /// (<see cref="AsTask"/>, <see cref="TaskResult"/>).
+    /// <c>Task&lt;object?&gt;</c> or <c>ValueTask&lt;object?&gt;</c>; a plain <see cref="ValueTask"/> by the task it wraps. Another
+    /// result type is read by reflection (<see cref="AsTask"/>, <see cref="TaskResult"/>): where that fails (NativeAOT can lack the
+    /// code for a value type's instantiation), it's logged and read as nothing.
     /// </remarks>
     public static async Task<object?> Run(Func<object?> handler)
     {
         switch (handler())
         {
-            case Task<bool> task:
-                return await task;
-            case Task<object?> task:
-                return await task;
             case ValueTask<bool> task:
                 return await task;
             case ValueTask<object?> task:
                 return await task;
             case ValueTask task:
-                await task;
-                return null;
+                return await Finished(task.AsTask());
             case Task task:
-                await task;
-                return TaskResult(task);
-            case { } returned when AsTask(returned) is { } task:
-                await task;
-                return TaskResult(task);
+                return await Finished(task);
+            case { } returned when IsValueTaskOfT(returned):
+                return AsTask(returned) is { } wrapped ? await Finished(wrapped) : null;
             case var returned:
                 return returned;
+        }
+    }
+
+    /// <summary>What the task finished with, once it has.</summary>
+    private static async Task<object?> Finished(Task task)
+    {
+        switch (task)
+        {
+            case Task<bool> result:
+                return await result;
+            case Task<object?> result:
+                return await result;
+            default:
+                await task;
+                return TaskResult(task);
         }
     }
 
@@ -64,16 +74,33 @@ internal static class OverlayHandler
         return DefaultBackdropOpacity;
     }
 
+    private static bool IsValueTaskOfT(object returned) =>
+        returned.GetType() is { IsGenericType: true } type && type.GetGenericTypeDefinition() == typeof(ValueTask<>);
+
     /// <summary>
-    /// A <c>ValueTask&lt;T&gt;</c> of another <c>T</c> as a <see cref="Task"/> (a value task is a task once asked for one), or null
-    /// for anything else.
+    /// A <c>ValueTask&lt;T&gt;</c> of another <c>T</c> as a <see cref="Task"/> (a value task is a task once asked for one); null,
+    /// logged, where reflection can't call it.
     /// </summary>
     [DynamicDependency(nameof(ValueTask<object>.AsTask), typeof(ValueTask<>))]
     [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The only method read is ValueTask<T>.AsTask, which the DynamicDependency keeps.")]
-    private static Task? AsTask(object returned) =>
-        returned.GetType() is { IsValueType: true, IsGenericType: true } type && type.GetGenericTypeDefinition() == typeof(ValueTask<>)
-            ? (Task?)type.GetMethod(nameof(ValueTask<object>.AsTask), Type.EmptyTypes)!.Invoke(returned, null)
-            : null;
+    private static Task? AsTask(object returned)
+    {
+        try
+        {
+            if (returned.GetType().GetMethod(nameof(ValueTask<object>.AsTask), Type.EmptyTypes)?.Invoke(returned, null) is Task task)
+            {
+                return task;
+            }
+        }
+        catch (Exception exception) when (exception is NotSupportedException or MemberAccessException)
+        {
+            Unread(returned.GetType(), exception);
+            return null;
+        }
+
+        Unread(returned.GetType(), null);
+        return null;
+    }
 
     /// <summary>A <c>Task&lt;T&gt;</c>'s result, or null for a plain <see cref="Task"/>.</summary>
     [DynamicDependency(nameof(Task<object>.Result), typeof(Task<>))]
@@ -87,8 +114,34 @@ internal static class OverlayHandler
         }
 
         // An async method's plain Task is a Task<VoidTaskResult>: nothing to read.
-        return type is not null && type.GetGenericArguments()[0].FullName != "System.Threading.Tasks.VoidTaskResult"
-            ? type.GetProperty(nameof(Task<object>.Result), BindingFlags.Public | BindingFlags.Instance)?.GetValue(task)
-            : null;
+        if (type is null || type.GetGenericArguments()[0].FullName == "System.Threading.Tasks.VoidTaskResult")
+        {
+            return null;
+        }
+
+        try
+        {
+            if (type.GetProperty(nameof(Task<object>.Result), BindingFlags.Public | BindingFlags.Instance) is { } result)
+            {
+                return result.GetValue(task);
+            }
+        }
+        catch (Exception exception) when (exception is NotSupportedException or MemberAccessException)
+        {
+            Unread(type, exception);
+            return null;
+        }
+
+        Unread(type, null);
+        return null;
     }
+
+    /// <summary>A handler's result that reflection couldn't read, read as nothing: an overlay then goes on as for no result.</summary>
+    private static void Unread(Type type, Exception? exception) =>
+        Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(
+            null,
+            "A button handler's {Type} couldn't be read ({Reason}), so it's read as nothing: return a Task<bool>, a ValueTask<bool>, a " +
+            "Task<object?> or a ValueTask<object?>, which are read without reflection.",
+            type,
+            exception?.Message ?? "its member is gone");
 }

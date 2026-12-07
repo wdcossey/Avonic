@@ -12,24 +12,16 @@ namespace Avonic.Components.Tests;
 /// </summary>
 public class TrimmingTests
 {
-    public static TheoryData<string> Assemblies() => new()
-    {
-        typeof(AvonicItem).Assembly.GetName().Name!,
-        typeof(AvonicTheme).Assembly.GetName().Name!,
-        typeof(Roboto).Assembly.GetName().Name!,
-    };
-
     /// <summary>
     /// <c>IsTrimmable</c> marks the assembly, so that an app's trimmer trims it in its default mode (partial, as Android's
     /// Release build has it) and not only with <c>TrimMode=full</c>.
     /// </summary>
     [Theory]
-    [MemberData(nameof(Assemblies))]
-    public void Each_Library_Is_Marked_Trimmable(string name)
-    {
-        var assembly = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == name);
-        Assert.Contains(assembly.GetCustomAttributes<AssemblyMetadataAttribute>(), a => a is { Key: "IsTrimmable", Value: "True" });
-    }
+    [InlineData(typeof(AvonicItem))]
+    [InlineData(typeof(AvonicTheme))]
+    [InlineData(typeof(Roboto))]
+    public void Each_Library_Is_Marked_Trimmable(Type typeInIt) =>
+        Assert.Contains(typeInIt.Assembly.GetCustomAttributes<AssemblyMetadataAttribute>(), a => a is { Key: "IsTrimmable", Value: "True" });
 
     /// <summary>
     /// The themes load their files by URI, which Avalonia does through the compiled XAML loader its compiler adds to the

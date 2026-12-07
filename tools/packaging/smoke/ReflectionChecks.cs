@@ -108,8 +108,8 @@ internal static class ReflectionChecks
                      ("ValueTask<object?>", _ => new ValueTask<object?>(false)),
                  })
         {
-            var (alert, dismissed) = PressOnlyButton(window, handler);
-            check($"ion-alert: a handler's {form} false keeps it open", !dismissed.IsCompleted);
+            var (alert, pressed, dismissed) = PressOnlyButton(window, handler);
+            check($"ion-alert: a handler's {form} false keeps it open", pressed && !dismissed.IsCompleted);
             var closing = alert.Dismiss();
             Until(() => closing.IsCompleted);
         }
@@ -120,27 +120,26 @@ internal static class ReflectionChecks
                      ("ValueTask<Dictionary<string, object?>>", _ => new ValueTask<Dictionary<string, object?>>(new Dictionary<string, object?> { ["smoke"] = 1 })),
                  })
         {
-            var (_, dismissed) = PressOnlyButton(window, handler);
+            var (_, pressed, dismissed) = PressOnlyButton(window, handler);
             check($"ion-alert: a handler's {form} is spread into the dismiss's data",
-                dismissed is { IsCompletedSuccessfully: true, Result.Data: AlertDismissData data } && data.TryGetValue("smoke", out var value) && Equals(value, 1));
+                pressed && dismissed is { IsCompletedSuccessfully: true, Result.Data: AlertDismissData data } && data.TryGetValue("smoke", out var value) && Equals(value, 1));
         }
     }
 
-    /// <summary>An alert with one button, presented, and its button invoked as automation does.</summary>
-    private static (AvonicAlert Alert, Task<OverlayEventDetail> Dismissed) PressOnlyButton(Window window, Func<object?, object?> handler)
+    /// <summary>An alert with one button, presented, and its button invoked as automation does, if it was found.</summary>
+    private static (AvonicAlert Alert, bool Pressed, Task<OverlayEventDetail> Dismissed) PressOnlyButton(Window window, Func<object?, object?> handler)
     {
         var alert = new AvonicAlert { Buttons = [new AlertButton { Text = "OK", Handler = handler }] };
         var presented = alert.Present(window);
         Until(() => presented.IsCompleted);
         var dismissed = alert.OnDidDismiss();
         var button = alert.GetVisualDescendants().OfType<AlertActionButton>().FirstOrDefault();
-        if (button is not null && ControlAutomationPeer.CreatePeerForElement(button).GetProvider<IInvokeProvider>() is { } invoke)
-        {
-            invoke.Invoke();
-        }
+        // A button not found, or not invokable, never runs the handler: the check fails, rather than seeing the alert still open.
+        var invoke = button is null ? null : ControlAutomationPeer.CreatePeerForElement(button).GetProvider<IInvokeProvider>();
+        invoke?.Invoke();
         // A handler that keeps it open never finishes the dismiss: wait a little for one that doesn't.
         Until(() => dismissed.IsCompleted, TimeSpan.FromMilliseconds(500));
-        return (alert, dismissed);
+        return (alert, invoke is not null, dismissed);
     }
 
     private static void Pump()

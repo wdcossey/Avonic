@@ -23,6 +23,8 @@ public class OverlayHandlerTests
         { "ValueTask<int>", () => new ValueTask<int>(3), 3 },
         { "Task", () => Task.CompletedTask, null },
         { "ValueTask", () => ValueTask.CompletedTask, null },
+        { "a ValueTask of a Task<bool>", () => new ValueTask(Task.FromResult(false)), false },
+        { "a ValueTask of a Task<string>", () => new ValueTask(Task.FromResult("data")), "data" },
         { "an async method's Task", () => Finished(), null },
     };
 
