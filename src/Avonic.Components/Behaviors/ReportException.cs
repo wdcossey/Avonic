@@ -18,7 +18,7 @@ internal static class ReportException
 {
     /// <summary>
     /// <paramref name="e"/> raised on <paramref name="target"/>, for an app's handlers: a handler's exception is logged, and the
-    /// caller carries on.
+    /// caller carries on. Any handler's on the route, as <c>dispatchEvent</c> reports any listener's, a control's own included.
     /// </summary>
     public static void Raise(Interactive target, RoutedEventArgs e)
     {
@@ -29,7 +29,8 @@ internal static class ReportException
         catch (Exception exception)
         {
             Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(
-                target, "A handler of {Event} threw, and was skipped: {Exception}", e.RoutedEvent?.Name, exception);
+                target, "A handler of {Event} threw, and the handlers after it on the route weren't called: {Exception}",
+                e.RoutedEvent?.Name, exception);
         }
     }
 
