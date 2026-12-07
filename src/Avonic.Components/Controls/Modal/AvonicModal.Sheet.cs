@@ -386,7 +386,7 @@ public partial class AvonicModal
                 if (_currentBreakpoint != breakpoint)
                 {
                     _currentBreakpoint = breakpoint;
-                    RaiseEvent(new ModalBreakpointChangeEventArgs(IonBreakpointDidChangeEvent, breakpoint));
+                    ReportException.Raise(this, new ModalBreakpointChangeEventArgs(IonBreakpointDidChangeEvent, breakpoint));
                 }
             });
         _sheet.Gesture.Enable(true);
@@ -405,7 +405,7 @@ public partial class AvonicModal
     private async Task DismissByGesture()
     {
         _currentBreakpoint = 0;
-        RaiseEvent(new ModalBreakpointChangeEventArgs(IonBreakpointDidChangeEvent, 0));
+        ReportException.Raise(this, new ModalBreakpointChangeEventArgs(IonBreakpointDidChangeEvent, 0));
         try
         {
             await Dismiss(null, OverlayRoles.Gesture);

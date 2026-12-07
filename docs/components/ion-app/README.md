@@ -47,7 +47,9 @@ topLevel.AddHandler(HardwareBackButton.IonBackButtonEvent, (_, e) =>
 | -1 | Where Ionic's docs exit the app |
 
 - A handler is given `next`. Each call of it runs the next highest. A handler can return a `Task`; until it finishes, a back press
-  does nothing. A handler that throws is logged, and doesn't stop the next press.
+  does nothing. A handler that throws is logged, and doesn't stop the next press. A listener of `IonBackButton` that throws is
+  logged too, and what was registered still runs, as `dispatchEvent` reports a listener's exception (#360); Avalonia's route
+  stops at it, so listeners added to the top level after it don't register.
 - It comes from `TopLevel.BackRequested`: Android's back button and gesture, and on a desktop the mouse's back button and Alt+Left.
   A request an app's own handler has already handled doesn't come.
 - **The request is handled even when nothing registers,** so Android stays in the app, as in an Ionic app on Capacitor, where

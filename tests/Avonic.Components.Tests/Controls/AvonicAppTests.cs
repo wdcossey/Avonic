@@ -294,6 +294,51 @@ public class AvonicAppTests
         Assert.Equal(1, raised);
     }
 
+    // Ionic raises ionBackButton with dispatchEvent, which reports a listener's exception and goes on: what was registered runs, and
+    // the press stays in the app. Avalonia's route stops at the listener that threw, so those registered before it run (#360).
+    [AvaloniaFact]
+    public void B9_A_Listener_That_Throws_Is_Logged_And_What_Was_Registered_Still_Runs()
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var stage = new AvonicOverlayTests.Stage();
+            var app = new AvonicApp();
+            var content = stage.Window.Content;
+            stage.Window.Content = null;
+            app.Content = content;
+            stage.Window.Content = app;
+            AvonicOverlayTests.Stage.Settle();
+
+            var log = new List<string>();
+            stage.Window.AddHandler(HardwareBackButton.IonBackButtonEvent, (_, e) => e.Register(0, _ => log.Add("app@0")));
+            var overlay = stage.Watch(new TestOverlay());
+            overlay.Present(stage.Window);
+            stage.At(200);
+            stage.Window.AddHandler(HardwareBackButton.IonBackButtonEvent, (_, _) => throw new InvalidOperationException("an app's listener"));
+
+            // The overlay registered at 100 before the listener threw: it dismisses, and the request is handled.
+            var e = new RoutedEventArgs(TopLevel.BackRequestedEvent);
+            stage.Window.RaiseEvent(e);
+            stage.At(400);
+            Assert.True(e.Handled);
+            Assert.Contains("didDismiss(,backdrop)@376", stage.Log);
+            Assert.Empty(log);
+            Assert.Contains(sink.Messages, m => m.Contains("threw", StringComparison.Ordinal));
+
+            // With no overlay, the app's own handler runs, and the next press too.
+            Assert.True(Back(stage.Window).Handled);
+            Assert.True(Back(stage.Window).Handled);
+            Assert.Equal(["app@0", "app@0"], log);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
     // ── K: keyboard assist ───────────────────────────────────────────────────────────────────
 
     private sealed class FakePane

@@ -132,6 +132,10 @@ JavaScript's truthiness, by `AlertClasses.IsTrue`.
   `KeyboardClose`, unless focus is already inside.
 - **Dismiss**: not hit-testable, `WillDismiss`, the leave animation (not for `gesture`), `DidDismiss`, every animation it
   played destroyed, hidden and removed; focus given back to what had it at present, if nothing has it now.
+- **An app's handler that throws**, of any of the eight events (the control's own and the shared ones), is logged (Avalonia's
+  `Logger`, `Error`), and the present or the dismiss goes on, as `emit()`'s `dispatchEvent` reports a listener's exception and
+  returns (#360). Avalonia's route stops at it, so the handlers after it aren't called; `OnWillDismiss()` and `OnDidDismiss()`
+  still complete, as Ionic's listener would hear the event.
 - **Top overlay**: the last presented that's showing. Escape and `TopLevel.BackRequested` (Android's back, Alt+Left, the mouse's
   back button) dismiss the top one that isn't a toast (#38: Ionic's take a toast on top, which then stops them, recorded in
   `docs/infra/ionic-issues.md`) with the `backdrop` role when its `BackdropDismissEnabled` is true; back is then handled. In an

@@ -1413,4 +1413,61 @@ public class GestureTests
         Assert.Contains("stopper.canStart", log.Names);
         Assert.DoesNotContain(log.Names, name => name.StartsWith("outer.", StringComparison.Ordinal));
     }
+
+    // ── G19: an onStart that throws (#360) ──────────────────────────────────────────────────
+
+    /// <summary>
+    /// A control's <c>onStart</c> raises an app's event, as the reorder group's <c>ionReorderStart</c>, which Ionic's <c>emit()</c>
+    /// raises through <c>dispatchEvent</c>: a listener's exception is reported, <c>onStart</c> returns, and <c>fireOnStart</c> sets
+    /// <c>hasFiredStart</c> after it. Here a throw from it is logged, and the gesture goes on as if it had returned: its moves, its
+    /// end, and the next press.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(0)]
+    [InlineData(10)]
+    public void G19_A_Throwing_OnStart_Is_Logged_And_The_Gesture_Still_Moves_Ends_And_Starts_Again(double threshold)
+    {
+        var sink = new Controls.AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var clock = new TestClock();
+            var box = Box();
+            using var scene = new Scene(box);
+            var log = new Log(clock);
+            var throws = true;
+            using var gesture = Gesture.Create(new GestureConfig
+            {
+                Element = box,
+                GestureName = "g",
+                Threshold = threshold,
+                OnStart = detail =>
+                {
+                    log.Add("g.onStart", detail);
+                    if (throws)
+                    {
+                        throw new InvalidOperationException("an app's handler");
+                    }
+                },
+                OnMove = detail => log.Add("g.onMove", detail),
+                OnEnd = detail => log.Add("g.onEnd", detail),
+                NotCaptured = detail => log.Add("g.notCaptured", detail),
+            });
+            gesture.Enable();
+
+            new Finger(scene, clock).Down(100, 100, 1000).Move(120, 100, 1016).Move(140, 100, 1032).Move(160, 100, 1048).Up(160, 100, 1080);
+            Assert.Equal(["g.onStart", "g.onMove", "g.onEnd"], log.Names.Distinct());
+            Assert.Contains(sink.Messages, m => m.Contains("onStart", StringComparison.Ordinal));
+
+            throws = false;
+            log.All.Clear();
+            new Finger(scene, clock).Down(100, 100, 2000).Move(120, 100, 2016).Move(140, 100, 2032).Up(140, 100, 2064);
+            Assert.Equal(["g.onStart", "g.onMove", "g.onEnd"], log.Names.Distinct());
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
 }

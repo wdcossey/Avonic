@@ -133,7 +133,8 @@ The sheet (`:sheet`):
   `--backdrop-opacity × breakpoint` if that's above `BackdropBreakpoint`. Then a 500 ms `cubic-bezier(0.32,0.72,0,1)` animation
   that the gesture drives holds it: the backdrop rests on its line from `--backdrop-opacity` to 0.01, 0.165 at 0.5.
 - **Drag**: on the wrapper, vertical, 10 px to start: it follows the finger, and on release snaps over 500 ms to the breakpoint
-  nearest where it would be 350 ms later at its speed. `IonBreakpointDidChange` a frame after it's there. At 0 it dismisses with
+  nearest where it would be 350 ms later at its speed. `IonBreakpointDidChange` a frame after it's there; a handler of it that
+  throws is logged, and the snap or the dismiss goes on, as `dispatchEvent` reports it (#360). At 0 it dismisses with
   `gesture`, with no leave animation. `CanDismiss` other than true keeps it from 0 with a spring, and a function is asked with
   `gesture`, and true dismisses it with `handler` once it's snapped back.
 - **Handle**: 36 by 5, 5 from the top; `Cycle` goes to the next breakpoint other than 0, wrapping, on a click, Enter or Space,

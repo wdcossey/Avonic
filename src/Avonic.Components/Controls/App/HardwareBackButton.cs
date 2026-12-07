@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Logging;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
 
@@ -67,8 +68,9 @@ public static class HardwareBackButton
                 return;
             }
 
+            // Ionic's dispatchEvent reports a listener's exception and goes on, so what was registered still runs (#360).
             var ev = new BackButtonEventArgs(IonBackButtonEvent, TopLevel);
-            TopLevel.RaiseEvent(ev);
+            ReportException.Raise(TopLevel, ev);
             var handlers = ev.Handlers;
             if (handlers.Count == 0)
             {
