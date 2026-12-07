@@ -1,25 +1,26 @@
 {
   "name": "avonic",
   "version": "1.0.0",
+  "private": true,
   "description": "",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wdcossey/Avonic.git"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "bugs": {
     "url": "https://github.com/wdcossey/Avonic/issues"
   },
   "homepage": "https://github.com/wdcossey/Avonic#readme",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
-    "@ionic/core": "^9.0.11",
-    "@ionic/docs": "^9.0.11"
+    "@ionic/core": "9.0.11",
+    "@ionic/docs": "9.0.11"
   },
   "devDependencies": {
     "playwright-core": "1.56.1"
