@@ -391,8 +391,9 @@ ends it. Put back in the DOM, it shows the held icon. **Avonic** ends the pull a
 went: at once, with `ionPullEnd` `cancel` and the icon at rest, and it never refreshes, as Ionic's never does
 (`AvonicRefresherTests.R1_Removed_Mid_Pull_And_Back_An_Upward_Drag_Still_Scrolls`, `R8_A_Pull_Held_Past_The_Threshold_When_The_Page_Goes_Does_Not_Refresh`).
 Sure: measured. A pull let go before the removal is another matter, and isn't a bug: its `writeTask` and snap back go on, and
-`ionRefresh` comes from the detached refresher, followed by a `TypeError` from `this.gesture.enable` on the destroyed gesture (R0 to
-R100); Avonic raises it the same way, without the error (R7).
+`ionRefresh` comes from the detached refresher, followed by a `TypeError` from `this.gesture.enable` on the destroyed gesture
+(`ref/detach.json`'s cases `R0` to `R100`, removed 0 to 100 ms after the release); Avonic raises it the same way, without the error
+(`R7_A_Pull_Let_Go_Past_The_Threshold_Still_Refreshes_If_The_Page_Goes_During_The_Snap_Back`).
 
 ## Docs: typos in `core.json`'s component docs (Ionic 9.0.11)
 

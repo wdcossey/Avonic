@@ -524,7 +524,17 @@ public class AvonicRefresher : ContentControl
 
             if (leaving)
             {
-                Cancelled();
+                // A Cancel()'s or Complete()'s reset still to come ends it, as it ends a pull held at its call (C9), with the one
+                // ionPullEnd. Otherwise it ends now, nothing pulled.
+                if (_resets.Count > 0)
+                {
+                    gesture.Enable(IsEnabled);
+                }
+                else
+                {
+                    _progress = 0;
+                    Cancelled();
+                }
             }
             else
             {

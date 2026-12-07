@@ -795,7 +795,7 @@ public class AvonicRefresherTests
     /// <summary>
     /// A pull let go past 0.4, the page removed during the frame before the snap back or the snap back itself: Ionic's
     /// <c>writeTask</c> and Web Animation go on in a detached element, and it raises <c>ionRefresh</c> on the detached refresher,
-    /// 130 ms after the release in Chromium (R0 to R100), whenever in those 130 ms it's removed. So does this.
+    /// 130 ms after the release in Chromium (detach.json's cases R0 to R100), whenever in those 130 ms it's removed. So does this.
     /// </summary>
     [AvaloniaTheory]
     [InlineData(0)]
@@ -842,6 +842,7 @@ public class AvonicRefresherTests
         Assert.DoesNotContain("ionRefresh", page.Names);
         Assert.Equal("ionPullEnd:Cancel", Assert.Single(page.Names, n => n.StartsWith("ionPullEnd")));
         Assert.False(((IPseudoClasses)page.Refresher.Classes).Contains(":active"));
+        Assert.Equal(0, page.Refresher.GetProgress());
 
         // Back in the tree, it pulls and refreshes again
         grid.Children.Add(page.Content);
@@ -871,6 +872,28 @@ public class AvonicRefresherTests
         Assert.Single(page.Names, n => n.StartsWith("ionPullEnd"));
         page.Lift().Wait(200);
         Assert.Contains("ionRefresh", page.Names);
+    }
+
+    /// <summary>
+    /// A pull started during cancelling, held past 0.4 when the page goes: the cancel's reset, still to come, ends it, as it ends a
+    /// pull held at its call (C9), with one <c>ionPullEnd</c> <c>cancel</c>, not a second for the pull (#352's review). Ionic raises
+    /// the reset's only, as its destroyed gesture ends nothing.
+    /// </summary>
+    [AvaloniaFact]
+    public void R11_A_Pull_During_Cancelling_Held_When_The_Page_Goes_Ends_Once_With_The_Cancel()
+    {
+        using var page = Refreshing();
+        page.Refresher.Cancel();
+        page.Wait(32 + 60);
+        page.Drag(8 + 200).Wait(16);
+        Assert.Contains("ionPullStart", page.Names.Skip(page.Names.ToList().IndexOf("ionRefresh")));
+        ((Grid)page.Content.Parent!).Children.Remove(page.Content);
+        page.Wait(16);
+        page.Lift().Wait(1000);
+
+        Assert.Equal("ionPullEnd:Cancel", Assert.Single(page.Names, n => n.StartsWith("ionPullEnd")));
+        Assert.Single(page.Names, n => n == "ionRefresh");
+        Assert.False(((IPseudoClasses)page.Refresher.Classes).Contains(":active"));
     }
 
     /// <summary>
