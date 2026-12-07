@@ -1251,14 +1251,91 @@ public class AvonicImgTests
         page.Children.Remove(img);
         Dispatcher.UIThread.RunJobs();
 
+        // Back out of view: nothing at all until b is in view
         img.Src = "b.png";
-        page.Children.Add(img);
+        var hidden = new Panel { IsVisible = false };
+        page.Children.Add(hidden);
+        hidden.Children.Add(img);
+        Layout(scene);
+        Assert.Single(loader.Requests);
+
+        hidden.IsVisible = true;
         Layout(scene);
         Assert.Equal(["a.png", "b.png"], loader.Requests.Select(request => request.Src));
         loader.Finish(1);
         Assert.Equal(["willLoad", "willLoad", "didLoad"], events);
         Assert.Same(loader.Requests[1].Picture, img.Picture);
     }
+
+    [AvaloniaFact]
+    public void B19_Added_Back_Its_Fetch_Starts_After_The_Attach_So_A_Result_At_Once_Is_Raised_After_It()
+    {
+        var previous = AvonicImg.Loader;
+        var requests = 0;
+        try
+        {
+            var img = new AvonicImg { Src = "a.png" };
+            var events = Record(img);
+            var page = Page(img);
+            var pending = new TaskCompletionSource<Bitmap>();
+            AvonicImg.Loader = (_, token) =>
+            {
+                // The first waits, and is stopped; the one made on the way back is ready at once, as a cache's would be
+                if (requests++ == 0)
+                {
+                    token.Register(() => pending.TrySetCanceled(token));
+                    return pending.Task;
+                }
+
+                return Task.FromResult<Bitmap>(TestPicture.Create(30, 20));
+            };
+            using var scene = new Scene(page);
+            Layout(scene);
+            page.Children.Remove(img);
+            Dispatcher.UIThread.RunJobs();
+
+            img.AttachedToVisualTree += (_, _) => events.Add("attached");
+            page.Children.Add(img);
+            Layout(scene);
+            Assert.Equal(2, requests);
+            Assert.Equal(["willLoad", "attached", "didLoad"], events);
+        }
+        finally
+        {
+            AvonicImg.Loader = previous;
+        }
+    }
+
+    [AvaloniaFact]
+    public void B19_A_New_Src_In_The_Turn_It_Is_Removed_Drops_The_Stopped_One_And_The_Alt_Text_Shows() => InstalledTheme.Run(_ =>
+    {
+        using var loader = new FakeLoader();
+        var img = new AvonicImg { Src = "a.png", Alt = "Alt" };
+        var events = Record(img);
+        var page = Page(img);
+        using var scene = new Scene(page);
+        Layout(scene);
+        Assert.False(Part<Control>(img, "PART_Alt").IsVisible);
+
+        // As a recycled row given a new item: removed, and the new src, before the stop runs
+        page.Children.Remove(img);
+        img.Src = "b.png";
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(loader.Requests[0].Token.IsCancellationRequested);
+
+        // Nothing loads now, so what shows with no picture does, until b comes into view
+        Assert.True(Part<Control>(img, "PART_Alt").IsVisible);
+        var hidden = new Panel { IsVisible = false };
+        page.Children.Add(hidden);
+        hidden.Children.Add(img);
+        Layout(scene);
+        Assert.Single(loader.Requests);
+
+        hidden.IsVisible = true;
+        Layout(scene);
+        Assert.Equal(["a.png", "b.png"], loader.Requests.Select(request => request.Src));
+        Assert.Equal(["willLoad", "willLoad"], events);
+    });
 
     [AvaloniaFact]
     public void B19_A_Null_Src_While_It_Is_Away_Changes_Nothing_And_The_Stopped_One_Is_Fetched_Again()

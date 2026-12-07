@@ -251,9 +251,26 @@ public class AvonicImg : TemplatedControl
             return;
         }
 
-        _resumeSrc = _fetchSrc;
         _generation++;
         CancelFetch();
+
+        // A new src set since, in the same turn, has dropped this one already: see OnPropertyChanged
+        if (Src is not null && Src != _fetchSrc)
+        {
+            DropStoppedFetch();
+        }
+        else
+        {
+            _resumeSrc = _fetchSrc;
+        }
+    }
+
+    /// <summary>Nothing is loading now: the picture shown before, the alt text or the broken image shows, as with no fetch.</summary>
+    private void DropStoppedFetch()
+    {
+        _resumeSrc = null;
+        _loading = false;
+        UpdateParts();
     }
 
     /// <summary>
@@ -280,9 +297,9 @@ public class AvonicImg : TemplatedControl
         {
             // A new src while a stopped fetch waits for the control to come back: the app has moved on, so the old one isn't
             // fetched again, where Ionic's, never stopped, would go on. A null src changes nothing, as in Ionic.
-            if (change.NewValue is not null)
+            if (change.NewValue is not null && _resumeSrc is not null)
             {
-                _resumeSrc = null;
+                DropStoppedFetch();
             }
 
             if (_didLoad)
@@ -448,7 +465,6 @@ public class AvonicImg : TemplatedControl
         var src = Src;
         var generation = ++_generation;
         CancelFetch();
-        _resumeSrc = null;
 
         if (src is null)
         {
