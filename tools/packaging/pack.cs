@@ -233,6 +233,7 @@ var deleted = false;
 var smokeFailed = new List<string>();
 // The framework the trimmed smoke run publishes for: the latest LTS one the packages target.
 const string TrimmedFramework = "net10.0";
+var trimmedRan = false;
 try
 {
     var app = Path.Combine(temp, "app");
@@ -284,20 +285,28 @@ try
         Console.WriteLine($"\n=== Smoke run on {label} ===");
         var published = Path.Combine(temp, "trimmed");
         int status;
-        if (!frameworks.Contains(TrimmedFramework))
+        if (PortableRid() is not { } rid)
+        {
+            // Not a failure of the packages: there's no runtime pack to publish with here.
+            Console.WriteLine($"No runtime pack for {RuntimeInformation.OSArchitecture} on this machine: the trimmed run is skipped.");
+            status = 0;
+            label += ": skipped";
+        }
+        else if (!frameworks.Contains(TrimmedFramework))
         {
             Console.Error.WriteLine($"{TrimmedFramework} isn't one of the frameworks the packages target ({string.Join(", ", frameworks)}): change TrimmedFramework in pack.cs.");
             status = 1;
         }
         else
         {
-            status = Run("dotnet", ["publish", app, "--configuration", "Release", "--runtime", PortableRid(), "--self-contained",
+            status = Run("dotnet", ["publish", app, "--configuration", "Release", "--runtime", rid, "--self-contained",
                 "-p:PublishTrimmed=true", "-p:TrimMode=full", "--output", published,
                 $"-p:AvonicVersion={version}", $"-p:AvaloniaVersion={avalonia}", $"-p:SmokeFramework={TrimmedFramework}"],
                 app, new Dictionary<string, string> { ["NUGET_PACKAGES"] = Path.Combine(temp, "packages") });
             if (status == 0 && !interrupted)
             {
                 status = Run(Path.Combine(published, OperatingSystem.IsWindows() ? "Smoke.exe" : "Smoke"), [], published);
+                trimmedRan = status == 0;
             }
         }
         Console.WriteLine($"=== {label}: {(status == 0 ? "passed" : $"failed (exit {status})")} ===");
@@ -329,7 +338,7 @@ if (smokeFailed.Count > 0)
     Console.Error.WriteLine($"The smoke run failed on {string.Join(", ", smokeFailed)}: don't push these packages.");
     return 1;
 }
-Console.WriteLine($"\nThe smoke run passed on {string.Join(", ", frameworks)}, and on {TrimmedFramework} trimmed.");
+Console.WriteLine($"\nThe smoke run passed on {string.Join(", ", frameworks)}{(trimmedRan ? $", and on {TrimmedFramework} trimmed" : ", the trimmed run skipped")}.");
 WriteVersionOutput();
 return 0;
 
@@ -341,9 +350,19 @@ void WriteVersionOutput()
         File.AppendAllText(githubOutput, $"version={version}\n");
 }
 
-// This machine's runtime identifier in its portable form (linux-x64, win-arm64, osx-arm64), for which the runtime packs exist.
-static string PortableRid() =>
-    $"{(OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux")}-{RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}";
+// This machine's runtime identifier in its portable form (linux-x64, win-arm64, osx-arm64), for which the runtime packs exist;
+// null for an architecture that has none.
+static string? PortableRid() =>
+    RuntimeInformation.OSArchitecture switch
+    {
+        Architecture.X64 => "x64",
+        Architecture.Arm64 => "arm64",
+        Architecture.X86 => "x86",
+        Architecture.Arm => "arm",
+        _ => null,
+    } is { } arch
+        ? $"{(OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux")}-{arch}"
+        : null;
 
 // The repository's root: this file's folder two up, as `dotnet run` gives it, or the first folder up from here with Avonic.slnx.
 string FindRoot()

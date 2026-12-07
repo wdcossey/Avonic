@@ -25,6 +25,11 @@ public class CompareWithUtilsTests
 
     private sealed record LateValue(int Id);
 
+    private enum PlainValue
+    {
+        One,
+    }
+
     [AvaloniaFact]
     public void A_Select_Compares_A_Missing_Property_As_Undefined_And_Logs_The_Type()
     {
@@ -86,11 +91,14 @@ public class CompareWithUtilsTests
             }
 
             Assert.Null(CompareWithUtils.Read(new NoNearName(1), "id", this, "ion-select"));
+            Assert.Null(CompareWithUtils.Read(PlainValue.One, "id", this, "ion-select"));
         }
 
         Assert.Single(sink.About(typeof(OnceValue)));
         // With no name that differs only in case, the hint is the trimmer's.
         Assert.Contains("trimmed", (string?)Assert.Single(sink.About(typeof(NoNearName))).Values[3]);
+        // A plain value has no properties: the trimmer isn't why.
+        Assert.Contains("plain value", (string?)Assert.Single(sink.About(typeof(PlainValue))).Values[3]);
     }
 
     [AvaloniaFact]

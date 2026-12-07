@@ -10,7 +10,8 @@ namespace Avonic.Components.Behaviors;
 /// <summary>
 /// <c>value[compareWith]</c>, as Ionic's <c>compareOptions</c> (<c>utils/forms/compare-with-utils.js</c>) reads it when
 /// <c>ion-select</c>'s or <c>ion-radio-group</c>'s <c>compareWith</c> is a property name: a dictionary's entry, or a public
-/// property (a dictionary of string keys, generic or not, is read by key, as an <c>ExpandoObject</c> is). A value without it reads as null, as one without the key reads as <c>undefined</c> in Ionic, so two such values
+/// property (an <c>IDictionary</c>, an <c>IDictionary&lt;string, object?&gt;</c> such as an <c>ExpandoObject</c>, or an
+/// <c>IReadOnlyDictionary&lt;string, object?&gt;</c> is read by key). A value without it reads as null, as one without the key reads as <c>undefined</c> in Ionic, so two such values
 /// compare equal, as <c>undefined === undefined</c> does. A type with no public property of the name is logged, once per type
 /// and name: Ionic's examples write <c>'id'</c>, where a C# type has <c>Id</c>, and a trimmed app can lose a property no code of
 /// its own reads.
@@ -56,9 +57,15 @@ internal static class CompareWithUtils
                 tag,
                 name,
                 type,
-                other is null ? " A trimmed app can lose a property no code of its own reads." : $" Names are case-sensitive: did you mean \"{other.Name}\"?");
+                Hint(type, other));
         }
 
         return null;
     }
+
+    /// <summary>Why the property may be missing: a name that differs in case, a value that isn't an object with properties, or the trimmer.</summary>
+    private static string Hint(Type type, PropertyInfo? other) =>
+        other is not null ? $" Names are case-sensitive: did you mean \"{other.Name}\"?"
+        : type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal) ? " The value is a plain value, with no properties to compare."
+        : " A trimmed app can lose a property no code of its own reads.";
 }

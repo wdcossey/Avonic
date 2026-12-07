@@ -18,22 +18,26 @@ public class AvonicComponentsStyles : Styles
     /// <summary>The class Avalonia's XAML compiler adds to the assembly, whose <c>TryLoad</c> builds a file from its URI.</summary>
     private const string XamlLoaderType = "CompiledAvaloniaXaml.!XamlLoader";
 
-    // Each file is loaded by URI, which Avalonia does through the assembly's compiled XAML loader, found by reflection
-    // (AvaloniaXamlLoader.Load): a trimmed app keeps it, and every file it builds, through the DynamicDependency
-    // (docs/infra/packaging/README.md, "Trimming and AOT").
     /// <summary>Initializes a new instance of the <see cref="AvonicComponentsStyles"/> class.</summary>
-    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods, XamlLoaderType, "Avonic.Components")]
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The compiled XAML loader the URIs are found through is kept by the DynamicDependency.")]
     public AvonicComponentsStyles(IServiceProvider? _ = null)
     {
         foreach (var path in OrderForMerge(XamlManifest.Paths))
         {
-            Resources.MergedDictionaries.Add(new ResourceInclude(BaseUri) { Source = new Uri(BaseUri, path) });
+            Resources.MergedDictionaries.Add(Include(new Uri(BaseUri, path)));
         }
 
         // Before the app's first top level, so that an overlay presented with none finds the current activity's.
         OpenTopLevels.Start(Application.Current?.ApplicationLifetime);
     }
+
+    /// <summary>
+    /// A file of this assembly, loaded by URI, which Avalonia does through the assembly's compiled XAML loader, found by reflection
+    /// (<c>AvaloniaXamlLoader.Load</c>): a trimmed app keeps it, and every file it builds, through the
+    /// <see cref="DynamicDependencyAttribute"/> (docs/infra/packaging/README.md, "Trimming and AOT").
+    /// </summary>
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods, XamlLoaderType, "Avonic.Components")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The compiled XAML loader the URIs are found through is kept by the DynamicDependency.")]
+    private static ResourceInclude Include(Uri source) => new(BaseUri) { Source = source };
 
     /// <summary>Glob order differs between file systems, so merge order is fixed here.</summary>
     internal static IEnumerable<string> OrderForMerge(IEnumerable<string> paths) =>

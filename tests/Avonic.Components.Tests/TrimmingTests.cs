@@ -25,7 +25,7 @@ public class TrimmingTests
 
     /// <summary>
     /// The themes load their files by URI, which Avalonia does through the compiled XAML loader its compiler adds to the
-    /// assembly, found by name: each constructor keeps it for a trimmed app, by a <see cref="DynamicDependencyAttribute"/> that has
+    /// assembly, found by name: each method that loads one keeps it for a trimmed app, by a <see cref="DynamicDependencyAttribute"/> that has
     /// to name the class the compiler really adds, with the method Avalonia calls. A trimmed app without it doesn't start
     /// (measured on main at 3fa14c5: "No precompiled XAML found").
     /// </summary>
@@ -34,13 +34,20 @@ public class TrimmingTests
     [InlineData(typeof(AvonicTheme))]
     public void A_Theme_Keeps_The_Compiled_Xaml_Loader_It_Loads_Its_Files_Through(Type theme)
     {
-        var constructor = theme.GetConstructor([typeof(IServiceProvider)])!;
-        var dependency = Assert.Single(constructor.GetCustomAttributes<DynamicDependencyAttribute>());
-        Assert.Equal(theme.Assembly.GetName().Name, dependency.AssemblyName);
-        Assert.True(dependency.MemberTypes.HasFlag(DynamicallyAccessedMemberTypes.PublicMethods));
+        // Every method that makes an include, and only those, keeps the loader.
+        var includes = theme.GetMethods(BindingFlags.NonPublic | BindingFlags.Static)
+            .Where(m => m.ReturnType == typeof(Avalonia.Markup.Xaml.Styling.ResourceInclude) || m.ReturnType == typeof(Avalonia.Markup.Xaml.Styling.StyleInclude))
+            .ToList();
+        Assert.NotEmpty(includes);
+        foreach (var include in includes)
+        {
+            var dependency = Assert.Single(include.GetCustomAttributes<DynamicDependencyAttribute>());
+            Assert.Equal(theme.Assembly.GetName().Name, dependency.AssemblyName);
+            Assert.True(dependency.MemberTypes.HasFlag(DynamicallyAccessedMemberTypes.PublicMethods));
 
-        var loader = theme.Assembly.GetType(dependency.TypeName!);
-        Assert.NotNull(loader);
-        Assert.NotNull(loader.GetMethod("TryLoad", BindingFlags.Public | BindingFlags.Static, [typeof(IServiceProvider), typeof(string)]));
+            var loader = theme.Assembly.GetType(dependency.TypeName!);
+            Assert.NotNull(loader);
+            Assert.NotNull(loader.GetMethod("TryLoad", BindingFlags.Public | BindingFlags.Static, [typeof(IServiceProvider), typeof(string)]));
+        }
     }
 }

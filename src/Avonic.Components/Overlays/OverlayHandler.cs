@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using Avalonia.Controls;
 using Avalonia.Logging;
 using Avonic.Components.Behaviors;
@@ -92,6 +94,12 @@ internal static class OverlayHandler
                 return task;
             }
         }
+        catch (TargetInvocationException exception) when (exception.InnerException is { } inner)
+        {
+            // What the member itself threw, as the matched forms throw it.
+            ExceptionDispatchInfo.Throw(inner);
+            throw;
+        }
         catch (Exception exception) when (exception is NotSupportedException or MemberAccessException)
         {
             Unread(returned.GetType(), exception);
@@ -126,6 +134,12 @@ internal static class OverlayHandler
                 return result.GetValue(task);
             }
         }
+        catch (TargetInvocationException exception) when (exception.InnerException is { } inner)
+        {
+            // What the member itself threw, as the matched forms throw it.
+            ExceptionDispatchInfo.Throw(inner);
+            throw;
+        }
         catch (Exception exception) when (exception is NotSupportedException or MemberAccessException)
         {
             Unread(type, exception);
@@ -136,12 +150,26 @@ internal static class OverlayHandler
         return null;
     }
 
-    /// <summary>A handler's result that reflection couldn't read, read as nothing: an overlay then goes on as for no result.</summary>
-    private static void Unread(Type type, Exception? exception) =>
-        Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(
+    /// <summary>
+    /// A handler's result that reflection couldn't read, read as nothing: an overlay then goes on as for no result. Logged once per
+    /// type, once a logger listens.
+    /// </summary>
+    private static void Unread(Type type, Exception? exception)
+    {
+        if (Logger.TryGet(LogEventLevel.Warning, LogArea.Control) is not { } logger || UnreadLogged.TryGetValue(type, out _))
+        {
+            return;
+        }
+
+        UnreadLogged.AddOrUpdate(type, type);
+        logger.Log(
             null,
             "A button handler's {Type} couldn't be read ({Reason}), so it's read as nothing: return a Task<bool>, a ValueTask<bool>, a " +
             "Task<object?> or a ValueTask<object?>, which are read without reflection.",
             type,
             exception?.Message ?? "its member is gone");
+    }
+
+    /// <summary>The result types already logged as unread, held weakly.</summary>
+    private static readonly ConditionalWeakTable<Type, Type> UnreadLogged = new();
 }

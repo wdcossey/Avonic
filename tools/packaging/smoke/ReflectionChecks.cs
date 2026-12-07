@@ -108,8 +108,14 @@ internal static class ReflectionChecks
                      ("ValueTask<object?>", _ => new ValueTask<object?>(false)),
                  })
         {
-            var (alert, pressed, dismissed) = PressOnlyButton(window, handler);
-            check($"ion-alert: a handler's {form} false keeps it open", pressed && !dismissed.IsCompleted);
+            var called = false;
+            var (alert, pressed, dismissed) = PressOnlyButton(window, data =>
+            {
+                called = true;
+                return handler(data);
+            });
+            // The handler ran, and its false kept the alert open: an alert whose button never reached it would stay open too.
+            check($"ion-alert: a handler's {form} false keeps it open", pressed && called && !dismissed.IsCompleted);
             var closing = alert.Dismiss();
             Until(() => closing.IsCompleted);
         }

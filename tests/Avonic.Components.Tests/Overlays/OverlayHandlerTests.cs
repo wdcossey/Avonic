@@ -68,6 +68,25 @@ public class OverlayHandlerTests
         Assert.IsType<InvalidOperationException>(run.Exception!.InnerException);
     }
 
+    [Fact]
+    public void What_A_Value_Task_Read_By_Reflection_Throws_Is_Thrown_As_It_Is()
+    {
+        var run = OverlayHandler.Run(() => new ValueTask<int>(new ThrowingSource(), 0));
+        Assert.True(run.IsFaulted);
+        Assert.IsType<InvalidOperationException>(run.Exception!.InnerException);
+    }
+
+    /// <summary>A value task's source that has already been read: asked anything, it throws, as a consumed one does.</summary>
+    private sealed class ThrowingSource : System.Threading.Tasks.Sources.IValueTaskSource<int>
+    {
+        public int GetResult(short token) => throw new InvalidOperationException("consumed");
+
+        public System.Threading.Tasks.Sources.ValueTaskSourceStatus GetStatus(short token) => throw new InvalidOperationException("consumed");
+
+        public void OnCompleted(Action<object?> continuation, object? state, short token, System.Threading.Tasks.Sources.ValueTaskSourceOnCompletedFlags flags) =>
+            throw new InvalidOperationException("consumed");
+    }
+
     /// <summary>An async method that finishes at once: its task is a <c>Task&lt;VoidTaskResult&gt;</c>, with nothing to read.</summary>
     private static async Task Finished() => await Task.CompletedTask;
 }
