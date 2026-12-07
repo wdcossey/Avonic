@@ -30,12 +30,13 @@ public class StarterSavingTests
             Assert.False(File.Exists(path)); // Not written at the key.
         }
 
-        // A change starts the wait again: a key each 150 ms, 600 ms in all, and nothing written yet.
+        // A change starts the wait again: a key each 200 ms or so, 800 ms in all, and nothing written yet.
         for (var i = 0; i < 4; i++)
         {
             Thread.Sleep(Delay * 0.3);
             task.Notes += "x";
             RunTimers();
+            Thread.Sleep(Delay * 0.1); // Time for a save the timer started, which writes on another thread.
             Assert.False(File.Exists(path));
         }
 
@@ -76,6 +77,7 @@ public class StarterSavingTests
         File.Delete(path);
         Thread.Sleep(Delay * 2);
         RunTimers();
+        tasks.SaveNow().Wait(); // Nothing waits: the last save, which a tick would have started.
         Assert.False(File.Exists(path));
     }
 
@@ -87,6 +89,7 @@ public class StarterSavingTests
         // Enough tasks that each save takes a while to write.
         data.Store.SaveTasks(Enumerable.Range(0, 2000).Select(i => new TodoItem { Title = $"Task {i}", Notes = new string('n', 200) }));
         var tasks = data.Tasks();
+        tasks.Search = "matches none"; // An empty list to show again at each edit, so the edits come quicker than the saves.
         using var warnings = new Warnings(data.Folder);
 
         var saves = new List<Task>();
