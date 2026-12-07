@@ -86,7 +86,7 @@ so one from the window or the application, which reaches the host anyway, is tak
 `AvonicApp` reaches its overlays as a CSS variable on `ion-app` does. The app starts it when it's attached
 (`OverlayHost.FollowApp`), whether the host exists yet or not, and stops it when it's detached; of two apps, the first attached
 that's still there and isn't in one of the host's overlays, which would take back what it gives. A host left on an old overlay
-layer (the top level's template applied again) stops following. With none, the host sets nothing, and overlays keep the top level's. An inline overlay in
+layer (the top level's template applied again) stops following, and the new host follows instead. With none, the host sets nothing, and overlays keep the top level's. An inline overlay in
 Ionic inherits from its place in the page, so a section's own font or `dir` reaches it; here it gets the app's, as its page's
 `Styles` don't reach it either (Known gaps).
 
@@ -119,6 +119,10 @@ JavaScript's truthiness, by `AlertClasses.IsTrue`.
   `Present(TopLevel)`.
 - **Where**: in a panel of Avonic's in the `TopLevel`'s `OverlayLayer`, the window's size, below Avalonia's popups. A top level
   without one (a template with no `VisualLayerManager`) throws. `ZIndex` is the base plus a counter from 1, given at each present.
+  The top level's template applied again (a new theme, or a `ControlTheme` of its own) gives it a new layer: as the template is
+  applied, a new host is made there and the old one ends, its listeners (Escape, back, the focus trap) taken off the top level so
+  that it can be collected, and the overlays in it, presented or leaving, move to the new one in their order, as nothing dismissed
+  them (#344). A template with no layer leaves them where they were, out of sight, until one with a layer is applied.
 - **Present**: blurs the focused element (unless `StealsFocus` is false), `WillPresent`, shows the overlay and plays the enter
   animation, with a duration of 0 if `Animated` or `AvonicConfig.Animated` is false, `DidPresent`, then focuses the overlay with
   `KeyboardClose`, unless focus is already inside.

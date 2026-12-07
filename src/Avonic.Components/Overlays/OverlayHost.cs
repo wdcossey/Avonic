@@ -33,17 +33,57 @@ internal sealed class OverlayHost : Panel
     {
         _topLevel = topLevel;
         _layer = layer;
-        layer.PropertyChanged += (_, e) =>
-        {
-            if (e.Property == BoundsProperty)
-            {
-                InvalidateMeasure();
-            }
-        };
+        layer.PropertyChanged += OnLayerPropertyChanged;
         topLevel.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Bubble);
         topLevel.AddHandler(TopLevel.BackRequestedEvent, OnBackRequested);
         topLevel.AddHandler(HardwareBackButton.IonBackButtonEvent, OnIonBackButton);
         topLevel.AddHandler(GotFocusEvent, OnGotFocus, RoutingStrategies.Bubble, handledEventsToo: true);
+        topLevel.TemplateApplied += OnTopLevelTemplateApplied;
+    }
+
+    private void OnLayerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == BoundsProperty)
+        {
+            InvalidateMeasure();
+        }
+    }
+
+    /// <summary>
+    /// The top level's template applied again (a new theme, or a <c>ControlTheme</c> of its own), which gives it a new overlay
+    /// layer: its overlays move there at once, in a new host, as nothing dismissed them, rather than wait out of the tree for the
+    /// next present (#344).
+    /// </summary>
+    private void OnTopLevelTemplateApplied(object? sender, TemplateAppliedEventArgs e)
+    {
+        if (OverlayLayer.GetOverlayLayer(_topLevel) is { } layer && layer != _layer)
+        {
+            For(_topLevel);
+        }
+    }
+
+    /// <summary>
+    /// Ends this host, on a layer the top level no longer has, for <paramref name="next"/>, on the one it has now (#344): its
+    /// listeners on the top level and the layer go, so that it no longer answers Escape, back or focus, nor lives as long as the
+    /// top level; it stops following the app; and its overlays, presented or on their way out, move to <paramref name="next"/>, in
+    /// their order, keeping their indexes, as nothing dismissed them.
+    /// </summary>
+    private void ReplaceWith(OverlayHost next)
+    {
+        _layer.PropertyChanged -= OnLayerPropertyChanged;
+        _topLevel.RemoveHandler(KeyDownEvent, OnKeyDown);
+        _topLevel.RemoveHandler(TopLevel.BackRequestedEvent, OnBackRequested);
+        _topLevel.RemoveHandler(HardwareBackButton.IonBackButtonEvent, OnIonBackButton);
+        _topLevel.RemoveHandler(GotFocusEvent, OnGotFocus);
+        _topLevel.TemplateApplied -= OnTopLevelTemplateApplied;
+        Follow(null);
+
+        foreach (var overlay in Children.OfType<AvonicOverlay>().ToList())
+        {
+            overlay.MoveTo(next);
+        }
+
+        _layer.Children.Remove(this);
     }
 
     /// <summary>
@@ -75,11 +115,13 @@ internal sealed class OverlayHost : Panel
             return host;
         }
 
-        // A host left on a layer the top level no longer has (its template applied again) stops following the app.
-        host?.Follow(null);
+        // A host left on a layer the top level no longer has (its template applied again) ends, and its overlays move to the new
+        // one, before the new one looks for an app to follow, which mustn't be one in them.
+        var old = host;
         host = new OverlayHost(topLevel, layer);
         s_hosts.AddOrUpdate(topLevel, host);
         layer.Children.Add(host);
+        old?.ReplaceWith(host);
         host.FollowFirst(s_apps.TryGetValue(topLevel, out var apps) ? apps : null);
         return host;
     }
