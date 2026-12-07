@@ -234,7 +234,7 @@ public class StarterUiTests
     {
         using var data = new StarterTestData();
         using var clock = new TestClock();
-        var model = new MainViewModel(data.Store, theme);
+        var model = data.Main(theme);
         var view = new MainView { DataContext = model };
         using var scene = new Scene(view, 390, 844);
         Dispatcher.UIThread.RunJobs();

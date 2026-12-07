@@ -180,7 +180,7 @@ public class PreviewCaptureTests
         var created = new DateTimeOffset(2026, 12, 2, 9, 30, 0, TimeSpan.Zero);
         data.Store.SaveTasks(global::Avonic.Starter.ViewModels.TasksViewModel.SampleTasks().Select((t, i) => { t.Created = created.AddMinutes(-5 * i); return t; }));
         using var clock = new TestClock();
-        var model = new global::Avonic.Starter.ViewModels.MainViewModel(data.Store, theme);
+        var model = data.Main(theme);
         model.Settings.Theme = dark ? "dark" : "light";
         if (screen == "colour")
         {

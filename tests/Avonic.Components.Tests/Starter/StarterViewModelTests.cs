@@ -117,7 +117,7 @@ public class StarterViewModelTests
     public void The_First_Run_Has_The_Sample_Tasks_And_Saves_What_Changes()
     {
         using var data = new StarterTestData();
-        var tasks = new TasksViewModel(data.Store);
+        var tasks = data.Tasks();
 
         Assert.Equal(TasksViewModel.SampleTasks().Count, tasks.Total);
         Assert.Equal(1, tasks.DoneCount);
@@ -129,19 +129,19 @@ public class StarterViewModelTests
 
         Assert.Same(added, tasks.Visible[0]);
         Assert.Equal("Buy milk", added.Title);
-        var saved = data.Store.LoadTasks()!;
+        var saved = data.Saved(tasks);
         Assert.Equal(tasks.Total, saved.Count);
         Assert.Equal("Buy milk", saved[0].Title);
         Assert.Equal(TodoPriority.High, saved[0].Priority);
         Assert.True(saved[1].Done);
-        Assert.Equal(tasks.Total, new TasksViewModel(data.Store).Total);
+        Assert.Equal(tasks.Total, data.Tasks().Total);
     }
 
     [AvaloniaFact]
     public void Filter_And_Search_Choose_What_Shows()
     {
         using var data = new StarterTestData();
-        var tasks = new TasksViewModel(data.Store);
+        var tasks = data.Tasks();
 
         tasks.Filter = "done";
         Assert.All(tasks.Visible, t => Assert.True(t.Done));
@@ -170,14 +170,14 @@ public class StarterViewModelTests
     public void Delete_And_Undo_Put_A_Task_Back_Where_It_Was()
     {
         using var data = new StarterTestData();
-        var tasks = new TasksViewModel(data.Store);
+        var tasks = data.Tasks();
         var third = tasks.All[2];
 
         var deleted = tasks.Delete(third);
 
         Assert.NotNull(deleted);
         Assert.DoesNotContain(third, tasks.Visible);
-        Assert.Equal(TasksViewModel.SampleTasks().Count - 1, data.Store.LoadTasks()!.Count);
+        Assert.Equal(TasksViewModel.SampleTasks().Count - 1, data.Saved(tasks).Count);
         // A second delete of the same task, as a double tap gives, finds nothing, and offers no Undo.
         Assert.Null(tasks.Delete(third));
 
@@ -185,7 +185,7 @@ public class StarterViewModelTests
 
         Assert.Same(third, tasks.All[2]);
         Assert.Same(third, tasks.Visible[2]);
-        Assert.Equal(TasksViewModel.SampleTasks().Count, data.Store.LoadTasks()!.Count);
+        Assert.Equal(TasksViewModel.SampleTasks().Count, data.Saved(tasks).Count);
     }
 
     /// <summary>An Undo after the list has changed puts the task back before the one that followed it.</summary>
@@ -193,7 +193,7 @@ public class StarterViewModelTests
     public void Undo_After_Other_Changes_Goes_Before_The_Task_That_Followed()
     {
         using var data = new StarterTestData();
-        var tasks = new TasksViewModel(data.Store);
+        var tasks = data.Tasks();
         var third = tasks.All[2];
         var fourth = tasks.All[3];
 
@@ -212,7 +212,7 @@ public class StarterViewModelTests
     public void Undo_After_Starting_Again_Does_Nothing()
     {
         using var data = new StarterTestData();
-        var tasks = new TasksViewModel(data.Store);
+        var tasks = data.Tasks();
         var deleted = tasks.Delete(tasks.All[0])!;
 
         tasks.ResetToSamples();
@@ -229,7 +229,7 @@ public class StarterViewModelTests
         using var data = new StarterTestData();
         File.WriteAllText(Path.Combine(data.Folder, "tasks.json"), """[ null, { "Title": null, "Notes": null }, { "Title": "Kept" } ]""");
 
-        var tasks = new TasksViewModel(data.Store);
+        var tasks = data.Tasks();
 
         Assert.Equal(2, tasks.Total);
         Assert.Equal("", tasks.All[0].Title);
@@ -243,7 +243,7 @@ public class StarterViewModelTests
     public void Counts_Follow_The_Tasks()
     {
         using var data = new StarterTestData();
-        var tasks = new TasksViewModel(data.Store);
+        var tasks = data.Tasks();
         var changed = new List<string?>();
         tasks.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
