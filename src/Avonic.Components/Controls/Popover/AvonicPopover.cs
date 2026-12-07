@@ -545,10 +545,10 @@ public partial class AvonicPopover : AvonicOverlay
         _direction = null;
         _presentEvent = null;
 
-        // Back in a place that has left the tree, which nothing will detach again: the parent's listener goes now.
+        // Back in a place that has left the tree, which nothing will detach again: the parent and its listener go now.
         if (!((ILogical)this).IsAttachedToLogicalTree)
         {
-            ListenTo(null);
+            LeaveParent();
         }
     }
 
@@ -636,14 +636,25 @@ public partial class AvonicPopover : AvonicOverlay
         UpdateNested();
     }
 
-    /// <summary>Ionic's <c>disconnectedCallback</c>, which has no such listener: removed, unless it's only moved for its presentation.</summary>
+    /// <summary>
+    /// Ionic's <c>disconnectedCallback</c>, which has no such listener: removed, with the parent, unless it's only moved for its
+    /// presentation. Out of its parent, it's no longer nested: presented from code, it has its backdrop, and its dismiss leaves the
+    /// old parent.
+    /// </summary>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromLogicalTree(e);
         if (!IsMovedForPresentation)
         {
-            ListenTo(null);
+            LeaveParent();
         }
+    }
+
+    private void LeaveParent()
+    {
+        ListenTo(null);
+        _parentPopover = null;
+        UpdateNested();
     }
 
     private void ListenTo(AvonicPopover? parent)

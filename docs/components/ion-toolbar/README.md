@@ -183,7 +183,7 @@ None.
   height to wait for is read once, at the keyboard's first opening, and a wait isn't given up while the footer is in the tree: an
   app whose height changes for good while the keyboard is open, such as a rotation, keeps the footer unpadded until it's that
   height again, and a close that's still waiting when the keyboard opens again turns the padding back on when the height comes
-  back. A footer taken out of the tree drops its wait, and keeps its state until the next change, as at any detach, so the window
-  doesn't keep it and its page, where Ionic's observer keeps them (#343, [Ionic issue](../../infra/ionic-issues.md)).
+  back. A footer taken out of the tree drops its wait, so the window doesn't keep it and its page, where Ionic's observer keeps
+  them, and put back it waits for that height again (#343, [Ionic issue](../../infra/ionic-issues.md)).
 - **A header and footer don't place themselves on a page,** as Avonic has no page yet. Put them in a `Grid`, as above.
 - **Text in a toolbar is Avalonia's default size,** where a web page's is 16 ([ADR 0002](../../decisions/0002-decisions-from-the-first-swarm.md)).

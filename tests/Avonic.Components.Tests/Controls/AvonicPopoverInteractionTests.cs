@@ -542,6 +542,32 @@ public class AvonicPopoverInteractionTests
         return new WeakReference(child);
     }
 
+    // Out of its parent, it's no longer nested: presented from code, it has its backdrop, and its dismiss leaves the old parent.
+    [AvaloniaFact]
+    public void B13_A_Nested_Popover_Taken_Out_And_Presented_Isnt_Nested()
+    {
+        using var stage = new Stage();
+        var (parent, _) = Menu();
+        var child = Popover();
+        ((StackPanel)parent.Content!).Children.Add(child);
+        stage.Page.Children.Add(parent);
+        Stage.Settle();
+        Assert.Same(parent, child.ParentPopover);
+
+        ((StackPanel)parent.Content!).Children.Remove(child);
+        Stage.Settle();
+        Assert.Null(child.ParentPopover);
+        _ = parent.Present(stage.Window);
+        stage.After(Entered);
+        _ = child.Present(stage.Window);
+        stage.After(Entered);
+        Assert.True(child.Backdrop!.IsVisible);
+        _ = child.Dismiss();
+        stage.After(2 * Left);
+        Assert.False(child.IsShown);
+        Assert.True(parent.IsShown);
+    }
+
     // The same while the child is shown: its place goes with the parent's old content, so it's dismissed (parent-removed) and put
     // back there, out of the tree, which nothing will detach again.
     [AvaloniaFact]

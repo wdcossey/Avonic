@@ -40,6 +40,9 @@ internal sealed class KeyboardController : IDisposable
     /// <summary>The height <see cref="_resized"/> waits for.</summary>
     private double _waitedHeight;
 
+    /// <summary>The height a pending wait is for, or null if there's none: what <see cref="Dispose"/> drops.</summary>
+    public double? PendingHeight => _resized is null ? null : _waitedHeight;
+
     private KeyboardController(TopLevel top, IInputPane pane, Action<bool, Task?> callback)
     {
         _top = top;
@@ -78,9 +81,16 @@ internal sealed class KeyboardController : IDisposable
     /// <c>createResizePromiseIfNeeded</c>: nothing to wait on before the keyboard has first opened, or if the app is already at its
     /// height from before; or else a task that completes when the app's height is back to it, as Ionic's <c>ResizeObserver</c> does.
     /// </summary>
-    private Task? WaitForResize()
+    private Task? WaitForResize() => _initialHeight is { } initial ? WaitFor(initial) : null;
+
+    /// <summary>
+    /// A task that completes when the app is <paramref name="height"/> high again, or null if it already is: the wait, for a
+    /// controller made again, that the one before it dropped when it was disposed (<see cref="PendingHeight"/>).
+    /// </summary>
+    public Task? WaitFor(double height)
     {
-        if (_initialHeight is not { } initial || initial == 0 || initial == _top.ClientSize.Height)
+        var initial = height;
+        if (initial == 0 || initial == _top.ClientSize.Height)
         {
             return null;
         }
@@ -127,9 +137,10 @@ internal sealed class KeyboardController : IDisposable
     }
 
     /// <summary>
-    /// <c>destroy</c>: no more events, and a wait still pending is cancelled, so the footer keeps the state it had, as Ionic keeps
-    /// <c>keyboardVisible</c> at a detach. Ionic's resize observer isn't disconnected, so the app's root keeps its footer, and the
-    /// page, until it's that height again, which after a rotation may be never (#343, ADR 0005, docs/infra/ionic-issues.md).
+    /// <c>destroy</c>: no more events, and a wait still pending is cancelled, so that the top level doesn't keep the footer, and its
+    /// page: Ionic's resize observer isn't disconnected, and keeps them until the app is that height again, which after a rotation
+    /// may be never (#343, ADR 0005, docs/infra/ionic-issues.md). The footer, put back, waits again through its new controller
+    /// (<see cref="PendingHeight"/>, <see cref="WaitFor"/>), as Ionic's observer would still be waiting.
     /// </summary>
     public void Dispose()
     {

@@ -237,10 +237,13 @@ public sealed class AvonicFooterKeyboardTests
         return new WeakReference(footer);
     }
 
-    // The wait is dropped with the controller, and the footer keeps the state it had, as Ionic keeps keyboardVisible at a detach
-    // (K3): put back, it's unpadded until the next change, which counts as at a first attach.
-    [AvaloniaFact]
-    public void K5_A_Footer_Put_Back_After_Its_Wait_Was_Dropped_Keeps_Its_State_Until_The_Next_Change()
+    // The wait is dropped with the controller, so the window doesn't keep the footer, but a footer put back (moved, or its page
+    // shown again) waits again for that height, as Ionic's observer would still be waiting: unpadded until the app is back at it,
+    // or padded at once if it got back while the footer was out.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void K5_A_Footer_Put_Back_Mid_Wait_Waits_Again_For_The_Height(bool resizedWhileOut)
     {
         var (window, page) = Window();
         var pane = new FakePane();
@@ -255,12 +258,18 @@ public sealed class AvonicFooterKeyboardTests
 
         page.Children.Remove(footer);
         Dispatcher.UIThread.RunJobs();
+        if (resizedWhileOut)
+        {
+            Resize(window, 800);
+        }
+
         page.Children.Add(footer);
         Dispatcher.UIThread.RunJobs();
-        Assert.False(Padded(footer));
+        Assert.Equal(resizedWhileOut, Padded(footer));
 
-        pane.Set(InputPaneState.Open);
-        pane.Set(InputPaneState.Closed);
+        Resize(window, 600);
+        Assert.Equal(resizedWhileOut, Padded(footer));
+        Resize(window, 800);
         Assert.True(Padded(footer));
         window.Close();
     }

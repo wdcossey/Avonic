@@ -370,8 +370,7 @@ after the app has let go of it, and some do work for it. Avonic does what each m
 - **`ion-footer`** (`utils/keyboard/keyboard-controller.js`): `createResizePromiseIfNeeded` observes the resize container with a
   `ResizeObserver` that's disconnected only when the container is back at its first height, and `destroy` leaves it. After a rotation
   with the keyboard up, that height may never come back, so the app's root keeps the footer and its page after the page is gone.
-  **Avonic** drops the wait when the controller is destroyed; the footer keeps its state until the next change, as Ionic's
-  keeps `keyboardVisible` at a detach.
+  **Avonic** drops the wait when the controller is destroyed, and a footer put back waits for that height again.
 - **`ion-item-sliding`** (`item-sliding.js`): `open()` sets the module's `openSlidingItem` in a `requestAnimationFrame` it doesn't
   keep, after `disconnectedCallback` has cleared it if the item was removed within the frame, so the variable keeps the removed item
   until another opens. **Avonic** skips the frame's work for an item no longer in a tree.
