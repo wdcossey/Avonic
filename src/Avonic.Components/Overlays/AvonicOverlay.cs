@@ -376,6 +376,36 @@ public abstract class AvonicOverlay : TemplatedControl
     }
 
     /// <summary>
+    /// Moves it, presented or on its way out, from its host to <paramref name="host"/>, which replaces it on its top level's new
+    /// overlay layer (#344). It keeps its index; its dismiss detaches it from the new host. Its trigger and its place in the page are
+    /// left as they are.
+    /// </summary>
+    internal void MoveTo(OverlayHost host)
+    {
+        _moving = true;
+        try
+        {
+            _host?.Detach(this);
+            _host = host;
+            host.Attach(this);
+        }
+        finally
+        {
+            _moving = false;
+        }
+
+        OnMovedToHost();
+    }
+
+    /// <summary>
+    /// What an overlay watches in its host from its present, which leaving the old layer stopped, watched again in the new one, as
+    /// the modal's sheet follows the app's top safe area.
+    /// </summary>
+    private protected virtual void OnMovedToHost()
+    {
+    }
+
+    /// <summary>
     /// An inline overlay's place left the tree while it was presented: <c>parent-removed</c>, unless a dismiss is already on its
     /// way, as when the modal it's inside unmounts its content after dismissing it with <c>parent-dismissed</c>.
     /// </summary>

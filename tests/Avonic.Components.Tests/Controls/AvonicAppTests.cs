@@ -1781,7 +1781,7 @@ public class AvonicAppTests
         using var following = OverlayHost.FollowApp(stage.Window, app);
         Assert.Equal(20, old.GetValue(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
 
-        ApplyANewTemplate(stage);
+        stage.ApplyANewTemplate();
 
         var host = OverlayHost.For(stage.Window);
         Assert.NotSame(old, host);
@@ -1844,8 +1844,8 @@ public class AvonicAppTests
     });
 
     /// <summary>
-    /// An app that goes while the host is on a layer the top level no longer has (its template applied again, and no overlay
-    /// presented since) leaves that host following nothing (#301, second review).
+    /// An app that goes while the host is on a layer the top level no longer has leaves that host following nothing (#301, second
+    /// review). A template with a layer replaces the host at once (#344), so this is one with none.
     /// </summary>
     [AvaloniaFact]
     public void T2j_An_App_That_Goes_Leaves_A_Host_On_An_Old_Layer_Following_Nothing() => InTextStage(false, (stage, _) =>
@@ -1856,29 +1856,8 @@ public class AvonicAppTests
         var following = OverlayHost.FollowApp(stage.Window, app);
         Assert.Equal(20, old.GetValue(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
 
-        ApplyANewTemplate(stage);
+        AvonicOverlayTests.ApplyANewTemplate(stage.Window, withLayer: false);
         following.Dispose();
         Assert.False(old.IsSet(Avalonia.Controls.Documents.TextElement.FontSizeProperty));
     });
-
-    /// <summary>The window's template applied again, with a new <see cref="VisualLayerManager"/>, as for a new theme.</summary>
-    private static void ApplyANewTemplate(AvonicOverlayTests.Stage stage)
-    {
-        stage.Window.Template = new Avalonia.Controls.Templates.FuncControlTemplate<Window>((window, scope) =>
-        {
-            var presenter = new Avalonia.Controls.Presenters.ContentPresenter
-            {
-                Name = "PART_ContentPresenter",
-                [!Avalonia.Controls.Presenters.ContentPresenter.ContentProperty] = window[!ContentControl.ContentProperty],
-            };
-            var layers = new VisualLayerManager { Name = "PART_VisualLayerManager", Child = presenter };
-            scope.Register(presenter.Name, presenter);
-            scope.Register(layers.Name, layers);
-            return layers;
-        });
-        stage.Window.ApplyTemplate();
-        stage.Window.UpdateLayout();
-        AvonicOverlayTests.Stage.Settle();
-        Assert.NotNull(OverlayLayer.GetOverlayLayer(stage.Window));
-    }
 }

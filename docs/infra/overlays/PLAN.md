@@ -296,6 +296,7 @@ for keys and pointers. Each one has to fail without its behaviour.
 | O13 | The trap, scoped variant: Tab wraps through the sentinels; focus behind it is left alone | `trapScopedFocus`, F2, F3 |
 | O14 | The trap: only the top overlay that steals focus traps; focus moving into one that doesn't goes back to the last focus; one with the trap disabled traps nothing | `trapKeyboardFocus` |
 | O15 | `Present()` with no `TopLevel` uses the application lifetime's; throws with none, and without an overlay layer | the host |
+| O16 | The top level's template applied again (a new overlay layer): a presented overlay is shown in the new layer, in its order, with its focus, and Escape dismisses it once; Escape, back and the trap are the new layer's top overlay's, and back an overlay there can't dismiss reaches the app unhandled; the old host is collected, even with its old layer held; a sheet modal still follows the top safe area; a template with no layer leaves the overlays out of sight alone until one with a layer shows them | the host (#344) |
 | A1 | Easing and interpolation equal Chromium's (opacity and scale to 1e-4, pixels to 1e-3): alert, action-sheet and modal md values, the keywords, two functions | measured |
 | A2 | The timing model: delay, iterations, the four directions, the four fills, computed keyframe offsets, infinite iterations | measured |
 | A3 | Parent timing inherited by children; the defaults; the root finishes when all have; an animation with no elements finishes at once | `play`, `animationFinish` |
