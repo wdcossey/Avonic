@@ -90,8 +90,8 @@ Avonic.Starter.Android/    MainActivity and the Application class
   from copies of the tasks, taken on the UI thread, written on another thread, one save after the other so the newest is written
   last, and through a temporary file moved over the old one, so a crash mid-write leaves it whole. What's waiting is saved at once
   (`TasksViewModel.SaveNow`) when the app goes to the background (on Android, as its activity stops: the system may then end the
-  process without telling it) or closes; `App.axaml.cs` asks for it, through Avalonia's `IActivatableLifetime` and the desktop's
-  `Exit`.
+  process without telling it) or closes, and waited for; `App.axaml.cs` asks for it, through Avalonia's `IActivatableLifetime` and
+  the desktop's `Exit`.
 
 ## Theming
 

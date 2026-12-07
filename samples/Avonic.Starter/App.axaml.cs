@@ -35,21 +35,21 @@ public partial class App : Application
         }
 
         // The tasks are saved a moment after the last change: what's waiting is saved at once when the app goes to the background
-        // (Android: its activity stops, and the system may end the process without telling it) or closes (the desktop).
+        // (Android: its activity stops) or closes (the desktop). Waited for, both: once the activity has stopped, the system may
+        // end the process without telling it, and on the desktop the process ends once Exit returns.
         if (this.TryGetFeature<IActivatableLifetime>() is { } activatable)
         {
             activatable.Deactivated += (_, e) =>
             {
                 if (e.Kind == ActivationKind.Background)
                 {
-                    model.Tasks.SaveNow();
+                    model.Tasks.SaveNow().Wait();
                 }
             };
         }
 
         if (ApplicationLifetime is IControlledApplicationLifetime controlled)
         {
-            // Waited for: the process ends once this returns.
             controlled.Exit += (_, _) => model.Tasks.SaveNow().Wait();
         }
 

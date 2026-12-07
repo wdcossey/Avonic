@@ -30,13 +30,13 @@ public class StarterSavingTests
             Assert.False(File.Exists(path)); // Not written at the key.
         }
 
-        // A change starts the wait again: a key each 200 ms or so, 800 ms in all, and nothing written yet.
+        // A change starts the wait again: a key each 250 ms or so, a second in all, and nothing written yet.
         for (var i = 0; i < 4; i++)
         {
             Thread.Sleep(Delay * 0.3);
             task.Notes += "x";
             RunTimers();
-            Thread.Sleep(Delay * 0.1); // Time for a save the timer started, which writes on another thread.
+            Thread.Sleep(Delay * 0.2); // Time for a save the timer started, which writes on another thread.
             Assert.False(File.Exists(path));
         }
 
