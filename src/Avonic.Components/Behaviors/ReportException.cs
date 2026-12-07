@@ -20,17 +20,20 @@ internal static class ReportException
     /// <paramref name="e"/> raised on <paramref name="target"/>, for an app's handlers: a handler's exception is logged, and the
     /// caller carries on. Any handler's on the route, as <c>dispatchEvent</c> reports any listener's, a control's own included.
     /// </summary>
-    public static void Raise(Interactive target, RoutedEventArgs e)
+    /// <returns>False when a handler threw, and the route stopped there.</returns>
+    public static bool Raise(Interactive target, RoutedEventArgs e)
     {
         try
         {
             target.RaiseEvent(e);
+            return true;
         }
         catch (Exception exception)
         {
             Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(
                 target, "A handler of {Event} threw, and the handlers after it on the route weren't called: {Exception}",
                 e.RoutedEvent?.Name, exception);
+            return false;
         }
     }
 

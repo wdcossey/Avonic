@@ -36,7 +36,7 @@ internal sealed class OverlayHost : Panel
         layer.PropertyChanged += OnLayerPropertyChanged;
         topLevel.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Bubble);
         topLevel.AddHandler(TopLevel.BackRequestedEvent, OnBackRequested);
-        topLevel.AddHandler(HardwareBackButton.IonBackButtonEvent, OnIonBackButton);
+        HardwareBackButton.AddOwnListener(topLevel, OnIonBackButton);
         topLevel.AddHandler(GotFocusEvent, OnGotFocus, RoutingStrategies.Bubble, handledEventsToo: true);
         topLevel.TemplateApplied += OnTopLevelTemplateApplied;
     }
@@ -73,7 +73,7 @@ internal sealed class OverlayHost : Panel
         _layer.PropertyChanged -= OnLayerPropertyChanged;
         _topLevel.RemoveHandler(KeyDownEvent, OnKeyDown);
         _topLevel.RemoveHandler(TopLevel.BackRequestedEvent, OnBackRequested);
-        _topLevel.RemoveHandler(HardwareBackButton.IonBackButtonEvent, OnIonBackButton);
+        HardwareBackButton.RemoveOwnListener(_topLevel, OnIonBackButton);
         _topLevel.RemoveHandler(GotFocusEvent, OnGotFocus);
         _topLevel.TemplateApplied -= OnTopLevelTemplateApplied;
         Follow(null);
