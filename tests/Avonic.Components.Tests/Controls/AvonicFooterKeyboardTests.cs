@@ -237,10 +237,10 @@ public sealed class AvonicFooterKeyboardTests
         return new WeakReference(footer);
     }
 
-    // The wait ends as if the app were back at its height: the keyboard closed, so a footer put back has its padding, where one
-    // left waiting for a height that never comes would never get it.
+    // The wait is dropped with the controller, and the footer keeps the state it had, as Ionic keeps keyboardVisible at a detach
+    // (K3): put back, it's unpadded until the next change, which counts as at a first attach.
     [AvaloniaFact]
-    public void K5_A_Footer_Put_Back_After_Its_Wait_Ended_Has_Its_Padding()
+    public void K5_A_Footer_Put_Back_After_Its_Wait_Was_Dropped_Keeps_Its_State_Until_The_Next_Change()
     {
         var (window, page) = Window();
         var pane = new FakePane();
@@ -257,6 +257,10 @@ public sealed class AvonicFooterKeyboardTests
         Dispatcher.UIThread.RunJobs();
         page.Children.Add(footer);
         Dispatcher.UIThread.RunJobs();
+        Assert.False(Padded(footer));
+
+        pane.Set(InputPaneState.Open);
+        pane.Set(InputPaneState.Closed);
         Assert.True(Padded(footer));
         window.Close();
     }

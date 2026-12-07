@@ -155,8 +155,9 @@ Recorded with their reasons in [PLAN.md](PLAN.md#deliberate-differences). The on
 - **`ion-buttons` in a coloured item**, not a toolbar, doesn't take the coloured rules (`s5` `#g`).
 - **The footer's bottom safe area** goes while the keyboard is open only on a phone, where the `TopLevel` has an `InputPane` (#155),
   as Ionic's goes only in a native app; tested with a stand-in pane, not on a device. A footer taken out of the tree while it waits
-  for the app to resize back ends the wait, as if the height had come back, where Ionic's resize observer keeps the footer and its
-  page until it does, which after a rotation may be never (#343, [Ionic issue](../../infra/ionic-issues.md)).
+  for the app to resize back drops the wait and keeps its state until the next change, as at any detach, where Ionic's resize
+  observer keeps the footer and its page until it does, which after a rotation may be never (#343,
+  [Ionic issue](../../infra/ionic-issues.md)).
 - **A pressed outline button in an uncoloured toolbar** is white, where Ionic's light palette fills one directly in the toolbar with
   primary and leaves one in `ion-buttons` transparent, as B10 says.
 - **The keyboard's order** comes from `TabIndex` on the slots, so an app's own `TabIndex` only orders things within a slot.

@@ -50,7 +50,8 @@ internal sealed class KeyboardController : IDisposable
 
     /// <summary>
     /// <c>createKeyboardController(callback)</c>: <paramref name="callback"/> gets whether the keyboard is opening, and a task that
-    /// completes once the app is back to its height from before the keyboard, or null when there's nothing to wait for. Null when
+    /// completes once the app is back to its height from before the keyboard, or is cancelled when the controller is disposed
+    /// first, or null when there's nothing to wait for. Null when
     /// the top level has no input pane, which means no events, as on the web.
     /// </summary>
     public static KeyboardController? Create(TopLevel top, Action<bool, Task?> callback) =>
@@ -104,21 +105,31 @@ internal sealed class KeyboardController : IDisposable
         }
     }
 
-    /// <summary>The wait is over: the top level lets go of this controller, and whoever awaits it goes on.</summary>
-    private void EndWait()
+    /// <summary>
+    /// The wait is over: the top level lets go of this controller. Resized, whoever awaits it goes on; otherwise it's cancelled, and
+    /// whoever awaits it changes nothing.
+    /// </summary>
+    private void EndWait(bool resized = true)
     {
-        if (_resized is { } resized)
+        if (_resized is { } wait)
         {
             _top.PropertyChanged -= OnTopChanged;
             _resized = null;
-            resized.TrySetResult();
+            if (resized)
+            {
+                wait.TrySetResult();
+            }
+            else
+            {
+                wait.TrySetCanceled();
+            }
         }
     }
 
     /// <summary>
-    /// <c>destroy</c>: no more events, and a wait still pending ends as if the app were back at its height. Ionic's resize observer
-    /// isn't disconnected, so the app's root keeps its footer, and the page, until it's that height again, which after a rotation
-    /// may be never (#343, ADR 0005, docs/infra/ionic-issues.md).
+    /// <c>destroy</c>: no more events, and a wait still pending is cancelled, so the footer keeps the state it had, as Ionic keeps
+    /// <c>keyboardVisible</c> at a detach. Ionic's resize observer isn't disconnected, so the app's root keeps its footer, and the
+    /// page, until it's that height again, which after a rotation may be never (#343, ADR 0005, docs/infra/ionic-issues.md).
     /// </summary>
     public void Dispose()
     {
@@ -128,6 +139,6 @@ internal sealed class KeyboardController : IDisposable
             _pane = null;
         }
 
-        EndWait();
+        EndWait(resized: false);
     }
 }

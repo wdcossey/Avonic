@@ -911,6 +911,22 @@ public class AvonicItemSlidingTests
         Assert.True(Leaks.Collected(weak));
     }
 
+    // And put back after the frame, it's closed: its item takes taps, and nothing is left half open.
+    [AvaloniaFact]
+    public void S20_Opened_And_Taken_Out_Within_A_Frame_Then_Put_Back_It_Is_Closed()
+    {
+        using var f = Make();
+        var page = (StackPanel)f.Sliding.Parent!;
+        f.Sliding.Open(ItemOptionsSide.End);
+        page.Children.Remove(f.Sliding);
+        f.At(1000);
+        page.Children.Add(f.Sliding);
+        GestureTests.Render();
+        Assert.True(f.Item.IsHitTestVisible);
+        Assert.False(((IPseudoClasses)f.Sliding.Classes).Contains(":active-slide"));
+        Assert.Equal(0, f.ItemX);
+    }
+
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static WeakReference OpenAndTakeOut(StackPanel page)
     {

@@ -222,9 +222,15 @@ public class AvonicItemSliding : ItemsControl
         AvonicConfig.RequestFrame(this, () =>
         {
             // Taken out of the tree before the frame: not made the open one, which the static would keep, with its page, until
-            // another item opens (#343). Ionic's raf sets it all the same (docs/infra/ionic-issues.md).
+            // another item opens (#343), and closed again, so that put back its item takes taps. Ionic's raf opens it all the same
+            // (docs/infra/ionic-issues.md).
             if (!_attached)
             {
+                if (_openAmount == 0)
+                {
+                    SetState(SlidingState.Disabled);
+                }
+
                 return;
             }
 

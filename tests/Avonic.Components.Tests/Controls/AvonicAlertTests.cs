@@ -1123,6 +1123,20 @@ public class AvonicAlertTests
         Assert.Equal(3, alert.InputControls.Count);
     }
 
+    // Ionic doesn't see an array changed in place, open or not.
+    [AvaloniaFact]
+    public void B21_A_Plain_List_Changed_In_Place_While_Dismissed_Isnt_Seen()
+    {
+        using var stage = new Stage();
+        var buttons = new List<AlertButton> { "OK" };
+        var alert = Shown(stage, new AvonicAlert { Buttons = buttons });
+        _ = alert.Dismiss();
+        stage.After(Left);
+        buttons.Add("Cancel");
+        Shown(stage, alert);
+        Assert.Equal(["OK"], alert.ButtonControls.Select(b => b.Text));
+    }
+
     [AvaloniaFact]
     public void Mixed_Radios_And_Checkboxes_Warn_And_Render_As_The_First()
     {

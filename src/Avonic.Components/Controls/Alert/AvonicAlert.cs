@@ -434,7 +434,8 @@ public class AvonicAlert : AvonicOverlay
 
     /// <summary>
     /// The lists are followed only while the alert is in a tree, so that lists an app keeps don't keep every alert they were given
-    /// to; a change while it was out is read when it's back.
+    /// to; a change to an observable one while it was out is read when it's back. A plain list changed in place still isn't seen,
+    /// as Ionic doesn't see an array changed in place.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -442,12 +443,12 @@ public class AvonicAlert : AvonicOverlay
         _inTree = true;
         Watch(ref _watchedButtons, Buttons as INotifyCollectionChanged, OnButtonsCollectionChanged);
         Watch(ref _watchedInputs, Inputs as INotifyCollectionChanged, OnInputsCollectionChanged);
-        if (!(Buttons ?? []).SequenceEqual(_processedButtons))
+        if (Buttons is INotifyCollectionChanged && !Buttons.SequenceEqual(_processedButtons))
         {
             ButtonsChanged();
         }
 
-        if (_inputsProcessed && !(Inputs ?? []).SequenceEqual(_seenInputs))
+        if (_inputsProcessed && Inputs is INotifyCollectionChanged && !Inputs.SequenceEqual(_seenInputs))
         {
             InputsChanged();
         }

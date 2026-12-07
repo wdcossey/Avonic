@@ -66,13 +66,21 @@ public class AvonicFooter : ItemsControl
 
     /// <summary>
     /// The keyboard controller's callback: when the keyboard closes, Ionic waits for the app to resize back first, so that the
-    /// footer doesn't flicker before it does; then the state changes, and the footer renders again.
+    /// footer doesn't flicker before it does; then the state changes, and the footer renders again. A wait cancelled, as the footer
+    /// left the tree before the app resized back, changes nothing (#343).
     /// </summary>
     private async void OnKeyboardChanged(bool open, Task? waitForResize)
     {
         if (!open && waitForResize is not null)
         {
-            await waitForResize;
+            try
+            {
+                await waitForResize;
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
         }
 
         _keyboardVisible = open;
