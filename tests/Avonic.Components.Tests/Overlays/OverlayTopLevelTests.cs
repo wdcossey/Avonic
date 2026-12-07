@@ -137,4 +137,47 @@ public class OverlayTopLevelTests
         Assert.False(OpenTopLevels.Start(LifetimeDouble.SingleView()));
         Assert.Null(Avalonia.Application.Current!.ApplicationLifetime);
     }
+
+    /// <summary>
+    /// #352: a present and a dismiss hold the overlay's lock across their animation, whose frames come from the window's
+    /// <c>RequestAnimationFrame</c>. A second window closed while the enter animation plays: Avalonia still runs the frame the
+    /// animation asked for (the queue is its <c>MediaContext</c>'s, not the window's), the animation finishes, the present ends and
+    /// lets go of the lock, and a dismiss after it ends too. On real frames, not the test clock's, with the test clock's time.
+    /// </summary>
+    [AvaloniaFact]
+    public void A_Window_Closed_While_The_Enter_Animation_Plays_Does_Not_Hold_The_Lock()
+    {
+        var realFrames = AvonicConfig.RequestFrame;
+        using var stage = new Stage();
+        AvonicConfig.RequestFrame = realFrames;
+        stage.Render();
+        var second = new Scene(new Panel());
+        var overlay = stage.Watch(new TestOverlay(TestOverlay.Button("Inside")));
+
+        var presented = overlay.Present(second.Window);
+        Frames(stage, 48);
+        Assert.Equal(["willPresent@0"], stage.Log);
+        Assert.False(presented.IsCompleted);
+
+        second.Dispose();
+        Frames(stage, Finished + 100);
+        Assert.True(presented.IsCompleted, string.Join(", ", stage.Log));
+        Assert.Contains(stage.Log, e => e.StartsWith("didPresent@"));
+
+        var dismissed = overlay.Dismiss();
+        Frames(stage, Finished + 400);
+        Assert.True(dismissed.IsCompleted, string.Join(", ", stage.Log));
+        Assert.True(dismissed.Result);
+    }
+
+    /// <summary>The clock on to <paramref name="ms"/>, with a render pass every 16 ms, as real frames come.</summary>
+    private static void Frames(Stage stage, double ms)
+    {
+        while (stage.Clock.Now.TotalMilliseconds < ms)
+        {
+            stage.At(Math.Min(stage.Clock.Now.TotalMilliseconds + 16, ms));
+            Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Stage.Settle();
+        }
+    }
 }

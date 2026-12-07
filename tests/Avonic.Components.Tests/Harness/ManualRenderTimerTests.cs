@@ -79,6 +79,29 @@ public class ManualRenderTimerTests
         Assert.Equal(Colors.Green, Frames.PixelAt(frame, 10, 10));
     }
 
+    /// <summary>
+    /// A window's <c>RequestAnimationFrame</c> queues on Avalonia's one <c>MediaContext</c> for the process, not on the window, so a
+    /// frame asked for in a window that then closes still runs at the next render pass (#352).
+    /// </summary>
+    [AvaloniaFact]
+    public void A_Frame_Asked_For_In_A_Window_Runs_After_The_Window_Closes()
+    {
+        using var scene = new Scene(new Border());
+        using (Capture(scene))
+        {
+            // Drawn: nothing in flight.
+        }
+
+        using var other = new Scene(new Border());
+        var ran = false;
+        other.Window.RequestAnimationFrame(_ => ran = true);
+        other.Window.Close();
+
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(ran);
+    }
+
     private static Avalonia.Media.Imaging.WriteableBitmap Capture(Scene scene)
     {
         Dispatcher.UIThread.RunJobs();

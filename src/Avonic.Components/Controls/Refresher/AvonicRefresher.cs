@@ -229,11 +229,17 @@ public class AvonicRefresher : ContentControl
     }
 
     /// <summary>
-    /// <c>disconnectedCallback</c>. A pull under way has already ended by now: leaving the tree takes the pointer capture from the
-    /// scroll element, which is the gesture's <c>touchcancel</c>, and its <c>OnEnd</c>.
+    /// <c>disconnectedCallback</c>. A pull under way ends here as a cancel (#352), if the scroll element's capture going with the
+    /// page hasn't ended it already, as when the fixed slot comes before the content: see <see cref="OnEnd"/>.
     /// </summary>
     private void Disconnect()
     {
+        if (_data is { DidStart: true })
+        {
+            // Disabling a captured gesture ends it with OnEnd
+            _gesture?.Enable(false);
+        }
+
         StopWaitingForHost();
         _nativeRefresher = false;
         _scrollEl = null;
@@ -489,7 +495,12 @@ public class AvonicRefresher : ContentControl
 
         gesture.Enable(false);
         var animation = data.Animation!;
-        if (_progress <= RefresherPullFrame.RefreshThreshold)
+
+        // A pull ended by the refresher or its scroll element leaving the tree, through the capture's loss or Disconnect, plays back
+        // as a cancel, however far it went, and never refreshes (#352). In Ionic disconnectedCallback destroys the gesture, which
+        // calls no onEnd: no refresh either, but no ionPullEnd, and the refresher stays pulling, its icon held, until a later pull.
+        var leaving = TopLevel.GetTopLevel(this) is null || (_scrollEl is { } scrollEl && TopLevel.GetTopLevel(scrollEl) is null);
+        if (_progress <= RefresherPullFrame.RefreshThreshold || leaving)
         {
             // A cancel's reset destroyed this pull's animation while it was held (C3). In Ionic playing it back now never ends, nor
             // turns the gesture on again, and nothing pulls again. Here, a deliberate difference, the gesture comes back on as

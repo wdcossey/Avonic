@@ -1,0 +1,200 @@
+{
+ "version": "9.0.11",
+ "cases": {
+  "R0": {
+   "log": [
+    {
+     "n": "ionStart",
+     "t": 938,
+     "connected": true
+    },
+    {
+     "n": "ionPullStart",
+     "t": 938,
+     "connected": true
+    },
+    {
+     "n": "mark",
+     "t": 0,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    },
+    {
+     "n": "remove",
+     "t": 1,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    },
+    {
+     "n": "ionRefresh",
+     "t": 132,
+     "connected": false
+    }
+   ],
+   "finalClass": "md refresher-md hydrated refresher-active refresher-refreshing",
+   "errors": [
+    "TypeError: Cannot read properties of undefined (reading 'enable')"
+   ]
+  },
+  "R20": {
+   "log": [
+    {
+     "n": "ionStart",
+     "t": 894,
+     "connected": true
+    },
+    {
+     "n": "ionPullStart",
+     "t": 894,
+     "connected": true
+    },
+    {
+     "n": "mark",
+     "t": 0,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    },
+    {
+     "n": "remove",
+     "t": 23,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    },
+    {
+     "n": "ionRefresh",
+     "t": 132,
+     "connected": false
+    }
+   ],
+   "finalClass": "md refresher-md hydrated refresher-active refresher-refreshing",
+   "errors": [
+    "TypeError: Cannot read properties of undefined (reading 'enable')"
+   ]
+  },
+  "R60": {
+   "log": [
+    {
+     "n": "ionStart",
+     "t": 910,
+     "connected": true
+    },
+    {
+     "n": "ionPullStart",
+     "t": 910,
+     "connected": true
+    },
+    {
+     "n": "mark",
+     "t": 0,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    },
+    {
+     "n": "remove",
+     "t": 66,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    },
+    {
+     "n": "ionRefresh",
+     "t": 130,
+     "connected": false
+    }
+   ],
+   "finalClass": "md refresher-md hydrated refresher-active refresher-refreshing",
+   "errors": [
+    "TypeError: Cannot read properties of undefined (reading 'enable')"
+   ]
+  },
+  "R100": {
+   "log": [
+    {
+     "n": "ionStart",
+     "t": 889,
+     "connected": true
+    },
+    {
+     "n": "ionPullStart",
+     "t": 889,
+     "connected": true
+    },
+    {
+     "n": "mark",
+     "t": 0,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    },
+    {
+     "n": "remove",
+     "t": 103,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    },
+    {
+     "n": "ionRefresh",
+     "t": 132,
+     "connected": false
+    }
+   ],
+   "finalClass": "md refresher-md hydrated refresher-active refresher-refreshing",
+   "errors": [
+    "TypeError: Cannot read properties of undefined (reading 'enable')"
+   ]
+  },
+  "H": {
+   "log": [
+    {
+     "n": "ionStart",
+     "t": 890,
+     "connected": true
+    },
+    {
+     "n": "ionPullStart",
+     "t": 890,
+     "connected": true
+    },
+    {
+     "n": "mark",
+     "t": 0,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    },
+    {
+     "n": "remove",
+     "t": 1,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-pulling"
+    }
+   ],
+   "finalClass": "md refresher-md hydrated refresher-active refresher-pulling",
+   "errors": []
+  },
+  "C": {
+   "log": [
+    {
+     "n": "ionStart",
+     "t": 916,
+     "connected": true
+    },
+    {
+     "n": "ionPullStart",
+     "t": 916,
+     "connected": true
+    },
+    {
+     "n": "ionRefresh",
+     "t": 2172,
+     "connected": true
+    },
+    {
+     "n": "mark",
+     "t": 0,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-refreshing"
+    },
+    {
+     "n": "remove",
+     "t": 15,
+     "state": "md refresher-md hydrated refresher-native refresher-active refresher-refreshing"
+    },
+    {
+     "n": "ionPullEnd",
+     "t": 733,
+     "connected": false,
+     "reason": "complete"
+    }
+   ],
+   "finalClass": "md refresher-md hydrated",
+   "errors": []
+  }
+ }
+}

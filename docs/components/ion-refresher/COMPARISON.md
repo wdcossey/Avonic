@@ -44,6 +44,9 @@ Refreshing:
 | Progress | `deltaY / 360`, to 1 | the same | Match |
 | Let go at 0.3 | plays back, `ionPullEnd` `cancel` about 163 ms later | 150 ms plus a frame (B6) | Match |
 | Let go at 0.5 | snaps back 50 → 0 px, 0.4 px/ms; `ionRefresh` about 142 ms after | 16 + 125 ms, plus up to a frame (B5) | Match |
+| Let go at 0.5, the page removed 0 to 100 ms after | `ionRefresh` on the detached refresher about 130 ms after the release, then a `TypeError` from `this.gesture.enable` | `ionRefresh` 16 + 125 ms after, plus up to a frame (R7) | Match, measured for #352 ([`ref/detach.js.txt`](ref/detach.js.txt)) |
+| The page removed with a pull held at 0.5 | no `onEnd`: no `ionRefresh`, no `ionPullEnd`, still `refresher-pulling` | plays back as a cancel, `ionPullEnd` `cancel`, no `ionRefresh` (R1, R8) | **Deliberate difference** since #352: below |
+| `complete()`, the page removed 10 ms after | `ionPullEnd` `complete` on the detached refresher 733 ms after the call | `ionPullEnd` `complete`, once (R9) | Match |
 | `complete()` | `refresher-completing` after two frames; scale 0.4239 at about 88 ms; `ionPullEnd` `complete` about 235 ms after the call | two frames, then 200 ms `ease` (B7) | Match |
 | `cancel()` | inactive after `transitionEndAsync`'s 700 ms fallback | 2 frames + 700 ms (B8) | Match, measured since #167: still cancelling 650 ms after the call, inactive at 760 |
 | `cancel()` during a refresh | both icons for the 700 ms: the pulling one `{0, 44, 390, 42}`, its spinner at (9, 53), the refreshing one at (174, 86); none after | the refreshing icon alone, where the refresh had it, (174, 65); none after (C1, `Cancel_Frames`) | **Deliberate difference** since the user's decision on #167: below |
@@ -125,6 +128,15 @@ With no pull, only the refreshing icon shows below the header. The pulling one s
   Nothing is raised either way.
 - **The scroll element isn't set to `overflow: hidden`** while pulling: the captured gesture already keeps the scroller off the
   pointer. A mouse wheel during a pull would still scroll.
+- **A pull held when the page leaves the tree** (#352). Ionic's `disconnectedCallback` destroys the gesture, which calls no `onEnd`:
+  measured in Chromium ([`ref/detach.js.txt`](ref/detach.js.txt), case H in [`ref/detach.json`](ref/detach.json)), nothing is
+  raised, before or after the finger lifts, and the refresher stays `refresher-pulling`, its icon held, until a later pull. Here
+  leaving the tree ends the press, as R1 has had it since the first review: the scroll element's capture goes with the page, or, when
+  the refresher leaves first (the fixed slot before the content), `Disconnect` disables the gesture, which ends it. The pull then
+  ends as a cancel however far it went, playing back and raising `ionPullEnd` `cancel`, never `ionRefresh` (R8), as Ionic's never
+  refreshes either. Until #352 a pull past 0.4 refreshed on the detached refresher when the fixed slot came after the content, and
+  stayed pulling, as Ionic's does, when it came before. A pull already let go, and a `complete()` or `cancel()` already called, go
+  on after the page has gone, as Ionic's do (R7, R9): the app gets its `ionRefresh` or `ionPullEnd` from the detached refresher.
 - **The animations aren't `AvonicAnimation`s.** `createPullingAnimation` is driven by `progressStart`, `progressStep` and
   `progressEnd`, and animates the circle's `stroke-dasharray`, and `AvonicAnimation` has neither, so the pulling frame is
   computed, as `RefresherPullFrame`, on `AvonicConfig`'s clock, as the spinner's are, and set on the template's parts at animation

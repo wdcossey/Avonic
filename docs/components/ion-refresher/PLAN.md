@@ -95,6 +95,8 @@ nor are the content's two texts, which md's native refresher hides (`.refresher-
     back; here the reset leaves it alone, and a pull held at the call is still the cancel's to end. C9
 
 R1 to R6 came from the reviews: a press dropped on detach, the fixed slot through a panel, `IsEnabled` kept, a new content used.
+R7 to R9 came from #352, measured in Chromium (`ref/detach.js.txt`): a pull let go, then the page removed, still refreshes; a pull
+held when the page goes ends as a cancel, never a refresh; a `complete()` before the page goes still ends.
 
 ## Visual states and keys
 

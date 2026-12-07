@@ -687,7 +687,8 @@ public class AvonicRefresherTests
         page.Wait(16);
         page.Lift().Wait(200);
 
-        // Leaving the tree took the pointer from the scroll element: the pull ended there, as Ionic's touchcancel ends it
+        // Leaving the tree took the pointer from the scroll element: the pull ended there, as a cancel. Ionic's destroyed gesture
+        // calls no onEnd, and leaves it pulling (#352, R8)
         Assert.Contains("ionPullEnd:Cancel", page.Names);
         Assert.False(((IPseudoClasses)page.Refresher.Classes).Contains(":active"));
 
@@ -787,6 +788,83 @@ public class AvonicRefresherTests
         var starts = page.Names.Count(n => n == "ionStart");
         page.Drag(8 + 40).Wait(16);
         Assert.Equal(starts + 1, page.Names.Count(n => n == "ionStart"));
+    }
+
+    // ── R7–R9: #352, the refresher leaving the tree; Chromium's in docs/components/ion-refresher/ref/detach.json ───────────────
+
+    /// <summary>
+    /// A pull let go past 0.4, the page removed during the frame before the snap back or the snap back itself: Ionic's
+    /// <c>writeTask</c> and Web Animation go on in a detached element, and it raises <c>ionRefresh</c> on the detached refresher,
+    /// 130 ms after the release in Chromium (R0 to R100), whenever in those 130 ms it's removed. So does this.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(0)]
+    [InlineData(16)]
+    [InlineData(64)]
+    [InlineData(112)]
+    public void R7_A_Pull_Let_Go_Past_The_Threshold_Still_Refreshes_If_The_Page_Goes_During_The_Snap_Back(double after)
+    {
+        using var page = new Page();
+        page.Drag(8 + 200).Wait(16).Lift();
+        var released = page.At;
+        if (after > 0)
+        {
+            page.Wait(after);
+        }
+
+        ((Grid)page.Content.Parent!).Children.Remove(page.Content);
+        page.Wait(200);
+
+        var refresh = Assert.Single(page.Log, e => e.Name == "ionRefresh");
+        Assert.InRange(refresh.At - released, 16 + 125, 16 + 125 + 16);
+        Assert.DoesNotContain(page.Names, n => n.StartsWith("ionPullEnd"));
+    }
+
+    /// <summary>
+    /// A pull held past 0.4 when the page goes. Ionic's <c>disconnectedCallback</c> destroys the gesture, which calls no
+    /// <c>onEnd</c>: no refresh in Chromium (H), when the finger lifts after. Here leaving the tree ends the press, as R1 has it,
+    /// and the pull ends as a cancel, never as a refresh, whichever of the refresher and the scroll element leaves first: the fixed
+    /// slot after the content, or before it.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(ContentFixedSlotPlacement.After)]
+    [InlineData(ContentFixedSlotPlacement.Before)]
+    public void R8_A_Pull_Held_Past_The_Threshold_When_The_Page_Goes_Does_Not_Refresh(ContentFixedSlotPlacement placement)
+    {
+        using var page = new Page(placement: placement);
+        page.Drag(8 + 200).Wait(16);
+        Assert.True(page.Refresher.GetProgress() > RefresherPullFrame.RefreshThreshold);
+        var grid = (Grid)page.Content.Parent!;
+        grid.Children.Remove(page.Content);
+        page.Wait(16);
+        page.Lift().Wait(1000);
+
+        Assert.DoesNotContain("ionRefresh", page.Names);
+        Assert.Equal("ionPullEnd:Cancel", Assert.Single(page.Names, n => n.StartsWith("ionPullEnd")));
+        Assert.False(((IPseudoClasses)page.Refresher.Classes).Contains(":active"));
+
+        // Back in the tree, it pulls and refreshes again
+        grid.Children.Add(page.Content);
+        page.Wait(16);
+        page.Drag(8 + 200).Wait(16).Lift().Wait(200);
+        Assert.Contains("ionRefresh", page.Names);
+    }
+
+    /// <summary>
+    /// <c>complete()</c>, then the page removed before its reset: Ionic's <c>raf</c>s and <c>transitionEndAsync</c>'s fallback go on,
+    /// and it raises <c>ionPullEnd</c> on the detached refresher, 733 ms after the call in Chromium (C). So does this, once.
+    /// </summary>
+    [AvaloniaFact]
+    public void R9_A_Complete_Before_The_Page_Goes_Still_Ends_The_Pull()
+    {
+        using var page = Refreshing();
+        page.LastRefresh!.Complete();
+        page.Wait(16);
+        ((Grid)page.Content.Parent!).Children.Remove(page.Content);
+        page.Wait(1000);
+
+        Assert.Equal("ionPullEnd:Complete", Assert.Single(page.Names, n => n.StartsWith("ionPullEnd")));
+        Assert.False(((IPseudoClasses)page.Refresher.Classes).Contains(":active"));
     }
 
     // The native icons' border: 1px solid var(ion-color-step-200, var(ion-background-color-step-200, #ececec)) and background:
