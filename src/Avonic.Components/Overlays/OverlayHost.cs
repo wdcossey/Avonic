@@ -66,7 +66,7 @@ internal sealed class OverlayHost : Panel
     /// Ends this host, on a layer the top level no longer has, for <paramref name="next"/>, on the one it has now (#344): its
     /// listeners on the top level and the layer go, so that it no longer answers Escape, back or focus, nor lives as long as the
     /// top level; it stops following the app; and its overlays, presented or on their way out, move to <paramref name="next"/>, in
-    /// their order, keeping their indexes, as nothing dismissed them.
+    /// their order, keeping their indexes, as nothing dismissed them, with the focus the top one had.
     /// </summary>
     private void ReplaceWith(OverlayHost next)
     {
@@ -84,6 +84,12 @@ internal sealed class OverlayHost : Panel
         }
 
         _layer.Children.Remove(this);
+
+        // Focus in the top overlay was lost as the old layer left the tree: it goes back where it was, as nothing moved it.
+        if (next.Focused is null && next.GetPresentedOverlay(o => o.StealsFocus) is { LastFocus: { } last } top && Contains(top, last))
+        {
+            last.Focus();
+        }
     }
 
     /// <summary>
@@ -343,6 +349,12 @@ internal sealed class OverlayHost : Panel
     }
 
     /// <summary>
+    /// In the top level: not on a layer its template no longer has, while the template it has now has none, as a new one with a
+    /// layer would have replaced it (#344). Its overlays can't be seen then, so Escape, back and the focus trap leave them alone.
+    /// </summary>
+    private bool IsInTree => this.IsAttachedToVisualTree();
+
+    /// <summary>
     /// The top overlay that Escape and back are for: the top one that isn't a toast. Ionic's listeners take every kind, so a toast
     /// on top, which has no <c>backdropDismiss</c>, stops them dismissing the overlay under it; Avonic doesn't copy that
     /// (<c>docs/infra/ionic-issues.md</c>, #38).
@@ -365,7 +377,7 @@ internal sealed class OverlayHost : Panel
     /// </summary>
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && BackTarget is { BackdropDismissEnabled: true } top)
+        if (e.Key == Key.Escape && IsInTree && BackTarget is { BackdropDismissEnabled: true } top)
         {
             top.DismissFromInput(OverlayRoles.Backdrop);
         }
@@ -378,7 +390,7 @@ internal sealed class OverlayHost : Panel
     /// </summary>
     private void OnIonBackButton(object? sender, BackButtonEventArgs e)
     {
-        if (BackTarget is { BackdropDismissEnabled: true } top)
+        if (IsInTree && BackTarget is { BackdropDismissEnabled: true } top)
         {
             e.Register(HardwareBackButton.OverlayBackButtonPriority, _ => top.DismissFromInput(OverlayRoles.Backdrop));
         }
@@ -392,7 +404,7 @@ internal sealed class OverlayHost : Panel
     /// </summary>
     private void OnBackRequested(object? sender, RoutedEventArgs e)
     {
-        if (HardwareBackButton.IsStarted(_topLevel) || !AvonicConfig.HardwareBackButton)
+        if (HardwareBackButton.IsStarted(_topLevel) || !AvonicConfig.HardwareBackButton || !IsInTree)
         {
             return;
         }
@@ -408,7 +420,7 @@ internal sealed class OverlayHost : Panel
 
     private void OnGotFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (e.Source is not IInputElement target || GetPresentedOverlay(o => o.StealsFocus) is not { } last || !last.FocusTrapEnabled)
+        if (!IsInTree || e.Source is not IInputElement target || GetPresentedOverlay(o => o.StealsFocus) is not { } last || !last.FocusTrapEnabled)
         {
             return;
         }

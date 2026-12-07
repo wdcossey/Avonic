@@ -387,6 +387,16 @@ public abstract class AvonicOverlay : TemplatedControl
         {
             _moving = false;
         }
+
+        OnMovedToHost();
+    }
+
+    /// <summary>
+    /// What an overlay watches in its host from its present, which leaving the old layer stopped, watched again in the new one, as
+    /// the modal's sheet follows the app's top safe area.
+    /// </summary>
+    private protected virtual void OnMovedToHost()
+    {
     }
 
     /// <summary>

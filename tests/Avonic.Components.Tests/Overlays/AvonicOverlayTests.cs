@@ -108,25 +108,7 @@ public class AvonicOverlayTests
         }
 
         /// <summary>The window's template applied again, with a new <see cref="VisualLayerManager"/>, as for a new theme.</summary>
-        public void ApplyANewTemplate()
-        {
-            Window.Template = new Avalonia.Controls.Templates.FuncControlTemplate<Window>((window, scope) =>
-            {
-                var presenter = new Avalonia.Controls.Presenters.ContentPresenter
-                {
-                    Name = "PART_ContentPresenter",
-                    [!Avalonia.Controls.Presenters.ContentPresenter.ContentProperty] = window[!ContentControl.ContentProperty],
-                };
-                var layers = new VisualLayerManager { Name = "PART_VisualLayerManager", Child = presenter };
-                scope.Register(presenter.Name, presenter);
-                scope.Register(layers.Name, layers);
-                return layers;
-            });
-            Window.ApplyTemplate();
-            Window.UpdateLayout();
-            Settle();
-            Assert.NotNull(OverlayLayer.GetOverlayLayer(Window));
-        }
+        public void ApplyANewTemplate() => AvonicOverlayTests.ApplyANewTemplate(Window);
 
         public void Dispose()
         {
@@ -134,6 +116,36 @@ public class AvonicOverlayTests
             Clock.Dispose();
             Application.Current!.Styles.Remove(_theme);
         }
+    }
+
+    /// <summary>
+    /// <paramref name="window"/>'s template applied again, as for a new theme: with a new <see cref="VisualLayerManager"/>, or, with
+    /// <paramref name="withLayer"/> false, with none, so no overlay layer.
+    /// </summary>
+    internal static void ApplyANewTemplate(Window window, bool withLayer = true)
+    {
+        // A template binding, as a theme's, which lets the content go when the template is replaced.
+        window.Template = new Avalonia.Controls.Templates.FuncControlTemplate<Window>((_, scope) =>
+        {
+            var presenter = new Avalonia.Controls.Presenters.ContentPresenter
+            {
+                Name = "PART_ContentPresenter",
+                [!Avalonia.Controls.Presenters.ContentPresenter.ContentProperty] = new Avalonia.Data.TemplateBinding(ContentControl.ContentProperty),
+            };
+            scope.Register(presenter.Name, presenter);
+            if (!withLayer)
+            {
+                return new Border { Child = presenter };
+            }
+
+            var layers = new VisualLayerManager { Name = "PART_VisualLayerManager", Child = presenter };
+            scope.Register(layers.Name, layers);
+            return layers;
+        });
+        window.ApplyTemplate();
+        window.UpdateLayout();
+        Stage.Settle();
+        Assert.Equal(withLayer, OverlayLayer.GetOverlayLayer(window) is not null);
     }
 
     /// <summary>The backdrop under a point, if what the hit test finds there is in one.</summary>
@@ -1139,26 +1151,78 @@ public class AvonicOverlayTests
         Assert.Same(stage.Other, stage.Focused);
     }
 
-    /// <summary>What was the overlays' place before the window's template was applied again is collected: nothing holds it.</summary>
+    /// <summary>
+    /// What was the overlays' place before the window's template was applied again is collected, even while something still holds
+    /// the old layer, as an app holding its old template's parts would.
+    /// </summary>
     [AvaloniaFact]
     public void O16_The_Old_Layers_Place_Is_Collected()
     {
         using var stage = new Stage();
         var overlay = new TestOverlay();
-        var old = PresentThenApplyANewTemplate(stage, overlay);
+        var (old, oldLayer) = PresentThenApplyANewTemplate(stage, overlay);
 
         Assert.True(Collected(old));
         Assert.True(overlay.IsEffectivelyVisible);
+        GC.KeepAlive(oldLayer);
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    private static WeakReference PresentThenApplyANewTemplate(Stage stage, TestOverlay overlay)
+    private static (WeakReference Host, OverlayLayer Layer) PresentThenApplyANewTemplate(Stage stage, TestOverlay overlay)
     {
         overlay.Present(stage.Window);
         stage.At(200);
         var old = new WeakReference(overlay.GetVisualParent()!);
+        var layer = OverlayLayer.GetOverlayLayer(stage.Window)!;
         stage.ApplyANewTemplate();
-        return old;
+        return (old, layer);
+    }
+
+    /// <summary>
+    /// A template with no overlay layer leaves the overlays out of sight, and Escape, back and the trap leave them alone, so back
+    /// reaches the app; a template with one again shows them there, and Escape dismisses the top one.
+    /// </summary>
+    [AvaloniaFact]
+    public void O16_With_No_Layer_The_Overlays_Out_Of_Sight_Are_Left_Alone_Until_One_Comes()
+    {
+        using var stage = new Stage();
+        var overlay = stage.Watch(new TestOverlay(TestOverlay.Button("Inside")));
+        overlay.Present(stage.Window);
+        stage.At(200);
+        var handled = new List<bool>();
+        stage.Window.AddHandler(TopLevel.BackRequestedEvent, (_, e) => handled.Add(e.Handled), handledEventsToo: true);
+
+        ApplyANewTemplate(stage.Window, withLayer: false);
+        Assert.Null(TopLevel.GetTopLevel(overlay));
+        stage.Key(PhysicalKey.Escape);
+        stage.Key(PhysicalKey.ArrowLeft, RawInputModifiers.Alt);
+        stage.Other.Focus();
+        stage.At(400);
+        Assert.Equal([false], handled);
+        Assert.Same(stage.Other, stage.Focused);
+        Assert.DoesNotContain(stage.Log, entry => entry.Contains("Dismiss", StringComparison.Ordinal));
+
+        stage.ApplyANewTemplate();
+        Assert.Same(stage.Window, TopLevel.GetTopLevel(overlay));
+        stage.Key(PhysicalKey.Escape);
+        stage.At(600);
+        Assert.Contains("didDismiss(,backdrop)@576", stage.Log);
+    }
+
+    /// <summary>Focus inside the overlay when the window's template is applied again is there after, as nothing moved it.</summary>
+    [AvaloniaFact]
+    public void O16_Focus_Inside_Stays_Inside_After_A_New_Layer()
+    {
+        using var stage = new Stage();
+        var first = TestOverlay.Button("First");
+        var second = TestOverlay.Button("Second");
+        var overlay = new TestOverlay(first, second);
+        overlay.Present(stage.Window);
+        stage.At(200);
+        second.Focus();
+
+        stage.ApplyANewTemplate();
+        Assert.Same(second, stage.Focused);
     }
 
     /// <summary>

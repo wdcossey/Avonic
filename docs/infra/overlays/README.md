@@ -122,7 +122,10 @@ JavaScript's truthiness, by `AlertClasses.IsTrue`.
   The top level's template applied again (a new theme, or a `ControlTheme` of its own) gives it a new layer: as the template is
   applied, a new host is made there and the old one ends, its listeners (Escape, back, the focus trap) taken off the top level so
   that it can be collected, and the overlays in it, presented or leaving, move to the new one in their order, as nothing dismissed
-  them (#344). A template with no layer leaves them where they were, out of sight, until one with a layer is applied.
+  them (#344); a sheet modal follows the top safe area there. Focus inside one stays there. A template with no layer leaves them
+  out of sight, where Escape, back and the trap leave them alone, until one with a layer is applied. An inline overlay is still
+  dismissed with `parent-removed`, as its page leaves the tree with the old template for a moment, and Ionic's modal dismisses on
+  any removal of its parent its `MutationObserver` reports, even one put back at once.
 - **Present**: blurs the focused element (unless `StealsFocus` is false), `WillPresent`, shows the overlay and plays the enter
   animation, with a duration of 0 if `Animated` or `AvonicConfig.Animated` is false, `DidPresent`, then focuses the overlay with
   `KeyboardClose`, unless focus is already inside.
