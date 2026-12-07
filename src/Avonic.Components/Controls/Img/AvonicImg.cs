@@ -157,6 +157,12 @@ public class AvonicImg : TemplatedControl
     private int _generation;
     private CancellationTokenSource? _cancel;
 
+    /// <summary>The src of the fetch in flight, Ionic's <c>loadSrc</c>.</summary>
+    private string? _fetchSrc;
+
+    /// <summary>The src of a fetch that was stopped when the control was detached, fetched again when it's attached.</summary>
+    private string? _resumeSrc;
+
     /// <summary>Whether it's waiting to come into the viewport. Once it has, it watches nothing.</summary>
     internal bool IsWatching => _watching;
 
@@ -208,6 +214,13 @@ public class AvonicImg : TemplatedControl
             _didLoad = true;
             AddIO();
         }
+        else if (_resumeSrc is { } src)
+        {
+            // Back, a fetch stopped when it was detached starts again, in view or not, as Ionic's <img> has its src whatever
+            // its place. load() ran once, so ionImgWillLoad isn't raised again: only the fetch's result is.
+            _resumeSrc = null;
+            StartFetch(src, ++_generation);
+        }
     }
 
     /// <inheritdoc/>
@@ -218,6 +231,16 @@ public class AvonicImg : TemplatedControl
         _viewport = null;
         _hiddenChain.Dispose();
         StopCheckAfterLayout();
+
+        // A deliberate difference (#346): Ionic's <img> goes on fetching and decoding a picture for a page that's gone, and
+        // raises ionImgDidLoad on the detached element. Here the fetch stops, its result is dropped, and it starts again if the
+        // control comes back. The generation first, as a cancelled fetch can carry on at once, inside Cancel.
+        if (_cancel is not null)
+        {
+            _resumeSrc = _fetchSrc;
+            _generation++;
+            CancelFetch();
+        }
     }
 
     /// <inheritdoc/>
@@ -398,12 +421,26 @@ public class AvonicImg : TemplatedControl
         UpdateParts();
         RaiseEvent(new RoutedEventArgs(IonImgWillLoadEvent, this));
 
-        // After the event, as a fetch can finish at once. A src a handler sets doesn't start one: see Check.
+        // After the event, as a fetch can finish at once. A src a handler sets doesn't start one: see Check. A handler that
+        // detached the control leaves it to start when it's attached again.
         if (src is not null && generation == _generation)
         {
-            _cancel = new CancellationTokenSource();
-            _ = FetchAsync(src, generation, _cancel.Token);
+            if (_attached)
+            {
+                StartFetch(src, generation);
+            }
+            else
+            {
+                _resumeSrc = src;
+            }
         }
+    }
+
+    private void StartFetch(string src, int generation)
+    {
+        _fetchSrc = src;
+        _cancel = new CancellationTokenSource();
+        _ = FetchAsync(src, generation, _cancel.Token);
     }
 
     private async Task FetchAsync(string src, int generation, CancellationToken cancellationToken)

@@ -106,6 +106,8 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
   further down waits for a scroll. That's a `ScrollViewer`'s viewport, or any ancestor's that clips. Hidden, it waits until it's
   shown; detached, until it's attached.
 - **It loads once.** Once it has started, it watches nothing more.
+- **Removed while it loads, it stops,** and drops what arrives. Added back, it fetches again, and raises `IonImgDidLoad` or
+  `IonError` then, not `IonImgWillLoad` a second time. Removed once it has loaded, it keeps its picture.
 - **Before the picture comes,** the broken-image icon and the alt text show, in the inherited font and colour, the text from x 16
   as in Chromium; with no `Alt`, nothing, unless it has a size of its own, when the empty box shows. While a first picture
   loads, nothing shows. While another loads, the old one stays.
@@ -127,6 +129,8 @@ None.
   artwork, which isn't Ionic's and can't be shipped. Restyle it through the keys above.
 - **SVG doesn't load,** and raises `IonError`: Avalonia's `Bitmap` doesn't decode it.
 - **No cache:** the same URL in two images is fetched twice, where a browser's cache fetches it once.
+- **A fetch stops when the control is removed** and starts again when it's back, where Ionic's goes on and raises
+  `ionImgDidLoad` on the removed element (#346). One that's never added back raises nothing.
 - **A relative path is a file,** relative to the working directory. Use `avares://` for an app's own asset.
 
 All of them, with their measurements, are in [PLAN.md](PLAN.md#deliberate-differences).

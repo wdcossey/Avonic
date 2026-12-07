@@ -61,6 +61,7 @@ its own: `display: block`, the picture as wide as its parent, and as tall as its
 | Clipped | Inside a 100 wide `overflow: hidden` box: at x 150, it doesn't load; at x 100, on the clip's edge, it does. In a box of no height with `overflow: hidden`, inside the viewport, it does |
 | Hidden | Under `display: none`: no load. Shown: loads in the next frame. `visibility: hidden` and `opacity: 0` load |
 | Detached | Not attached: no load. Attached, or attached again after it was removed before it had loaded: loads in the next frame |
+| Removed while it loads (#346; a 1.5 s response, removed 300 ms in) | The fetch goes on to the end, and `ionImgDidLoad` fires on the detached element. Added back before the end: no second `ionImgWillLoad`, no second request, `ionImgDidLoad` when it ends. Added back after: nothing. Removed and added back after it loaded: nothing, and the picture is still there |
 | A change of `src` | `ionImgWillLoad` at once (in view), the old picture stays, at its size, until the new one has loaded, then `ionImgDidLoad` |
 | A change to a picture that fails | `ionImgWillLoad`, the old picture stays until the failure, then `ionError` and the alt text, 19 high |
 | Two changes in a row | Two `ionImgWillLoad`s, and only the last one's `ionImgDidLoad`: the first request's result is dropped |
@@ -94,6 +95,7 @@ Each becomes a test in `AvonicImgTests`.
 | 16 | The loader: a file path, a `file:` URI, a `data:` URI in base64, an `avares:` asset and `http:` (from a server on the loopback) each load; anything else, or a picture that doesn't decode, fails | Avonic's own: see "Loading" |
 | 17 | The picture is read and decoded off the UI thread | `decoding="async"` |
 | 18 | Where there's no picture, the broken image shows exactly when Chromium shows its own: the icon with the alt text, at the top left, the text from x 16; with no alt and a failure, the box with the icon in it, 358 × 20 in a line 24 high, or the host's size; with no alt and no `src`, the box alone where the host has a size, and nothing otherwise; nothing while loading | Chromium's `<img>`; measured |
+| 19 | Removed while it loads, its fetch is cancelled, and nothing of it is raised or shown; added back, in view or not, it fetches again, with no second `IonImgWillLoad`, and raises `IonImgDidLoad` or `IonError` when that ends. Removed after it loaded, it keeps its picture and fetches nothing when it's back | A deliberate difference (#346), measured: see below |
 
 ## Design
 
@@ -140,7 +142,8 @@ Avalonia has no loader for an `http(s)` `src`, and the conservative choice is no
 The bytes are read and decoded into a `Bitmap` on the thread pool, as `decoding="async"` does it off the main thread, and the
 result comes back to the UI thread. A newer `Src` drops an older result, and cancels its request, and a picture that's replaced
 is disposed. A request ends at once when it's cancelled, so the newer one is counted first, and the older one finds itself
-superseded rather than failed. A control that's removed keeps its picture, as an element does, since it may come back. Whatever Avalonia's `Bitmap` decodes loads: PNG, JPEG, WebP,
+superseded rather than failed. A control that's removed keeps its picture, as an element does, since it may come back. One
+removed while it loads stops its request, and drops its result, and starts it again when it's attached (#346). Whatever Avalonia's `Bitmap` decodes loads: PNG, JPEG, WebP,
 GIF's first frame, BMP. SVG doesn't, so it fails: see "Deliberate differences".
 
 The loader is `AvonicImg.Loader`, an internal `Func<string, CancellationToken, Task<Bitmap>>` on the control, in its own folder,
@@ -205,7 +208,7 @@ None. `Loader` is internal, for tests.
 | SVG doesn't load, and raises `IonError` | Avalonia's `Bitmap` doesn't decode SVG, and a decoder would be a package |
 | No cache: the same URL in two images is fetched twice, where a browser's cache fetches it once | A cache is a policy an app should choose; see "For you to decide" in the PR |
 | A relative path is a file, relative to the working directory, where a browser resolves it against the page | There's no page. `avares://` names an app's own asset |
-| A request isn't cancelled when the control is detached, as Ionic's `disconnectedCallback` cancels nothing; its result is dropped when `Src` changes | Measured: the first of two quick changes never raised `ionImgDidLoad` |
+| A request is cancelled when the control is detached, and made again when it's attached, where Ionic's `disconnectedCallback` cancels nothing: its `<img>` goes on fetching, and raises `ionImgDidLoad` on the detached element. So a control removed while it loads raises nothing until it's back, and then only the new request's `IonImgDidLoad` or `IonError`, never a second `IonImgWillLoad`; one never added back raises nothing. A request is also cancelled when `Src` changes, its result dropped | #346: a popped page's pictures went on downloading, and decoding into bitmaps nothing would show. Ionic's side measured in Chromium ("Measured", above) |
 
 ## Dependencies
 
