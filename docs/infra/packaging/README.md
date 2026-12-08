@@ -93,7 +93,8 @@ Without `AvonicTheme` in the app and with an icon name that doesn't exist, six o
 (checked 2026-12-05). With `Avonic.Components`' `lib/net9.0` and its net9.0 dependency group taken out of the package, the run on
 net9.0 gets the net8.0 build, and only the check of its framework fails (checked 2026-12-05). CI runs
 `pack.cs` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the
-job's artifact name a commit Source Link can reach.
+job's artifact name a commit Source Link can reach. The tests run on net10.0 only: the net8.0, net9.0 and net11.0 builds are started
+by this smoke run and nothing else, a known gap.
 
 ## Pushing, by hand
 

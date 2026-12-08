@@ -32,6 +32,8 @@ jobs:
   # Then a check that neither the version nor its tag exists yet, so the approval below is asked only for one that can go out.
   pack:
     runs-on: ubuntu-latest
+    # CI's packages job, the same pack and smoke run, takes about 2 minutes (December 2026).
+    timeout-minutes: 30
     outputs:
       version: ${{ steps.pack.outputs.version }}
     steps:
@@ -145,6 +147,8 @@ jobs:
   publish:
     needs: pack
     runs-on: ubuntu-latest
+    # The pushes and the tag. The wait for the approval comes before the job starts, and doesn't count.
+    timeout-minutes: 20
     environment:
       name: nuget
       url: https://www.nuget.org/packages/Avonic/${{ needs.pack.outputs.version }}
