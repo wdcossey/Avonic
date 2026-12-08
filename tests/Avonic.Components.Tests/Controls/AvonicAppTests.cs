@@ -294,6 +294,84 @@ public class AvonicAppTests
         Assert.Equal(1, raised);
     }
 
+    // Ionic raises ionBackButton with dispatchEvent, which reports a listener's exception and goes on: every other listener registers,
+    // and the press stays in the app. Avalonia's route stops at the listener that threw: an app's after it don't hear it, but
+    // Avonic's own, which an overlay adds at its first present, after an app's added at startup, still do (#360).
+    [AvaloniaFact]
+    public void B9_A_Listener_That_Throws_Is_Logged_And_The_Overlays_Own_Still_Registers()
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var stage = new AvonicOverlayTests.Stage();
+            var app = new AvonicApp();
+            var content = stage.Window.Content;
+            stage.Window.Content = null;
+            app.Content = content;
+            stage.Window.Content = app;
+            AvonicOverlayTests.Stage.Settle();
+
+            var log = new List<string>();
+            stage.Window.AddHandler(HardwareBackButton.IonBackButtonEvent, (_, e) => e.Register(0, _ => log.Add("app@0")));
+            stage.Window.AddHandler(HardwareBackButton.IonBackButtonEvent, (_, _) => throw new InvalidOperationException("an app's listener"));
+            var overlay = stage.Watch(new TestOverlay());
+            overlay.Present(stage.Window);
+            stage.At(200);
+
+            // The overlay's listener, after the one that threw, still registers at 100: it dismisses, and the request is handled.
+            var e = new RoutedEventArgs(TopLevel.BackRequestedEvent);
+            stage.Window.RaiseEvent(e);
+            stage.At(400);
+            Assert.True(e.Handled);
+            Assert.Contains("didDismiss(,backdrop)@376", stage.Log);
+            Assert.Empty(log);
+            Assert.Contains(sink.Messages, m => m.Contains("threw", StringComparison.Ordinal));
+
+            // With no overlay, the app's own handler runs, and the next press too.
+            Assert.True(Back(stage.Window).Handled);
+            Assert.True(Back(stage.Window).Handled);
+            Assert.Equal(["app@0", "app@0"], log);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    [AvaloniaFact]
+    public void B9_An_Own_Listener_The_Route_Reached_Before_The_Throw_Hears_It_Once()
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var scene = InApp(out _);
+            var heard = new List<string>();
+            EventHandler<BackButtonEventArgs> before = (_, _) => heard.Add("before");
+            EventHandler<BackButtonEventArgs> after = (_, _) => heard.Add("after");
+            HardwareBackButton.AddOwnListener(scene.Window, before);
+            scene.Window.AddHandler(HardwareBackButton.IonBackButtonEvent, (_, _) => throw new InvalidOperationException("an app's listener"));
+            HardwareBackButton.AddOwnListener(scene.Window, after);
+
+            Back(scene.Window);
+            Assert.Equal(["before", "after"], heard);
+
+            // Taken away, neither hears it.
+            HardwareBackButton.RemoveOwnListener(scene.Window, before);
+            HardwareBackButton.RemoveOwnListener(scene.Window, after);
+            heard.Clear();
+            Back(scene.Window);
+            Assert.Empty(heard);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
     // ── K: keyboard assist ───────────────────────────────────────────────────────────────────
 
     private sealed class FakePane

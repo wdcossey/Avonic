@@ -13,6 +13,9 @@ namespace Avonic.Components.Behaviors;
 /// <remarks>
 /// One difference stays: the DOM calls the listeners after the one that threw; Avalonia's route stops at it, and a control can't
 /// call the rest, as Avalonia doesn't expose an element's handlers. So the handlers after a throwing one on the route aren't called.
+/// Where Avonic's own listeners are known, the raiser calls those the route didn't reach itself, as <see cref="Raise"/> returns false
+/// after a throw: an overlay's <c>OnWillDismiss()</c> and <c>OnDidDismiss()</c>, and the back button's listeners added through
+/// <c>HardwareBackButton.AddOwnListener</c> (#360).
 /// </remarks>
 internal static class ReportException
 {
@@ -20,17 +23,20 @@ internal static class ReportException
     /// <paramref name="e"/> raised on <paramref name="target"/>, for an app's handlers: a handler's exception is logged, and the
     /// caller carries on. Any handler's on the route, as <c>dispatchEvent</c> reports any listener's, a control's own included.
     /// </summary>
-    public static void Raise(Interactive target, RoutedEventArgs e)
+    /// <returns>False when a handler threw, and the route stopped there.</returns>
+    public static bool Raise(Interactive target, RoutedEventArgs e)
     {
         try
         {
             target.RaiseEvent(e);
+            return true;
         }
         catch (Exception exception)
         {
             Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(
                 target, "A handler of {Event} threw, and the handlers after it on the route weren't called: {Exception}",
                 e.RoutedEvent?.Name, exception);
+            return false;
         }
     }
 

@@ -483,8 +483,8 @@ public class AvonicOverlayTests
     public void O10_A_Dismiss_From_Input_That_Fails_Is_Logged_As_Ionic_Logs_It()
     {
         using var stage = new Stage();
-        var overlay = new TestOverlay();
-        overlay.WillDismiss += (_, _) => throw new InvalidOperationException("an app's handler");
+        // An app's leave animation that fails: an app's handler that throws no longer fails it (#360).
+        var overlay = new TestOverlay { LeaveAnimation = (_, _) => throw new InvalidOperationException("an app's animation") };
         overlay.Present(stage.Window);
         stage.At(200);
         var previous = Avalonia.Logging.Logger.Sink;
@@ -503,7 +503,7 @@ public class AvonicOverlayTests
             Avalonia.Logging.Logger.Sink = previous;
         }
 
-        Assert.Contains(sink.Errors, e => e.Contains("an app's handler", StringComparison.Ordinal));
+        Assert.Contains(sink.Errors, e => e.Contains("an app's animation", StringComparison.Ordinal));
         Assert.Null(overlay.GetVisualParent());
     }
 
@@ -756,14 +756,7 @@ public class AvonicOverlayTests
         stage.Opener.Focus();
         overlay.Present(stage.Window);
         stage.At(200);
-        var throws = true;
-        overlay.WillDismiss += (_, _) =>
-        {
-            if (throws)
-            {
-                throw new InvalidOperationException("an app's handler");
-            }
-        };
+        overlay.LeaveAnimation = (_, _) => throw new InvalidOperationException("an app's animation");
 
         var failed = overlay.Dismiss();
         stage.At(400);
@@ -772,7 +765,7 @@ public class AvonicOverlayTests
         Assert.Null(stage.Focused);
 
         // Presented again from another element: that one gets focus back, not the first.
-        throws = false;
+        overlay.LeaveAnimation = null;
         stage.Other.Focus();
         overlay.Present(stage.Window);
         stage.At(600);
@@ -1239,6 +1232,111 @@ public class AvonicOverlayTests
         stage.ApplyANewTemplate();
         Assert.Same(overlay, stage.Focused);
     }
+
+    // ── O17: an app's handler that throws (#360) ─────────────────────────────────────────────
+
+    /// <summary>
+    /// Ionic's <c>present</c> and <c>dismiss</c> raise their events with <c>emit()</c>, the DOM's <c>dispatchEvent</c>, which reports
+    /// a listener's exception and returns, so the present or the dismiss goes on. Each test adds a handler of the event named
+    /// <paramref name="throwsAt"/> that throws, after the stage's log, and checks that the error was logged.
+    /// </summary>
+    private static void WithThrowing(string throwsAt, Action<Stage, TestOverlay> test)
+    {
+        var previous = Avalonia.Logging.Logger.Sink;
+        var sink = new ErrorSink();
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var stage = new Stage();
+            var overlay = stage.Watch(new TestOverlay());
+            EventHandler<RoutedEventArgs> throws = (_, _) => throw new InvalidOperationException("an app's handler");
+            EventHandler<OverlayEventArgs> throwsAtDismiss = (_, _) => throw new InvalidOperationException("an app's handler");
+            switch (throwsAt)
+            {
+                case "ionTestWillPresent": overlay.AddHandler(TestOverlay.IonTestWillPresentEvent, throws); break;
+                case "willPresent": overlay.WillPresent += throws; break;
+                case "ionTestDidPresent": overlay.AddHandler(TestOverlay.IonTestDidPresentEvent, throws); break;
+                case "didPresent": overlay.DidPresent += throws; break;
+                case "ionTestWillDismiss": overlay.AddHandler(TestOverlay.IonTestWillDismissEvent, throwsAtDismiss); break;
+                case "willDismiss": overlay.WillDismiss += throwsAtDismiss; break;
+                case "ionTestDidDismiss": overlay.AddHandler(TestOverlay.IonTestDidDismissEvent, throwsAtDismiss); break;
+                case "didDismiss": overlay.DidDismiss += throwsAtDismiss; break;
+                default: throw new ArgumentOutOfRangeException(nameof(throwsAt));
+            }
+
+            test(stage, overlay);
+            Assert.Contains(sink.Errors, e => e.Contains("an app's handler", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("ionTestWillPresent")]
+    [InlineData("willPresent")]
+    [InlineData("ionTestDidPresent")]
+    [InlineData("didPresent")]
+    public void O17_A_Throwing_Present_Handler_Is_Logged_And_The_Present_Ends_With_Its_Animation_Focus_And_The_Overlays_Own_Part(string throwsAt) =>
+        WithThrowing(throwsAt, (stage, overlay) =>
+        {
+            stage.Opener.Focus();
+            var presented = overlay.Present(stage.Window);
+            Stage.Settle();
+            Assert.False(presented.IsFaulted);
+            stage.At(Finished);
+            Assert.True(presented.IsCompletedSuccessfully, $"the present is {presented.Status}");
+            Assert.Equal(["willPresent@0", "didPresent@176"], stage.Log);
+            Assert.True(overlay.IsVisible);
+            Assert.Equal(1, overlay.Box.Opacity, 6);
+            Assert.Equal(1, overlay.PresentedCount);
+            Assert.Same(overlay, stage.Focused);
+
+            var did = overlay.OnDidDismiss();
+            var dismissed = overlay.Dismiss("d", "r");
+            stage.At(400);
+            Assert.True(Done(dismissed));
+            Assert.Equal(new OverlayEventDetail("d", "r"), Done(did));
+            Assert.Null(overlay.GetVisualParent());
+            Assert.Same(stage.Opener, stage.Focused);
+        });
+
+    [AvaloniaTheory]
+    [InlineData("ionTestWillDismiss")]
+    [InlineData("willDismiss")]
+    [InlineData("ionTestDidDismiss")]
+    [InlineData("didDismiss")]
+    public void O17_A_Throwing_Dismiss_Handler_Is_Logged_And_The_Dismiss_Ends_And_Its_Awaiters_Complete(string throwsAt) =>
+        WithThrowing(throwsAt, (stage, overlay) =>
+        {
+            stage.Opener.Focus();
+            overlay.Present(stage.Window);
+            stage.At(200);
+
+            // Asked for after the app's handler was added, as an app awaits them: the DOM calls the listeners after one that threw,
+            // where Avalonia's route stops at it.
+            var will = overlay.OnWillDismiss();
+            var did = overlay.OnDidDismiss();
+            var dismissed = overlay.Dismiss("d", "r");
+            Stage.Settle();
+            Assert.False(dismissed.IsFaulted);
+            stage.At(400);
+            Assert.True(Done(dismissed));
+            Assert.Equal(["willPresent@0", "didPresent@176", "willDismiss(d,r)@200", "didDismiss(d,r)@376"], stage.Log);
+            Assert.Equal(new OverlayEventDetail("d", "r"), Done(will));
+            Assert.Equal(new OverlayEventDetail("d", "r"), Done(did));
+            Assert.Null(overlay.GetVisualParent());
+            Assert.False(overlay.IsVisible);
+            Assert.Same(stage.Opener, stage.Focused);
+
+            // Presented again, as a dismissed overlay can be.
+            var again = overlay.Present(stage.Window);
+            stage.At(600);
+            Assert.True(again.IsCompletedSuccessfully);
+            Assert.True(overlay.IsVisible);
+            Assert.Equal(2, overlay.PresentedCount);
+        });
 
     /// <summary>
     /// Collects until it's gone, for up to 10 s, which only a failure waits out, each time from a fresh turn of the dispatcher, as

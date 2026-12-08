@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avonic.Components.Animation;
 using Avonic.Components.Controls;
@@ -16,6 +17,19 @@ internal sealed class TestOverlay : AvonicOverlay
 {
     public static readonly StyledProperty<bool> BackdropDismissProperty =
         AvaloniaProperty.Register<TestOverlay, bool>(nameof(BackdropDismiss), defaultValue: true);
+
+    /// <summary>A control's own events, as <c>ionAlertWillPresent</c> and the others are an alert's.</summary>
+    public static readonly RoutedEvent<RoutedEventArgs> IonTestWillPresentEvent =
+        RoutedEvent.Register<TestOverlay, RoutedEventArgs>("IonTestWillPresent", RoutingStrategies.Bubble);
+
+    public static readonly RoutedEvent<RoutedEventArgs> IonTestDidPresentEvent =
+        RoutedEvent.Register<TestOverlay, RoutedEventArgs>("IonTestDidPresent", RoutingStrategies.Bubble);
+
+    public static readonly RoutedEvent<OverlayEventArgs> IonTestWillDismissEvent =
+        RoutedEvent.Register<TestOverlay, OverlayEventArgs>("IonTestWillDismiss", RoutingStrategies.Bubble);
+
+    public static readonly RoutedEvent<OverlayEventArgs> IonTestDidDismissEvent =
+        RoutedEvent.Register<TestOverlay, OverlayEventArgs>("IonTestDidDismiss", RoutingStrategies.Bubble);
 
     public TestOverlay(params Control[] content)
     {
@@ -70,6 +84,19 @@ internal sealed class TestOverlay : AvonicOverlay
     protected override int ZIndexBase => Base;
 
     protected override object? AnimationOptions => Options;
+
+    protected override RoutedEvent<RoutedEventArgs> ControlWillPresentEvent => IonTestWillPresentEvent;
+
+    protected override RoutedEvent<RoutedEventArgs> ControlDidPresentEvent => IonTestDidPresentEvent;
+
+    protected override RoutedEvent<OverlayEventArgs> ControlWillDismissEvent => IonTestWillDismissEvent;
+
+    protected override RoutedEvent<OverlayEventArgs> ControlDidDismissEvent => IonTestDidDismissEvent;
+
+    /// <summary>How many times the overlay's own <c>present()</c> has run its part after the shared one.</summary>
+    public int PresentedCount { get; private set; }
+
+    protected override void OnPresented() => PresentedCount++;
 
     protected override AnimationBuilder MdEnterAnimation => (baseElement, options) =>
     {

@@ -1067,6 +1067,73 @@ public class AvonicModalSheetTests
         drag.Lift();
     }
 
+    // ── S18: an app's handler that throws (#360) ─────────────────────────────────────────────
+
+    /// <summary>
+    /// <c>ionBreakpointDidChange</c> goes out with <c>emit()</c>, the DOM's <c>dispatchEvent</c>, which reports a listener's exception
+    /// and returns, so what comes after it goes on. The test runs with a handler of it that throws, and checks that it was logged.
+    /// </summary>
+    private static void WithThrowingBreakpointHandler(Action<AvonicModal>? set, Action<Stage, AvonicModal> test)
+    {
+        var sink = new WarningSink();
+        var previous = Logger.Sink;
+        Logger.Sink = sink;
+        try
+        {
+            using var stage = new Stage();
+            var modal = stage.Watch(Presented(stage, Sheet(set: set)));
+            modal.IonBreakpointDidChange += (_, _) => throw new InvalidOperationException("an app's handler");
+            stage.Log.Clear();
+            test(stage, modal);
+            Assert.Contains(sink.Messages, m => m.Contains("an app's handler", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Logger.Sink = previous;
+        }
+    }
+
+    [AvaloniaFact]
+    public void S18_A_Throwing_IonBreakpointDidChange_Handler_Doesnt_Stop_A_Drag_To_0_Dismissing_It() => WithThrowingBreakpointHandler(null, (stage, modal) =>
+    {
+        var did = modal.OnDidDismiss();
+        var released = new Drag(stage, 447).By(336, step: 24).Lift();
+        stage.At(released + 16 + 512 + 16);
+        Assert.Contains($"didDismiss(,gesture)@{released + 16 + 512}", stage.Log);
+        Assert.True(did.IsCompletedSuccessfully);
+        Assert.Equal(new OverlayEventDetail(null, "gesture"), did.Result);
+        Assert.Null(modal.GetVisualParent());
+
+        // Presented again, it's a sheet at its first breakpoint, and dismisses.
+        modal.Present(stage.Window);
+        stage.After(Entered + 16);
+        Assert.Equal(0.5, modal.GetCurrentBreakpoint());
+        var dismissed = modal.Dismiss();
+        stage.After(600);
+        Assert.True(dismissed.IsCompletedSuccessfully && dismissed.Result);
+    });
+
+    [AvaloniaFact]
+    public void S18_A_Throwing_IonBreakpointDidChange_Handler_Doesnt_Stop_A_Move_Ending_With_The_Backdrop_And_The_Gesture() =>
+        WithThrowingBreakpointHandler(m => m.BackdropBreakpoint = 0.5, (stage, modal) =>
+        {
+            Assert.False(modal.Backdrop!.IsHitTestVisible);
+            var start = stage.Clock.Now.TotalMilliseconds;
+            var moved = modal.SetCurrentBreakpoint(0.75);
+            stage.At(start + 560);
+            Assert.True(moved.IsCompletedSuccessfully, $"the move is {moved.Status}");
+            Assert.Equal(0.75, modal.GetCurrentBreakpoint());
+
+            // The backdrop takes input above backdropBreakpoint, and the gesture is on again.
+            Assert.True(modal.Backdrop!.IsHitTestVisible);
+            var starts = 0;
+            modal.IonDragStart += (_, _) => starts++;
+            var released = new Drag(stage, 300).By(-120).Lift();
+            Assert.Equal(1, starts);
+            stage.At(released + 600);
+            Assert.Equal(1, modal.GetCurrentBreakpoint());
+        });
+
     private sealed class WarningSink : ILogSink
     {
         public List<string> Messages { get; } = [];

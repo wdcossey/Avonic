@@ -1,6 +1,8 @@
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Logging;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
 
@@ -37,6 +39,56 @@ public static class HardwareBackButton
         registry => registry.TopLevel.AddHandler(TopLevel.BackRequestedEvent, registry.OnBackRequested),
         registry => registry.TopLevel.RemoveHandler(TopLevel.BackRequestedEvent, registry.OnBackRequested));
 
+    /// <summary>
+    /// Avonic's own listeners of <see cref="IonBackButtonEvent"/> on each top level (the overlays', the menus', the navs'), each with
+    /// the handler on the route that calls it.
+    /// </summary>
+    private static readonly ConditionalWeakTable<TopLevel, List<(EventHandler<BackButtonEventArgs> Listener, EventHandler<BackButtonEventArgs> OnRoute)>> s_own = new();
+
+    /// <summary>
+    /// Avonic's own listener of <see cref="IonBackButtonEvent"/> on <paramref name="topLevel"/>: a handler on the route, in its place
+    /// among the app's, and one that still hears the event when an app's listener before it threw, as the DOM calls every listener,
+    /// where Avalonia's route stops at the one that threw (#360). An overlay, a menu or a nav adds its listener once it's used, so after
+    /// an app's added at startup.
+    /// </summary>
+    internal static void AddOwnListener(TopLevel topLevel, EventHandler<BackButtonEventArgs> listener)
+    {
+        EventHandler<BackButtonEventArgs> onRoute = (sender, e) =>
+        {
+            e.Heard.Add(listener);
+            listener(sender, e);
+        };
+        s_own.GetOrCreateValue(topLevel).Add((listener, onRoute));
+        topLevel.AddHandler(IonBackButtonEvent, onRoute);
+    }
+
+    /// <summary>Takes away what <see cref="AddOwnListener"/> added.</summary>
+    internal static void RemoveOwnListener(TopLevel topLevel, EventHandler<BackButtonEventArgs> listener)
+    {
+        if (s_own.TryGetValue(topLevel, out var own) && own.FindIndex(o => o.Listener == listener) is >= 0 and var index)
+        {
+            topLevel.RemoveHandler(IonBackButtonEvent, own[index].OnRoute);
+            own.RemoveAt(index);
+        }
+    }
+
+    /// <summary>After a listener threw: Avonic's own listeners the route didn't reach hear the event, in the order they were added.</summary>
+    private static void HearSkipped(TopLevel topLevel, BackButtonEventArgs e)
+    {
+        if (e.Handled || !s_own.TryGetValue(topLevel, out var own))
+        {
+            return;
+        }
+
+        foreach (var (listener, _) in own.ToArray())
+        {
+            if (!e.Heard.Contains(listener))
+            {
+                ReportException.Call(topLevel, "[AvonicApp] - Exception in a back button listener: {Exception}", () => listener(topLevel, e));
+            }
+        }
+    }
+
     /// <summary>Whether the registry is started for <paramref name="topLevel"/>.</summary>
     public static bool IsStarted(TopLevel topLevel) => s_started.Started(topLevel) is not null;
 
@@ -67,8 +119,13 @@ public static class HardwareBackButton
                 return;
             }
 
+            // Ionic's dispatchEvent reports a listener's exception and goes on, so what was registered still runs (#360).
             var ev = new BackButtonEventArgs(IonBackButtonEvent, TopLevel);
-            TopLevel.RaiseEvent(ev);
+            if (!ReportException.Raise(TopLevel, ev))
+            {
+                HearSkipped(TopLevel, ev);
+            }
+
             var handlers = ev.Handlers;
             if (handlers.Count == 0)
             {
@@ -138,6 +195,9 @@ public sealed class BackButtonEventArgs : RoutedEventArgs
     internal readonly record struct Entry(int Priority, Func<Action, Task?> Handler);
 
     internal List<Entry> Handlers { get; } = [];
+
+    /// <summary>Avonic's own listeners the route has reached (<see cref="HardwareBackButton.AddOwnListener"/>).</summary>
+    internal HashSet<EventHandler<BackButtonEventArgs>> Heard { get; } = [];
 
     /// <summary>
     /// Ionic <c>register(priority, handler)</c>. Of everything registered for one back press, the handler with the highest

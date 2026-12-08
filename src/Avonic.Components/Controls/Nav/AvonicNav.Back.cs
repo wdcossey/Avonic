@@ -72,7 +72,7 @@ public partial class AvonicNav
         public BackListener(TopLevel topLevel)
         {
             _topLevel = topLevel;
-            topLevel.AddHandler(HardwareBackButton.IonBackButtonEvent, OnIonBackButton);
+            HardwareBackButton.AddOwnListener(topLevel, OnIonBackButton);
             topLevel.AddHandler(TopLevel.BackRequestedEvent, OnBackRequested);
         }
 

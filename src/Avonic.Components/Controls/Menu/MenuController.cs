@@ -314,7 +314,7 @@ public static class MenuController
         }
 
         s_listening.Add(topLevel, new object());
-        topLevel.AddHandler(HardwareBackButton.IonBackButtonEvent, (_, e) =>
+        HardwareBackButton.AddOwnListener(topLevel, (_, e) =>
         {
             if (GetOpenIn(topLevel) is { } open)
             {

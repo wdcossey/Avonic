@@ -73,6 +73,9 @@ public abstract class AvonicOverlay : TemplatedControl
 
     private readonly OverlayLock _lock = new();
     private readonly List<AvonicAnimation> _activeAnimations = [];
+
+    /// <summary>The <see cref="OnWillDismiss"/> and <see cref="OnDidDismiss"/> waiting for their event.</summary>
+    private readonly List<(RoutedEvent Event, TaskCompletionSource<OverlayEventDetail> Next)> _waiting = [];
     private IDisposable? _hidden;
     private IDisposable? _noPointer;
     private OverlayHost? _host;
@@ -545,17 +548,17 @@ public abstract class AvonicOverlay : TemplatedControl
         _presented = true;
         if (ControlWillPresentEvent is { } controlWillPresent)
         {
-            RaiseEvent(new RoutedEventArgs(controlWillPresent, this));
+            ReportException.Raise(this, new RoutedEventArgs(controlWillPresent, this));
         }
 
-        RaiseEvent(new RoutedEventArgs(WillPresentEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(WillPresentEvent, this));
         await OverlayAnimation(EnterAnimation ?? MdEnterAnimation);
         if (ControlDidPresentEvent is { } controlDidPresent)
         {
-            RaiseEvent(new RoutedEventArgs(controlDidPresent, this));
+            ReportException.Raise(this, new RoutedEventArgs(controlDidPresent, this));
         }
 
-        RaiseEvent(new RoutedEventArgs(DidPresentEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(DidPresentEvent, this));
 
         // Focus is left where it is if it's already inside.
         if (KeyboardClose && (Focused(topLevel) is not { } focused || !OverlayHost.Contains(this, focused)))
@@ -582,10 +585,10 @@ public abstract class AvonicOverlay : TemplatedControl
             _noPointer = SetValue(IsHitTestVisibleProperty, false, BindingPriority.Animation);
             if (ControlWillDismissEvent is { } controlWillDismiss)
             {
-                RaiseEvent(new OverlayEventArgs(controlWillDismiss, data, role));
+                ReportException.Raise(this, new OverlayEventArgs(controlWillDismiss, data, role));
             }
 
-            RaiseEvent(new OverlayEventArgs(WillDismissEvent, data, role));
+            RaiseDismissEvent(new OverlayEventArgs(WillDismissEvent, data, role));
             if (role != OverlayRoles.Gesture)
             {
                 await OverlayAnimation(LeaveAnimation ?? MdLeaveAnimation);
@@ -593,10 +596,10 @@ public abstract class AvonicOverlay : TemplatedControl
 
             if (ControlDidDismissEvent is { } controlDidDismiss)
             {
-                RaiseEvent(new OverlayEventArgs(controlDidDismiss, data, role));
+                ReportException.Raise(this, new OverlayEventArgs(controlDidDismiss, data, role));
             }
 
-            RaiseEvent(new OverlayEventArgs(DidDismissEvent, data, role));
+            RaiseDismissEvent(new OverlayEventArgs(DidDismissEvent, data, role));
             didDismiss = true;
         }
         finally
@@ -703,14 +706,24 @@ public abstract class AvonicOverlay : TemplatedControl
     private Task<OverlayEventDetail> NextEvent(RoutedEvent<OverlayEventArgs> routedEvent)
     {
         var next = new TaskCompletionSource<OverlayEventDetail>(TaskCreationOptions.RunContinuationsAsynchronously);
-        EventHandler<OverlayEventArgs>? handler = null;
-        handler = (_, e) =>
-        {
-            RemoveHandler(routedEvent, handler!);
-            next.TrySetResult(e.Detail);
-        };
-        // Every handled one too: Ionic's listener hears the event whatever another did with it.
-        AddHandler(routedEvent, handler, RoutingStrategies.Bubble, handledEventsToo: true);
+        _waiting.Add((routedEvent, next));
         return next.Task;
+    }
+
+    /// <summary>
+    /// <see cref="WillDismissEvent"/> or <see cref="DidDismissEvent"/>, raised for an app's handlers, an exception from one logged;
+    /// then each <see cref="OnWillDismiss"/> or <see cref="OnDidDismiss"/> asked for before it completes, as Ionic's listener hears the
+    /// event whatever another listener did with it: handled it, or threw, where Avalonia's route stops (#360). One asked for in a
+    /// handler waits for the next.
+    /// </summary>
+    private void RaiseDismissEvent(OverlayEventArgs e)
+    {
+        var waiting = _waiting.FindAll(w => w.Event == e.RoutedEvent);
+        _waiting.RemoveAll(w => w.Event == e.RoutedEvent);
+        ReportException.Raise(this, e);
+        foreach (var (_, next) in waiting)
+        {
+            next.TrySetResult(e.Detail);
+        }
     }
 }

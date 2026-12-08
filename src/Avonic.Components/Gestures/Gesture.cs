@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Gestures;
 
@@ -312,6 +313,12 @@ public sealed class Gesture : IDisposable
         }
     }
 
+    /// <summary>
+    /// Ionic's <c>fireOnStart</c>, which sets <c>hasFiredStart</c> after <c>onStart</c>. A control's <c>onStart</c> raises an app's
+    /// event there (<c>ionReorderStart</c>) with <c>emit()</c>, whose <c>dispatchEvent</c> reports a listener's exception and returns;
+    /// Avalonia's <c>RaiseEvent</c> passes it on. So an exception from <see cref="GestureConfig.OnStart"/> is logged, and the gesture
+    /// goes on as after one that returned, rather than refusing its moves and its end, and leaving the control mid-start (#360).
+    /// </summary>
     private void FireOnStart()
     {
         if (_config.BlurOnStart)
@@ -320,7 +327,11 @@ public sealed class Gesture : IDisposable
             TopLevel.GetTopLevel(_el)?.FocusManager?.Focus(null);
         }
 
-        _config.OnStart?.Invoke(_detail);
+        if (_config.OnStart is { } onStart)
+        {
+            ReportException.Call(_el, "The gesture's onStart threw: {Exception}", () => onStart(_detail));
+        }
+
         _hasFiredStart = true;
     }
 

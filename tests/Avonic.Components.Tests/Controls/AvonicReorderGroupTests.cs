@@ -882,6 +882,52 @@ public class AvonicReorderGroupTests
         Assert.Equal(["item 1>3", "end 1>3"], page.Log.Where(l => l.StartsWith("item") || l.StartsWith("end")));
     }
 
+    // ── 16: an app's handler that throws (#360) ─────────────────────────────────────────────
+
+    /// <summary>
+    /// <c>ionReorderStart</c> goes out with <c>emit()</c>, the DOM's <c>dispatchEvent</c>, which reports a listener's exception and
+    /// returns: the drag goes on, and so does the next.
+    /// </summary>
+    [AvaloniaFact]
+    public void B16_A_Throwing_IonReorderStart_Handler_Is_Logged_And_The_Drag_And_The_Next_Still_Reorder()
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var page = new Page();
+            var throws = true;
+            page.Group.IonReorderStart += (_, _) =>
+            {
+                if (throws)
+                {
+                    throw new InvalidOperationException("an app's handler");
+                }
+            };
+            page.OnEnd = e => e.Complete();
+
+            var press = page.Press(1);
+            page.Up(press.Finger, page.Move(press, 80));
+            page.Tick();
+            Assert.Equal(["item 1>3", "end 1>3"], page.Log.Where(l => l.StartsWith("item") || l.StartsWith("end")));
+            Assert.Equal(["Item 1", "Item 3", "Item 4", "Item 2", "Item 5"], page.Order);
+            Assert.NotEmpty(sink.Messages);
+
+            throws = false;
+            page.Log.Clear();
+            press = page.Press(0);
+            page.Up(press.Finger, page.Move(press, 48));
+            page.Tick();
+            Assert.Equal(["item 0>1", "end 0>1"], page.Log.Where(l => l.StartsWith("item") || l.StartsWith("end")));
+            Assert.Equal(["Item 3", "Item 1", "Item 4", "Item 2", "Item 5"], page.Order);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
     [AvaloniaFact]
     public void Routed_Events_Bubble()
     {
