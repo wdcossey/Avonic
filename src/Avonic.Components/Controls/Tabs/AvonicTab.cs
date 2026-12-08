@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -144,6 +145,8 @@ public class AvonicTab : ContentControl
     /// <c>attachComponent</c> gives it. A tab with content keeps it, as a <see cref="ContentControl"/> holds one, and the component
     /// isn't built, as it would never show.
     /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "A component's Type comes as an object, which can't carry an annotation: " +
+        "a trimmed app keeps its constructor, as docs/components/ion-tabs/README.md says.")]
     private void PrepareLazyLoaded()
     {
         CheckComponent();

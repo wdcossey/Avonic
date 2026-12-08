@@ -34,7 +34,7 @@ dotnet build samples/Avonic.Sample.Android -c Debug -p:AndroidSdkDirectory="%LOC
 | Build | APK | Size, 2026-11-09 |
 |---|---|---|
 | Debug | `samples/Avonic.Sample.Android/bin/Debug/net10.0-android/io.github.wdcossey.avonic.sample-Signed.apk` | 76.8 MB: arm64 and x64, with the assemblies and their symbols in it, so that `adb install` is enough |
-| Release | `samples/Avonic.Sample.Android/bin/Release/net10.0-android/io.github.wdcossey.avonic.sample-Signed.apk` | 31.5 MB: AOT, Avalonia's own assemblies trimmed (`TrimMode` partial), Avonic's kept whole |
+| Release | `samples/Avonic.Sample.Android/bin/Release/net10.0-android/io.github.wdcossey.avonic.sample-Signed.apk` | 32,748,437 bytes (31.2 MiB, 2026-12-07): AOT, Avalonia's and Avonic's assemblies trimmed (`TrimMode` partial, Avonic trimmable since #349); 32,888,220 bytes with Avonic kept whole, on main at 300e750 the same day |
 
 Both are signed with the SDK's debug key, so either installs over the other. CI's `android` job builds the Debug one, and keeps it as
 the run's `avonic-sample-apk` artifact.

@@ -43,6 +43,15 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>avonic.png</PackageIcon>
   </PropertyGroup>
+  <!-- The packages are trimmable and AOT-compatible (#349): an app's trimmer trims them as it trims its own code, and the trim and
+       AOT analyzers run on them, so reflection they can't follow is a warning, and warnings are errors. What reflection there is
+       is annotated, with its reason (docs/infra/packaging/README.md, "Trimming and AOT"). Only the packages: the tests, the
+       samples and the tools aren't. In the targets, as a project sets IsPackable after the props; the SDK reads both after this. -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)docs/infra/packaging/PACKAGE.md" Pack="true" PackagePath="README.md" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)assets/icon/avonic.png" Pack="true" PackagePath="" Visible="false" />

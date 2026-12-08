@@ -47,7 +47,10 @@ raises no change of the name ([Avalonia issues](../../infra/avalonia-issues.md))
 - A **tab button's click** asks the tabs around it to select its `Tab`. A bar on its own does nothing on a click: set its
   `SelectedTab`.
 - **`Component`** is built the first time its tab is shown, once: a `Control`, or a `Type` with a parameterless constructor. If
-  building it throws, the error is logged and it's tried again the next time the tab is shown, as in Ionic 8.8.19.
+  building it throws, the error is logged and it's tried again the next time the tab is shown, as in Ionic 8.8.19. A `Type` is
+  made by reflection, so an app that trims fully keeps its constructor,
+  `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor, typeof(MyPage))]`
+  ([trimming](../../infra/packaging/README.md#trimming-and-aot)).
 
 ## API
 

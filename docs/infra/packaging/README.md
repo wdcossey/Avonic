@@ -83,7 +83,16 @@ sets up the theme and Roboto as `PACKAGE.md` says, shows its example and an icon
 - `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml` and `avares://Avonic.Themes/Css/Typography.axaml` load (what an app
   merges by URI is in the package).
 - with `WithRoboto()`, the theme's `Avonic.FontFamily` resolves at 400, 500 and 700 to the files `Avonic.Fonts.Roboto` embeds,
-  byte for byte, and the item's label is drawn with the regular one (the fonts are in the package, and the mapping works).
+  byte for byte, and the item's label is drawn with the regular one (the fonts are in the package, and the mapping works),
+- the reflection an app's types go through ([`ReflectionChecks.cs`](../../../tools/packaging/smoke/ReflectionChecks.cs)): a nav's
+  root and a pushed page given as a `Type`, a tab's component given as one, `compareWith` as a property name on a select and a
+  radio group, and an alert button's handler returning `false` in a `Task<bool>`, `ValueTask<bool>`, `Task<object?>` and
+  `ValueTask<object?>` (the alert stays open), and a dictionary in a `Task` and a `ValueTask` of its own type (spread into the
+  dismiss's data).
+
+Then it publishes the same app **trimmed**, `TrimMode=full`, self-contained for the machine's runtime, on net10.0, and runs it
+with the same checks: see [Trimming and AOT](#trimming-and-aot) below. The app's warnings are errors, so a trim warning from the
+packages fails the publish too.
 
 The run restores Avalonia and Skia into its own cache, about 1.5 GB in the temporary folder, deleted after, on a Ctrl-C too; a
 folder a killed run left is deleted by the next run once it's a day old. Where that folder is
@@ -95,6 +104,38 @@ net9.0 gets the net8.0 build, and only the check of its framework fails (checked
 `pack.cs` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the
 job's artifact name a commit Source Link can reach. The tests run on net10.0 only: the net8.0, net9.0 and net11.0 builds are started
 by this smoke run and nothing else, a known gap.
+
+## Trimming and AOT
+
+The four libraries set `IsTrimmable` and `IsAotCompatible` (in `Directory.Build.targets`, for the projects that pack, #349), so an
+app's trimmer trims Avonic as it trims its own code, in its default mode too (`partial`, as an Android Release build has it), and
+the trim and AOT analyzers run on Avonic's code in every build, where their warnings are errors. What they report is fixed or
+annotated:
+
+| Where | What | How |
+|---|---|---|
+| `AvonicComponentsStyles`, `AvonicTheme` | Each file loaded by URI (`ResourceInclude`, `StyleInclude` made in code, from `XamlManifest.Paths`), which Avalonia does through the `CompiledAvaloniaXaml.!XamlLoader` class its XAML compiler adds to the assembly, found by name | A `DynamicDependency` on each method that makes an include keeps that class's `TryLoad`, and so every file it builds. Without it a trimmed app doesn't start: `No precompiled XAML found for avares://Avonic.Themes/Controls/AvonicAccordion.axaml` (`TrimMode=full`, main at 3fa14c5, measured 2026-12-07). `TrimmingTests` checks the class and method it names exist, for an Avalonia upgrade |
+| `OverlayHandler.Run` | What a button's handler returned, awaited | `Task<bool>`, `ValueTask<bool>`, `Task<object?>` and `ValueTask<object?>` are matched as they are, and a plain `ValueTask` by the task it wraps; another `Task<T>` or `ValueTask<T>` is read by reflection, `Task<T>.Result` and `ValueTask<T>.AsTask`, which `DynamicDependency`s keep. Where reflection fails all the same (NativeAOT can lack a value type's instantiation), it's logged, once per type, and read as nothing |
+| `ViewController` (`ion-nav`), `AvonicTab` | A page or component given as a `Type`, made with `Activator.CreateInstance` | Suppressed, with the reason: the `Type` comes through an `object` (Ionic's `NavComponent`), which can't carry an annotation, so the trimmer can't see the constructor is needed. **An app that trims fully** keeps it, `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor, typeof(MyPage))]`, or gives the nav a `Func<Control>` (`() => new MyPage()`) or a control |
+| `CompareWithUtils` (`ion-select`, `ion-radio-group`) | `compareWith` as a property name, read from an app's value by reflection | Suppressed, with the reason: the value is an `object`. **An app that trims fully** keeps the property, `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(MyValue))]`, or compares with a function. A type with no such public property is logged, once per type and name, trimmed or not, with the name that differs only in case if there is one (Ionic's examples write `'id'`); an `IDictionary`, an `IDictionary<string, object?>` (an `ExpandoObject`) or an `IReadOnlyDictionary<string, object?>` is read by key |
+| `PropertiesByName` (`componentProps`, `interfaceOptions`) | A string converted by the property type's `TypeConverter` | Suppressed: a converter the trimmer lost converts nothing, and the value is dropped and logged, as one the property can't take is. A CLR property found by name was already suppressed and documented (ion-nav's README) |
+
+In the smoke run's trimmed app, a type the app gives Avonic and uses no other way loses what Avonic reads by reflection: without
+the app's own `DynamicDependency`s, the nav and the tab built no page from a `Type`, and `Id` was gone, so every option matched
+(measured 2026-12-07); `[DynamicallyAccessedMembers(PublicProperties)]` on the compared type itself didn't keep `Id`. So
+`ReflectionChecks` keeps them as an app has to, and its checks show Avonic's side works trimmed. The packages' readme
+(`PACKAGE.md`) says the same to an app.
+
+What the issue feared of `OverlayHandler` didn't happen trimmed: main's reflection alone read a `Task<bool>`'s `false` and a
+`Task<Dictionary<…>>`'s data in the trimmed app (`TrimMode=full`, measured 2026-12-07), as the framework keeps `Task<T>.Result`
+and `ValueTask<T>.AsTask` for its own use; so do the `DynamicDependency`s, which make the suppressions' reason hold whatever the
+framework does. The matched forms need no reflection at all, which is what NativeAOT can't always give.
+
+The trimmed smoke app is about 28 MB self-contained on linux-x64, Avonic.Components 1.1 MB and Avonic.Themes 0.7 MB of it. On
+main at 3fa14c5 the trimmer had cut Avonic.Themes to 16 KB, every file gone, which is why it didn't start. **NativeAOT** isn't published by the smoke run: it needs `clang`
+and zlib's headers on the machine, which the machine it was written on (CT 109) doesn't have, so it's not been tried. The AOT
+analyzer reports nothing; the reflection fallbacks above are the parts NativeAOT could still refuse at run time (a `Task<T>` of a
+value type no code instantiates).
 
 ## Pushing, by hand
 
