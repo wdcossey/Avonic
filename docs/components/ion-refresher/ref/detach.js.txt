@@ -1,0 +1,93 @@
+// #352: what ion-refresher's md native refresher does when it leaves the DOM mid-pull, in Chromium.
+// R<ms>: a pull past the threshold let go, the ion-content removed <ms> later (during the writeTask and the 125 ms snap back).
+// H: a pull past the threshold, still held, the ion-content removed, then let go.
+// C: a refresh, complete(), the ion-content removed 10 ms later.
+// node detach.js <repoRoot> <outFile>
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+const ROOT = path.resolve(process.argv[2]);
+const OUT = path.resolve(process.argv[3]);
+const { chromium } = require(path.join(ROOT, 'node_modules', 'playwright-core'));
+
+const items = Array.from({ length: 20 }, (_, i) => `<ion-item><ion-label>Item ${i + 1}</ion-label></ion-item>`).join('');
+const snippet = `<ion-app><ion-header><ion-toolbar><ion-title>Refresher</ion-title></ion-toolbar></ion-header><ion-content><ion-refresher slot="fixed"><ion-refresher-content></ion-refresher-content></ion-refresher><ion-list>${items}</ion-list></ion-content></ion-app>`;
+const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const pageHtml = `<!doctype html><html mode="md"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="/node_modules/@ionic/core/css/ionic.bundle.css">
+<script>window.Ionic = { config: { mode: 'md' } };</script>
+<script type="module" src="/node_modules/@ionic/core/dist/ionic/ionic.esm.js"></script>
+<style>html,body{margin:0;height:100%} *{user-select:none;-webkit-user-select:none}</style>
+</head><body>${snippet}</body></html>`;
+const server = http.createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split('?')[0]);
+    if (url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(pageHtml); }
+    const file = path.join(ROOT, url);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+});
+
+(async () => {
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
+    const browser = await chromium.launch();
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    const out = { version: null, cases: {} };
+    const x = 195, y0 = 200;
+    let y = y0;
+    const moveTo = async target => { while (y < target) { y = Math.min(target, y + 6); await page.mouse.move(x, y); await page.waitForTimeout(16); } };
+    const pull = async p => {
+        y = y0; await page.mouse.move(x, y0); await page.mouse.down();
+        await moveTo(y0 + 8); await page.waitForTimeout(50);
+        const cap = y; await moveTo(Math.round(cap + 360 * p)); await page.waitForTimeout(60);
+    };
+    const fresh = async () => {
+        const errors = [];
+        page.removeAllListeners('pageerror');
+        page.on('pageerror', e => errors.push(String(e)));
+        await page.goto(`http://127.0.0.1:${server.address().port}/`);
+        await page.waitForFunction(() => document.querySelector('ion-refresher')?.classList.contains('hydrated') && document.querySelector('ion-refresher-content')?.classList.contains('hydrated'));
+        await page.waitForTimeout(800);
+        await page.evaluate(() => {
+            window.__log = [];
+            const r = window.__r = document.querySelector('ion-refresher');
+            for (const n of ['ionPull', 'ionPullStart', 'ionPullEnd', 'ionStart', 'ionRefresh'])
+                r.addEventListener(n, e => window.__log.push({ n, t: Math.round(performance.now() - (window.__t0 ?? 0)), connected: r.isConnected, reason: e.detail?.reason }));
+        });
+        return errors;
+    };
+    const mark = () => page.evaluate(() => { window.__t0 = performance.now(); window.__log.push({ n: 'mark', t: 0, state: window.__r.className }); });
+    const remove = () => page.evaluate(() => { const c = document.querySelector('ion-content'); window.__log.push({ n: 'remove', t: Math.round(performance.now() - window.__t0), state: window.__r.className }); c.remove(); });
+    const finish = async (name, errors) => {
+        await page.waitForTimeout(1500);
+        const log = await page.evaluate(() => window.__log.filter(e => e.n !== 'ionPull'));
+        const state = await page.evaluate(() => window.__r.className);
+        out.cases[name] = { log, finalClass: state, errors: [...errors] };
+    };
+    out.version = await (async () => { const p = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/@ionic/core/package.json'))); return p.version; })();
+
+    for (const ms of [0, 20, 60, 100]) {
+        const errors = await fresh();
+        await pull(0.5); await page.mouse.up(); await mark();
+        if (ms) await page.waitForTimeout(ms);
+        await remove();
+        await finish('R' + ms, errors);
+    }
+    {
+        const errors = await fresh();
+        await pull(0.5); await mark(); await remove();
+        await page.waitForTimeout(100); await page.mouse.move(x, y + 20); await page.mouse.up();
+        await finish('H', errors);
+    }
+    {
+        const errors = await fresh();
+        await pull(0.5); await page.mouse.up(); await page.waitForTimeout(400);
+        await mark(); await page.evaluate(() => window.__r.complete()); await page.waitForTimeout(10); await remove();
+        await finish('C', errors);
+    }
+    fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+    console.log(JSON.stringify(out, null, 1));
+    await browser.close(); server.close();
+})().catch(e => { console.error(e); server.close(); process.exit(1); });

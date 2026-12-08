@@ -381,6 +381,20 @@ after the app has let go of it, and some do work for it. Avonic does what each m
   blank included, so an app binding `src` to generated `data:` URLs grows them for good, and a source that failed once stays blank.
   **Avonic** keeps a name's artwork for good, a source's among the 256 used last, and doesn't keep a failed load.
 
+## `ion-refresher`: a pull held when the refresher leaves the DOM stays pulling
+
+**Measured in Ionic 9.0.11, md, headless Chromium (#352; `docs/components/ion-refresher/ref/detach.js.txt`, case H).** The page of
+`ref/page.html`, an `ion-content` with `<ion-refresher slot="fixed">`: pull down past 0.4, and with the finger still down remove the
+`ion-content`. `disconnectedCallback` destroys the gesture, which calls no `onEnd`, so nothing ends the pull: no `ionPullEnd` when
+the finger lifts, and the refresher keeps `refresher-active refresher-pulling` and the pulling animation, held, until a later pull
+ends it. Put back in the DOM, it shows the held icon. **Avonic** ends the pull as a cancel when it leaves the tree, however far it
+went: at once, with `ionPullEnd` `cancel` and the icon at rest, and it never refreshes, as Ionic's never does
+(`AvonicRefresherTests.R1_Removed_Mid_Pull_And_Back_An_Upward_Drag_Still_Scrolls`, `R8_A_Pull_Held_Past_The_Threshold_When_The_Page_Goes_Does_Not_Refresh`).
+Sure: measured. A pull let go before the removal is another matter, and isn't a bug: its `writeTask` and snap back go on, and
+`ionRefresh` comes from the detached refresher, followed by a `TypeError` from `this.gesture.enable` on the destroyed gesture
+(`ref/detach.json`'s cases `R0` to `R100`, removed 0 to 100 ms after the release); Avonic raises it the same way, without the error
+(`R7_A_Pull_Let_Go_Past_The_Threshold_Still_Refreshes_If_The_Page_Goes_During_The_Snap_Back`).
+
 ## Docs: typos in `core.json`'s component docs (Ionic 9.0.11)
 
 **Read in `@ionic/docs/core.json`, Ionic 9.0.11 (#291).** Found while carrying Ionic's docs into Avonic's XML docs: the props',

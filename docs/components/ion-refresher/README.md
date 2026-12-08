@@ -146,5 +146,10 @@ None.
     `Cancel()` was called has been let go past the threshold: the refresh goes on until the app calls `Complete()`, which ends it
     with `IonPullEnd` `Complete`, and no `Cancel` comes for the refresh the cancel ended, as the refresher never went back to
     inactive in between. A pull held at the call, or let go before it, is the cancel's to end, as in Ionic.
+- **A pull held when the page leaves the tree ends as a cancel** ([#352](COMPARISON.md#deliberate-differences)), at once, with
+  `IonPullEnd` `Cancel`, or by a `Cancel()`'s or `Complete()`'s reset still to come; it never refreshes. Ionic's never refreshes
+  either, but raises nothing and stays pulling, its icon held, measured in Chromium with Ionic 9.0.11 (`ref/detach.js.txt`). A pull
+  already let go, and a `Complete()` or `Cancel()` already called, go on after the page has gone and raise their events from the
+  detached refresher, as Ionic's do.
 - Tried in a real window with touch, the wheel and the mouse by `tools/real-window`; not on a device. #176's four checks there
   haven't been run yet.
