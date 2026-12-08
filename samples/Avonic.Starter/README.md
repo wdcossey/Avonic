@@ -85,7 +85,13 @@ Avonic.Starter.Android/    MainActivity and the Application class
   results are awaited: `await modal.OnDidDismiss()`.
 - **Saving:** `JsonStore` writes `settings.json` and `tasks.json` to `Avonic.Starter` under the local application data folder: on
   Windows `%LOCALAPPDATA%`, on Linux `~/.local/share`, on macOS `~/Library/Application Support`, and on Android the app's private
-  files. The serialiser is generated at build, so trimming on Android keeps it.
+  files. The serialiser is generated at build, so trimming on Android keeps it. A setting is saved as it changes. The tasks are
+  saved half a second after the last change (`TasksViewModel.SaveDelay`), so typing a title writes the file once, not once a key:
+  from copies of the tasks, taken on the UI thread, written on another thread, one save after the other so the newest is written
+  last, and through a temporary file moved over the old one, so a crash mid-write leaves it whole. What's waiting is saved at once
+  (`TasksViewModel.SaveNow`) when the app goes to the background (on Android, as its activity stops: the system may then end the
+  process without telling it) or closes, and waited for; `App.axaml.cs` asks for it, through Avalonia's `IActivatableLifetime` and
+  the desktop's `Exit`.
 
 ## Theming
 
@@ -140,5 +146,5 @@ Avonic.Starter.Android/    MainActivity and the Application class
 ## Tests
 
 `tests/Avonic.Components.Tests/Starter/` checks the colours against Ionic's palettes, the theme service, saving and reading back,
-the task list's filter, search, delete and Undo, and the pages as a user meets them: a task pushed and edited, a tap on its
+when the tasks are saved (once after typing, not once a key; at once when asked; never two saves at once), the task list's filter, search, delete and Undo, and the pages as a user meets them: a task pushed and edited, a tap on its
 checkbox, the fab's form, a delete's alert and toast, a swatch and the theme's segment.

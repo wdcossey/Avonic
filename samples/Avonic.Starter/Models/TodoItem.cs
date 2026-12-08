@@ -22,4 +22,7 @@ public sealed class TodoItem
     public bool Done { get; set; }
 
     public DateTimeOffset Created { get; set; } = DateTimeOffset.Now;
+
+    /// <summary>A copy, to save on another thread while the task goes on changing on this one.</summary>
+    public TodoItem Copy() => (TodoItem)MemberwiseClone();
 }

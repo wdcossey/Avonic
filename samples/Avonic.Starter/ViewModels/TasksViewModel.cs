@@ -1,17 +1,24 @@
 using System.Collections.ObjectModel;
+using Avalonia.Threading;
 using Avonic.Starter.Models;
 using Avonic.Starter.Services;
 
 namespace Avonic.Starter.ViewModels;
 
 /// <summary>
-/// The task list: every task, the ones the filter and the search leave to show, and the counts the home page shows. Every change
-/// is saved at once.
+/// The task list: every task, the ones the filter and the search leave to show, and the counts the home page shows. A change is
+/// saved <see cref="SaveDelay"/> after the last one, so typing a title writes the file once, not once a key; and at once, by
+/// <see cref="SaveNow"/>, when the app goes to the background or closes.
 /// </summary>
 public sealed class TasksViewModel : ObservableObject
 {
+    /// <summary>How long after the last change the tasks are saved.</summary>
+    public static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
+
     private readonly JsonStore _store;
     private readonly List<TodoViewModel> _all = [];
+    private readonly DispatcherTimer _saveTimer = new() { Interval = SaveDelay };
+    private Task _saving = Task.CompletedTask;
     private string _filter = "all";
     private string _search = "";
     private int _generation;
@@ -19,6 +26,7 @@ public sealed class TasksViewModel : ObservableObject
     public TasksViewModel(JsonStore store)
     {
         _store = store;
+        _saveTimer.Tick += (_, _) => SaveNow();
         var saved = store.LoadTasks();
         Load(saved ?? SampleTasks());
         if (saved is null)
@@ -152,10 +160,32 @@ public sealed class TasksViewModel : ObservableObject
 
     private void OnTaskChanged(TodoViewModel task) => Changed();
 
-    /// <summary>Saves, shows the list again and tells the counts' bindings.</summary>
+    /// <summary>
+    /// Saves the changes now, if any are waiting for <see cref="SaveDelay"/>: what the app does when it goes to the background or
+    /// closes. The file is written on another thread; the task returned ends once it's written (or, with nothing waiting, once the
+    /// last save is).
+    /// </summary>
+    public Task SaveNow()
+    {
+        if (!_saveTimer.IsEnabled)
+        {
+            return _saving;
+        }
+
+        _saveTimer.Stop();
+        // Copies, taken here on the UI thread, so the edits that follow don't change what's being written.
+        var tasks = _all.Select(t => t.Model.Copy()).ToList();
+        // After the save before it: two never write at once, and the newest is written last.
+        _saving = _saving.ContinueWith(_ => _store.SaveTasks(tasks), TaskScheduler.Default);
+        return _saving;
+    }
+
+    /// <summary>Saves after <see cref="SaveDelay"/>, shows the list again and tells the counts' bindings.</summary>
     private void Changed()
     {
-        _store.SaveTasks(_all.Select(t => t.Model));
+        // Started again at each change, so the save comes once the changes stop.
+        _saveTimer.Stop();
+        _saveTimer.Start();
         Refilter();
         OnPropertyChanged(nameof(Total));
         OnPropertyChanged(nameof(DoneCount));
