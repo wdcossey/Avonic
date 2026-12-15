@@ -6,8 +6,8 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Logging;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
@@ -98,10 +98,18 @@ public class AvonicImg : TemplatedControl
     }
 
     /// <summary>
-    /// What fetches and decodes a <see cref="Src"/>: <see cref="ImgLoader"/>. Tests replace it with one they finish themselves, so
-    /// that none needs the network. It's called on the UI thread, and its result comes back to it.
+    /// What fetches and decodes a <see cref="Src"/>, at the size the box shows it: <see cref="ImgLoader"/>. Tests replace it with
+    /// one they finish themselves, so that none needs the network. It's called on the UI thread, and its result comes back to it.
     /// </summary>
-    internal static Func<string, CancellationToken, Task<Bitmap>> Loader { get; set; } = ImgLoader.LoadAsync;
+    internal static Func<string, ImgDecodeSize, CancellationToken, Task<ImgPicture>> Loader { get; set; } = ImgLoader.LoadAsync;
+
+    /// <summary>
+    /// How much larger than it was decoded a picture decoded smaller may come to be shown before it's decoded again, at the new
+    /// size (#346): a quarter. Below it, the picture is drawn a little enlarged, which shows little; above it, it would look soft.
+    /// A continuous resize, a window dragged wider, then fetches it again at most once each time it grows by a quarter, not at
+    /// each step, which matters where each fetch is a download.
+    /// </summary>
+    internal const double DecodeAgainRatio = 1.25;
 
     static AvonicImg()
     {
@@ -149,8 +157,18 @@ public class AvonicImg : TemplatedControl
     private bool _inCallback;
 
     /// <summary>The picture shown, which stays while another loads, as an <c>&lt;img&gt;</c>'s does.</summary>
-    private Bitmap? _bitmap;
+    private ImgPicture? _picture;
+
+    /// <summary>The <see cref="Src"/> the picture shown came from, which a decode at a larger size reads again.</summary>
+    private string? _pictureSrc;
     private bool _loading;
+
+    /// <summary>A decode of the picture shown at a larger size, and the scale it asked for, while it runs.</summary>
+    private CancellationTokenSource? _decodeAgain;
+    private double _decodeAgainScale;
+    private bool _decodeAgainAfterLayout;
+    private double _decodeAgainFailedScale;
+    private TopLevel? _scalingSource;
 
     /// <summary>The last load failed, so a browser shows its broken image.</summary>
     private bool _failed;
@@ -161,7 +179,7 @@ public class AvonicImg : TemplatedControl
     internal bool IsWatching => _watching;
 
     /// <summary>The picture shown, if any.</summary>
-    internal Bitmap? Picture => _bitmap;
+    internal ImgPicture? Picture => _picture;
 
     /// <summary>A direct child of an avatar or a thumbnail, which <c>::slotted(ion-img)</c> reaches.</summary>
     private bool InSlot => PseudoClasses.Contains(":in-avatar") || PseudoClasses.Contains(":in-thumbnail");
@@ -174,7 +192,16 @@ public class AvonicImg : TemplatedControl
         base.OnApplyTemplate(e);
         _plainImageFit?.Dispose();
         _plainImageFit = null;
+        if (_image is not null)
+        {
+            _image.PropertyChanged -= OnImagePropertyChanged;
+        }
+
         _image = e.NameScope.Find<Image>("PART_Image");
+        if (_image is not null)
+        {
+            _image.PropertyChanged += OnImagePropertyChanged;
+        }
 
         // A plain Image in an app's own template gets the fit bound now, after its styles, which then lose to it.
         if (_image is not null and not ImgNativeImage)
@@ -208,6 +235,18 @@ public class AvonicImg : TemplatedControl
             _didLoad = true;
             AddIO();
         }
+        else if (_picture is { IsReduced: true })
+        {
+            // Back in a tree, perhaps another window's, at a size and a scaling that may be larger
+            DecodeAgainAfterLayout();
+        }
+
+        // A window moved to a screen of a larger scaling shows the picture in more pixels, at the same size
+        _scalingSource = TopLevel.GetTopLevel(this);
+        if (_scalingSource is not null)
+        {
+            _scalingSource.ScalingChanged += OnScalingChanged;
+        }
     }
 
     /// <inheritdoc/>
@@ -218,6 +257,15 @@ public class AvonicImg : TemplatedControl
         _viewport = null;
         _hiddenChain.Dispose();
         StopCheckAfterLayout();
+
+        // Not a fetch of Ionic's, which goes on (#362), but Avonic's own: nothing is raised for it, and it's looked at again on attach
+        CancelDecodeAgain();
+        StopDecodeAgainAfterLayout();
+        if (_scalingSource is not null)
+        {
+            _scalingSource.ScalingChanged -= OnScalingChanged;
+            _scalingSource = null;
+        }
     }
 
     /// <inheritdoc/>
@@ -246,6 +294,10 @@ public class AvonicImg : TemplatedControl
         if (_watching)
         {
             CheckAfterLayout();
+        }
+        else
+        {
+            DecodeAgainIfShownLarger();
         }
     }
 
@@ -387,6 +439,8 @@ public class AvonicImg : TemplatedControl
         var src = Src;
         var generation = ++_generation;
         CancelFetch();
+        CancelDecodeAgain();
+        _decodeAgainFailedScale = 0;
 
         if (src is null)
         {
@@ -404,16 +458,16 @@ public class AvonicImg : TemplatedControl
         if (src is not null && generation == _generation)
         {
             _cancel = new CancellationTokenSource();
-            _ = FetchAsync(src, generation, _cancel.Token);
+            _ = FetchAsync(src, DecodeSize(), generation, _cancel.Token);
         }
     }
 
-    private async Task FetchAsync(string src, int generation, CancellationToken cancellationToken)
+    private async Task FetchAsync(string src, ImgDecodeSize size, int generation, CancellationToken cancellationToken)
     {
-        Bitmap? bitmap = null;
+        ImgPicture? picture = null;
         try
         {
-            bitmap = await Loader(src, cancellationToken);
+            picture = await Loader(src, size, cancellationToken);
         }
         catch (Exception) when (generation == _generation)
         {
@@ -427,18 +481,25 @@ public class AvonicImg : TemplatedControl
 
         if (generation != _generation)
         {
-            bitmap?.Dispose();
+            picture?.Dispose();
             return;
         }
 
         _loading = false;
-        _failed = bitmap is null;
+        _failed = picture is null;
         _cancel?.Dispose();
         _cancel = null;
-        Show(bitmap);
+        _pictureSrc = src;
+        Show(picture);
+
+        // The box may have grown while it loaded, when a resize isn't looked at
+        if (picture is { IsReduced: true })
+        {
+            DecodeAgainAfterLayout();
+        }
 
         // Logged, as emit() reports it, rather than lost in this task, which nobody awaits (#360)
-        ReportException.Raise(this, new RoutedEventArgs(bitmap is null ? IonErrorEvent : IonImgDidLoadEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(picture is null ? IonErrorEvent : IonImgDidLoadEvent, this));
     }
 
     private void CancelFetch()
@@ -450,15 +511,174 @@ public class AvonicImg : TemplatedControl
     }
 
     /// <summary>Shows a picture, or none, and frees the one it replaces, which nothing else holds.</summary>
-    private void Show(Bitmap? bitmap)
+    private void Show(ImgPicture? picture)
     {
-        var old = _bitmap;
-        _bitmap = bitmap;
+        var old = _picture;
+        _picture = picture;
         UpdateParts();
-        if (old is not null && !ReferenceEquals(old, bitmap))
+        if (old is not null && !ReferenceEquals(old, picture))
         {
             old.Dispose();
         }
+    }
+
+    // ── Decoding at the size shown (#346) ────────────────────────────────────────────────────
+
+    /// <summary>
+    /// The box the picture is shown in, in device pixels, with its fit, so that it's decoded at that size: the control's size times
+    /// the render scaling, which a load knows, as it starts only once the control is in view and laid out. On each side, that's
+    /// its <see cref="Layoutable.Width"/> or <see cref="Layoutable.Height"/> if it has one; or else, if its parent gave it a finite
+    /// size there, that size, which the picture fills, as an <see cref="Image"/> does, whether the control stretches or not; or
+    /// else its maximum, if finite, the largest it can be shown there; or else 0, a side the picture sizes, as the height of an image
+    /// as wide as its parent in a page that scrolls. Each within its minimum and maximum, as the layout keeps it. With neither side, or with <see cref="AvonicConfig.ImgDecodeToSize"/> off, the
+    /// picture decodes whole.
+    /// </summary>
+    /// <remarks>
+    /// Not its arranged size: before the picture comes, that's the alt text's, or a slot that the picture may then widen, as in a
+    /// column whose width is its widest child's. What it was given is what the picture can fill, so it's never shown larger.
+    /// </remarks>
+    internal ImgDecodeSize DecodeSize()
+    {
+        if (!AvonicConfig.ImgDecodeToSize || _image is null)
+        {
+            return ImgDecodeSize.Whole;
+        }
+
+        var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        var available = LayoutInformation.GetPreviousMeasureConstraint(this);
+        var margin = Margin;
+        var width = Side(Width, MinWidth, MaxWidth, available?.Width - margin.Left - margin.Right);
+        var height = Side(Height, MinHeight, MaxHeight, available?.Height - margin.Top - margin.Bottom);
+        return width == 0 && height == 0 ? ImgDecodeSize.Whole : new ImgDecodeSize(width, height, _image.Stretch);
+
+        int Side(double own, double min, double max, double? given)
+        {
+            // With neither, a finite maximum is as large as the picture can be shown there
+            var side = !double.IsNaN(own) ? own : given is { } finite && double.IsFinite(finite) ? finite : max;
+            if (!double.IsFinite(side))
+            {
+                return 0;
+            }
+
+            // A device pixel's worth of rounding in the layout isn't a pixel more
+            side = Math.Max(min, Math.Min(max, side));
+            return side > 0 && double.IsFinite(side) ? (int)Math.Ceiling(Math.Round(side * scaling, 2)) : 0;
+        }
+    }
+
+    /// <summary>A change of the picture's fit shows it at another scale, with no change of size.</summary>
+    private void OnImagePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Image.StretchProperty && _attached && _picture is { IsReduced: true })
+        {
+            DecodeAgainAfterLayout();
+        }
+    }
+
+    private void OnScalingChanged(object? sender, EventArgs e)
+    {
+        if (_picture is { IsReduced: true })
+        {
+            DecodeAgainAfterLayout();
+        }
+    }
+
+    private void DecodeAgainAfterLayout()
+    {
+        if (!_decodeAgainAfterLayout && _attached)
+        {
+            _decodeAgainAfterLayout = true;
+            LayoutUpdated += OnLayoutUpdatedDecodeAgain;
+            InvalidateArrange();
+        }
+    }
+
+    private void OnLayoutUpdatedDecodeAgain(object? sender, EventArgs e)
+    {
+        StopDecodeAgainAfterLayout();
+        DecodeAgainIfShownLarger();
+    }
+
+    private void StopDecodeAgainAfterLayout()
+    {
+        if (_decodeAgainAfterLayout)
+        {
+            _decodeAgainAfterLayout = false;
+            LayoutUpdated -= OnLayoutUpdatedDecodeAgain;
+        }
+    }
+
+    /// <summary>
+    /// A later resize: a picture decoded smaller that's now shown more than <see cref="DecodeAgainRatio"/> larger than it was
+    /// decoded at is decoded again at the new size, from the same <see cref="Src"/>, and replaces the one shown when it's ready,
+    /// with no event, as a browser's own decoding raises none. One that fails leaves the picture shown. Shown smaller, it's kept.
+    /// A new load, by a change of <see cref="Src"/>, drops it.
+    /// </summary>
+    private void DecodeAgainIfShownLarger()
+    {
+        if (_picture is not { IsReduced: true } picture || _loading || !_attached || _pictureSrc is not { } src
+            || (Src is not null && Src != src))
+        {
+            return;
+        }
+
+        var size = DecodeSize();
+        var scale = size.ScaleFor(picture.Intrinsic, out _);
+        // Against the decode that runs, if one does; and not again at a scale that failed, until a quarter larger again, so that
+        // a server that's gone isn't asked at each step of a resize
+        var decoded = Math.Max(_decodeAgain is null ? picture.DecodedScale : _decodeAgainScale, _decodeAgainFailedScale);
+        if (scale <= decoded * DecodeAgainRatio)
+        {
+            return;
+        }
+
+        CancelDecodeAgain();
+        var cancel = _decodeAgain = new CancellationTokenSource();
+        _decodeAgainScale = scale;
+        _ = DecodeAgainAsync(src, size, _generation, cancel);
+    }
+
+    private async Task DecodeAgainAsync(string src, ImgDecodeSize size, int generation, CancellationTokenSource cancel)
+    {
+        ImgPicture? picture;
+        Exception? failure = null;
+        try
+        {
+            picture = await Loader(src, size, cancel.Token);
+        }
+        catch (Exception exception)
+        {
+            picture = null;
+            failure = exception;
+        }
+
+        if (generation != _generation || !ReferenceEquals(cancel, _decodeAgain))
+        {
+            picture?.Dispose();
+            return;
+        }
+
+        _decodeAgain = null;
+        cancel.Dispose();
+        if (picture is not null)
+        {
+            Show(picture);
+        }
+        else if (failure is not OperationCanceledException)
+        {
+            // The picture shown stays, and nothing is raised: the load it came from succeeded. Logged, so that a picture that
+            // stays soft says why, and remembered, so that it isn't asked for again at once
+            _decodeAgainFailedScale = _decodeAgainScale;
+            Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "Decoding {Src} again at a larger size failed: {Exception}", src, failure);
+        }
+    }
+
+    private void CancelDecodeAgain()
+    {
+        var cancel = _decodeAgain;
+        _decodeAgain = null;
+        cancel?.Cancel();
+        cancel?.Dispose();
     }
 
     /// <summary>
@@ -478,14 +698,14 @@ public class AvonicImg : TemplatedControl
 
         if (_image is not null)
         {
-            _image.Source = _bitmap;
-            _image.IsVisible = _bitmap is not null;
+            _image.Source = _picture;
+            _image.IsVisible = _picture is not null;
 
             // object-fit: cover, which UniformToFill is, cropped from the middle.
             ((_image as ImgNativeImage)?.Fit ?? _plainFit).SetWhen(InSlot, Stretch.UniformToFill);
         }
 
-        var none = _bitmap is null && !_loading;
+        var none = _picture is null && !_loading;
         var alt = !string.IsNullOrEmpty(Alt);
         if (_alt is not null)
         {

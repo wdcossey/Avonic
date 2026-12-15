@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
+using Avonic.Components;
 using Avonic.Components.Controls;
 using SkiaSharp;
 
@@ -35,14 +36,15 @@ public static class ImgProbe
 
     private static readonly TimeSpan LoadLimit = TimeSpan.FromSeconds(120);
 
-    [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "set_Loader")]
-    private static extern void SetLoader(AvonicImg? _, Func<string, CancellationToken, Task<Bitmap>> loader);
+    // Android's bionic: mallopt(M_PURGE_ALL, 0) returns the allocator's cached free blocks to the system (API 34+), to tell what
+    // the app still holds from what scudo keeps (#346's "left" puzzle).
+    [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "mallopt")]
+    private static extern int Mallopt(int param, int value);
+    private const int MPurgeAll = -104;
 
     /// <summary>The control whose load is starting: its <c>IonImgWillLoad</c> is raised just before it calls the loader, on the UI thread.</summary>
     private static AvonicImg? s_starting;
 
-    private static int s_sized;
-    private static string? s_sizedExample;
 
     public static async Task Run(Action<Control> show, Action<string> write, Func<string?>? foreground)
     {
@@ -52,10 +54,8 @@ public static class ImgProbe
         write(string.Create(CultureInfo.InvariantCulture,
             $"img: {Files} pictures of {Width}x{Height} in {folder}, {new FileInfo(paths[0]).Length / 1024} KB each, ready in {Stopwatch.GetElapsedTime(made).TotalMilliseconds:0} ms"));
 
-        if (PerfSwitches.DecodeToSize)
-        {
-            SetLoader(null, SizedLoader);
-        }
+        // The library's own decode to size (#346, PR #376), on by default there: the switch picks it, so off is the whole decode.
+        AvonicConfig.ImgDecodeToSize = PerfSwitches.DecodeToSize;
 
         for (var round = 1; round <= Rounds; round++)
         {
@@ -87,7 +87,6 @@ public static class ImgProbe
 
             page.AddHandler(AvonicImg.IonImgDidLoadEvent, (_, e) => Ended(e, false));
             page.AddHandler(AvonicImg.IonErrorEvent, (_, e) => Ended(e, true));
-            s_sized = 0;
             var shown = Stopwatch.GetTimestamp();
             show(page);
             var finished = await Task.WhenAny(done.Task, Task.Delay(LoadLimit)) == done.Task;
@@ -95,7 +94,7 @@ public static class ImgProbe
             var times = loads.Values.Where(l => l.End != 0).Select(l => Stopwatch.GetElapsedTime(l.Start, l.End).TotalMilliseconds).ToList();
             var all = loads.Values.Where(l => l.End != 0).Select(l => l.End).DefaultIfEmpty(Stopwatch.GetTimestamp()).Max();
             write(string.Create(CultureInfo.InvariantCulture,
-                $"img: round {round}, {(finished ? "every picture loaded" : $"NOT ALL LOADED in {LoadLimit.TotalSeconds:0} s")}: {loads.Values.Count(l => l.End != 0 && !l.Failed)} loaded, {loads.Values.Count(l => l.Failed)} failed, {loads.Count} started of {Each * 2}, all within {Stopwatch.GetElapsedTime(shown, all).TotalMilliseconds:0} ms of the page, each from its start to its did-load median {PerfProbe.Median(times):0} ms, min {(times.Count > 0 ? times.Min() : 0):0}, max {(times.Count > 0 ? times.Max() : 0):0} ms, decode-to-size {(PerfSwitches.DecodeToSize ? $"on, {s_sized} sized ({s_sizedExample ?? "none"})" : "off")}"));
+                $"img: round {round}, {(finished ? "every picture loaded" : $"NOT ALL LOADED in {LoadLimit.TotalSeconds:0} s")}: {loads.Values.Count(l => l.End != 0 && !l.Failed)} loaded, {loads.Values.Count(l => l.Failed)} failed, {loads.Count} started of {Each * 2}, all within {Stopwatch.GetElapsedTime(shown, all).TotalMilliseconds:0} ms of the page, each from its start to its did-load median {PerfProbe.Median(times):0} ms, min {(times.Count > 0 ? times.Min() : 0):0}, max {(times.Count > 0 ? times.Max() : 0):0} ms, decode-to-size {(PerfSwitches.DecodeToSize ? "on (library)" : "off")}"));
 
             // Drawn at least once, so the pictures are on the GPU as a user would see them.
             await Task.Delay(1000);
@@ -111,6 +110,12 @@ public static class ImgProbe
             loads.Clear();
             await Task.Delay(500);
             await Memory($"img: round {round}, left", write);
+            if (OperatingSystem.IsAndroid())
+            {
+                var purged = Mallopt(MPurgeAll, 0);
+                write($"img: round {round}, mallopt(M_PURGE_ALL) returned {purged}");
+                await Memory($"img: round {round}, left, purged", write);
+            }
         }
     }
 
@@ -198,49 +203,6 @@ public static class ImgProbe
         }
 
         return paths;
-    }
-
-    /// <summary>
-    /// The prototype: the control that's starting (its will-load ran just now, on this thread) gives the box, the render scaling
-    /// and the fit, read here on the UI thread; the file is read and decoded on the thread pool. A box of no size, a fit that
-    /// isn't cover or contain, or a picture no larger than the box, decodes whole, as today.
-    /// </summary>
-    private static Task<Bitmap> SizedLoader(string src, CancellationToken cancellationToken)
-    {
-        var img = s_starting;
-        var size = img?.Bounds.Size ?? default;
-        var scaling = img is null ? 1 : TopLevel.GetTopLevel(img)?.RenderScaling ?? 1;
-        var stretch = img?.GetVisualDescendants().OfType<Image>().FirstOrDefault()?.Stretch ?? Stretch.Uniform;
-        var box = new PixelSize((int)Math.Ceiling(size.Width * scaling), (int)Math.Ceiling(size.Height * scaling));
-        return Task.Run(() =>
-        {
-            var bytes = File.ReadAllBytes(new Uri(src).LocalPath);
-            using var codec = SKCodec.Create(new SKMemoryStream(bytes));
-            var picture = codec?.Info.Size ?? default;
-            using var stream = new MemoryStream(bytes, writable: false);
-            if (box.Width <= 0 || box.Height <= 0 || picture.Width <= 0 || picture.Height <= 0 || stretch is not (Stretch.UniformToFill or Stretch.Uniform))
-            {
-                return new Bitmap(stream);
-            }
-
-            var sx = (double)box.Width / picture.Width;
-            var sy = (double)box.Height / picture.Height;
-            var cover = stretch == Stretch.UniformToFill;
-            var byWidth = cover ? sx >= sy : sx <= sy;
-            var scale = byWidth ? sx : sy;
-            if (scale >= 1)
-            {
-                return new Bitmap(stream);
-            }
-
-            var bitmap = byWidth
-                ? Bitmap.DecodeToWidth(stream, box.Width, BitmapInterpolationMode.HighQuality)
-                : Bitmap.DecodeToHeight(stream, box.Height, BitmapInterpolationMode.HighQuality);
-            Interlocked.Increment(ref s_sized);
-            s_sizedExample ??= string.Create(CultureInfo.InvariantCulture,
-                $"{picture.Width}x{picture.Height} to {bitmap.PixelSize.Width}x{bitmap.PixelSize.Height} for a box of {box.Width}x{box.Height} px, {stretch}");
-            return bitmap;
-        }, cancellationToken);
     }
 }
 #endif
