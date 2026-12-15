@@ -1107,7 +1107,7 @@ public class AvonicCardTests
         Assert.Equal(new Rect(10, 10, 370, card.Bounds.Height), Box(card, scene.Window));
         Assert.Equal(14, text.FontSize);
         Assert.Equal(card.FontFamily, text.FontFamily);
-        Assert.Equal(theme.TryGetResource("Avonic.FontFamily", null, out var family) ? family : null, card.FontFamily);
+        Assert.Equal(theme.Resources.TryGetResource("Avonic.FontFamily", null, out var family) ? family : null, card.FontFamily);
     });
 
     [AvaloniaFact]

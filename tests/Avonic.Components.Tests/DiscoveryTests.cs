@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -6,6 +7,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Avonic.Components.Controls;
 using Avonic.Sample;
 using Avonic.Sample.Pages;
@@ -17,7 +19,7 @@ namespace Avonic.Components.Tests;
 /// Controls are found from a build-time manifest and <c>[SamplePage]</c>, not a registration list.
 /// A broken manifest would silently unstyle every control, so these tests make it fail CI.
 /// </summary>
-public class DiscoveryTests
+public partial class DiscoveryTests
 {
     private static readonly Uri ComponentsBase = new("avares://Avonic.Components/");
 
@@ -158,6 +160,70 @@ public class DiscoveryTests
                 .Where(group => group.Count() > 1)
                 .Select(group => group.Key);
     }
+
+    // A project's files are one dictionary at build (#350), so a {StaticResource} finds a key of another file of the project in it,
+    // before the app's own value, where each file on its own let the app's win. A reference to another file's key is a
+    // DynamicResource, which looks from the control, and so finds the app's first. But for these: an alias in a template's
+    // Resources to a brush, which as a brush of its own following the Color key with a DynamicResource kept the datetime alive
+    // after it left (AvonicDatetimeSingleGridTests). They still follow an app's Color key; an app's own brush for the key doesn't
+    // reach them.
+    private static readonly string[] StaticAcrossFiles =
+    [
+        "src/Avonic.Themes/Controls/AvonicDatetime.axaml: Avonic.TextColorStep350Brush",
+        "src/Avonic.Themes/Controls/AvonicDatetime.axaml: Avonic.Color.PrimaryBrush",
+    ];
+
+    [AvaloniaFact]
+    public void No_StaticResource_Names_A_Key_Of_Another_File_Of_Its_Project()
+    {
+        var crossing = new List<string>();
+        foreach (var (project, folder) in new[] { (typeof(AvonicComponentsStyles), "src/Avonic.Components"), (typeof(AvonicTheme), "src/Avonic.Themes") })
+        {
+            var includes = Includes(project);
+            var projectKeys = includes.SelectMany(include => include.Loaded.Keys.OfType<string>()).ToHashSet();
+            foreach (var include in includes)
+            {
+                var path = include.Source!.AbsolutePath.TrimStart('/');
+                var text = File.ReadAllText(RepoRoot.File(folder, path));
+                var ownKeys = XKey().Matches(text).Select(m => m.Groups[1].Value).ToHashSet();
+                crossing.AddRange(StaticReference().Matches(text)
+                    .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
+                    .Where(key => projectKeys.Contains(key) && !ownKeys.Contains(key))
+                    .Select(key => $"{folder}/{path}: {key}"));
+            }
+        }
+
+        Assert.Equal(StaticAcrossFiles, crossing);
+    }
+
+    // The stub input's native text box, through a key of NativeTextField.axaml: an app's own theme for it wins.
+    [AvaloniaFact]
+    public void An_Apps_Own_Theme_For_A_Part_Of_Another_File_Wins()
+    {
+        var app = Application.Current!;
+        var mine = new ControlTheme(typeof(TextBox)) { BasedOn = (ControlTheme)app.FindResource("Avonic.TextField.NativeInput")! };
+        app.Resources["Avonic.TextField.NativeInput"] = mine;
+        try
+        {
+            var input = new AvonicInput();
+            var window = new Window { Content = input };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(mine, input.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_NativeInput").Theme);
+            window.Close();
+        }
+        finally
+        {
+            app.Resources.Remove("Avonic.TextField.NativeInput");
+        }
+    }
+
+    [GeneratedRegex("x:Key=\"([^\"]+)\"")]
+    private static partial Regex XKey();
+
+    [GeneratedRegex("\\{StaticResource\\s+(?:ResourceKey=)?([^}\\s,]+)|<StaticResource[^>]*ResourceKey=\"([^\"]+)\"")]
+    private static partial Regex StaticReference();
 
     [AvaloniaFact]
     public void Sample_Catalog_Finds_The_Ripple_Page() =>

@@ -110,20 +110,20 @@ session of 2026-12-15, on `perf/pixel-2026-12`), before this implementation:
 | 10,000 plain elements attached and laid out | 1,211 ms | 1,053 ms | 0.87 |
 
 This implementation, on the desktop (CT 109, Release, headless Skia, net10.0, best of 7 rounds of 100,000 lookups from a control four
-levels down, and of 25 rounds of 5,000 `Border`s and 5,000 `TextBlock`s; two runs each, alternated, other builds on the machine): a
-check, not the phone's numbers.
+levels down, and of 25 rounds of 5,000 `Border`s and 5,000 `TextBlock`s; four runs each, alternated, other builds on the machine, so
+the elements' times moved between pairs): a check, not the phone's numbers.
 
 | On the desktop | main at 31f92b7 | This | Ratio |
 |---|---:|---:|---:|
 | A key that isn't there | 3.3 µs | 0.08 to 0.11 µs | 0.03 |
-| `typeof(Border)` | 2.1 µs | 0.07 µs | 0.03 |
-| A key in the first file | 2.3 µs | 0.07 µs | 0.03 |
+| `typeof(Border)` | 2.1 to 2.2 µs | 0.06 to 0.07 µs | 0.03 |
+| A key in the first file | 2.3 to 2.4 µs | 0.06 to 0.08 µs | 0.03 |
 | A key in the middle file (`Avonic.Item.Background`) | 0.43 µs | 0.06 to 0.09 µs | 0.2 |
-| `Avonic.Color.PrimaryBrush` | 0.62 µs | 0.06 µs | 0.1 |
-| 10,000 plain elements attached and laid out | 186 to 188 ms | 163 ms | 0.87 |
+| `Avonic.Color.PrimaryBrush` | 0.61 to 0.63 µs | 0.06 µs | 0.1 |
+| 10,000 plain elements attached and laid out, by pair | 186, 188, 203, 203 ms | 163, 163, 185, 174 ms | 0.86 to 0.91 |
 
 Of the miss that was left once the dictionaries were one (0.47 µs), the `Styles/` files' rules were 0.39 µs. Building the theme and
-its first lookup took 54 ms against main's 59 ms. The cost is in size: each file is also still compiled on its own, so that it can be
+its first lookup took 49 to 54 ms against main's 57 to 60 ms. The cost is in size: each file is also still compiled on its own, so that it can be
 loaded by URI, which makes `Avonic.Themes.dll` 1.24 MB against 0.81 MB and `Avonic.Components.dll` 1.87 MB against 1.76 MB (Release,
 net10.0).
 

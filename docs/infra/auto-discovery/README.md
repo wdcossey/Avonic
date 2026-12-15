@@ -29,9 +29,10 @@ The index sorts by `Order`, then by title. A page with no `Order` sorts last. Th
 
 ## Rules
 
-- **Root element.** Every discovered `.axaml` must have a `ResourceDictionary` root, except under
-  `Styles/`, where it must be `Styles`. Any other root throws when the file loads, and `DiscoveryTests`
-  fails.
+- **Root element.** Every discovered `.axaml` must have a `ResourceDictionary` root, itself and not a class
+  of its own (no `x:Class`), except under `Styles/`, where it must be `Styles`. Another root outside
+  `Styles/` fails the build ("MergeResourceInclude can only include another ResourceDictionary"); under
+  `Styles/` it throws when the file loads, and `DiscoveryTests` fails.
 - **`Styles/` is for `::slotted` rules.** A `ControlTheme`'s styles only reach the control and its template,
   so they can't style slotted content. See [ion-item](../../components/ion-item/README.md#slotted-styles).
 - **Page classes.** A sample page's class name ends in `Page`, and it needs a public parameterless
@@ -44,8 +45,13 @@ The index sorts by `Order`, then by title. A page with no `Order` sorts last. Th
   (below), so a lookup asks one dictionary per project, not one per file (#350). An entry is still built
   on first use. `ThemeResourcesTests` fails if a lookup can reach a dictionary per file again.
 - **Merge order.** `Styles/` files are included in ordinal order, as a later rule of the same specificity
-  wins. The dictionaries' order doesn't matter: keys are unique, and templates resolve tokens from the
-  application.
+  wins. The dictionaries' order doesn't matter: keys are unique.
+- **A `{StaticResource}` names only a key of its own file.** It looks in the dictionary it was built in
+  first, which is now the project's one dictionary, so a key of another file would be found there before
+  an app's own value for it. For another file's key, use `{DynamicResource}`, which looks from the control
+  and finds the app's first. `DiscoveryTests` fails otherwise, but for two aliases to a brush in the
+  datetime's template, which it lists with the reason: a brush of their own following the Color key kept the
+  datetime alive after it left, so an app's own brush for those keys doesn't reach them (its Color key does).
 - **Keys are unique within a project**, per theme variant: two files with the same key make the project's
   one dictionary throw when it's built, naming the key, so every test that installs the theme fails, and
   `DiscoveryTests` names the key too.
@@ -69,16 +75,16 @@ incremental:
 
 - `XamlManifest.g.cs`, an internal `XamlManifest.Paths` array. `AvonicTheme` includes the `Styles/` files
   from it, and the tests load each file from it.
-- `DiscoveredResources.g.axaml` and `DiscoveredResources.g.cs`: an internal `Styles` with no rules, whose
-  `Resources` is one `ResourceDictionary` with a `MergeResourceInclude` for each discovered file outside
-  `Styles/`. Avalonia's XAML compiler copies each file's entries into that dictionary, so it's one
-  dictionary when the app runs, and the class builds it with no reflection. `AvonicComponentsStyles` and
-  `AvonicTheme` each add their project's one. Each file is still compiled on its own as well, so it can be
-  loaded by URI.
+- `DiscoveredResources.g.axaml` and `DiscoveredResources.g.cs`: one `ResourceDictionary` with a
+  `MergeResourceInclude` for each discovered file outside `Styles/`, which `DiscoveredResources.Build()`
+  returns, with no reflection. Avalonia's XAML compiler copies each file's entries into that dictionary, so
+  it's one dictionary when the app runs. `AvonicComponentsStyles` and `AvonicTheme` each merge their
+  project's one into their `Resources`. Each file is still compiled on its own as well, so it can be loaded
+  by URI.
 
-The dictionary is wrapped in a `Styles` because the compiler merges only into a dictionary whose type is
-`ResourceDictionary` itself, never a class of its own (`x:Class`): with the dictionary as the root, every
-file stayed a separate merged dictionary.
+The file's root is a `Styles` (`x:Class="…DiscoveredResources"`), with the dictionary as its `Resources`,
+because the compiler merges only into a dictionary whose type is `ResourceDictionary` itself, never a class
+of its own: with the dictionary as the root, every file stayed a separate merged dictionary.
 
 `AssetLoader.GetAssets` can't do this job, because compiled `.axaml` isn't in the asset index. The
 evidence is in [PLAN.md](PLAN.md).

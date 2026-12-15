@@ -35,6 +35,10 @@ public class AvonicTheme : Styles
     {
         Add(new AvonicComponentsStyles());
 
+        // Every discovered Tokens/ and Controls/ file, merged into one dictionary at build (Directory.Build.targets, #350). The theme's
+        // own Resources are asked before its children, so a template here with a stub's key replaces the stub.
+        Resources.MergedDictionaries.Add(DiscoveredResources.Build());
+
         // The Styles/ files, in ordinal order, behind a Styles that a resource lookup doesn't walk (#350).
         var slotted = new SlottedStyles();
         foreach (var path in OrderForMerge(XamlManifest.Paths))
@@ -46,11 +50,6 @@ public class AvonicTheme : Styles
         }
 
         Add(slotted);
-
-        // Every discovered Tokens/ and Controls/ file, merged into one dictionary at build (Directory.Build.targets, #350), as its
-        // Resources; last, as a resource is looked for in the last child first: so before the Styles/ files and the stubs, and a
-        // template here with a stub's key replaces the stub. It has no rules, so the styles apply in the same order.
-        Add(new DiscoveredResources());
     }
 
     /// <summary>

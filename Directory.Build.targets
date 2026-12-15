@@ -35,15 +35,16 @@
   <!--
     The discovered dictionaries as one, merged at build (#350): Avalonia looks a key up in each merged dictionary in turn, so 199
     of them made every lookup a walk, and a miss (every Border's implicit theme) cost all 199. A project with AvonicDiscoveredXaml
-    gets obj/.../DiscoveredResources.g.axaml and the internal class $(RootNamespace).DiscoveredResources it builds, with no
-    reflection: a Styles with no rules, whose Resources is one ResourceDictionary of a MergeResourceInclude per discovered file but
-    those under Styles/ (<Styles> files, which AvonicTheme includes as styles, in ordinal order). Avalonia's XAML compiler copies
+    gets obj/.../DiscoveredResources.g.axaml and the internal class $(RootNamespace).DiscoveredResources, whose Build() returns, with
+    no reflection, one ResourceDictionary of a MergeResourceInclude per discovered file but those under Styles/ (<Styles> files, which
+    AvonicTheme includes as styles, in ordinal order); the theme merges it into its Resources. Avalonia's XAML compiler copies
     each file's entries into that dictionary, so it is one dictionary at run time, its templates still built on first use. Two
     files with the same key make it throw when it's built, so every test that installs the theme fails; as no key can win over
     another, the files' order doesn't matter. Each file is still compiled on its own too, so a test can load it by URI.
 
-    The root is a Styles, not the dictionary, as the compiler merges only into a dictionary whose type is ResourceDictionary
-    itself, never a class of its own (x:Class). Runs before Avalonia's targets read AvaloniaXaml (AddAvaloniaResources,
+    The root is a Styles holding the dictionary as its Resources, not the dictionary, as the compiler merges only into a dictionary
+    whose type is ResourceDictionary itself, never a class of its own (x:Class). A {StaticResource} now finds a key of another file
+    of the project in the dictionary before the app's, so it may name only a key of its own file (DiscoveryTests). Runs before Avalonia's targets read AvaloniaXaml (AddAvaloniaResources,
     _InjectAvaloniaAdditionalFiles, GenerateAvaloniaResources) and before the C# compile, which needs the class for x:Class.
   -->
   <Target Name="GenerateAvonicDiscoveredResources"
@@ -73,7 +74,7 @@
     <WriteLinesToFile File="$(_AvonicDiscoveredResourcesClass)"
                       Overwrite="true"
                       WriteOnlyWhenDifferent="true"
-                      Lines="// &lt;auto-generated /&gt;;namespace $(RootNamespace)%3B;/// &lt;summary&gt;The project's discovered dictionaries, merged into one at build, as its Resources: DiscoveredResources.g.axaml (Directory.Build.targets).&lt;/summary&gt;;internal sealed class DiscoveredResources : global::Avalonia.Styling.Styles;{;    internal DiscoveredResources() => global::Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(this)%3B;}" />
+                      Lines="// &lt;auto-generated /&gt;;namespace $(RootNamespace)%3B;/// &lt;summary&gt;The project's discovered dictionaries, merged into one at build: DiscoveredResources.g.axaml (Directory.Build.targets).&lt;/summary&gt;;internal sealed class DiscoveredResources : global::Avalonia.Styling.Styles;{;    private DiscoveredResources() => global::Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(this)%3B;;    /// &lt;summary&gt;A new copy of the one dictionary, owned by nothing yet.&lt;/summary&gt;;    internal static global::Avalonia.Controls.IResourceDictionary Build() => new DiscoveredResources().Resources%3B;}" />
 
     <ItemGroup>
       <AvaloniaXaml Include="$(_AvonicDiscoveredResourcesXaml)" Link="DiscoveredResources.g.axaml" Visible="false" />

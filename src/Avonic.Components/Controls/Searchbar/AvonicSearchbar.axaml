@@ -9,7 +9,7 @@
             <ControlTemplate>
                 <Panel Name="PART_Container" Margin="{TemplateBinding Padding}">
                     <TextBox Name="PART_NativeInput"
-                             Theme="{StaticResource Avonic.TextField.NativeInput}"
+                             Theme="{DynamicResource Avonic.TextField.NativeInput}"
                              AutomationProperties.Name="search text" />
                     <Border Name="PART_CancelButton"
                             HorizontalAlignment="Left"

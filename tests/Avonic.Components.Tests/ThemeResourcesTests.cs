@@ -29,27 +29,33 @@ public class ThemeResourcesTests
     /// <summary>An app's own primary: not a named colour, so that it reads as hex.</summary>
     private static readonly Color AppRed = Color.FromRgb(0xFE, 0, 0);
 
-    // What made a lookup slow: one merged dictionary per file. Every dictionary a lookup through the theme can reach, and the
-    // dictionaries merged into them: one per project, none merged, and each holds every key of its project's files.
+    // What made a lookup slow: one merged dictionary per file. A miss asks every dictionary a lookup through the theme can reach: the
+    // theme's own and the stubs' own, each with its project's one dictionary merged in, which holds every key of the project's files.
     [AvaloniaFact]
     public void A_Lookup_Through_The_Theme_Reaches_One_Dictionary_Per_Project()
     {
-        var dictionaries = Dictionaries(new AvonicTheme()).Where(d => d.Count > 0 || d.MergedDictionaries.Count > 0 || d.ThemeDictionaries.Count > 0).ToList();
+        var theme = new AvonicTheme();
+        var dictionaries = Dictionaries(theme).ToList();
 
-        Assert.Equal(2, dictionaries.Count);
-        Assert.All(dictionaries, d => Assert.Empty(d.MergedDictionaries));
-        AssertKeys(FileKeys(ThemesBase, ThemesFiles()), dictionaries[0]);
-        AssertKeys(FileKeys(ComponentsBase, ComponentsManifest.Paths), dictionaries[1]);
+        Assert.Equal(4, dictionaries.Count);
+        var flat = dictionaries.Where(d => d.Count > 0).ToList();
+        Assert.Equal(2, flat.Count);
+        Assert.All(flat, d => Assert.Empty(d.MergedDictionaries));
+        AssertKeys(FileKeys(ThemesBase, ThemesFiles()), flat[0]);
+        AssertKeys(FileKeys(ComponentsBase, ComponentsManifest.Paths), flat[1]);
+        Assert.Same(flat[0], Assert.Single(theme.Resources.MergedDictionaries));
     }
 
     [AvaloniaFact]
     public void The_Components_Stubs_Alone_Are_One_Dictionary()
     {
-        var dictionaries = Dictionaries(new AvonicComponentsStyles()).Where(d => d.Count > 0).ToList();
+        var stubs = new AvonicComponentsStyles();
+        var dictionaries = Dictionaries(stubs).ToList();
 
-        var dictionary = Assert.Single(dictionaries);
-        Assert.Empty(dictionary.MergedDictionaries);
-        AssertKeys(FileKeys(ComponentsBase, ComponentsManifest.Paths), dictionary);
+        Assert.Equal(2, dictionaries.Count);
+        var flat = Assert.IsType<ResourceDictionary>(Assert.Single(stubs.Resources.MergedDictionaries));
+        Assert.Empty(flat.MergedDictionaries);
+        AssertKeys(FileKeys(ComponentsBase, ComponentsManifest.Paths), flat);
     }
 
     // The Styles/ files' rules: about 230, which a lookup asked one by one for every key the theme doesn't have (each element's
@@ -124,7 +130,10 @@ public class ThemeResourcesTests
     private static HashSet<object> FileKeys(Uri baseUri, IEnumerable<string> paths) =>
         paths.SelectMany(path => Include(baseUri, path).Loaded.Keys).ToHashSet();
 
-    /// <summary>The dictionaries a lookup through <paramref name="styles"/> can reach, in the order it asks them.</summary>
+    /// <summary>
+    /// The dictionaries a lookup through <paramref name="styles"/> asks, in order, leaving out a rule's that has none (Avalonia makes
+    /// it when it's read): each one's own entries first, then its merged dictionaries, last first.
+    /// </summary>
     private static IEnumerable<ResourceDictionary> Dictionaries(IStyle styles)
     {
         if (styles is SlottedStyles)
@@ -132,14 +141,18 @@ public class ThemeResourcesTests
             yield break;
         }
 
-        if (styles is Styles { Resources: ResourceDictionary own })
+        var own = styles switch
         {
-            yield return own;
-        }
-
-        if (styles is StyleBase { Resources: ResourceDictionary rule })
+            Styles s => s.Resources as ResourceDictionary,
+            StyleBase { Resources: ResourceDictionary rule } when rule.Count > 0 || rule.MergedDictionaries.Count > 0 => rule,
+            _ => null,
+        };
+        if (own is not null)
         {
-            yield return rule;
+            foreach (var dictionary in WithMerged(own))
+            {
+                yield return dictionary;
+            }
         }
 
         IReadOnlyList<IStyle> children = styles is StyleInclude include ? [include.Loaded] : styles.Children;
@@ -148,6 +161,26 @@ public class ThemeResourcesTests
             foreach (var dictionary in Dictionaries(children[i]))
             {
                 yield return dictionary;
+            }
+        }
+    }
+
+    private static IEnumerable<ResourceDictionary> WithMerged(ResourceDictionary dictionary)
+    {
+        yield return dictionary;
+        for (var i = dictionary.MergedDictionaries.Count - 1; i >= 0; i--)
+        {
+            var merged = dictionary.MergedDictionaries[i] switch
+            {
+                ResourceInclude include => include.Loaded as ResourceDictionary,
+                var other => other as ResourceDictionary,
+            };
+            if (merged is not null)
+            {
+                foreach (var nested in WithMerged(merged))
+                {
+                    yield return nested;
+                }
             }
         }
     }
