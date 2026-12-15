@@ -534,7 +534,7 @@ public partial class AvonicMenu : ContentControl
         // document, would refuse every menu once it was back.
         if (IsOpenState && !IsMenuAnimating)
         {
-            _ = Close(false);
+            LogCloseFault(Close(false));
         }
 
         if (IsOpenState || IsMenuAnimating)
@@ -1002,7 +1002,7 @@ public partial class AvonicMenu : ContentControl
             return;
         }
 
-        _ = Close(true, BackdropRole);
+        LogCloseFault(Close(true, BackdropRole));
     }
 
     /// <summary>Ionic's <c>onKeydown</c> on the host: Escape closes it with the <c>backdrop</c> role.</summary>
@@ -1010,9 +1010,15 @@ public partial class AvonicMenu : ContentControl
     {
         if (e.Key == Key.Escape)
         {
-            _ = Close(true, BackdropRole);
+            LogCloseFault(Close(true, BackdropRole));
         }
     }
+
+    /// <summary>
+    /// A close nobody awaits, from input or the detach: its fault (a type with no animation, a builder that throws) is logged, as a
+    /// browser reports an unhandled rejection, rather than lost in a task nobody reads (#360).
+    /// </summary>
+    internal void LogCloseFault(Task<bool> close) => ReportException.LogFault(this, "[ion-menu] The menu couldn't close: {Exception}", close);
 
     // ── Focus trap ───────────────────────────────────────────────────────────────────────────
 

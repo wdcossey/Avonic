@@ -114,6 +114,8 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
   Chromium, which shows its own icon in the same places at the same times.
 - **A change of `Src`** loads again, with `IonImgWillLoad`, as soon as it's in view. Of two quick changes only the last one's
   picture shows. Set to null, it changes nothing, and the picture stays, as in Ionic.
+- **An `IonImgWillLoad` handler that throws** is logged (Avalonia's `Logger`, `Error`), and the picture still loads, as
+  `dispatchEvent` reports a listener's exception and returns (#360).
 - **The picture is read and decoded off the UI thread,** as `decoding="async"` does, and a picture that's replaced is freed.
 - **A web request says what it is,** with a `User-Agent` and an `Accept` for pictures, as some servers refuse one that doesn't.
 

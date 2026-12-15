@@ -356,6 +356,35 @@ public class AvonicSkeletonTextTests
         Assert.Single(told, styles => styles.ContainsKey("skeleton-text"));
     });
 
+    /// <summary>
+    /// <c>componentWillLoad</c>'s <c>emitStyle</c> is <c>emit()</c>, the DOM's <c>dispatchEvent</c>, which reports a listener's
+    /// exception and returns: the first render follows. So a throwing handler is logged, the skeleton renders, animated, and the
+    /// attach goes on, a sibling after it attached too (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void B8_A_Throwing_IonStyle_Handler_Is_Logged_And_It_Still_Renders() => InstalledTheme.Run(_ =>
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            var skeleton = new AvonicSkeletonText { Animated = true };
+            var sibling = new Border();
+            var page = Page(skeleton, sibling);
+            page.AddHandler(IonStyle.IonStyleEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+            using var scene = Show(page);
+
+            Assert.Single(sink.Messages);
+            Assert.Contains(":animated", skeleton.Classes);
+            Assert.NotNull(TopLevel.GetTopLevel(sibling));
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    });
+
     // ── 9. Hit testing ───────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

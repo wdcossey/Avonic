@@ -151,5 +151,8 @@ None.
   either, but raises nothing and stays pulling, its icon held, measured in Chromium with Ionic 9.0.11 (`ref/detach.js.txt`). A pull
   already let go, and a `Complete()` or `Cancel()` already called, go on after the page has gone and raise their events from the
   detached refresher, as Ionic's do.
+- **A handler that throws,** of `IonStart`, `IonPullStart`, `IonRefresh` or a reset's `IonPullEnd`, is logged (Avalonia's
+  `Logger`, `Error`), and the pull goes on: the other start event comes, and the gesture comes back on for the next pull, as
+  `dispatchEvent` reports a listener's exception and returns (#360). The handlers after it on the route aren't called.
 - Tried in a real window with touch, the wheel and the mouse by `tools/real-window`; not on a device. #176's four checks there
   haven't been run yet.

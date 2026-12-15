@@ -1382,6 +1382,75 @@ public class AvonicMenuTests
             Assert.False(MenuController.IsAnimating());
         });
 
+    /// <summary>
+    /// A close that input starts, or the detach, isn't awaited by anyone. When it fails, here as its type's animation builder throws,
+    /// the failure is logged, as a browser reports Ionic's unhandled rejection, rather than lost in a task nobody reads; and the menu
+    /// is left open and usable, as <c>_setOpen</c> leaves it, but for the detach, which closes it anyway (#360).
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData("backdrop")]
+    [InlineData("escape")]
+    [InlineData("back")]
+    [InlineData("detach")]
+    public void B25_A_Close_Nobody_Awaits_That_Fails_Is_Logged_And_The_Menu_Stays_Usable(string how)
+    {
+        var sink = new ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var stage = new Stage(m => m.Type = MenuType.Overlay);
+            stage.Opened();
+            stage.At(1000);
+            MenuController.RegisterAnimation(MenuType.Push, _ => throw new InvalidOperationException("an app's builder"));
+            stage.Menu.Type = MenuType.Push;
+
+            switch (how)
+            {
+                case "backdrop":
+                    stage.Click(new Point(360, 400));
+                    break;
+                case "escape":
+                    stage.Key(PhysicalKey.Escape);
+                    break;
+                case "back":
+                    stage.Window.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(TopLevel.BackRequestedEvent));
+                    break;
+                default:
+                    stage.Root.Children.Remove(stage.Menu);
+                    break;
+            }
+
+            Stage.Settle();
+            Assert.Contains(sink.Messages, m => m.Contains("couldn't close", StringComparison.Ordinal));
+            Assert.False(MenuController.IsAnimating());
+            MenuController.RegisterAnimation(MenuType.Push, MenuAnimations.Push);
+
+            if (how == "detach")
+            {
+                Assert.False(stage.Menu.IsOpen());
+                stage.Root.Children.Insert(0, stage.Menu);
+                Stage.Settle();
+                var opened = stage.Menu.Open();
+                stage.After(1000);
+                Assert.True(opened.IsCompletedSuccessfully && opened.Result);
+            }
+            else
+            {
+                Assert.True(stage.Menu.IsOpen());
+                var closed = stage.Menu.Close();
+                stage.After(1000);
+                Assert.True(closed.IsCompletedSuccessfully && closed.Result);
+                AssertClosedAndUsable(stage);
+            }
+        }
+        finally
+        {
+            MenuController.RegisterAnimation(MenuType.Push, MenuAnimations.Push);
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
     // ── B24: automation ──────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

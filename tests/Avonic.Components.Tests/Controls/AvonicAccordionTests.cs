@@ -180,6 +180,47 @@ public class AvonicAccordionTests
         Assert.Equal(ContentHeight, Shown(scene, b));
     }
 
+    /// <summary>
+    /// <c>setValue</c>'s <c>ionChange</c> is <c>emit()</c>, the DOM's <c>dispatchEvent</c>, which reports a listener's exception and
+    /// returns. So a throwing handler is logged, and the tap goes on: the accordion opens with its animation, and the next tap
+    /// closes it (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void B2_A_Throwing_IonChange_Handler_Is_Logged_And_The_Tap_Still_Opens_And_The_Next_Closes()
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            AvonicAccordion a = Accordion("a"), b = Accordion("b");
+            var group = Group("a", a, b);
+            var changes = Changes(group);
+            group.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+            using var scene = Show(group);
+            using var clock = new TestClock();
+
+            Tap(scene, b);
+            Assert.Equal("b", group.Value);
+            clock.At(32 + 144);
+            Assert.Equal(ContentHeight * Ease.Ease(144 / 300.0), Content(b).MaxHeight, 6);
+            clock.At(1000);
+            Assert.Equal(ContentHeight, Shown(scene, b));
+            Assert.Equal(0, Shown(scene, a));
+
+            Tap(scene, b);
+            clock.At(2000);
+            Assert.Null(group.Value);
+            Assert.Equal(0, Shown(scene, b));
+            Assert.Equal(["b", null], changes);
+            Assert.Equal(2, sink.Messages.Count);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
     [AvaloniaFact]
     public void B3_A_Tap_On_An_Open_One_Clears_The_Value()
     {

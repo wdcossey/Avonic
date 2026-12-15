@@ -1236,6 +1236,104 @@ public class AvonicContentTests
         ], log.Events);
     }
 
+    /// <summary>An error sink for the test, as the throwing handlers' tests need: a handler's exception is logged (#360).</summary>
+    private static void WithErrorSink(Action<AvonicNavTests.ErrorSink> test)
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            test(sink);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    /// <summary>
+    /// <c>ionScrollStart</c> is <c>emit()</c>, the DOM's <c>dispatchEvent</c>, which reports a listener's exception and returns:
+    /// <c>onScrollStart</c> still starts its watchdog. So a throwing handler is logged, and the scroll goes on as B14's, its end
+    /// included, and the next scroll starts again (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void B14_A_Throwing_IonScrollStart_Handler_Is_Logged_And_The_Scroll_Still_Ends_And_Starts_Again() => WithErrorSink(sink =>
+    {
+        using var clock = new TestClock();
+        var content = Tall();
+        content.ScrollEvents = true;
+        var log = new Recorder(content, clock);
+        content.IonScrollStart += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(InBox(content));
+
+        SetOffset(content, 100);
+        clock.At(500);
+        SetOffset(content, 200);
+        clock.At(1000);
+
+        Assert.Equal(
+        [
+            ("start", 0d), ("scroll", 16d), ("end", 200d), ("start", 500d), ("scroll", 516d), ("end", 700d),
+        ], log.Events);
+        Assert.Equal(2, sink.Messages.Count);
+    });
+
+    /// <summary>A throwing <c>ionScrollEnd</c> handler, from the watchdog: logged, and the next scroll starts again (#360).</summary>
+    [AvaloniaFact]
+    public void B14_A_Throwing_IonScrollEnd_Handler_Is_Logged_And_The_Next_Scroll_Starts_Again() => WithErrorSink(sink =>
+    {
+        using var clock = new TestClock();
+        var content = Tall();
+        content.ScrollEvents = true;
+        var log = new Recorder(content, clock);
+        content.IonScrollEnd += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(InBox(content));
+
+        SetOffset(content, 100);
+        clock.At(500);
+        SetOffset(content, 200);
+        clock.At(1000);
+
+        Assert.Equal(
+        [
+            ("start", 0d), ("scroll", 16d), ("end", 200d), ("start", 500d), ("scroll", 516d), ("end", 700d),
+        ], log.Events);
+        Assert.Equal(2, sink.Messages.Count);
+    });
+
+    /// <summary>
+    /// <c>disconnectedCallback</c> ends a scroll with <c>ionScrollEnd</c>. A handler that throws there is logged, and the detach
+    /// goes on, the content's and Avalonia's: a sibling after it detaches too, and back in the tree, the content scrolls again (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void B14_A_Throwing_IonScrollEnd_Handler_In_The_Detach_Is_Logged_And_The_Detach_Goes_On() => WithErrorSink(sink =>
+    {
+        using var clock = new TestClock();
+        var content = Tall();
+        content.ScrollEvents = true;
+        var log = new Recorder(content, clock);
+        content.IonScrollEnd += (_, _) => throw new InvalidOperationException("an app's handler");
+        var sibling = new Border();
+        var page = new Panel { Children = { content, sibling } };
+        var host = (Panel)InBox(page);
+        using var scene = new Scene(host);
+
+        SetOffset(content, 100);
+        host.Children.Remove(page);
+        Settle();
+        Assert.Null(TopLevel.GetTopLevel(sibling));
+        Assert.Equal([("start", 0d), ("end", 0d)], log.Events);
+        Assert.Single(sink.Messages);
+
+        host.Children.Add(page);
+        Settle();
+        clock.At(500);
+        SetOffset(content, 200);
+        clock.At(1000);
+        Assert.Equal([("start", 0d), ("end", 0d), ("start", 500d), ("scroll", 516d), ("end", 700d)], log.Events);
+    });
+
     [AvaloniaFact]
     public void B15_Scrolls_In_One_Frame_Are_One_Event_With_The_Latest_Position()
     {

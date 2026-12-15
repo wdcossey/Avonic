@@ -73,7 +73,8 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
 - **`AvonicConfig.Animated` off keeps it still,** if it's off when the bar is first attached or when `Animated` changes, as
   Ionic reads `animated` from its config when it renders. Ionic's `animated` reaches skeleton text, so this one is read.
 - **In an avatar or a thumbnail,** at any depth, it fills the box with no margin, and takes the avatar's circle.
-- **In an item it tells the item,** through `IonStyle`, so that the item's label clips, as Ionic's `item-skeleton-text` does.
+- **In an item it tells the item,** through `IonStyle`, so that the item's label clips, as Ionic's `item-skeleton-text` does. A
+  handler of it that throws is logged, and the skeleton still renders (#360).
 - **A press goes through it,** as `pointer-events: none`.
 - **The shimmer runs on `AvonicConfig`'s clock,** only while it's animated, attached and shown, and starts again from the
   beginning when it's attached or shown again, as a CSS animation does.

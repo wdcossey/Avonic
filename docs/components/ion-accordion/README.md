@@ -82,7 +82,8 @@ its own height and clips it, so the content slides rather than squeezes.
 
 - The group's `Value` opens the accordion whose `Value` equals it, or each one in the list with `Multiple`.
 - A tap anywhere in an accordion's header, or Enter or Space on its item, asks the group to toggle it. The group sets `Value`
-  and raises `IonChange`. Setting `Value` in code raises nothing.
+  and raises `IonChange`. Setting `Value` in code raises nothing. A handler that throws is logged (Avalonia's `Logger`, `Error`),
+  and the toggle goes on, as `dispatchEvent` reports a listener's exception and returns (#360).
 - A readonly or disabled accordion or group can't be toggled. An accordion outside a group never opens.
 - When it first loads, an accordion makes the `AvonicItem` in its header slot, given or from `HeaderContentTemplate` (not one
   inside a panel there, as Ionic

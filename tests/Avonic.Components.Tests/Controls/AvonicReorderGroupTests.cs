@@ -928,6 +928,43 @@ public class AvonicReorderGroupTests
         }
     }
 
+    /// <summary>
+    /// <c>onEnd</c> emits <c>ionItemReorder</c>, then <c>ionReorderEnd</c>, each through <c>emit()</c>, the DOM's
+    /// <c>dispatchEvent</c>, which reports a listener's exception and returns. So a throwing <c>ionItemReorder</c> handler is
+    /// logged, <c>ionReorderEnd</c> still comes, and its <c>complete()</c> moves the item; the next drag reorders too (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void B16_A_Throwing_IonItemReorder_Handler_Is_Logged_And_IonReorderEnd_Still_Comes()
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var page = new Page();
+            page.Group.IonItemReorder += (_, _) => throw new InvalidOperationException("an app's handler");
+            page.OnEnd = e => e.Complete();
+
+            var press = page.Press(1);
+            page.Up(press.Finger, page.Move(press, 80));
+            page.Tick();
+            Assert.Equal(["item 1>3", "end 1>3"], page.Log.Where(l => l.StartsWith("item") || l.StartsWith("end")));
+            Assert.Equal(["Item 1", "Item 3", "Item 4", "Item 2", "Item 5"], page.Order);
+            Assert.Single(sink.Messages);
+
+            page.Log.Clear();
+            press = page.Press(0);
+            page.Up(press.Finger, page.Move(press, 48));
+            page.Tick();
+            Assert.Equal(["item 0>1", "end 0>1"], page.Log.Where(l => l.StartsWith("item") || l.StartsWith("end")));
+            Assert.Equal(["Item 3", "Item 1", "Item 4", "Item 2", "Item 5"], page.Order);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
     [AvaloniaFact]
     public void Routed_Events_Bubble()
     {

@@ -657,6 +657,45 @@ public class AvonicImgTests
         Assert.Equal(["willLoad", "didLoad"], events);
     }
 
+    /// <summary>
+    /// <c>load()</c> sets <c>loadSrc</c> before <c>ionImgWillLoad</c>, whose <c>emit()</c>, the DOM's <c>dispatchEvent</c>, reports
+    /// a listener's exception and returns: the <c>&lt;img&gt;</c> still fetches it, and <c>removeIO()</c> still ends the watch. So a
+    /// throwing handler is logged, the picture loads, and a later src loads too (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void B10_A_Throwing_WillLoad_Handler_Is_Logged_And_The_Picture_Still_Loads()
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var loader = new FakeLoader();
+            var img = new AvonicImg { Src = "a.png" };
+            var events = Record(img);
+            img.IonImgWillLoad += (_, _) => throw new InvalidOperationException("an app's handler");
+            using var scene = new Scene(Page(img));
+            Layout(scene);
+
+            Assert.Equal("a.png", Assert.Single(loader.Requests).Src);
+            Assert.False(img.IsWatching);
+            Assert.Single(sink.Messages);
+            loader.Finish(0);
+            Assert.Equal(["willLoad", "didLoad"], events);
+            Assert.NotNull(img.Picture);
+
+            img.Src = "b.png";
+            Layout(scene);
+            Assert.Equal(["a.png", "b.png"], loader.Requests.Select(r => r.Src));
+            loader.Finish(1);
+            Assert.Equal(["willLoad", "didLoad", "willLoad", "didLoad"], events);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
     [AvaloniaFact]
     public void B10_A_Layout_Caused_By_A_WillLoad_Handler_Loads_Nothing_More()
     {

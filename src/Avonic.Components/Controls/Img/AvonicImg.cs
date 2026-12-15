@@ -396,7 +396,9 @@ public class AvonicImg : TemplatedControl
         _loading = src is not null;
         _failed = false;
         UpdateParts();
-        RaiseEvent(new RoutedEventArgs(IonImgWillLoadEvent, this));
+
+        // A handler's exception is logged, as emit() reports it, and the <img> still fetches loadSrc (#360)
+        ReportException.Raise(this, new RoutedEventArgs(IonImgWillLoadEvent, this));
 
         // After the event, as a fetch can finish at once. A src a handler sets doesn't start one: see Check.
         if (src is not null && generation == _generation)

@@ -332,7 +332,7 @@ public static class MenuController
             if (GetOpenIn(topLevel) is { } open)
             {
                 e.Handled = true;
-                _ = open.Close();
+                open.LogCloseFault(open.Close());
             }
         });
     }
