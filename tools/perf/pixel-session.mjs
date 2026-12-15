@@ -356,7 +356,7 @@ function imgTable(off, on) {
 }
 
 function warnings(results) {
-  return results.flatMap((r) => r.lines.filter((l) => l.includes('warning:') || l.includes('failed') || l.startsWith('note: ') || l.includes('session:')).map((l) => `- ${r.name}: ${l}`));
+  return results.flatMap((r) => r.lines.filter((l) => l.includes('warning:') || l.includes('failed:') || l.startsWith('note: ') || l.includes('session:')).map((l) => `- ${r.name}: ${l}`));
 }
 
 // ── The session ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
