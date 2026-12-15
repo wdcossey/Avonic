@@ -154,17 +154,19 @@ fails, by its `Content-Length` before it's read, or as soon as the bytes read pa
 Added for #346. A browser decodes a picture as it chooses; Avalonia's `Bitmap` decodes it whole unless asked, so a 12 MP photo in
 an avatar of 64 was 48 MB of pixels, and 40 of them on a Pixel 8 were 1.9 GB of native heap. So, with
 `AvonicConfig.ImgDecodeToSize` on (the default), `Load()` gives the loader an `ImgDecodeSize`: the box in device pixels, each
-side the control's `Width`/`Height`, or, where its parent gave it a finite size, its arranged size if it stretches and that given
-size if it doesn't (the picture fills it, as an `Image` does), or 0 where the picture sizes it; and the fit, `PART_Image`'s
-`Stretch`. The loader reads the picture's own size from its header (`ImgHeader`: PNG, JPEG, WebP, GIF, BMP) and, where the box
+side the control's `Width`/`Height`, or, where its parent gave it a finite size, that size, which the picture fills, as an
+`Image` does, or 0 where the picture sizes it, each within its minimum and maximum; and the fit, `PART_Image`'s `Stretch`. Not the
+arranged size: before the picture comes it's the alt text's, or a column's that the picture then widens. The loader reads the picture's own size from its header (`ImgHeader`: PNG, JPEG, WebP, GIF, BMP) and, where the box
 shows it smaller (`ImgDecodeSize.ScaleFor`: one side's scale, or contain's smaller and cover's and fill's larger), decodes to that
 side with `Bitmap.DecodeToWidth` or `DecodeToHeight`. The result is an `ImgPicture`, an `IImage` that gives the layout the
 picture's own size and draws the smaller bitmap into it, so that the image's size, its aspect ratio and the part cover crops are
 the same as decoded whole.
 
-A later resize is `OnSizeChanged`: a picture decoded smaller that's now shown more than `DecodeAgainRatio` (1.25) larger than it was
+A later resize is `OnSizeChanged`, and after the layout that follows a picture shown, a change of `PART_Image`'s `Stretch` and an
+attach: a picture decoded smaller that's now shown more than `DecodeAgainRatio` (1.25) larger than it was
 decoded, or than a decode again that's running asked for, is fetched and decoded again at the new size, and replaces the one shown
-when it's ready, raising nothing; one that fails is dropped; a new `Src` drops it. Why a quarter: a picture enlarged by up to a
+when it's ready, raising nothing; one that fails is dropped, and logged as a warning; a new `Src` drops it, and so does leaving the
+tree, as nothing is raised for it, and an attach looks again. Why a quarter: a picture enlarged by up to a
 quarter shows little; and a resize that goes on, a window dragged wider, fetches again only each time it grows by a quarter, at
 most about ten times from a phone's width to a desktop's, where any growth would fetch at each step, each a download for an
 `http(s)` picture, as there's no cache. Chromium's own decode cache, which never enlarges, decodes at a power of two at or above the

@@ -6,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Logging;
 using Avalonia.Media;
 using Avonic.Components.Behaviors;
 
@@ -165,6 +166,7 @@ public class AvonicImg : TemplatedControl
     /// <summary>A decode of the picture shown at a larger size, and the scale it asked for, while it runs.</summary>
     private CancellationTokenSource? _decodeAgain;
     private double _decodeAgainScale;
+    private bool _decodeAgainAfterLayout;
 
     /// <summary>The last load failed, so a browser shows its broken image.</summary>
     private bool _failed;
@@ -188,7 +190,16 @@ public class AvonicImg : TemplatedControl
         base.OnApplyTemplate(e);
         _plainImageFit?.Dispose();
         _plainImageFit = null;
+        if (_image is not null)
+        {
+            _image.PropertyChanged -= OnImagePropertyChanged;
+        }
+
         _image = e.NameScope.Find<Image>("PART_Image");
+        if (_image is not null)
+        {
+            _image.PropertyChanged += OnImagePropertyChanged;
+        }
 
         // A plain Image in an app's own template gets the fit bound now, after its styles, which then lose to it.
         if (_image is not null and not ImgNativeImage)
@@ -222,6 +233,11 @@ public class AvonicImg : TemplatedControl
             _didLoad = true;
             AddIO();
         }
+        else if (_picture is { IsReduced: true })
+        {
+            // Back in a tree, perhaps another window's, at a size and a scaling that may be larger
+            DecodeAgainAfterLayout();
+        }
     }
 
     /// <inheritdoc/>
@@ -232,6 +248,10 @@ public class AvonicImg : TemplatedControl
         _viewport = null;
         _hiddenChain.Dispose();
         StopCheckAfterLayout();
+
+        // Not a fetch of Ionic's, which goes on (#362), but Avonic's own: nothing is raised for it, and it's looked at again on attach
+        CancelDecodeAgain();
+        StopDecodeAgainAfterLayout();
     }
 
     /// <inheritdoc/>
@@ -457,6 +477,12 @@ public class AvonicImg : TemplatedControl
         _pictureSrc = src;
         Show(picture);
 
+        // The box may have grown while it loaded, when a resize isn't looked at
+        if (picture is { IsReduced: true })
+        {
+            DecodeAgainAfterLayout();
+        }
+
         // Logged, as emit() reports it, rather than lost in this task, which nobody awaits (#360)
         ReportException.Raise(this, new RoutedEventArgs(picture is null ? IonErrorEvent : IonImgDidLoadEvent, this));
     }
@@ -486,12 +512,16 @@ public class AvonicImg : TemplatedControl
     /// <summary>
     /// The box the picture is shown in, in device pixels, with its fit, so that it's decoded at that size: the control's size times
     /// the render scaling, which a load knows, as it starts only once the control is in view and laid out. On each side, that's
-    /// its <see cref="Layoutable.Width"/> or <see cref="Layoutable.Height"/> if it has one; or else, if it was given a finite
-    /// size there, its arranged size where it stretches, as in an avatar, and the size it was given where it doesn't, which the
-    /// picture fills as an <see cref="Image"/> does; or else 0, a side the picture sizes, as the height of an image as wide as its
-    /// parent in a page that scrolls. With neither side, or with <see cref="AvonicConfig.ImgDecodeToSize"/> off, the picture
-    /// decodes whole.
+    /// its <see cref="Layoutable.Width"/> or <see cref="Layoutable.Height"/> if it has one; or else, if its parent gave it a finite
+    /// size there, that size, which the picture fills, as an <see cref="Image"/> does, whether the control stretches or not; or
+    /// else 0, a side the picture sizes, as the height of an image as wide as its parent in a page that scrolls. Each within its
+    /// minimum and maximum, as the layout keeps it. With neither side, or with <see cref="AvonicConfig.ImgDecodeToSize"/> off, the
+    /// picture decodes whole.
     /// </summary>
+    /// <remarks>
+    /// Not its arranged size: before the picture comes, that's the alt text's, or a slot that the picture may then widen, as in a
+    /// column whose width is its widest child's. What it was given is what the picture can fill, so it's never shown larger.
+    /// </remarks>
     internal ImgDecodeSize DecodeSize()
     {
         if (!AvonicConfig.ImgDecodeToSize || _image is null)
@@ -502,30 +532,55 @@ public class AvonicImg : TemplatedControl
         var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         var available = LayoutInformation.GetPreviousMeasureConstraint(this);
         var margin = Margin;
-        var width = Side(Width, MinWidth, MaxWidth, HorizontalAlignment == HorizontalAlignment.Stretch, Bounds.Width,
-            available?.Width - margin.Left - margin.Right);
-        var height = Side(Height, MinHeight, MaxHeight, VerticalAlignment == VerticalAlignment.Stretch, Bounds.Height,
-            available?.Height - margin.Top - margin.Bottom);
+        var width = Side(Width, MinWidth, MaxWidth, available?.Width - margin.Left - margin.Right);
+        var height = Side(Height, MinHeight, MaxHeight, available?.Height - margin.Top - margin.Bottom);
         return width == 0 && height == 0 ? ImgDecodeSize.Whole : new ImgDecodeSize(width, height, _image.Stretch);
 
-        int Side(double own, double min, double max, bool stretch, double arranged, double? given)
+        int Side(double own, double min, double max, double? given)
         {
-            double side;
-            if (!double.IsNaN(own))
-            {
-                side = own;
-            }
-            else if (given is { } finite && double.IsFinite(finite))
-            {
-                side = Math.Max(min, Math.Min(max, stretch ? arranged : finite));
-            }
-            else
+            var side = !double.IsNaN(own) ? own : given is { } finite && double.IsFinite(finite) ? finite : double.NaN;
+            if (double.IsNaN(side))
             {
                 return 0;
             }
 
             // A device pixel's worth of rounding in the layout isn't a pixel more
+            side = Math.Max(min, Math.Min(max, side));
             return side > 0 && double.IsFinite(side) ? (int)Math.Ceiling(Math.Round(side * scaling, 2)) : 0;
+        }
+    }
+
+    /// <summary>A change of the picture's fit shows it at another scale, with no change of size.</summary>
+    private void OnImagePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Image.StretchProperty && _attached && _picture is { IsReduced: true })
+        {
+            DecodeAgainAfterLayout();
+        }
+    }
+
+    private void DecodeAgainAfterLayout()
+    {
+        if (!_decodeAgainAfterLayout && _attached)
+        {
+            _decodeAgainAfterLayout = true;
+            LayoutUpdated += OnLayoutUpdatedDecodeAgain;
+            InvalidateArrange();
+        }
+    }
+
+    private void OnLayoutUpdatedDecodeAgain(object? sender, EventArgs e)
+    {
+        StopDecodeAgainAfterLayout();
+        DecodeAgainIfShownLarger();
+    }
+
+    private void StopDecodeAgainAfterLayout()
+    {
+        if (_decodeAgainAfterLayout)
+        {
+            _decodeAgainAfterLayout = false;
+            LayoutUpdated -= OnLayoutUpdatedDecodeAgain;
         }
     }
 
@@ -564,10 +619,15 @@ public class AvonicImg : TemplatedControl
         {
             picture = await Loader(src, size, cancel.Token);
         }
-        catch (Exception)
+        catch (Exception exception)
         {
-            // The picture shown stays, and nothing is raised: the load it came from succeeded
+            // The picture shown stays, and nothing is raised: the load it came from succeeded. A failure that isn't a cancel is
+            // logged, so that a picture that stays soft says why
             picture = null;
+            if (exception is not OperationCanceledException)
+            {
+                Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "Decoding {Src} again at a larger size failed: {Exception}", src, exception);
+            }
         }
 
         if (generation != _generation || !ReferenceEquals(cancel, _decodeAgain))

@@ -129,7 +129,8 @@ internal static class ImgLoader
         }
 
         await using var body = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        using var copy = new MemoryStream(length is { } known ? (int)known : 0);
+        // Room for what it says it holds, up to a megabyte: a length that says more than it sends takes no more
+        using var copy = new MemoryStream(length is { } known ? (int)Math.Min(known, 1 << 20) : 0);
         var buffer = new byte[81920];
         int read;
         while ((read = await body.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)

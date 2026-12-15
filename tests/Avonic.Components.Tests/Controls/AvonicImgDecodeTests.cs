@@ -84,8 +84,41 @@ public class AvonicImgDecodeTests
         Assert.Equal(new ImgDecodeSize(200, 120, Stretch.Uniform),
             AskedFor(Page(new AvonicImg { Src = "a.jpg", Width = 200, Height = 120, HorizontalAlignment = HorizontalAlignment.Left })));
 
-        // A bound on the side, too
+        // A bound on the side, too, as the layout bounds a size of its own
         Assert.Equal(new ImgDecodeSize(150, 0, Stretch.Uniform), AskedFor(Page(new AvonicImg { Src = "a.jpg", MaxWidth = 150 })));
+        Assert.Equal(new ImgDecodeSize(100, 0, Stretch.Uniform),
+            AskedFor(Page(new AvonicImg { Src = "a.jpg", Width = 1000, MaxWidth = 100, HorizontalAlignment = HorizontalAlignment.Left })));
+    }
+
+    [AvaloniaFact]
+    public void B19_A_Size_Is_Rounded_Up_To_A_Whole_Pixel_But_Not_For_A_Rounding_Error()
+    {
+        Assert.Equal(101, AskedFor(Page(new AvonicImg { Src = "a.jpg", Width = 100.5, HorizontalAlignment = HorizontalAlignment.Left })).Width);
+        Assert.Equal(100, AskedFor(Page(new AvonicImg { Src = "a.jpg", Width = 100.004, HorizontalAlignment = HorizontalAlignment.Left })).Width);
+    }
+
+    [AvaloniaFact]
+    public void B19_Its_Margin_Is_Not_The_Pictures()
+    {
+        Assert.Equal(new ImgDecodeSize(338, 0, Stretch.Uniform), AskedFor(Page(new AvonicImg { Src = "a.jpg", Margin = new Thickness(10) })));
+    }
+
+    [AvaloniaFact]
+    public void B19_Stretched_In_A_Column_The_Picture_Widens_It_Asks_For_What_It_Was_Given()
+    {
+        // The column is as wide as its widest child: 300 before the picture, 358 after it, which the picture fills
+        using var loader = new FakeLoader();
+        var img = new AvonicImg { Src = "a.jpg" };
+        var column = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { new Border { Width = 300, Height = 10 }, img } };
+        using var scene = new Scene(Page(column));
+        Layout(scene);
+        Assert.Equal(300, img.Bounds.Width);
+        Assert.Equal(new ImgDecodeSize(358, 0, Stretch.Uniform), loader.Requests[0].Size);
+
+        loader.Finish(0, new PixelSize(3000, 2000), new PixelSize(358, 238));
+        Layout(scene);
+        Assert.Equal(358, img.Bounds.Width);
+        Assert.Single(loader.Requests);
     }
 
     [AvaloniaFact]
@@ -280,6 +313,84 @@ public class AvonicImgDecodeTests
         loader.Finish(2, new PixelSize(3000, 2000), new PixelSize(400, 266));
         Assert.Same(loader.Requests[2].Picture, img.Picture);
         Assert.Equal(["willLoad", "didLoad", "willLoad", "didLoad"], events);
+    }
+
+    [AvaloniaFact]
+    public void B19_A_Box_That_Grew_While_It_Loaded_Is_Decoded_Again_Once_The_Picture_Shows()
+    {
+        using var loader = new FakeLoader();
+        var img = new AvonicImg { Src = "a.jpg" };
+        var box = new Border { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, Child = img };
+        using var scene = new Scene(box);
+        Layout(scene);
+        box.Width = 400;
+        Layout(scene);
+        Assert.Single(loader.Requests);
+
+        loader.Finish(0, new PixelSize(3000, 2000), new PixelSize(200, 133));
+        Layout(scene);
+        Assert.Equal(2, loader.Requests.Count);
+        Assert.Equal(400, loader.Requests[1].Size.Width);
+    }
+
+    [AvaloniaFact]
+    public void B19_Removed_A_Decode_Again_Stops_And_Back_In_A_Larger_Box_It_Is_Decoded_Again()
+    {
+        using var loader = new FakeLoader();
+        var (scene, box, img, events) = Decoded(loader);
+        using var _ = scene;
+        box.Width = 300;
+        Layout(scene);
+        Assert.Equal(2, loader.Requests.Count);
+
+        box.Child = null;
+        Layout(scene);
+        Assert.True(loader.Requests[1].Token.IsCancellationRequested);
+
+        // Back, in a box as large as the window, with no change of its own size to say so
+        scene.Window.Content = null;
+        Layout(scene);
+        scene.Window.Content = new Border { Width = 380, HorizontalAlignment = HorizontalAlignment.Left, Child = img };
+        Layout(scene);
+        Assert.Equal(3, loader.Requests.Count);
+        Assert.Equal(380, loader.Requests[2].Size.Width);
+        Assert.Equal(["willLoad", "didLoad"], events);
+    }
+
+    [AvaloniaFact]
+    public void B19_A_Change_Of_Fit_That_Shows_It_Larger_Is_Decoded_Again()
+    {
+        using var loader = new FakeLoader();
+        var img = new AvonicImg { Src = "a.jpg", Width = 200, Height = 200, HorizontalAlignment = HorizontalAlignment.Left };
+        using var scene = new Scene(new Panel { Children = { img } });
+        Layout(scene);
+
+        // A wide picture contained: by its width, 200 × 50
+        loader.Finish(0, new PixelSize(4000, 1000), new PixelSize(200, 50));
+        Layout(scene);
+        Assert.Single(loader.Requests);
+
+        // Covering the same box, it's shown at the height's scale, four times larger
+        img.GetVisualDescendants().OfType<ImgNativeImage>().Single().Stretch = Stretch.UniformToFill;
+        Layout(scene);
+        Assert.Equal(new ImgDecodeSize(200, 200, Stretch.UniformToFill), loader.Requests[1].Size);
+    }
+
+    [AvaloniaFact]
+    public void B19_The_Scale_It_Was_Decoded_At_Is_The_Side_It_Was_Decoded_To()
+    {
+        using var loader = new FakeLoader();
+        var img = new AvonicImg { Src = "a.jpg" };
+        var box = new Border { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, Child = img };
+        using var scene = new Scene(box);
+        Layout(scene);
+
+        // A strip of 3000 × 20 decoded to a width of 200: its height, 1.33, is cut to 1, a smaller scale than the width's
+        loader.Finish(0, new PixelSize(3000, 20), new PixelSize(200, 1));
+        Layout(scene);
+        box.Width = 240;
+        Layout(scene);
+        Assert.Single(loader.Requests);
     }
 
     [AvaloniaFact]

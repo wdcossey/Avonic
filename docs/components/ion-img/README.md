@@ -137,19 +137,21 @@ is decoded at the size it's shown, through `Bitmap.DecodeToWidth` or `DecodeToHe
 
 - **The size shown** is the control's size times the render scaling, rounded up to a whole pixel, known when the picture starts
   to load, as that waits until it's in view and laid out. On each side: its `Width` or `Height`, if set; or else, if its parent
-  gave it a finite size there, its arranged size where it stretches (an avatar's box) and the size it was given where it doesn't,
-  which the picture fills, as an `Image` does; or else nothing, a side the picture sizes, as the height of an image as wide as
-  its parent in a page that scrolls. With a side unknown, the other gives the scale; with neither, as in a `Canvas`, the picture
-  decodes whole.
+  gave it a finite size there (an avatar's box, a page's width), that size, which the picture fills, as an `Image` does, whether
+  the control stretches or not; or else nothing, a side the picture sizes, as the height of an image as wide as its parent in a
+  page that scrolls. Each within its `MinWidth` and `MaxWidth`, or height's. With a side unknown, the other gives the scale; with
+  neither, as in a `Canvas`, the picture decodes whole.
 - **Which side:** contain (the default) takes the smaller of the two scales, and cover (in an avatar or a thumbnail) and fill the
   larger, so that no side is shown larger than it was decoded. A picture shown at its own size or larger decodes whole.
 - **The picture's own size** is read from its header: PNG, JPEG, WebP, GIF and BMP. Any other format Avalonia decodes, such as
   ICO, decodes whole.
-- **Shown larger later** (a page that grows, a phone turned on its side), a picture decoded smaller is decoded again, from the
-  same `Src`, once it's shown more than a quarter larger than it was decoded, and replaces the one shown when it's ready, with no
+- **Shown larger later** (a page that grows, a phone turned on its side, a box that grew while it loaded, a change of fit, or the
+  control back in a tree), a picture decoded smaller is decoded again, from the same `Src`, once it's shown more than a quarter
+  larger than it was decoded, and replaces the one shown when it's ready, with no
   event. Up to a quarter, it's drawn a little enlarged; past it, it would look soft. A resize that goes on, a window dragged wider,
   then fetches it again only each time it grows by a quarter, not at each step, which matters where each fetch is a download. A
-  decode again that fails leaves the picture shown; shown smaller, a picture is kept as it is.
+  decode again that fails leaves the picture shown, and is logged as a warning; shown smaller, a picture is kept as it is. One
+  that runs when the control leaves the tree stops, and it's looked at again when it's back.
 - **Off** (`AvonicConfig.ImgDecodeToSize = false`, at start-up), every picture decodes whole, as before. It's read when each
   picture starts to load and when one is decoded again.
 

@@ -361,14 +361,34 @@ public class AvonicImgLoaderTests
         }
     }
 
+    [AvaloniaFact]
+    public void B19_A_Response_Whose_Length_Is_Over_The_Limit_Fails_Before_It_Is_Read()
+    {
+        var png = TestPicture.Png(20, 10);
+        var previous = ImgLoader.MaxResponseBytes;
+
+        // It says it's larger than it is: read, it would end early, an HttpIOException, not the limit's
+        using var server = new LoopbackServer(png, declaredLength: png.Length + 1000);
+        try
+        {
+            ImgLoader.MaxResponseBytes = png.Length + 500;
+            Assert.IsType<InvalidDataException>(Fails(server.Url("/picture.png")), exactMatch: false);
+        }
+        finally
+        {
+            ImgLoader.MaxResponseBytes = previous;
+        }
+    }
+
     /// <summary>A server on the loopback that answers <c>/picture.png</c> with a PNG, anything else with a 404, and a request with no
-    /// <c>User-Agent</c> with a 403. Without a <c>Content-Length</c>, the body ends when the connection closes.</summary>
+    /// <c>User-Agent</c> with a 403. Without a <c>Content-Length</c>, the body ends when the connection closes; with
+    /// <c>declaredLength</c>, it says that length, whatever it sends.</summary>
     private sealed class LoopbackServer : IDisposable
     {
         private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
         private readonly CancellationTokenSource _stop = new();
 
-        public LoopbackServer(byte[] png, bool contentLength = true)
+        public LoopbackServer(byte[] png, bool contentLength = true, int? declaredLength = null)
         {
             _listener.Start();
             _ = Task.Run(async () =>
@@ -390,7 +410,7 @@ public class AvonicImgLoaderTests
                     // A 404 with a picture in it, so that only its status can fail it
                     var body = png;
                     var head = $"HTTP/1.1 {(found ? "200 OK" : named ? "404 Not Found" : "403 Forbidden")}\r\nContent-Type: image/png\r\n" +
-                               (contentLength ? $"Content-Length: {body.Length}\r\n" : "") + "Connection: close\r\n\r\n";
+                               (contentLength ? $"Content-Length: {declaredLength ?? body.Length}\r\n" : "") + "Connection: close\r\n\r\n";
                     await stream.WriteAsync(Encoding.ASCII.GetBytes(head));
                     await stream.WriteAsync(body);
                 }
