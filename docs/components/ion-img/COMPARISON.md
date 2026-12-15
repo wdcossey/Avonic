@@ -83,6 +83,29 @@ number.
 | 16 | The loader | the browser's | Avonic's own: `http(s)`, `data:` in base64, `avares:`, `file:` and paths. SVG doesn't load: a deliberate difference |
 | 17 | Decoding | `decoding="async"` | match: on the thread pool |
 | 18 | The broken image | the icon at the top left, the text from x 16; the box, 20 in a line 24, or the size it has; the icon only after a failure with no alt; nothing while loading | match, but for the artwork |
+| 19 | Decoding at the size shown (#346) | the browser's own: not measured | Avonic's own: decoded at the box's size in device pixels, the layout and the cover crop as decoded whole; decoded again past a quarter larger; freed after the page leaves. See below |
+
+## Decoding at the size shown
+
+What differs from Chromium, which isn't measured here:
+
+- **What Chromium decodes at.** Blink decodes a picture whole on the desktop. On Android it caps a decoded picture at the
+  physical memory divided by 25 (3 M pixels on a low-end device), from `BlinkPlatformImpl::MaxDecodedImageBytes` in Chromium's
+  `content/child/blink_platform_impl.cc`, read, not measured: on a Pixel 8, 8 GB, that's about 320 MB, so a 12 MP photo, 48 MB,
+  is under it and decoded whole. The compositor's raster may decode JPEGs at a lower scale when they're drawn small; whether
+  Chrome does that for these pictures wasn't measured. Avonic decodes at the size shown on every platform, which is less memory
+  than Chromium's on the desktop, and the same layout.
+- **The pixels.** Decoded smaller, a picture is scaled down once by the decoder (Skia's high-quality filter, after a JPEG's own
+  scaled decoding), where a picture decoded whole is scaled down each frame by the GPU's sampling. The frames are the same at
+  the tests' points (`AvonicImgDecodeTests`), but may differ by a level or so at the edges of fine detail; not compared with
+  Chromium's pixels.
+- **A later resize.** Up to a quarter larger than it was decoded, a picture is drawn enlarged, where Chromium decodes again as it
+  chooses; past a quarter it's decoded again, fetched again from its `Src` with no cache. Transforms and a change of scaling alone
+  aren't counted: a picture in a `RenderTransform` that scales it up is drawn enlarged.
+
+On the Pixel 8, the prototype of this (#346's PR, before this implementation; 20 avatars and 20 thumbnails of 4000 × 3000 JPEGs):
+1.9 GB of native heap decoded whole, 107 MB decoded to size, each picture's load 908 → 347 ms (median, first open). See
+`docs/infra/performance/README.md`, "Pictures decoded at the size shown".
 
 ## Found here, not by the tests
 

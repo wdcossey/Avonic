@@ -206,6 +206,19 @@ public static class AvonicConfig
     /// </remarks>
     public static DatetimeCalendarRendering DatetimeCalendarRendering { get; set; }
 
+    /// <summary>
+    /// Not Ionic's: whether an <see cref="AvonicImg"/> decodes its picture at the size it's shown, in device pixels, rather than
+    /// at the picture's own: a 4000 × 3000 photo in a 64 × 64 avatar is then a few hundred kilobytes, not 48 MB. Default
+    /// <see langword="true"/>. A browser decides this by itself, so Ionic has no such setting. False decodes every picture whole,
+    /// as before (#346).
+    /// </summary>
+    /// <remarks>
+    /// Read when a picture starts to load, and when a picture decoded smaller comes to be shown larger and is decoded again: a
+    /// change of this reaches only what starts after it. The layout is the same either way, as the picture keeps its own size to
+    /// it: see <c>docs/components/ion-img/README.md</c>.
+    /// </remarks>
+    public static bool ImgDecodeToSize { get; set; } = true;
+
     // ── ion-app (#65): read by AvonicApp when it's attached ─────────────────────────────────────
 
     /// <summary>

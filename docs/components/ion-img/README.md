@@ -117,11 +117,41 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
 - **An `IonImgWillLoad` handler that throws** is logged (Avalonia's `Logger`, `Error`), and the picture still loads, as
   `dispatchEvent` reports a listener's exception and returns (#360). An `IonImgDidLoad` or `IonError` handler's is logged too.
 - **The picture is read and decoded off the UI thread,** as `decoding="async"` does, and a picture that's replaced is freed.
+- **It's decoded at the size it's shown** (#346), in device pixels, which a browser decides by itself: see Extensions. A 4000 ×
+  3000 photo in an avatar of 64 at a scaling of 2.625 is 224 × 168, 150 KB, not 48 MB. The picture keeps its own size to the
+  layout, so the image is as large, and cover crops the same part, as when it's decoded whole.
+- **A page's pictures are freed when it leaves:** nothing of the control's keeps one, so the collector frees each with its
+  control, once a frame has let the compositor go of what it drew.
 - **A web request says what it is,** with a `User-Agent` and an `Accept` for pictures, as some servers refuse one that doesn't.
+  A response over 64 MiB, by its `Content-Length` or as it's read, fails, with `IonError`, rather than taking the app's memory.
 
 ## Extensions
 
-None.
+Avonic-only additions: Ionic has none of these.
+
+### Decoding at the size shown: `AvonicConfig.ImgDecodeToSize`
+
+On by default (#346). A browser decodes a picture as it chooses, so Ionic has no such setting; Avalonia's `Bitmap` decodes at the
+picture's own size unless asked, which for a phone's photos in a list of avatars is an out-of-memory kill. With it on, a picture
+is decoded at the size it's shown, through `Bitmap.DecodeToWidth` or `DecodeToHeight`:
+
+- **The size shown** is the control's size times the render scaling, rounded up to a whole pixel, known when the picture starts
+  to load, as that waits until it's in view and laid out. On each side: its `Width` or `Height`, if set; or else, if its parent
+  gave it a finite size there, its arranged size where it stretches (an avatar's box) and the size it was given where it doesn't,
+  which the picture fills, as an `Image` does; or else nothing, a side the picture sizes, as the height of an image as wide as
+  its parent in a page that scrolls. With a side unknown, the other gives the scale; with neither, as in a `Canvas`, the picture
+  decodes whole.
+- **Which side:** contain (the default) takes the smaller of the two scales, and cover (in an avatar or a thumbnail) and fill the
+  larger, so that no side is shown larger than it was decoded. A picture shown at its own size or larger decodes whole.
+- **The picture's own size** is read from its header: PNG, JPEG, WebP, GIF and BMP. Any other format Avalonia decodes, such as
+  ICO, decodes whole.
+- **Shown larger later** (a page that grows, a phone turned on its side), a picture decoded smaller is decoded again, from the
+  same `Src`, once it's shown more than a quarter larger than it was decoded, and replaces the one shown when it's ready, with no
+  event. Up to a quarter, it's drawn a little enlarged; past it, it would look soft. A resize that goes on, a window dragged wider,
+  then fetches it again only each time it grows by a quarter, not at each step, which matters where each fetch is a download. A
+  decode again that fails leaves the picture shown; shown smaller, a picture is kept as it is.
+- **Off** (`AvonicConfig.ImgDecodeToSize = false`, at start-up), every picture decodes whole, as before. It's read when each
+  picture starts to load and when one is decoded again.
 
 ## Known gaps and deliberate differences
 
@@ -130,5 +160,9 @@ None.
 - **SVG doesn't load,** and raises `IonError`: Avalonia's `Bitmap` doesn't decode it.
 - **No cache:** the same URL in two images is fetched twice, where a browser's cache fetches it once.
 - **A relative path is a file,** relative to the working directory. Use `avares://` for an app's own asset.
+- **An `http(s)` response over 64 MiB fails,** where a browser has no limit.
+- **Decoding at the size shown doesn't count transforms or a change of scaling alone:** a picture in a `RenderTransform` that
+  scales it up is drawn enlarged, and one moved to a screen of a higher scaling is decoded again only at its next change of size.
+  Turn `AvonicConfig.ImgDecodeToSize` off for an app that zooms its pictures.
 
 All of them, with their measurements, are in [PLAN.md](PLAN.md#deliberate-differences).
