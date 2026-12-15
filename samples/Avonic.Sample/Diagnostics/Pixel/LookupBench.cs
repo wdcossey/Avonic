@@ -109,6 +109,13 @@ public static class LookupBench
             yield return ($"{middle.Keys[0]} (middle file, {Short(middle.Path)})", middle.Keys[0]);
             yield return ($"{last.Keys[0]} (last file, {Short(last.Path)})", last.Keys[0]);
         }
+        else
+        {
+            // A theme flattened at build (#350, PR #374) has no includes left to pick from: the keys the merged run picked.
+            yield return ("Avonic.BreadcrumbCollapsedIndicator (first file, Controls/AvonicBreadcrumb.axaml)", "Avonic.BreadcrumbCollapsedIndicator");
+            yield return ("Avonic.Item.Background (middle file, Tokens/Item.axaml)", "Avonic.Item.Background");
+            yield return ("Avonic.Buttons.Md.ButtonBorderRadius (last file, Tokens/Toolbar.axaml)", "Avonic.Buttons.Md.ButtonBorderRadius");
+        }
 
         yield return ("Avonic.Color.PrimaryBrush (Tokens/Colors.axaml)", "Avonic.Color.PrimaryBrush");
     }
