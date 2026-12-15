@@ -374,6 +374,22 @@ their numbers are here and in the PRs.
   run). The fade stays md's fade through, 90 ms out and 210 ms in, as a group (`AnimationGroupOpacity`); making it and the
   swipe's threshold settable is on the roadmap.
 
+### A running spinner
+
+**A running spinner's frame allocates nothing of its own but `circular`'s new dash** ([#351](https://github.com/wdcossey/Avonic/issues/351)).
+On main before it, a Pixel 8 (Release, 2026-12-15, the `alloc` case of the experiment branch `perf/pixel-2026-12`'s
+`tools/perf/pixel-session.mjs`, 10 s each) measured on the UI thread: no spinner 40 KB/s; one `circular` 475 KB/s, 4 1,285 KB/s,
+16 4.5 MB/s with 13 gen0 collections, and frames over 16.7 ms up from 2 to 11 of about 1,190; `crescent`, which kept its arc,
+354, 806 and 2,616 KB/s. `circular` made a geometry per stretch of its dash every frame, a native path each that only the
+finalizer freed, and a list of the stretches; every name made an array of its elements and a closure.
+
+Now `circular` is one circle whose pen's dash changes, as Ionic's `stroke-dasharray` and `stroke-dashoffset` do, and the elements
+are worked out one at a time (`docs/components/ion-spinner/README.md`); the native refresher's pulling circle is drawn the same
+way. Headless, what a frame allocates of a spinner's own, beside a twin that draws the same with nothing of its own
+(`AvonicSpinnerAllocationTests`): `circular` 1,443 bytes before, 155 now; the pulling circle's redraw 884, 155; the other names
+215 to 920, none now. The rest of a frame's allocation is Avalonia's: recording the drawing again and composing it, about 900
+bytes a spinner headless. Not yet measured on a device.
+
 ### Keeping a run
 
 Each run worth keeping goes in [`page-costs/`](page-costs/README.md), with the device, the build and the commit, and

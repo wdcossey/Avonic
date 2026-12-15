@@ -111,6 +111,11 @@ From [PLAN.md](PLAN.md), each a test in `AvonicSpinnerTests`:
 20. `AvonicConfig.Spinner` names a spinner that has none, read when it's first attached and at each change of a prop, and not
     when only the config changes, or when it's moved, or hidden and shown.
 
+**A frame allocates nothing of the spinner's own** (#351), beyond `circular`'s new dash: Avalonia records each frame's drawing
+anew, but the elements are worked out one at a time, not into an array, crescent's arc is a geometry made once, and `circular`
+is one circle whose pen's dash and offset change, as Ionic's `stroke-dasharray` and `stroke-dashoffset` do, rather than a
+geometry per stretch per frame. `AvonicSpinnerAllocationTests` holds it, beside a twin that draws the same.
+
 Internal, for `ion-refresher`: `AnimationDelay`, CSS's `animation-delay` on each element's animation, which md's native refresher
 sets to `-655ms` on its circular refreshing spinner (#131). A change moves the running animations, as in CSS.
 

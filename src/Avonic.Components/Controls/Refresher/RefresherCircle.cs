@@ -19,7 +19,9 @@ public sealed class RefresherCircle : Control
         TextElement.ForegroundProperty.AddOwner<RefresherCircle>();
 
     private double _dash = RefresherPullFrame.BaseCircleDash;
-    private Pen? _pen;
+
+    /// <summary>The circle, whose pen's dash follows the pull, rather than a geometry each time it's drawn (#351).</summary>
+    private readonly DashedCircle _circle = new();
 
     static RefresherCircle()
     {
@@ -47,13 +49,6 @@ public sealed class RefresherCircle : Control
         }
     }
 
-    /// <summary>The stretch of the circle drawn: the one dash from 3 o'clock.</summary>
-    internal IReadOnlyList<SpinnerArc> CurrentArcs()
-    {
-        var config = SpinnerConfigs.Get(SpinnerName.Circular);
-        return _dash > 0 ? [new SpinnerArc(0, Math.Min(_dash, 2 * Math.PI * config.Radius))] : [];
-    }
-
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new NoneAutomationPeer(this);
 
@@ -69,43 +64,11 @@ public sealed class RefresherCircle : Control
             return;
         }
 
+        // stroke-dasharray: <dash>, 200px from the circle's start, with no offset.
         var config = SpinnerConfigs.Get(SpinnerName.Circular);
-        if (_pen is null || !ReferenceEquals(_pen.Brush, brush))
-        {
-            _pen = new Pen(brush, config.StrokeWidth);
-        }
-
         using (context.PushTransform(SpinnerFrame.Transform(config, new SpinnerElementFrame(0, 0, 1, 1, 0, null), size)))
         {
-            foreach (var arc in CurrentArcs())
-            {
-                context.DrawGeometry(null, _pen, Arc(config.Center, config.Radius, arc));
-            }
+            _circle.Draw(context, brush, config, _dash, SpinnerFrame.CircularGap, 0);
         }
-    }
-
-    /// <summary>A stretch of the circle, as distances along it from 3 o'clock, clockwise, as an SVG <c>circle</c>'s path runs.</summary>
-    private static StreamGeometry Arc(Point center, double radius, SpinnerArc arc)
-    {
-        Point At(double distance)
-        {
-            var angle = distance / radius;
-            return new Point(center.X + radius * Math.Cos(angle), center.Y + radius * Math.Sin(angle));
-        }
-
-        var geometry = new StreamGeometry();
-        using (var g = geometry.Open())
-        {
-            g.BeginFigure(At(arc.Start), false);
-            var halfTurn = Math.PI * radius;
-            for (var from = arc.Start; from < arc.End; from += halfTurn)
-            {
-                g.ArcTo(At(Math.Min(arc.End, from + halfTurn)), new Size(radius, radius), 0, false, SweepDirection.Clockwise);
-            }
-
-            g.EndFigure(false);
-        }
-
-        return geometry;
     }
 }

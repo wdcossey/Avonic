@@ -14,7 +14,10 @@ internal readonly record struct SpinnerArc(double Start, double End);
 /// <param name="Opacity">Its <c>opacity</c>.</param>
 /// <param name="Scale">Its <c>transform</c>'s scale.</param>
 /// <param name="Rotation">Its <c>transform</c>'s rotation, in degrees, clockwise.</param>
-/// <param name="Arcs">For a dashed circle, the stretches of it that are drawn. Null when it isn't dashed.</param>
+/// <param name="Arcs">
+/// For a dashed circle, the stretches of it that are drawn. Null when it isn't dashed. <c>circular</c>'s are worked out only
+/// when asked for: it's drawn by its pen's dash (<see cref="DashedCircle"/>), as the browser dashes the circle.
+/// </param>
 internal readonly record struct SpinnerElementFrame(
     double Left, double Top, double Opacity, double Scale, double Rotation, IReadOnlyList<SpinnerArc>? Arcs)
 {
@@ -59,9 +62,11 @@ internal static class SpinnerFrame
 
     /// <summary>
     /// Element <paramref name="index"/> of <paramref name="config"/>, <paramref name="elapsed"/> milliseconds after its
-    /// animation began.
+    /// animation began. Without <paramref name="arcs"/>, <c>circular</c>'s stretches aren't worked out, which would be a list
+    /// a frame: it's drawn from <see cref="SpinnerElementFrame.DashArray"/> and <see cref="SpinnerElementFrame.DashOffset"/>
+    /// (<see cref="DashedCircle"/>).
     /// </summary>
-    public static SpinnerElementFrame Compute(SpinnerConfig config, double duration, int index, double elapsed)
+    public static SpinnerElementFrame Compute(SpinnerConfig config, double duration, int index, double elapsed, bool arcs = true)
     {
         var element = config.Element(duration, index, config.Count);
         var progress = Frac((elapsed - element.Delay) / duration);
@@ -69,7 +74,7 @@ internal static class SpinnerFrame
         var opacity = 1.0;
         var scale = 1.0;
         var rotation = element.Rotation;
-        IReadOnlyList<SpinnerArc>? arcs = null;
+        IReadOnlyList<SpinnerArc>? stretches = null;
         double dashArray = 0, dashOffset = 0;
 
         switch (config.Animation)
@@ -105,16 +110,20 @@ internal static class SpinnerFrame
                     dashOffset = -15 - 110 * eased;
                 }
 
-                arcs = Dashes(2 * Math.PI * config.Radius, dashArray, CircularGap, dashOffset);
+                if (arcs)
+                {
+                    stretches = Dashes(2 * Math.PI * config.Radius, dashArray, CircularGap, dashOffset);
+                }
+
                 break;
         }
 
         if (config.FixedArcs is { } fixedArcs)
         {
-            arcs = fixedArcs;
+            stretches = fixedArcs;
         }
 
-        return new SpinnerElementFrame(element.Left, element.Top, opacity, scale, rotation, arcs)
+        return new SpinnerElementFrame(element.Left, element.Top, opacity, scale, rotation, stretches)
         {
             DashArray = dashArray,
             DashOffset = dashOffset,
