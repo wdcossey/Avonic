@@ -209,8 +209,10 @@ public class AvonicImgDecodeTests
 
     // ── A later resize ───────────────────────────────────────────────────────────────────────
 
-    /// <summary>An image as wide as a box of <paramref name="width"/>, loaded and decoded at that width from a picture of 3000 × 2000.</summary>
-    private static (Scene Scene, Border Box, AvonicImg Img, List<string> Events) Decoded(FakeLoader loader, double width = 200)
+    /// <summary>An image as wide as a box of <paramref name="width"/>, loaded and decoded at that width from a picture of 3000 × 2000,
+    /// or 3000 × 1500 when <paramref name="wholeHeight"/>: as tall as half its width, a height that layout rounding moves at no
+    /// scaling, so that a change of scaling changes no size.</summary>
+    private static (Scene Scene, Border Box, AvonicImg Img, List<string> Events) Decoded(FakeLoader loader, double width = 200, bool wholeHeight = false)
     {
         var img = new AvonicImg { Src = "a.jpg" };
         var box = new Border { Width = width, HorizontalAlignment = HorizontalAlignment.Left, Child = img };
@@ -219,7 +221,8 @@ public class AvonicImgDecodeTests
         Layout(scene);
         // The window's height too, which a landscape picture as wide as the box doesn't reach
         Assert.Equal(new ImgDecodeSize((int)width, 844, Stretch.Uniform), loader.Requests[0].Size);
-        loader.Finish(0, new PixelSize(3000, 2000), new PixelSize((int)width, (int)(width * 2 / 3)));
+        var height = wholeHeight ? 1500 : 2000;
+        loader.Finish(0, new PixelSize(3000, height), new PixelSize((int)width, (int)(width * height / 3000)));
         Layout(scene);
         return (scene, box, img, events);
     }
@@ -312,12 +315,14 @@ public class AvonicImgDecodeTests
     public void B19_A_Larger_Render_Scaling_At_The_Same_Size_Is_Decoded_Again()
     {
         using var loader = new FakeLoader();
-        var (scene, _, _, _) = Decoded(loader);
+        var (scene, _, img, _) = Decoded(loader, wholeHeight: true);
         using var __ = scene;
+        var size = img.Bounds.Size;
 
         // A window moved to a screen of twice the scaling
         scene.Window.SetRenderScaling(2);
         Layout(scene);
+        Assert.Equal(size, img.Bounds.Size);
         Assert.Equal(2, loader.Requests.Count);
         Assert.Equal(400, loader.Requests[1].Size.Width);
     }
@@ -365,11 +370,12 @@ public class AvonicImgDecodeTests
     public void B19_Removed_A_Decode_Again_Stops_And_Back_Shown_Larger_It_Is_Decoded_Again()
     {
         using var loader = new FakeLoader();
-        var (scene, box, img, events) = Decoded(loader);
+        var (scene, box, img, events) = Decoded(loader, wholeHeight: true);
         using var _ = scene;
         box.Width = 300;
         Layout(scene);
         Assert.Equal(2, loader.Requests.Count);
+        var size = img.Bounds.Size;
 
         box.Child = null;
         Layout(scene);
@@ -378,10 +384,11 @@ public class AvonicImgDecodeTests
         // Back, as large as it was, in a window of twice the scaling: no change of its size, nor of that window's scaling, says so
         using var other = new Scene(new Panel());
         other.Window.SetRenderScaling(2);
-        other.Window.Content = new Border { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, Child = img };
+        other.Window.Content = new Border { Width = 300, HorizontalAlignment = HorizontalAlignment.Left, Child = img };
         Layout(other);
+        Assert.Equal(size, img.Bounds.Size);
         Assert.Equal(3, loader.Requests.Count);
-        Assert.Equal(400, loader.Requests[2].Size.Width);
+        Assert.Equal(600, loader.Requests[2].Size.Width);
         Assert.Equal(["willLoad", "didLoad"], events);
     }
 
