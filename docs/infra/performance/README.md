@@ -331,6 +331,44 @@ their numbers are here and in the PRs.
   run). The fade stays md's fade through, 90 ms out and 210 ms in, as a group (`AnimationGroupOpacity`); making it and the
   swipe's threshold settable is on the roadmap.
 
+### Pictures decoded at the size shown
+
+**`AvonicImg` decodes a picture at the size it's shown** (#346, `docs/components/ion-img/README.md`, Extensions). Measured with the
+prototype, before the implementation (Pixel 8, Release, `tools/perf/pixel-session.mjs` cases `img-off` and `img-on` on
+`perf/pixel-2026-12`, `page-costs/2026-12-15-pixel8-session-803f60c6.md` there): 20 avatars and 20 thumbnails of 4000 × 3000
+JPEGs (1.5 MB each), shown at 168 × 168 pixels, decoded to 224 × 168:
+
+| | Decoded whole | Decoded to size |
+|---|---:|---:|
+| Native heap allocated, loaded | 1903 MB | 77 MB |
+| `meminfo` Native Heap, loaded | 1865 MB | 107 MB |
+| Each picture's load, median, first open | 908 ms | 347 ms |
+| The same, second open | 458 ms | 273 ms |
+
+Headless on CT 109 (Linux, 8 cores, CoreCLR, Skia raster; a sanity check, not a device number): 40 loads of one 4000 × 3000 JPEG
+(a gradient, 100 KB) through the loader took 366 to 406 ms and 1.8 GB whole, 74 to 84 ms and 4 to 16 MB to size, over three
+alternating rounds.
+
+**After the page left, the prototype's `meminfo` Native Heap stayed at 107 MB,** where decoded whole it fell to 50 MB. Not
+pictures kept alive, as far as can be read from here:
+
+- **The allocated heap barely moved.** From "before" to "left", `Debug.NativeHeapAllocatedSize` grew 8.5 MB, but the resident
+  Native Heap 51 MB: about 43 MB is memory freed but kept by Android's allocator, scudo, which keeps recently freed large
+  blocks, by its Android configuration up to 32 of up to 2 MB each (read, not measured), and gives their pages back only on
+  later allocator work past its release interval. Decoding to size frees blocks of that size for each picture: the encoded copy
+  Avalonia makes for Skia (1.5 MB), the prototype's own copy for reading the header (1.5 MB) and the JPEG decoded at 1/8
+  (500 × 375, 732 KB). A whole picture's 48 MB bitmap is too large to keep and is unmapped at once. The 40 loads took 625 ms,
+  then the app was idle, so nothing released them until round 2's work did (61.9 MB at round 2's start).
+- **The 4.6 MB still allocated, and 20 MB more `Graphics`,** look like Skia's textures of the small pictures (a 48 MB picture is
+  drawn in tiles instead): Skia drops a texture at the frame after its picture is freed, and the probe frees the pictures in the
+  collection after the empty page's frame, then draws nothing more until round 2. Inferred, not measured.
+- **Headless, a page's pictures and their Skia images are freed at the first frame after it leaves,** whole or to size (a
+  throwaway check), and `AvonicImgDecodeTests.B19_A_Pages_Pictures_Are_Collected_And_Freed_After_It_Leaves` keeps it so.
+
+To confirm on the phone: at "left", collect, draw one more frame, and call `mallopt(M_PURGE_ALL, 0)` before `dumpsys meminfo`.
+The implementation reads the header from the bytes it has, so it makes one 1.5 MB native copy fewer per picture than the
+prototype.
+
 ### Keeping a run
 
 Each run worth keeping goes in [`page-costs/`](page-costs/README.md), with the device, the build and the commit, and
