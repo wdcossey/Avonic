@@ -50,8 +50,8 @@ public class AvonicSpinnerAllocationTests(ITestOutputHelper output)
     [InlineData(SpinnerName.LinesSharpSmall)]
     public void A_Running_Spinner_Makes_No_Geometry_Or_List_A_Frame(SpinnerName name)
     {
-        var spinners = BytesAFrame(() => new AvonicSpinner { SpinnerName = name, Foreground = Brushes.Black }, invalidate: false);
-        var twins = BytesAFrame(() => new SpinnerTwin(name), invalidate: false);
+        var spinners = Least(() => BytesAFrame(() => new AvonicSpinner { SpinnerName = name, Foreground = Brushes.Black }, invalidate: false));
+        var twins = Least(() => BytesAFrame(() => new SpinnerTwin(name), invalidate: false));
 
         var own = (spinners - twins) / Controls;
         var bound = name == SpinnerName.Circular ? DashBound : NoneBound;
@@ -62,13 +62,18 @@ public class AvonicSpinnerAllocationTests(ITestOutputHelper output)
     [AvaloniaFact]
     public void A_Pull_Redraws_The_Refresher_Circle_With_No_Geometry()
     {
-        var circles = BytesAFrame(() => new RefresherCircle { Foreground = Brushes.Black }, invalidate: true);
-        var twins = BytesAFrame(() => new RefresherCircleTwin(), invalidate: true);
+        var circles = Least(() => BytesAFrame(() => new RefresherCircle { Foreground = Brushes.Black }, invalidate: true));
+        var twins = Least(() => BytesAFrame(() => new RefresherCircleTwin(), invalidate: true));
 
         var own = (circles - twins) / Controls;
         output.WriteLine($"refresher circle: {own:0} bytes a redraw of its own, {circles:0} for {Controls}, their twins {twins:0}");
         Assert.True(own <= DashBound, $"the refresher's circle allocates {own:0} bytes a redraw of its own ({circles:0} for {Controls}, their twins {twins:0})");
     }
+
+    /// <summary>
+    /// The least of two runs, so that something made once in a run (a cache, a pool growing) doesn't count against either side.
+    /// </summary>
+    private static double Least(Func<double> run) => Math.Min(run(), run());
 
     /// <summary>
     /// The bytes the UI thread allocates a frame, with <see cref="Controls"/> of what <paramref name="make"/> makes on screen, over

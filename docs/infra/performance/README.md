@@ -343,7 +343,7 @@ finalizer freed, and a list of the stretches; every name made an array of its el
 Now `circular` is one circle whose pen's dash changes, as Ionic's `stroke-dasharray` and `stroke-dashoffset` do, and the elements
 are worked out one at a time (`docs/components/ion-spinner/README.md`); the native refresher's pulling circle is drawn the same
 way. Headless, what a frame allocates of a spinner's own, beside a twin that draws the same with nothing of its own
-(`AvonicSpinnerAllocationTests`): `circular` 1,443 bytes before, 152 now; the pulling circle's redraw 884, 152; the other names
+(`AvonicSpinnerAllocationTests`): `circular` 1,443 bytes before, 155 now; the pulling circle's redraw 884, 155; the other names
 215 to 920, none now. The rest of a frame's allocation is Avalonia's: recording the drawing again and composing it, about 900
 bytes a spinner headless. Not yet measured on a device.
 
