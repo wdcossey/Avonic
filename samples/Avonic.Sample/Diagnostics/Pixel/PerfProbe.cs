@@ -51,7 +51,8 @@ public static class PerfProbe
         public static Counters Take() => new(
             Stopwatch.GetTimestamp(),
             GC.GetAllocatedBytesForCurrentThread(),
-            GC.GetTotalAllocatedBytes(false),
+            // Precise: on Mono the imprecise count lags, and read below the UI thread's own.
+            GC.GetTotalAllocatedBytes(true),
             GC.CollectionCount(0),
             GC.CollectionCount(1),
             GC.CollectionCount(2),
@@ -143,20 +144,21 @@ public static class PerfProbe
             return this;
         }
 
-        /// <summary>Waits for the next frame.</summary>
+        /// <summary>
+        /// Waits for the next frame, or a second at most: with no frames (no surface, the display off) a probe goes on, slowly,
+        /// rather than wait for ever, and its frame count shows it.
+        /// </summary>
         public static Task Next(TopLevel? top)
         {
             var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             if (top is null)
             {
                 done.SetResult();
-            }
-            else
-            {
-                top.RequestAnimationFrame(_ => done.TrySetResult());
+                return done.Task;
             }
 
-            return done.Task;
+            top.RequestAnimationFrame(_ => done.TrySetResult());
+            return Task.WhenAny(done.Task, Task.Delay(1000));
         }
 
         private void OnFrame(TimeSpan _)

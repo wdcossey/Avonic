@@ -14,7 +14,8 @@
 // For each case: logcat cleared, the screen woken, the app started afresh (am start -S) with its extras, and its lines read from
 // `adb logcat -v raw -s DOTNET` until "AVONIC-PERF done". At each "meminfo-mark <label>" line the app waits 4 s while this runs
 // `dumpsys meminfo`. It stops the session at a "warning: the app wasn't in front" line (a run on the little cores), and records a
-// case whose process died (an out-of-memory kill, say) and goes on. The screen's timeout is set to 30 minutes for the session
+// case whose process died (an out-of-memory kill, say) and goes on. A case that goes quiet for 3 minutes, or runs past its limit,
+// is tried once more (the first attempt kept as .attempt1.txt): on the emulator a start now and then drew no frame and stalled. The screen's timeout is set to 30 minutes for the session
 // and put back at the end, after a failure or Ctrl+C too.
 //
 // Writes, per case, the lines as logged (without the prefix, as page-costs/ keeps them) to <date>-<device>-<case>-<commit>.txt,
@@ -29,6 +30,8 @@ import { fileURLToPath } from 'node:url';
 const PKG = 'io.github.wdcossey.avonic.sample';
 const ACTIVITY = `${PKG}/${PKG}.MainActivity`;
 const SESSION_TIMEOUT_MS = 1_800_000;
+// No line from the app for this long is a stall: the longest quiet stretch of a good run is the img case's loads, at most 2 min.
+const STALL_MS = 180_000;
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // The cases in order, each with its extras and a time limit. Pages first, while the phone is coolest.
@@ -118,6 +121,17 @@ function startArgs(c) {
   return ['shell', 'am', 'start', '-S', '-W', '-n', ACTIVITY, ...Object.entries(extras).flatMap(([k, v]) => ['-e', k, v])];
 }
 
+async function waitForDevice(ms) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    const state = (adb(['get-state'], { quiet: true, allowFail: true }) || '').trim();
+    const booted = state === 'device' && (adb(['shell', 'getprop', 'sys.boot_completed'], { quiet: true, allowFail: true }) || '').trim() === '1';
+    if (booted) return true;
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+  return false;
+}
+
 const isRunning = () => (adb(['shell', 'pidof', PKG], { quiet: true, allowFail: true }) || '').trim() !== '';
 
 // ── The screen's timeout ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -203,6 +217,7 @@ async function runCase(c) {
   const outcome = await new Promise((resolve, reject) => {
     let finished = false;
     let gone = 0;
+    let lastLine = Date.now();
     const finish = (value, error) => {
       if (finished) return;
       finished = true;
@@ -214,6 +229,7 @@ async function runCase(c) {
       const text = raw.replace(/\r$/, '');
       if (!text.startsWith('AVONIC-PERF ')) return;
       const body = text.slice('AVONIC-PERF '.length);
+      lastLine = Date.now();
       lines.push(body);
       console.log(`  ${body}`);
       if (body.startsWith('meminfo-mark ')) {
@@ -232,11 +248,14 @@ async function runCase(c) {
         finish('done');
       }
     });
-    logcat.on('exit', () => finish(null, new Error(`${c.name}: logcat ended`)));
+    // logcat ends when the device goes away: wireless debugging dropped, the phone rebooted.
+    logcat.on('exit', () => finish('disconnected'));
     const watch = setInterval(() => {
       if (Date.now() - started < 8000) return;
+      if (finished) return;
       gone = isRunning() ? 0 : gone + 1;
       if (gone >= 2) finish('died');
+      else if (Date.now() - lastLine > STALL_MS) finish('stalled');
     }, 5000);
     const limit = setTimeout(() => finish('timed out'), limitMs);
     adb(startArgs(c));
@@ -247,12 +266,21 @@ async function runCase(c) {
   });
 
   let died = '';
+  if (outcome === 'disconnected') {
+    lines.push(`${c.name}: session: the device went away after ${Math.round((Date.now() - started) / 1000)} s`);
+    return { name: c.name, lines, meminfo, outcome, died, seconds: Math.round((Date.now() - started) / 1000) };
+  }
   if (outcome !== 'done') {
     // Why it ended: the low-memory killer, a crash, or a hang. The last of every buffer, kept in the raw file.
     died = adb(['logcat', '-d', '-b', 'main,system,crash,events', '-t', '400'], { allowFail: true }) || '';
     const reason = died.split('\n').filter((l) => /lowmemorykiller|lmkd|am_kill|am_proc_died|FATAL|Fatal signal|OutOfMemory|avonic/i.test(l)).slice(-15);
     console.log(`  ${c.name}: ${outcome}. ${reason.length ? 'From the log:\n    ' + reason.join('\n    ') : 'Nothing in the log says why.'}`);
-    lines.push(`${c.name}: session: ${outcome} after ${Math.round((Date.now() - started) / 1000)} s`);
+    const state = [
+      ...(adb(['shell', 'dumpsys', 'window'], { allowFail: true }) || '').split('\n').filter((l) => /mCurrentFocus=/.test(l)),
+      ...(adb(['shell', 'dumpsys', 'power'], { allowFail: true }) || '').split('\n').filter((l) => /mWakefulness=/.test(l)),
+    ].map((l) => l.trim()).join(', ');
+    console.log(`  the phone: ${state || 'unknown'}`);
+    lines.push(`${c.name}: session: ${outcome} after ${Math.round((Date.now() - started) / 1000)} s, ${state || 'the phone state unknown'}`);
   }
   adb(['shell', 'am', 'force-stop', PKG], { allowFail: true });
   return { name: c.name, lines, meminfo, outcome, died, seconds: Math.round((Date.now() - started) / 1000) };
@@ -302,7 +330,7 @@ function imgTable(off, on) {
   const phases = (r) => {
     const map = new Map();
     for (const l of r?.lines ?? []) {
-      const m = /^img: (round \d+, (?:before|loaded|left)): managed ([\d.]+ MB), gc heap ([\d.]+ MB), committed [\d.]+ MB, (?:native heap|private) ([\d.]+ MB)/.exec(l);
+      const m = /^img: (round \d+, (?:before|loaded|left)): managed ([\d.]+ MB), gc heap ([\d.]+ MB|n\/a), committed (?:[\d.]+ MB|n\/a), (?:native heap|private) ([\d.]+ MB)/.exec(l);
       if (m) map.set(m[1], { managed: m[2], heap: m[3], native: m[4] });
     }
     for (const mi of r?.meminfo ?? []) {
@@ -364,7 +392,27 @@ async function main() {
   let stopped = null;
   try {
     for (const c of cases) {
-      const r = await runCase(c);
+      let r = await runCase(c);
+      if (r.outcome === 'disconnected') {
+        console.log(`  ${c.name}: the device went away. Waiting up to 2 minutes for it (reconnect it: ${quote(opts.adb)} connect ${serial})`);
+        if (!(await waitForDevice(120_000))) {
+          results.push(r);
+          throw new StoppedError(`${c.name}: the device went away and didn't come back. Reconnect it and run again with --no-install --only ${c.name} (and the cases after it).`);
+        }
+        fs.mkdirSync(opts.out, { recursive: true });
+        fs.writeFileSync(`${prefix(c.name)}.attempt1.txt`, r.lines.join('\n') + '\n');
+        console.log(`  ${c.name}: it's back, so once more`);
+        restored = false;
+        adb(['shell', 'settings', 'put', 'system', 'screen_off_timeout', String(SESSION_TIMEOUT_MS)], { allowFail: true });
+        r = await runCase(c);
+      }
+      if (!opts.dryRun && (r.outcome === 'stalled' || r.outcome === 'timed out')) {
+        // Once more: on the emulator a start now and then never drew a frame, or went quiet. A second stall is kept as it is.
+        fs.mkdirSync(opts.out, { recursive: true });
+        fs.writeFileSync(`${prefix(c.name)}.attempt1.txt`, r.lines.join('\n') + '\n' + (r.died || ''));
+        console.log(`  ${c.name}: ${r.outcome}, so once more (the first attempt -> ${prefix(c.name)}.attempt1.txt)`);
+        r = await runCase(c);
+      }
       results.push(r);
       if (opts.dryRun) continue;
       fs.mkdirSync(opts.out, { recursive: true });

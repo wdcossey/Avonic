@@ -118,9 +118,21 @@ public static class ImgProbe
     private static async Task Memory(string label, Action<string> write)
     {
         PerfProbe.Collect();
-        var info = GC.GetGCMemoryInfo(GCKind.Any);
+
+        // Mono, the runtime on Android, has no GC.GetGCMemoryInfo: it throws PlatformNotSupportedException there.
+        string heap;
+        try
+        {
+            var info = GC.GetGCMemoryInfo(GCKind.Any);
+            heap = $"gc heap {PerfProbe.Mb(info.HeapSizeBytes)}, committed {PerfProbe.Mb(info.TotalCommittedBytes)}";
+        }
+        catch (PlatformNotSupportedException)
+        {
+            heap = "gc heap n/a, committed n/a";
+        }
+
         write(string.Create(CultureInfo.InvariantCulture,
-            $"{label}: managed {PerfProbe.Mb(GC.GetTotalMemory(true))}, gc heap {PerfProbe.Mb(info.HeapSizeBytes)}, committed {PerfProbe.Mb(info.TotalCommittedBytes)}, {PerfProbe.NativeLabel} {PerfProbe.Mb(PerfProbe.NativeBytes())}"));
+            $"{label}: managed {PerfProbe.Mb(GC.GetTotalMemory(true))}, {heap}, {PerfProbe.NativeLabel} {PerfProbe.Mb(PerfProbe.NativeBytes())}"));
         write($"meminfo-mark {label}");
         await Task.Delay(MarkWait);
     }
