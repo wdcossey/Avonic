@@ -83,6 +83,12 @@ public class AvonicSpinner : Control
     private SpinnerConfig? _penConfig;
     private StreamGeometry[]? _fixedArcs;
 
+    /// <summary><c>circular</c>'s circle, whose pen's dash changes each frame.</summary>
+    private readonly DashedCircle _dashedCircle = new();
+
+    /// <summary><see cref="OnFrame"/>, made once rather than a delegate a frame.</summary>
+    private readonly Action _onFrame;
+
     /// <summary>
     /// Ionic's host classes <c>spinner-&lt;name&gt;</c>, as <c>:name-&lt;name&gt;</c>, by the rule for a host class from a
     /// prop, indexed by <see cref="Controls.SpinnerName"/>.
@@ -135,6 +141,7 @@ public class AvonicSpinner : Control
     /// <summary>Initializes a new instance of the <see cref="AvonicSpinner"/> class.</summary>
     public AvonicSpinner()
     {
+        _onFrame = OnFrame;
         ResolvedName = GetName();
         _config = SpinnerConfigs.Get(ResolvedName);
         UpdatePseudoClasses();
@@ -215,16 +222,25 @@ public class AvonicSpinner : Control
     /// <summary>Every element at this instant on <see cref="AvonicConfig.Now"/>.</summary>
     internal IReadOnlyList<SpinnerElementFrame> CurrentFrame()
     {
-        var now = _pausedAt ?? AvonicConfig.Now();
+        var now = Instant();
         var duration = EffectiveDuration;
         var frames = new SpinnerElementFrame[_config.Count];
         for (var i = 0; i < frames.Length; i++)
         {
-            var start = i < _starts.Length ? _starts[i] : now;
-            frames[i] = SpinnerFrame.Compute(_config, duration, i, (now - start).TotalMilliseconds);
+            frames[i] = ElementAt(i, now, duration, arcs: true);
         }
 
         return frames;
+    }
+
+    /// <summary>The instant drawn: now, or when the animations were paused.</summary>
+    private TimeSpan Instant() => _pausedAt ?? AvonicConfig.Now();
+
+    /// <summary>Element <paramref name="index"/> at <paramref name="now"/>.</summary>
+    private SpinnerElementFrame ElementAt(int index, TimeSpan now, double duration, bool arcs)
+    {
+        var start = index < _starts.Length ? _starts[index] : now;
+        return SpinnerFrame.Compute(_config, duration, index, (now - start).TotalMilliseconds, arcs);
     }
 
     // ── Timeline ─────────────────────────────────────────────────────────────────────────────
@@ -398,7 +414,7 @@ public class AvonicSpinner : Control
         PseudoClasses.Set(":paused", Paused);
     }
 
-    private void RequestFrame() => _frame ??= AvonicConfig.RequestFrame(this, OnFrame);
+    private void RequestFrame() => _frame ??= AvonicConfig.RequestFrame(this, _onFrame);
 
     private void OnFrame()
     {
@@ -449,12 +465,16 @@ public class AvonicSpinner : Control
             return;
         }
 
+        // Each frame draws without allocating anything of its own: no list of elements, no geometry (#351).
         var config = _config;
         var fill = config.Fill ? color : null;
-        var pen = PenFor(color, config);
+        var pen = config.Animation == SpinnerAnimation.Circular ? null : PenFor(color, config);
+        var now = Instant();
+        var duration = EffectiveDuration;
 
-        foreach (var frame in CurrentFrame())
+        for (var i = 0; i < config.Count; i++)
         {
+            var frame = ElementAt(i, now, duration, arcs: false);
             if (frame.Opacity <= 0 || frame.Scale <= 0)
             {
                 continue;
@@ -467,25 +487,21 @@ public class AvonicSpinner : Control
                 {
                     context.DrawLine(pen!, config.Center + new Vector(0, config.Y1), config.Center + new Vector(0, config.Y2));
                 }
+                else if (config.Animation == SpinnerAnimation.Circular)
+                {
+                    // stroke-dasharray and stroke-dashoffset on the circle, as Ionic's svg has them.
+                    _dashedCircle.Draw(context, color, config, frame.DashArray, SpinnerFrame.CircularGap, frame.DashOffset);
+                }
                 else if (frame.Arcs is { } arcs)
                 {
                     // crescent's dash is fixed, and only its turn changes, so its arc is built once. It's the only fixed
-                    // one, so the geometry needs no key: one would be a rule that nothing can break.
-                    if (config.Dash is not null)
-                    {
-                        _fixedArcs ??= arcs.Select(arc => Arc(config.Center, config.Radius, arc)).ToArray();
+                    // one, so the geometry needs no key: one would be a rule that nothing can break. Built in a method of its
+                    // own, as a lambda here would capture config, a closure made on every render (#351).
+                    _fixedArcs ??= Arcs(config, arcs);
 
-                        foreach (var geometry in _fixedArcs)
-                        {
-                            context.DrawGeometry(null, pen, geometry);
-                        }
-                    }
-                    else
+                    foreach (var geometry in _fixedArcs)
                     {
-                        foreach (var arc in arcs)
-                        {
-                            context.DrawGeometry(null, pen, Arc(config.Center, config.Radius, arc));
-                        }
+                        context.DrawGeometry(null, pen, geometry);
                     }
                 }
                 else
@@ -512,6 +528,10 @@ public class AvonicSpinner : Control
 
         return _pen;
     }
+
+    /// <summary>The geometry of each of <paramref name="arcs"/> on <paramref name="config"/>'s circle.</summary>
+    private static StreamGeometry[] Arcs(SpinnerConfig config, IReadOnlyList<SpinnerArc> arcs) =>
+        arcs.Select(arc => Arc(config.Center, config.Radius, arc)).ToArray();
 
     /// <summary>
     /// A stretch of a circle's outline. Its path starts at 3 o'clock and runs clockwise, as an SVG <c>circle</c>'s does,
