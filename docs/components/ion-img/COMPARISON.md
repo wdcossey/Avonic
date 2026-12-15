@@ -100,8 +100,8 @@ What differs from Chromium, which isn't measured here:
   the tests' points (`AvonicImgDecodeTests`), but may differ by a level or so at the edges of fine detail; not compared with
   Chromium's pixels.
 - **A later resize.** Up to a quarter larger than it was decoded, a picture is drawn enlarged, where Chromium decodes again as it
-  chooses; past a quarter it's decoded again, fetched again from its `Src` with no cache. Transforms and a change of scaling alone
-  aren't counted: a picture in a `RenderTransform` that scales it up is drawn enlarged.
+  chooses; past a quarter it's decoded again, fetched again from its `Src` with no cache. Transforms aren't counted: a picture in a
+  `RenderTransform` that scales it up is drawn enlarged.
 
 On the Pixel 8, the prototype of this (#346's PR, before this implementation; 20 avatars and 20 thumbnails of 4000 × 3000 JPEGs):
 1.9 GB of native heap decoded whole, 107 MB decoded to size, each picture's load 908 → 347 ms (median, first open). See

@@ -167,6 +167,8 @@ public class AvonicImg : TemplatedControl
     private CancellationTokenSource? _decodeAgain;
     private double _decodeAgainScale;
     private bool _decodeAgainAfterLayout;
+    private double _decodeAgainFailedScale;
+    private TopLevel? _scalingSource;
 
     /// <summary>The last load failed, so a browser shows its broken image.</summary>
     private bool _failed;
@@ -238,6 +240,13 @@ public class AvonicImg : TemplatedControl
             // Back in a tree, perhaps another window's, at a size and a scaling that may be larger
             DecodeAgainAfterLayout();
         }
+
+        // A window moved to a screen of a larger scaling shows the picture in more pixels, at the same size
+        _scalingSource = TopLevel.GetTopLevel(this);
+        if (_scalingSource is not null)
+        {
+            _scalingSource.ScalingChanged += OnScalingChanged;
+        }
     }
 
     /// <inheritdoc/>
@@ -252,6 +261,11 @@ public class AvonicImg : TemplatedControl
         // Not a fetch of Ionic's, which goes on (#362), but Avonic's own: nothing is raised for it, and it's looked at again on attach
         CancelDecodeAgain();
         StopDecodeAgainAfterLayout();
+        if (_scalingSource is not null)
+        {
+            _scalingSource.ScalingChanged -= OnScalingChanged;
+            _scalingSource = null;
+        }
     }
 
     /// <inheritdoc/>
@@ -426,6 +440,7 @@ public class AvonicImg : TemplatedControl
         var generation = ++_generation;
         CancelFetch();
         CancelDecodeAgain();
+        _decodeAgainFailedScale = 0;
 
         if (src is null)
         {
@@ -514,8 +529,8 @@ public class AvonicImg : TemplatedControl
     /// the render scaling, which a load knows, as it starts only once the control is in view and laid out. On each side, that's
     /// its <see cref="Layoutable.Width"/> or <see cref="Layoutable.Height"/> if it has one; or else, if its parent gave it a finite
     /// size there, that size, which the picture fills, as an <see cref="Image"/> does, whether the control stretches or not; or
-    /// else 0, a side the picture sizes, as the height of an image as wide as its parent in a page that scrolls. Each within its
-    /// minimum and maximum, as the layout keeps it. With neither side, or with <see cref="AvonicConfig.ImgDecodeToSize"/> off, the
+    /// else its maximum, if finite, the largest it can be shown there; or else 0, a side the picture sizes, as the height of an image
+    /// as wide as its parent in a page that scrolls. Each within its minimum and maximum, as the layout keeps it. With neither side, or with <see cref="AvonicConfig.ImgDecodeToSize"/> off, the
     /// picture decodes whole.
     /// </summary>
     /// <remarks>
@@ -538,8 +553,9 @@ public class AvonicImg : TemplatedControl
 
         int Side(double own, double min, double max, double? given)
         {
-            var side = !double.IsNaN(own) ? own : given is { } finite && double.IsFinite(finite) ? finite : double.NaN;
-            if (double.IsNaN(side))
+            // With neither, a finite maximum is as large as the picture can be shown there
+            var side = !double.IsNaN(own) ? own : given is { } finite && double.IsFinite(finite) ? finite : max;
+            if (!double.IsFinite(side))
             {
                 return 0;
             }
@@ -554,6 +570,14 @@ public class AvonicImg : TemplatedControl
     private void OnImagePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (e.Property == Image.StretchProperty && _attached && _picture is { IsReduced: true })
+        {
+            DecodeAgainAfterLayout();
+        }
+    }
+
+    private void OnScalingChanged(object? sender, EventArgs e)
+    {
+        if (_picture is { IsReduced: true })
         {
             DecodeAgainAfterLayout();
         }
@@ -600,7 +624,9 @@ public class AvonicImg : TemplatedControl
 
         var size = DecodeSize();
         var scale = size.ScaleFor(picture.Intrinsic, out _);
-        var decoded = _decodeAgain is null ? picture.DecodedScale : _decodeAgainScale;
+        // Against the decode that runs, if one does; and not again at a scale that failed, until a quarter larger again, so that
+        // a server that's gone isn't asked at each step of a resize
+        var decoded = Math.Max(_decodeAgain is null ? picture.DecodedScale : _decodeAgainScale, _decodeAgainFailedScale);
         if (scale <= decoded * DecodeAgainRatio)
         {
             return;
@@ -615,19 +641,15 @@ public class AvonicImg : TemplatedControl
     private async Task DecodeAgainAsync(string src, ImgDecodeSize size, int generation, CancellationTokenSource cancel)
     {
         ImgPicture? picture;
+        Exception? failure = null;
         try
         {
             picture = await Loader(src, size, cancel.Token);
         }
         catch (Exception exception)
         {
-            // The picture shown stays, and nothing is raised: the load it came from succeeded. A failure that isn't a cancel is
-            // logged, so that a picture that stays soft says why
             picture = null;
-            if (exception is not OperationCanceledException)
-            {
-                Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "Decoding {Src} again at a larger size failed: {Exception}", src, exception);
-            }
+            failure = exception;
         }
 
         if (generation != _generation || !ReferenceEquals(cancel, _decodeAgain))
@@ -641,6 +663,13 @@ public class AvonicImg : TemplatedControl
         if (picture is not null)
         {
             Show(picture);
+        }
+        else if (failure is not OperationCanceledException)
+        {
+            // The picture shown stays, and nothing is raised: the load it came from succeeded. Logged, so that a picture that
+            // stays soft says why, and remembered, so that it isn't asked for again at once
+            _decodeAgainFailedScale = _decodeAgainScale;
+            Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "Decoding {Src} again at a larger size failed: {Exception}", src, failure);
         }
     }
 

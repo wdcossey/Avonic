@@ -135,23 +135,24 @@ On by default (#346). A browser decodes a picture as it chooses, so Ionic has no
 picture's own size unless asked, which for a phone's photos in a list of avatars is an out-of-memory kill. With it on, a picture
 is decoded at the size it's shown, through `Bitmap.DecodeToWidth` or `DecodeToHeight`:
 
-- **The size shown** is the control's size times the render scaling, rounded up to a whole pixel, known when the picture starts
-  to load, as that waits until it's in view and laid out. On each side: its `Width` or `Height`, if set; or else, if its parent
-  gave it a finite size there (an avatar's box, a page's width), that size, which the picture fills, as an `Image` does, whether
-  the control stretches or not; or else nothing, a side the picture sizes, as the height of an image as wide as its parent in a
-  page that scrolls. Each within its `MinWidth` and `MaxWidth`, or height's. With a side unknown, the other gives the scale; with
-  neither, as in a `Canvas`, the picture decodes whole.
+- **The size shown** is the control's size times the render scaling, rounded up to a whole pixel, known when the picture starts to
+  load, as that waits until it's in view and laid out. On each side: its `Width` or `Height`, if set; or else, if its parent gave
+  it a finite size there (an avatar's box, a page's width), that size, which the picture fills, as an `Image` does, whether the
+  control stretches or not; or else nothing, a side the picture sizes, as the height of an image as wide as its parent in a page
+  that scrolls, unless it has a `MaxHeight` (or `MaxWidth`), which is then the side. Each within its `MinWidth` and `MaxWidth`, or
+  height's. With a side unknown, the other gives the scale; with neither, as in a `Canvas`, the picture decodes whole.
 - **Which side:** contain (the default) takes the smaller of the two scales, and cover (in an avatar or a thumbnail) and fill the
   larger, so that no side is shown larger than it was decoded. A picture shown at its own size or larger decodes whole.
 - **The picture's own size** is read from its header: PNG, JPEG, WebP, GIF and BMP. Any other format Avalonia decodes, such as
   ICO, decodes whole.
-- **Shown larger later** (a page that grows, a phone turned on its side, a box that grew while it loaded, a change of fit, or the
-  control back in a tree), a picture decoded smaller is decoded again, from the same `Src`, once it's shown more than a quarter
-  larger than it was decoded, and replaces the one shown when it's ready, with no
-  event. Up to a quarter, it's drawn a little enlarged; past it, it would look soft. A resize that goes on, a window dragged wider,
-  then fetches it again only each time it grows by a quarter, not at each step, which matters where each fetch is a download. A
-  decode again that fails leaves the picture shown, and is logged as a warning; shown smaller, a picture is kept as it is. One
-  that runs when the control leaves the tree stops, and it's looked at again when it's back.
+- **Shown larger later** (a page that grows, a phone turned on its side, a box that grew while it loaded, a change of fit, a
+  window moved to a screen of a larger scaling, or the control back in a tree), a picture decoded smaller is decoded again, from
+  the same `Src`, once it's shown more than a quarter larger than it was decoded, and replaces the one shown when it's ready, with
+  no event. Up to a quarter, it's drawn a little enlarged; past it, it would look soft. A resize that goes on, a window dragged
+  wider, then fetches it again only each time it grows by a quarter, not at each step, which matters where each fetch is a
+  download. A decode again that fails leaves the picture shown, is logged as a warning, and isn't tried again until the picture is
+  shown a quarter larger than the size that failed; shown smaller, a picture is kept as it is. One that runs when the control
+  leaves the tree stops, and it's looked at again when it's back.
 - **Off** (`AvonicConfig.ImgDecodeToSize = false`, at start-up), every picture decodes whole, as before. It's read when each
   picture starts to load and when one is decoded again.
 
@@ -163,8 +164,7 @@ is decoded at the size it's shown, through `Bitmap.DecodeToWidth` or `DecodeToHe
 - **No cache:** the same URL in two images is fetched twice, where a browser's cache fetches it once.
 - **A relative path is a file,** relative to the working directory. Use `avares://` for an app's own asset.
 - **An `http(s)` response over 64 MiB fails,** where a browser has no limit.
-- **Decoding at the size shown doesn't count transforms or a change of scaling alone:** a picture in a `RenderTransform` that
-  scales it up is drawn enlarged, and one moved to a screen of a higher scaling is decoded again only at its next change of size.
+- **Decoding at the size shown doesn't count transforms:** a picture in a `RenderTransform` that scales it up is drawn enlarged.
   Turn `AvonicConfig.ImgDecodeToSize` off for an app that zooms its pictures.
 
 All of them, with their measurements, are in [PLAN.md](PLAN.md#deliberate-differences).

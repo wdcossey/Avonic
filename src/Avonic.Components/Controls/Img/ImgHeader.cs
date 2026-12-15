@@ -50,8 +50,11 @@ internal static class ImgHeader
         // BITMAPCOREHEADER has 16-bit sides; every later header 32-bit ones, a negative height for rows from the top
         return BinaryPrimitives.ReadInt32LittleEndian(b[14..]) == 12
             ? (BinaryPrimitives.ReadUInt16LittleEndian(b[18..]), BinaryPrimitives.ReadUInt16LittleEndian(b[20..]))
-            : (BinaryPrimitives.ReadInt32LittleEndian(b[18..]), Math.Abs(BinaryPrimitives.ReadInt32LittleEndian(b[22..])));
+            : (BinaryPrimitives.ReadInt32LittleEndian(b[18..]), Height(BinaryPrimitives.ReadInt32LittleEndian(b[22..])));
     }
+
+    // int.MinValue has no positive value: a header that says it is no size
+    private static int Height(int rows) => rows == int.MinValue ? 0 : Math.Abs(rows);
 
     private static (int, int)? WebP(ReadOnlySpan<byte> b)
     {

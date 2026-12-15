@@ -155,17 +155,19 @@ Added for #346. A browser decodes a picture as it chooses; Avalonia's `Bitmap` d
 an avatar of 64 was 48 MB of pixels, and 40 of them on a Pixel 8 were 1.9 GB of native heap. So, with
 `AvonicConfig.ImgDecodeToSize` on (the default), `Load()` gives the loader an `ImgDecodeSize`: the box in device pixels, each
 side the control's `Width`/`Height`, or, where its parent gave it a finite size, that size, which the picture fills, as an
-`Image` does, or 0 where the picture sizes it, each within its minimum and maximum; and the fit, `PART_Image`'s `Stretch`. Not the
-arranged size: before the picture comes it's the alt text's, or a column's that the picture then widens. The loader reads the picture's own size from its header (`ImgHeader`: PNG, JPEG, WebP, GIF, BMP) and, where the box
+`Image` does, or its maximum where the picture sizes it, or 0 with none, each within its minimum and maximum; and the fit,
+`PART_Image`'s `Stretch`. Not the arranged size: before the picture comes it's the alt text's, or a column's that the picture then
+widens. The loader reads the picture's own size from its header (`ImgHeader`: PNG, JPEG, WebP, GIF, BMP) and, where the box
 shows it smaller (`ImgDecodeSize.ScaleFor`: one side's scale, or contain's smaller and cover's and fill's larger), decodes to that
 side with `Bitmap.DecodeToWidth` or `DecodeToHeight`. The result is an `ImgPicture`, an `IImage` that gives the layout the
 picture's own size and draws the smaller bitmap into it, so that the image's size, its aspect ratio and the part cover crops are
 the same as decoded whole.
 
-A later resize is `OnSizeChanged`, and after the layout that follows a picture shown, a change of `PART_Image`'s `Stretch` and an
-attach: a picture decoded smaller that's now shown more than `DecodeAgainRatio` (1.25) larger than it was
+A later resize is `OnSizeChanged`, and after the layout that follows a picture shown, a change of `PART_Image`'s `Stretch`, the
+`TopLevel`'s `ScalingChanged` and an attach: a picture decoded smaller that's now shown more than `DecodeAgainRatio` (1.25) larger than it was
 decoded, or than a decode again that's running asked for, is fetched and decoded again at the new size, and replaces the one shown
-when it's ready, raising nothing; one that fails is dropped, and logged as a warning; a new `Src` drops it, and so does leaving the
+when it's ready, raising nothing; one that fails is dropped, logged as a warning, and not tried again
+until it's shown a quarter larger than what failed; a new `Src` drops it, and so does leaving the
 tree, as nothing is raised for it, and an attach looks again. Why a quarter: a picture enlarged by up to a
 quarter shows little; and a resize that goes on, a window dragged wider, fetches again only each time it grows by a quarter, at
 most about ten times from a phone's width to a desktop's, where any growth would fetch at each step, each a download for an
@@ -231,7 +233,7 @@ and the theme has the icon's path data as `Avonic.Img.Md.BrokenImageIcon`.
 | No cache: the same URL in two images is fetched twice, where a browser's cache fetches it once | A cache is a policy an app should choose; see "For you to decide" in the PR |
 | A relative path is a file, relative to the working directory, where a browser resolves it against the page | There's no page. `avares://` names an app's own asset |
 | An `http(s)` response over 64 MiB fails, with `IonError` | A browser has no limit, but here the body is read whole before it's decoded, and Avalonia copies it again into the decoder: an unbounded response could take the app's memory (#346). Streaming it to the decoder wouldn't help, as Avalonia's decoder reads the whole stream into memory first |
-| A picture is decoded at the size shown, and decoded again when it's shown more than a quarter larger; transforms and a change of scaling alone aren't counted | Not measured against Chromium; see COMPARISON.md, "Decoding at the size shown" |
+| A picture is decoded at the size shown, and decoded again when it's shown more than a quarter larger; transforms aren't counted | Not measured against Chromium; see COMPARISON.md, "Decoding at the size shown" |
 | A request isn't cancelled when the control is detached, as Ionic's `disconnectedCallback` cancels nothing; its result is dropped when `Src` changes | Measured: the first of two quick changes never raised `ionImgDidLoad` |
 
 ## Dependencies

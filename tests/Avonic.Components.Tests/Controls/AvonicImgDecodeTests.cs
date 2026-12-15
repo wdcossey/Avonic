@@ -88,6 +88,9 @@ public class AvonicImgDecodeTests
         Assert.Equal(new ImgDecodeSize(150, 0, Stretch.Uniform), AskedFor(Page(new AvonicImg { Src = "a.jpg", MaxWidth = 150 })));
         Assert.Equal(new ImgDecodeSize(100, 0, Stretch.Uniform),
             AskedFor(Page(new AvonicImg { Src = "a.jpg", Width = 1000, MaxWidth = 100, HorizontalAlignment = HorizontalAlignment.Left })));
+
+        // A side the picture would size, with a maximum: as large as it can be shown there
+        Assert.Equal(new ImgDecodeSize(358, 200, Stretch.Uniform), AskedFor(Page(new AvonicImg { Src = "a.jpg", MaxHeight = 200 })));
     }
 
     [AvaloniaFact]
@@ -294,6 +297,29 @@ public class AvonicImgDecodeTests
         loader.Fail(1);
         Assert.Same(first, img.Picture);
         Assert.Equal(["willLoad", "didLoad"], events);
+
+        // Not asked for again at each step of a resize, but a quarter past the size that failed
+        box.Width = 490;
+        Layout(scene);
+        Assert.Equal(2, loader.Requests.Count);
+        box.Width = 510;
+        Layout(scene);
+        Assert.Equal(3, loader.Requests.Count);
+        Assert.Equal(510, loader.Requests[2].Size.Width);
+    }
+
+    [AvaloniaFact]
+    public void B19_A_Larger_Render_Scaling_At_The_Same_Size_Is_Decoded_Again()
+    {
+        using var loader = new FakeLoader();
+        var (scene, _, _, _) = Decoded(loader);
+        using var __ = scene;
+
+        // A window moved to a screen of twice the scaling
+        scene.Window.SetRenderScaling(2);
+        Layout(scene);
+        Assert.Equal(2, loader.Requests.Count);
+        Assert.Equal(400, loader.Requests[1].Size.Width);
     }
 
     [AvaloniaFact]
@@ -318,23 +344,25 @@ public class AvonicImgDecodeTests
     [AvaloniaFact]
     public void B19_A_Box_That_Grew_While_It_Loaded_Is_Decoded_Again_Once_The_Picture_Shows()
     {
+        // Filling a box, as in an avatar, it's as large before the picture as after it: the picture coming changes no size
         using var loader = new FakeLoader();
-        var img = new AvonicImg { Src = "a.jpg" };
-        var box = new Border { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, Child = img };
+        var img = new AvonicImg { Src = "a.jpg", VerticalAlignment = VerticalAlignment.Stretch };
+        var box = new Border { Width = 200, Height = 200, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Child = img };
         using var scene = new Scene(box);
         Layout(scene);
-        box.Width = 400;
+        Assert.Equal(new ImgDecodeSize(200, 200, Stretch.Uniform), loader.Requests[0].Size);
+        box.Width = box.Height = 400;
         Layout(scene);
         Assert.Single(loader.Requests);
 
-        loader.Finish(0, new PixelSize(3000, 2000), new PixelSize(200, 133));
+        loader.Finish(0, new PixelSize(2000, 2000), new PixelSize(200, 200));
         Layout(scene);
         Assert.Equal(2, loader.Requests.Count);
-        Assert.Equal(400, loader.Requests[1].Size.Width);
+        Assert.Equal(new ImgDecodeSize(400, 400, Stretch.Uniform), loader.Requests[1].Size);
     }
 
     [AvaloniaFact]
-    public void B19_Removed_A_Decode_Again_Stops_And_Back_In_A_Larger_Box_It_Is_Decoded_Again()
+    public void B19_Removed_A_Decode_Again_Stops_And_Back_Shown_Larger_It_Is_Decoded_Again()
     {
         using var loader = new FakeLoader();
         var (scene, box, img, events) = Decoded(loader);
@@ -347,13 +375,13 @@ public class AvonicImgDecodeTests
         Layout(scene);
         Assert.True(loader.Requests[1].Token.IsCancellationRequested);
 
-        // Back, in a box as large as the window, with no change of its own size to say so
-        scene.Window.Content = null;
-        Layout(scene);
-        scene.Window.Content = new Border { Width = 380, HorizontalAlignment = HorizontalAlignment.Left, Child = img };
-        Layout(scene);
+        // Back, as large as it was, in a window of twice the scaling: no change of its size, nor of that window's scaling, says so
+        using var other = new Scene(new Panel());
+        other.Window.SetRenderScaling(2);
+        other.Window.Content = new Border { Width = 200, HorizontalAlignment = HorizontalAlignment.Left, Child = img };
+        Layout(other);
         Assert.Equal(3, loader.Requests.Count);
-        Assert.Equal(380, loader.Requests[2].Size.Width);
+        Assert.Equal(400, loader.Requests[2].Size.Width);
         Assert.Equal(["willLoad", "didLoad"], events);
     }
 

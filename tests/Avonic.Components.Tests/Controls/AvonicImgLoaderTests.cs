@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -266,6 +267,11 @@ public class AvonicImgLoaderTests
         Assert.Null(Header(Encoded(SKEncodedImageFormat.Png, 30, 20)[..20]));
         Assert.Null(Header(Encoded(SKEncodedImageFormat.Jpeg, 30, 20)[..100]));
         Assert.Null(Header(Encoded(SKEncodedImageFormat.Webp, 30, 20)[..20]));
+
+        // A height with no positive value, which has no size rather than failing the load
+        var bmp = Bmp(topDown: false);
+        BinaryPrimitives.WriteInt32LittleEndian(bmp.AsSpan(22), int.MinValue);
+        Assert.Null(Header(bmp));
     }
 
     [AvaloniaTheory]
