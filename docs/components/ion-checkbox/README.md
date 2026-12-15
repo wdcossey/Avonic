@@ -108,6 +108,9 @@ first frame, for the transition. `PART_NativeWrapper` holds the box and `PART_Fo
 - Automation: a check box with `On`, `Off` or `Indeterminate`, named by its label, described by the helper or the error.
 - The theme's `Transitions` sit under `:drawn`, which the checkbox sets from its first frame, so the first style runs none: a
   transition can't be taken back once it's started.
+- An app's handler of any of its events that throws is logged (Avalonia's `Logger`, `Error`), and the checkbox goes on, as
+  `emit()`'s `dispatchEvent` reports a listener's exception and returns (#360): a click whose `IonChange` throws still clears
+  `Indeterminate`. Avalonia's route stops at it, so the handlers after it on the route aren't called, which the DOM's would be.
 
 ## Extensions
 

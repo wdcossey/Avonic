@@ -588,7 +588,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
     {
         var isChecked = !Checked;
         SetCurrentValue(CheckedProperty, isChecked);
-        RaiseEvent(new CheckboxChangeEventArgs(IonChangeEvent, this, isChecked, Value));
+        ReportException.Raise(this, new CheckboxChangeEventArgs(IonChangeEvent, this, isChecked, Value));
         SetCurrentValue(IndeterminateProperty, false);
     }
 
@@ -610,7 +610,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         base.OnGotFocus(e);
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
         }
     }
 
@@ -620,7 +620,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         base.OnLostFocus(e);
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
         }
     }
 

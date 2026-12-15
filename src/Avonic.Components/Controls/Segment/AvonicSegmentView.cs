@@ -177,7 +177,14 @@ public class AvonicSegmentView : ItemsControl
             _page = (int)Math.Round(_scroll.Offset.X / Bounds.Width, MidpointRounding.AwayFromZero);
         }
 
-        RaiseEvent(new SegmentViewScrollEventArgs(IonSegmentViewScrollEvent, scrollRatio, _isManualScroll ?? true));
+        var args = new SegmentViewScrollEventArgs(IonSegmentViewScrollEvent, scrollRatio, _isManualScroll ?? true);
+        if (!ReportException.Raise(this, args) && TopLevel.GetTopLevel(this) is { } top)
+        {
+            // A handler that threw stopped the route before the window, where a segment listens, as Ionic's does on body, which the
+            // DOM would still reach: the window hears it now.
+            ReportException.Raise(top, args);
+        }
+
         ResetScrollEndTimeout();
     }
 

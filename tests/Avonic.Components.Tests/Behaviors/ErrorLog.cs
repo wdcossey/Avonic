@@ -1,0 +1,21 @@
+using Avalonia.Logging;
+using Avonic.Components.Tests.Controls;
+
+namespace Avonic.Components.Tests.Behaviors;
+
+/// <summary>
+/// Avalonia's log, caught while it's in use, for tests of an app's handler that throws (#360): <c>ReportException</c> logs the
+/// exception, and the control carries on.
+/// </summary>
+internal sealed class ErrorLog : IDisposable
+{
+    private readonly ILogSink? _previous = Logger.Sink;
+    private readonly AvonicNavTests.ErrorSink _sink = new();
+
+    public ErrorLog() => Logger.Sink = _sink;
+
+    /// <summary>How many times a handler's exception was reported, as <c>ReportException.Raise</c> logs it.</summary>
+    public int HandlerThrew => _sink.Messages.Count(message => message.StartsWith("A handler of {Event} threw", StringComparison.Ordinal));
+
+    public void Dispose() => Logger.Sink = _previous;
+}

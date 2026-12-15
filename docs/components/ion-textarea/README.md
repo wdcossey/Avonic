@@ -121,6 +121,10 @@ Each has a test in `AvonicTextareaTests`, named after its number in [PLAN.md](PL
   and error text, the counter, disabled and read-only, all measured against Chromium.
 - The native textarea is named by the label and described by the helper or error text, at style priority, so an app's style
   for the field wins.
+- An app's handler of any of its events that throws is logged (Avalonia's `Logger`, `Error`), and the textarea goes on, as
+  `emit()`'s `dispatchEvent` reports a listener's exception and returns (#360): an `IonInput` from `ClearOnEdit` that throws still
+  uses up the clear for that focus, and a throwing `IonChange` at the blur still blurs it. Avalonia's route stops at it, so the
+  handlers after it on the route aren't called, which the DOM's would be.
 
 ## Extensions
 

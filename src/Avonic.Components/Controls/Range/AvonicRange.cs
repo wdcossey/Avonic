@@ -746,7 +746,7 @@ public class AvonicRange : TemplatedControl, IItemControl
             Render();
         }
 
-        RaiseEvent(new RangeChangeEventArgs(IonChangeEvent, this, Value));
+        ReportException.Raise(this, new RangeChangeEventArgs(IonChangeEvent, this, Value));
     }
 
     /// <summary><c>ionInput.emit</c>, through <c>debounceEvent</c> when <see cref="Debounce"/> is set.</summary>
@@ -755,12 +755,12 @@ public class AvonicRange : TemplatedControl, IItemControl
         var args = new RangeChangeEventArgs(IonInputEvent, this, Value);
         if (Debounce is not { } wait)
         {
-            RaiseEvent(args);
+            ReportException.Raise(this, args);
             return;
         }
 
         _debounce?.Dispose();
-        _debounce = AvonicConfig.Schedule(() => RaiseEvent(args), TimeSpan.FromMilliseconds(Math.Max(0, wait)));
+        _debounce = AvonicConfig.Schedule(() => ReportException.Raise(this, args), TimeSpan.FromMilliseconds(Math.Max(0, wait)));
     }
 
     /// <summary><c>ratioToValue</c>: Ionic adds <c>min</c> only with a step, and rounds to the decimals of the three.</summary>
@@ -813,7 +813,7 @@ public class AvonicRange : TemplatedControl, IItemControl
     // ── The gesture and taps ─────────────────────────────────────────────────────────────────
 
     /// <summary><c>onStart</c>.</summary>
-    private void OnStart() => RaiseEvent(new RangeKnobMoveEventArgs(IonKnobMoveStartEvent, this, EnsureValueInBounds(Value)));
+    private void OnStart() => ReportException.Raise(this, new RangeKnobMoveEventArgs(IonKnobMoveStartEvent, this, EnsureValueInBounds(Value)));
 
     /// <summary><c>onMove</c>: the first move picks the knob and turns the content's scroll off.</summary>
     private void OnMove(GestureDetail detail)
@@ -843,7 +843,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         Update(x);
         _pressedKnob = null;
         EmitValueChange();
-        RaiseEvent(new RangeKnobMoveEventArgs(IonKnobMoveEndEvent, this, EnsureValueInBounds(Value)));
+        ReportException.Raise(this, new RangeKnobMoveEventArgs(IonKnobMoveEndEvent, this, EnsureValueInBounds(Value)));
         Render();
     }
 
@@ -976,11 +976,11 @@ public class AvonicRange : TemplatedControl, IItemControl
             _ratioB = Math.Max(0, Math.Min(_ratioB + step, 1));
         }
 
-        RaiseEvent(new RangeKnobMoveEventArgs(IonKnobMoveStartEvent, this, EnsureValueInBounds(Value)));
+        ReportException.Raise(this, new RangeKnobMoveEventArgs(IonKnobMoveStartEvent, this, EnsureValueInBounds(Value)));
         UpdateValue();
         Render();
         EmitValueChange();
-        RaiseEvent(new RangeKnobMoveEventArgs(IonKnobMoveEndEvent, this, EnsureValueInBounds(Value)));
+        ReportException.Raise(this, new RangeKnobMoveEventArgs(IonKnobMoveEndEvent, this, EnsureValueInBounds(Value)));
     }
 
     /// <summary>
@@ -1020,7 +1020,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         if (!_hasFocus)
         {
             _hasFocus = true;
-            RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
         }
     }
 
@@ -1031,7 +1031,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         {
             _hasFocus = false;
             _focusedKnob = null;
-            RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
             Render();
         }
     }

@@ -14,6 +14,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
+using Avonic.Components.Tests.Behaviors;
 
 namespace Avonic.Components.Tests.Controls;
 
@@ -1005,6 +1006,118 @@ public class AvonicSearchbarTests
         searchbar.SetFocus();
         Settle();
         Assert.Equal(["focus"], log.Take());
+    }
+
+    // ── B22: an app's handler that throws (#360) ─────────────────────────────────────────────
+
+    [AvaloniaFact]
+    public void B22_A_Throwing_IonChange_On_Blur_Is_Logged_And_The_Blur_Goes_On()
+    {
+        using var errors = new ErrorLog();
+        var (searchbar, other, scene) = Stub(new AvonicSearchbar { ShowCancelButton = SearchbarShowCancelButton.Focus });
+        using var _ = scene;
+        var log = Log.Of(searchbar);
+        searchbar.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        // Ionic's ionChange.emit reports the exception and returns: ionBlur follows, and the searchbar is no longer focused.
+        searchbar.SetFocus();
+        Settle();
+        Type(scene, PhysicalKey.C, "c");
+        other.Focus();
+        Settle();
+        Assert.Equal(["focus", "input:c", "change:c", "blur"], log.Take());
+        Assert.DoesNotContain(":has-focus", searchbar.Classes);
+        Assert.False(CancelButton(searchbar).IsVisible);
+        Assert.Equal(1, errors.HandlerThrew);
+
+        // The next edit commits again.
+        searchbar.SetFocus();
+        Settle();
+        Type(scene, PhysicalKey.D, "d");
+        Key(scene, PhysicalKey.Enter);
+        Assert.Equal(["focus", "input:cd", "change:cd"], log.Take());
+    }
+
+    [AvaloniaFact]
+    public void B22_A_Throwing_IonBlur_Is_Logged_And_Ionics_Own_Change_And_The_Position_Follow()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var (searchbar, other, scene) = Stub(new AvonicSearchbar { Animated = true });
+        using var _ = scene;
+        var log = Log.Of(searchbar);
+        searchbar.IonBlur += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        // A blank value set in code while focused: ionBlur, then Ionic's own ionChange, and the searchbar centred again.
+        searchbar.SetFocus();
+        Settle();
+        Assert.Contains(":left-aligned", searchbar.Classes);
+        searchbar.Value = " ";
+        other.Focus();
+        Settle();
+        Assert.Equal(["focus", "blur", "change: "], log.Take());
+        Assert.DoesNotContain(":left-aligned", searchbar.Classes);
+        Assert.DoesNotContain(":has-focus", searchbar.Classes);
+        Assert.Equal(1, errors.HandlerThrew);
+    }
+
+    [AvaloniaFact]
+    public void B22_A_Throwing_IonFocus_Is_Logged_And_The_Searchbar_Aligns_Left()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var (searchbar, other, scene) = Stub(new AvonicSearchbar { Animated = true });
+        using var _ = scene;
+        var log = Log.Of(searchbar);
+        searchbar.IonFocus += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        // positionElements after ionFocus: focus aligns it left.
+        searchbar.SetFocus();
+        Settle();
+        Assert.Contains(":left-aligned", searchbar.Classes);
+        Assert.Equal(1, errors.HandlerThrew);
+
+        other.Focus();
+        Settle();
+        Assert.Equal(["focus", "blur"], log.Take());
+        Assert.DoesNotContain(":left-aligned", searchbar.Classes);
+    }
+
+    [AvaloniaFact]
+    public void B22_A_Throwing_IonClear_Is_Logged_And_The_Value_Is_Still_Cleared()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var (searchbar, _, scene) = Stub(new AvonicSearchbar { Value = "prog" });
+        using var _ = scene;
+        var log = Log.Of(searchbar);
+        searchbar.IonClear += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        clock.At(0);
+        Click(scene, ClearButton(searchbar));
+        clock.At(64);
+        Assert.Equal("", searchbar.Value);
+        Assert.Equal(["clear", "input:", "focus"], log.Take());
+        Assert.Same(Native(searchbar), Focused(searchbar));
+        Assert.Equal(1, errors.HandlerThrew);
+    }
+
+    [AvaloniaFact]
+    public void B22_A_Throwing_IonCancel_Is_Logged_And_The_Cancel_Still_Clears_And_Commits()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var (searchbar, _, scene) = Stub(new AvonicSearchbar { ShowCancelButton = SearchbarShowCancelButton.Always, Value = "Old" });
+        using var _ = scene;
+        var log = Log.Of(searchbar);
+        searchbar.IonCancel += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        clock.At(0);
+        Click(scene, CancelButton(searchbar));
+        clock.At(64);
+        Assert.Equal("", searchbar.Value);
+        Assert.Equal(["cancel", "clear", "input:", "change:"], log.Take());
+        Assert.Equal(1, errors.HandlerThrew);
     }
 
     [AvaloniaFact]

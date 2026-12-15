@@ -159,7 +159,7 @@ public partial class AvonicDatetime
 
     /// <summary><c>emitStyle</c>: what an item around reads, <c>item-interactive</c>, <c>item-datetime</c> and <c>item-interactive-disabled</c>.</summary>
     private void EmitStyle() =>
-        RaiseEvent(new IonStyleEventArgs(new Dictionary<string, bool> { ["interactive"] = true, ["datetime"] = true, ["interactive-disabled"] = !IsEnabled }));
+        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["interactive"] = true, ["datetime"] = true, ["interactive-disabled"] = !IsEnabled }));
 
     /// <summary>Ionic's <c>setWorkingParts</c>.</summary>
     internal void SetWorkingParts(DatetimeParts parts)
@@ -173,7 +173,7 @@ public partial class AvonicDatetime
     private void SetValue(DatetimeValue? value)
     {
         SetCurrentValue(ValueProperty, value);
-        RaiseEvent(new DatetimeChangeEventArgs(IonChangeEvent, value));
+        ReportException.Raise(this, new DatetimeChangeEventArgs(IonChangeEvent, value));
     }
 
     /// <summary>
@@ -363,7 +363,7 @@ public partial class AvonicDatetime
     public void Cancel(bool closeOverlay = false)
     {
         EnsureLoaded();
-        RaiseEvent(new RoutedEventArgs(IonCancelEvent));
+        ReportException.Raise(this, new RoutedEventArgs(IonCancelEvent));
         if (!closeOverlay || !CloseParentOverlay(CancelRole))
         {
             ProcessValue(Value);

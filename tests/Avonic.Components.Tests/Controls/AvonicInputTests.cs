@@ -14,6 +14,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
+using Avonic.Components.Tests.Behaviors;
 
 namespace Avonic.Components.Tests.Controls;
 
@@ -289,6 +290,52 @@ public class AvonicInputTests
         Assert.Equal("zz", input.Value);
 
         // Tab left the field, which resets it: the next focus clears again.
+        input.SetFocus();
+        Settle();
+        Type(scene, PhysicalKey.Q, "q");
+        Assert.Equal("q", input.Value);
+    }
+
+    [AvaloniaFact]
+    public void B06_A_Throwing_IonInput_From_ClearOnEdit_Is_Logged_And_It_Clears_Once_Per_Focus()
+    {
+        using var errors = new ErrorLog();
+        var (input, _, scene) = Stub(new AvonicInput { Type = InputType.Password, Value = "old" });
+        using var _ = scene;
+        var log = Log.Of(input);
+        input.IonInput += (_, _) => throw new InvalidOperationException("an app's handler");
+        input.SetFocus();
+        Settle();
+        log.Take();
+
+        // Ionic's ionInput.emit reports the exception and returns: checkClearOnEdit marks the clear as done, so the next keys type.
+        Type(scene, PhysicalKey.Z, "z");
+        Type(scene, PhysicalKey.Z, "z");
+        Type(scene, PhysicalKey.Z, "z");
+        Assert.Equal("zzz", input.Value);
+        Assert.Equal(["input:", "input:z", "input:zz", "input:zzz"], log.Take());
+        Assert.Equal(4, errors.HandlerThrew);
+    }
+
+    [AvaloniaFact]
+    public void B06_A_Throwing_IonChange_At_The_Blur_Is_Logged_And_The_Blur_Goes_On()
+    {
+        using var errors = new ErrorLog();
+        var (input, other, scene) = Stub(new AvonicInput { Type = InputType.Password, Value = "old" });
+        using var _ = scene;
+        var log = Log.Of(input);
+        input.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+        input.SetFocus();
+        Settle();
+        Type(scene, PhysicalKey.Z, "z");
+
+        // onBlur goes on after ionChange: the focus class goes, ionBlur comes, and the next focus clears on edit again.
+        other.Focus();
+        Settle();
+        Assert.Equal(["focus", "input:", "input:z", "change:z", "blur"], log.Take());
+        Assert.DoesNotContain(":has-focus", input.Classes);
+        Assert.Equal(1, errors.HandlerThrew);
+
         input.SetFocus();
         Settle();
         Type(scene, PhysicalKey.Q, "q");

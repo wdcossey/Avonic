@@ -15,6 +15,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
+using Avonic.Components.Tests.Behaviors;
 
 namespace Avonic.Components.Tests.Controls;
 
@@ -286,6 +287,52 @@ public class AvonicTextareaTests
         Key(scene, PhysicalKey.ArrowLeft);
         Assert.Equal(["input:"], log.Take());
         Assert.Equal("", textarea.Value);
+    }
+
+    [AvaloniaFact]
+    public void B06_A_Throwing_IonInput_From_ClearOnEdit_Is_Logged_And_It_Clears_Once_Per_Focus()
+    {
+        using var errors = new ErrorLog();
+        var (textarea, _, scene) = Stub(new AvonicTextarea { ClearOnEdit = true, Value = "abc" });
+        using var _ = scene;
+        var log = Log.Of(textarea);
+        textarea.IonInput += (_, _) => throw new InvalidOperationException("an app's handler");
+        textarea.SetFocus();
+        Settle();
+        log.Take();
+
+        // Ionic's ionInput.emit reports the exception and returns: checkClearOnEdit marks the clear as done, so the next keys type.
+        Type(scene, PhysicalKey.Z, "z");
+        Type(scene, PhysicalKey.Z, "z");
+        Type(scene, PhysicalKey.Z, "z");
+        Assert.Equal("zzz", textarea.Value);
+        Assert.Equal(["input:", "input:z", "input:zz", "input:zzz"], log.Take());
+        Assert.Equal(4, errors.HandlerThrew);
+    }
+
+    [AvaloniaFact]
+    public void B06_A_Throwing_IonChange_At_The_Blur_Is_Logged_And_The_Blur_Goes_On()
+    {
+        using var errors = new ErrorLog();
+        var (textarea, other, scene) = Stub(new AvonicTextarea { ClearOnEdit = true, Value = "abc" });
+        using var _ = scene;
+        var log = Log.Of(textarea);
+        textarea.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+        textarea.SetFocus();
+        Settle();
+        Type(scene, PhysicalKey.Z, "z");
+
+        // onBlur goes on after ionChange: the focus class goes, ionBlur comes, and the next focus clears on edit again.
+        other.Focus();
+        Settle();
+        Assert.Equal(["focus", "input:", "input:z", "change:z", "blur"], log.Take());
+        Assert.DoesNotContain(":has-focus", textarea.Classes);
+        Assert.Equal(1, errors.HandlerThrew);
+
+        textarea.SetFocus();
+        Settle();
+        Type(scene, PhysicalKey.Q, "q");
+        Assert.Equal("q", textarea.Value);
     }
 
     [AvaloniaFact]

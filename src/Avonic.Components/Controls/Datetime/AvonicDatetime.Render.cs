@@ -1233,5 +1233,5 @@ public partial class AvonicDatetime
     /// inside (measured). The inner buttons' own <c>ionFocus</c> and <c>ionBlur</c> stop here, as Ionic stops them.
     /// </summary>
     private void OnKeyboardFocusWithinChanged(bool within) =>
-        RaiseEvent(new RoutedEventArgs(within ? IonFocusEvent : IonBlurEvent));
+        ReportException.Raise(this, new RoutedEventArgs(within ? IonFocusEvent : IonBlurEvent));
 }

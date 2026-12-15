@@ -121,7 +121,7 @@ public partial class AvonicSelect
         }
 
         SetExpanded(false);
-        RaiseEvent(new RoutedEventArgs(IonDismissEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonDismissEvent, this));
         SetFocus();
     }
 
@@ -239,7 +239,7 @@ public partial class AvonicSelect
             Role = "cancel",
             Handler = () =>
             {
-                RaiseEvent(new RoutedEventArgs(IonCancelEvent, this));
+                ReportException.Raise(this, new RoutedEventArgs(IonCancelEvent, this));
                 return null;
             },
         });
@@ -310,7 +310,7 @@ public partial class AvonicSelect
                 Role = "cancel",
                 Handler = _ =>
                 {
-                    RaiseEvent(new RoutedEventArgs(IonCancelEvent, this));
+                    ReportException.Raise(this, new RoutedEventArgs(IonCancelEvent, this));
                     return null;
                 },
             },

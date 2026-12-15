@@ -562,13 +562,13 @@ public class AvonicInputOtp : ContentControl
         EmitIonInput();
         if (newValue.Length == Length)
         {
-            RaiseEvent(new InputOtpCompleteEventArgs(IonCompleteEvent, this, newValue));
+            ReportException.Raise(this, new InputOtpCompleteEventArgs(IonCompleteEvent, this, newValue));
         }
     }
 
-    private void EmitIonInput() => RaiseEvent(new InputOtpInputEventArgs(IonInputEvent, this, Value));
+    private void EmitIonInput() => ReportException.Raise(this, new InputOtpInputEventArgs(IonInputEvent, this, Value));
 
-    private void EmitIonChange() => RaiseEvent(new InputOtpChangeEventArgs(IonChangeEvent, this, Value));
+    private void EmitIonChange() => ReportException.Raise(this, new InputOtpChangeEventArgs(IonChangeEvent, this, Value));
 
     /// <summary><c>validKeyPattern</c>: <c>^pattern$</c>, with the type's pattern when there's none.</summary>
     private bool IsValidKey(string key)
@@ -917,7 +917,7 @@ public class AvonicInputOtp : ContentControl
 
         if (!_hasFocus)
         {
-            RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
             _focusedValue = Value;
         }
 
@@ -949,7 +949,7 @@ public class AvonicInputOtp : ContentControl
 
         SetHasFocus(false);
         UpdateTabIndexes();
-        RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
         if (_focusedValue != Value)
         {
             EmitIonChange();

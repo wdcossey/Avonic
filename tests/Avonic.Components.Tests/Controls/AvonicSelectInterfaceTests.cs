@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
 using Avonic.Components.Overlays;
+using Avonic.Components.Tests.Behaviors;
 using Stage = Avonic.Components.Tests.Controls.AvonicPopoverTests.Stage;
 
 namespace Avonic.Components.Tests.Controls;
@@ -136,6 +137,66 @@ public class AvonicSelectInterfaceTests
         Key(stage, PhysicalKey.Escape);
         stage.After(Settled);
         Assert.Equal(["ionCancel", "ionDismiss"], stage.Log);
+    }
+
+    [AvaloniaFact]
+    public void B17_A_Throwing_IonChange_From_OK_Is_Logged_And_The_Alert_Still_Dismisses()
+    {
+        using var errors = new ErrorLog();
+        using var stage = new Stage();
+        var select = Mount(stage, s => s.Value = "apple");
+        select.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+        var alert = Opened<AvonicAlert>(stage, select);
+
+        // Ionic's OK handler sets the value, whose ionChange.emit reports the exception and returns, so the handler doesn't fail.
+        Tap(stage, alert.InputControls[1]);
+        Tap(stage, alert.ButtonControls[1]);
+        stage.After(Settled);
+        Assert.Equal("banana", select.Value);
+        Assert.Equal(["ionChange(banana)", "ionDismiss"], stage.Log);
+        Assert.Null(select.Overlay);
+        Assert.Same(select, stage.Focused);
+        Assert.Equal(1, errors.HandlerThrew);
+    }
+
+    [AvaloniaFact]
+    public void B17_A_Throwing_IonCancel_Is_Logged_And_The_Alert_And_The_Action_Sheet_Still_Dismiss()
+    {
+        using var errors = new ErrorLog();
+        using var stage = new Stage();
+        var select = Mount(stage, s => s.Value = "apple");
+        select.IonCancel += (_, _) => throw new InvalidOperationException("an app's handler");
+        var alert = Opened<AvonicAlert>(stage, select);
+        Tap(stage, alert.ButtonControls[0]);
+        stage.After(Settled);
+        Assert.Equal(["ionCancel", "ionDismiss"], stage.Log);
+        Assert.Null(select.Overlay);
+
+        stage.Log.Clear();
+        select.Interface = SelectInterface.ActionSheet;
+        var sheet = Opened<AvonicActionSheet>(stage, select);
+        Tap(stage, sheet.CancelControl!);
+        stage.After(Settled);
+        Assert.Equal(["ionCancel", "ionDismiss"], stage.Log);
+        Assert.Null(select.Overlay);
+        Assert.Equal(2, errors.HandlerThrew);
+    }
+
+    [AvaloniaFact]
+    public void B6_A_Throwing_IonDismiss_Is_Logged_And_Focus_Still_Comes_Back()
+    {
+        using var errors = new ErrorLog();
+        using var stage = new Stage();
+        var select = Mount(stage, s => s.Value = "apple");
+        select.IonDismiss += (_, _) => throw new InvalidOperationException("an app's handler");
+        var alert = Opened<AvonicAlert>(stage, select);
+
+        // overlay.onDidDismiss().then: ionDismiss.emit reports the exception and returns, then setFocus.
+        Tap(stage, alert.ButtonControls[1]);
+        stage.After(Settled);
+        Assert.Equal(["ionDismiss"], stage.Log);
+        Assert.Same(select, stage.Focused);
+        Assert.Equal(1, errors.HandlerThrew);
     }
 
     [AvaloniaFact]
