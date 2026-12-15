@@ -11,6 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Avonic.Components.Animation;
+using Avonic.Components.Behaviors;
 using Avonic.Components.Gestures;
 
 namespace Avonic.Components.Controls;
@@ -382,7 +383,8 @@ public class AvonicReorderGroup : ItemsControl
         }
         else
         {
-            RaiseEvent(new ItemReorderEventArgs(IonItemReorderEvent, this, fromIndex, toIndex));
+            // A handler's exception is logged, as emit() reports it, and ionReorderEnd still comes, whose complete() an app may call (#360)
+            ReportException.Raise(this, new ItemReorderEventArgs(IonItemReorderEvent, this, fromIndex, toIndex));
         }
 
         RaiseEvent(new ReorderEndEventArgs(IonReorderEndEvent, this, fromIndex, toIndex));

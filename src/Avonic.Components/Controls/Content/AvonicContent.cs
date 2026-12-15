@@ -1170,10 +1170,14 @@ public class AvonicContent : TemplatedControl
         }
     }
 
+    /// <summary>
+    /// <c>onScrollStart</c>. A handler's exception is logged, as <c>emit()</c> reports it, and the watchdog still starts: otherwise
+    /// the content would stay scrolling, with no end and no start again (#360).
+    /// </summary>
     private void OnScrollStart()
     {
         _isScrolling = true;
-        RaiseEvent(new ScrollBaseDetailEventArgs(IonScrollStartEvent, true));
+        ReportException.Raise(this, new ScrollBaseDetailEventArgs(IonScrollStartEvent, true));
         _watchDog?.Dispose();
         _watchDog = AvonicConfig.Schedule(WatchDog, WatchDogInterval);
     }
@@ -1197,7 +1201,9 @@ public class AvonicContent : TemplatedControl
         if (_isScrolling)
         {
             _isScrolling = false;
-            RaiseEvent(new ScrollBaseDetailEventArgs(IonScrollEndEvent, false));
+
+            // Logged, as emit() reports it: it's raised in the detach too, whose work and Avalonia's must go on (#360)
+            ReportException.Raise(this, new ScrollBaseDetailEventArgs(IonScrollEndEvent, false));
         }
     }
 

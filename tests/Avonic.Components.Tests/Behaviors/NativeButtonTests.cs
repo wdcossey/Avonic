@@ -1836,4 +1836,79 @@ public class NativeButtonTests
         Assert.Equal(0, pixel.G, 5d);
         Assert.InRange(pixel.B, 120, 135);
     });
+
+    // ── An app's Click handler that throws (#360) ────────────────────────────────────────────
+
+    /// <summary>
+    /// The DOM's <c>click</c> reports a listener's exception and goes on, to the other listeners and up the tree. So a throwing
+    /// <c>Click</c> handler is logged, and the click goes on: the command runs, as Avalonia's <c>Button</c> runs it after
+    /// <c>Click</c>, and the next press clicks again.
+    /// </summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Controls))]
+    public void A_Throwing_Click_Handler_Is_Logged_And_The_Command_Still_Runs(string kind)
+    {
+        var sink = new Avonic.Components.Tests.Controls.AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            var probe = Make(kind);
+            probe.Control.AddHandler(ClickEventOf(probe.Control), (_, _) => throw new InvalidOperationException("an app's handler"));
+            var command = new Command();
+            probe.Control.SetValue(AvonicButton.CommandProperty, command);
+            using var scene = new Scene(probe.Control);
+
+            Tap(scene, Centre);
+            Assert.Equal(1, probe.Clicks);
+            Assert.Equal(1, command.Executed);
+            Tap(scene, Centre);
+            Assert.Equal(2, probe.Clicks);
+            Assert.Equal(2, command.Executed);
+            Assert.Equal(2, sink.Messages.Count);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    /// <summary>
+    /// A key's click on an <c>ion-button</c> in an <c>ion-chip</c> bubbles to the chip, measured (S4). A throwing handler of the
+    /// button's <c>Click</c> doesn't stop it: the chip still clicks, each time (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void A_Throwing_Click_Handler_On_An_AvonicButton_Inside_Still_Clicks_The_Chip_Around()
+    {
+        var sink = new Avonic.Components.Tests.Controls.AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            var child = new AvonicButton { Content = "x", Width = 60, Height = 30 };
+            child.Click += (_, _) => throw new InvalidOperationException("an app's handler");
+            var probe = Make("chip", child);
+            using var scene = new Scene(probe.Control);
+
+            child.Focus();
+            Settle();
+            Enter(scene);
+            Assert.Equal(1, probe.Clicks);
+            Enter(scene);
+            Assert.Equal(2, probe.Clicks);
+            Assert.Equal(2, sink.Messages.Count);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    private static RoutedEvent<RoutedEventArgs> ClickEventOf(Control control) => control switch
+    {
+        AvonicButton => AvonicButton.ClickEvent,
+        AvonicItem => AvonicItem.ClickEvent,
+        AvonicChip => AvonicChip.ClickEvent,
+        _ => AvonicCard.ClickEvent,
+    };
 }

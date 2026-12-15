@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Logging;
 using Avalonia.VisualTree;
+using Avonic.Components.Behaviors;
 using Avonic.Components.Gestures;
 
 namespace Avonic.Components.Controls;
@@ -472,8 +473,11 @@ public class AvonicRefresher : ContentControl
             var pulling = new PullingAnimation(this, data);
             data.Animation = pulling;
             pulling.Step(0);
-            RaiseEvent(new RoutedEventArgs(IonStartEvent));
-            RaiseEvent(new RoutedEventArgs(IonPullStartEvent));
+
+            // A handler's exception is logged, as emit() reports it: the other event still comes, and the pull's animation is
+            // still kept, for a reset to destroy (#360)
+            ReportException.Raise(this, new RoutedEventArgs(IonStartEvent));
+            ReportException.Raise(this, new RoutedEventArgs(IonPullStartEvent));
             _animations.Add(pulling);
             return;
         }
@@ -519,7 +523,9 @@ public class AvonicRefresher : ContentControl
                 DestroyAnimations();
                 gesture.Enable(IsEnabled);
                 State = RefresherState.Inactive;
-                RaiseEvent(new RefresherPullEndEventArgs(IonPullEndEvent, RefresherPullEndReason.Cancel));
+
+                // Logged, as emit() reports it: a pull ended by the page going raises it in the detach, which must go on (#360)
+                ReportException.Raise(this, new RefresherPullEndEventArgs(IonPullEndEvent, RefresherPullEndReason.Cancel));
             }
 
             if (leaving)
@@ -589,7 +595,8 @@ public class AvonicRefresher : ContentControl
         // Clear focus from any active element to prevent scroll jumps after the refresh
         TopLevel.GetTopLevel(this)?.FocusManager?.Focus(null);
 
-        RaiseEvent(new RefresherEventArgs(IonRefreshEvent, Complete));
+        // A handler's exception is logged, as emit() reports it, and the snap back's end turns the gesture back on (#360)
+        ReportException.Raise(this, new RefresherEventArgs(IonRefreshEvent, Complete));
     }
 
     /// <summary>
@@ -640,7 +647,9 @@ public class AvonicRefresher : ContentControl
         DestroyAnimations();
         _progress = 0;
         State = RefresherState.Inactive;
-        RaiseEvent(new RefresherPullEndEventArgs(
+
+        // A handler's exception is logged, as emit() reports it, and the gesture still comes back on (#360)
+        ReportException.Raise(this, new RefresherPullEndEventArgs(
             IonPullEndEvent,
             reset.State == RefresherState.Completing ? RefresherPullEndReason.Complete : RefresherPullEndReason.Cancel));
         _gesture?.Enable(IsEnabled);
