@@ -854,7 +854,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         _hasFocus = true;
         _focusedValue = Value;
         UpdateClasses();
-        RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
     }
 
     private void OnNativeLostFocus()
@@ -868,7 +868,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
         _didInputClearOnEdit = false;
         UpdateClasses();
-        RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
     }
 
     private void OnNativeKeyDown(KeyEventArgs e)
@@ -920,14 +920,14 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     {
         var value = Value;
         _focusedValue = value;
-        RaiseEvent(new InputChangeEventArgs(IonChangeEvent, this, value));
+        ReportException.Raise(this, new InputChangeEventArgs(IonChangeEvent, this, value));
     }
 
     /// <summary><c>emitInputChange</c>, through <c>debounceEvent</c> when <see cref="Debounce"/> is set.</summary>
     private void EmitInputChange()
     {
         var value = Value;
-        _field.Debounced(Debounce, () => RaiseEvent(new InputInputEventArgs(IonInputEvent, this, value)));
+        _field.Debounced(Debounce, () => ReportException.Raise(this, new InputInputEventArgs(IonInputEvent, this, value)));
     }
 
     // ── Input ────────────────────────────────────────────────────────────────────────────────

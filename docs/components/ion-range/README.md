@@ -95,6 +95,10 @@ All 23 in [PLAN.md](PLAN.md#behaviours), each with a test in `AvonicRangeTests`,
 - In an item, 18 px of padding at an end with nothing there, so that a knob at the limit isn't cut off by the item. In an item's
   start or end slot it grows, with `FlexRow.Flex` 3, as `flex: 3`.
 - Each knob is a slider for automation, named by `AutomationProperties.Name`, or else as Chromium names it from the label element.
+- An app's handler of any of its events that throws is logged (Avalonia's `Logger`, `Error`), and the range goes on, as `emit()`'s
+  `dispatchEvent` reports a listener's exception and returns (#360): a drag whose `IonInput` throws still ends at the release,
+  lets the knob go and commits the value, and focus still shows on a keyboard-focused knob. Avalonia's route stops at it, so the
+  handlers after it on the route aren't called, which the DOM's would be.
 
 ## Resource keys
 

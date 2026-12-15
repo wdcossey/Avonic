@@ -108,6 +108,10 @@ Each has a test in `AvonicSearchbarTests`, named after its number in [PLAN.md](P
   [compare/155-flex-row.png](compare/155-flex-row.png), Ionic on the left, from `AvonicSearchbarCaptureTests.Flex_Row_Page` and
   `node tools/ionic-ref/render.js ion-searchbar --bare --html '<div style="padding:16px;font-size:16px"><div style="display:flex;width:358px"><div style="flex:none;white-space:nowrap">Text that doesn't wrap</div><ion-searchbar value="A long search value that is wider than the box"></ion-searchbar></div></div>'`.
   A value longer than the field shows its start, as Chromium's unfocused input does, since [#337](https://github.com/wdcossey/Avonic/issues/337) (it showed its end before).
+- An app's handler of any of its events that throws is logged (Avalonia's `Logger`, `Error`), and the searchbar goes on, as
+  `emit()`'s `dispatchEvent` reports a listener's exception and returns (#360): a throwing `IonChange` or `IonBlur` at the blur
+  still blurs it and centres it again, a throwing `IonFocus` still aligns it left, and a throwing `IonClear` or `IonCancel` still
+  clears it. Avalonia's route stops at it, so the handlers after it on the route aren't called, which the DOM's would be.
 
 ## Extensions
 

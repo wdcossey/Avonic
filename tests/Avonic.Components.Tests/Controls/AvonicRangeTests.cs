@@ -15,6 +15,7 @@ using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Controls;
+using Avonic.Components.Tests.Behaviors;
 using Avonic.Components.Tests.Gestures;
 
 namespace Avonic.Components.Tests.Controls;
@@ -1392,6 +1393,90 @@ public class AvonicRangeTests
 
         Click(scene, At(range, scene, 0.6));
         Assert.Equal(60, model.Level);
+    }
+
+    // ── 24: an app's handler that throws (#360) ──────────────────────────────────────────────
+
+    [AvaloniaFact]
+    public void R24_A_Throwing_IonInput_In_A_Drag_Is_Logged_And_The_Drag_Ends_And_A_Tap_Moves_The_Knob()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var range = new AvonicRange { Value = 75 };
+        using var scene = Stub(range);
+        var throws = true;
+        range.IonInput += (_, _) =>
+        {
+            if (throws)
+            {
+                throw new InvalidOperationException("an app's handler");
+            }
+        };
+        var log = Log.Of(range);
+        var mouse = new Mouse(scene, clock);
+        var start = At(range, scene, 0.75);
+
+        // Ionic's ionInput.emit reports the exception and returns: the drag goes on, and the release commits it.
+        mouse.Down(start, 0).Move(start - new Point(39, 0), 16).Move(start - new Point(78, 0), 32);
+        clock.At(48);
+        mouse.Up(start - new Point(78, 0), 64);
+        Assert.Equal(["focus", "start 75", "change 55", "end 55"], log.Take());
+        Assert.Equal(new RangeValue(55), range.Value);
+        Assert.DoesNotContain(":range-pressed", range.Classes);
+        Assert.DoesNotContain(":range-knob-pressed", HandleA(range).Classes);
+        Assert.True(errors.HandlerThrew > 0);
+
+        // The pressed knob was let go: a tap moves the knob.
+        throws = false;
+        Click(scene, At(range, scene, 0.2));
+        Assert.Equal(["start 55", "input 20", "change 20", "end 20"], log.Take());
+    }
+
+    [AvaloniaFact]
+    public void R24_A_Throwing_IonFocus_Is_Logged_And_The_Keyboard_Focused_Knob_Shows_Focus()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var range = new AvonicRange { Value = 50 };
+        var after = new Button { Content = "after" };
+        using var scene = new Scene(new StackPanel { Children = { range, after } });
+        GestureTests.Render();
+        range.IonFocus += (_, _) => throw new InvalidOperationException("an app's handler");
+        var blurs = 0;
+        range.IonBlur += (_, _) => blurs++;
+
+        HandleA(range).Focus(NavigationMethod.Tab);
+        Settle();
+        Assert.Contains(":ion-focused", HandleA(range).Classes);
+        Assert.Equal(1, errors.HandlerThrew);
+
+        after.Focus(NavigationMethod.Tab);
+        clock.At(1);
+        Settle();
+        Assert.Equal(1, blurs);
+        Assert.DoesNotContain(":ion-focused", HandleA(range).Classes);
+    }
+
+    [AvaloniaFact]
+    public void R24_A_Throwing_IonBlur_Is_Logged_And_The_Knob_Stops_Showing_Focus()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var range = new AvonicRange { Value = 50 };
+        var after = new Button { Content = "after" };
+        using var scene = new Scene(new StackPanel { Children = { range, after } });
+        GestureTests.Render();
+        range.IonBlur += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        HandleA(range).Focus(NavigationMethod.Tab);
+        Settle();
+        Assert.Contains(":ion-focused", HandleA(range).Classes);
+
+        after.Focus(NavigationMethod.Tab);
+        clock.At(1);
+        Settle();
+        Assert.DoesNotContain(":ion-focused", HandleA(range).Classes);
+        Assert.Equal(1, errors.HandlerThrew);
     }
 
     // ── RangeValue ───────────────────────────────────────────────────────────────────────────

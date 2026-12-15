@@ -773,7 +773,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
         }
 
         SetCurrentValue(ValueProperty, value);
-        RaiseEvent(new SelectChangeEventArgs(IonChangeEvent, value));
+        ReportException.Raise(this, new SelectChangeEventArgs(IonChangeEvent, value));
     }
 
     // ── Render ───────────────────────────────────────────────────────────────────────────────
@@ -829,7 +829,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     /// <summary><c>emitStyle</c>: <c>interactive-disabled</c> to an item around it.</summary>
     private void EmitStyle() =>
-        RaiseEvent(new IonStyleEventArgs(new Dictionary<string, bool> { ["interactive-disabled"] = !IsEnabled }));
+        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["interactive-disabled"] = !IsEnabled }));
 
     private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -942,7 +942,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
         // onFocus
         _hasFocus = true;
         UpdateClasses();
-        RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
     }
 
     private void OnLostFocus(object? sender, RoutedEventArgs e)
@@ -955,7 +955,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
         // onBlur
         _hasFocus = false;
         UpdateClasses();
-        RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
     }
 
     /// <inheritdoc/>

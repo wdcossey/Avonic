@@ -148,6 +148,10 @@ Deliberately not as Ionic ([ADR 0005](../../decisions/0005-dont-copy-an-ionic-bu
 - The wheels' keys reach the picker by copy: while `Avonic.Datetime.WheelHighlightBackground` is set, the datetime copies it, from
   `GetResourceObservable`, into its picker's `Resources` as `Avonic.Picker.HighlightBackground`; unset, the picker's own applies.
   A nested `/template/` selector would do it in one rule, but Avalonia refuses one.
+- An app's handler of any of its events that throws is logged (Avalonia's `Logger`, `Error`), and the datetime goes on, as
+  `emit()`'s `dispatchEvent` reports a listener's exception and returns (#360): a throwing `IonChange` from `Confirm` or a
+  throwing `IonCancel` from `Cancel` still closes the parent overlay, and `Cancel` with none still discards the selection.
+  Avalonia's route stops at it, so the handlers after it on the route aren't called, which the DOM's would be.
 
 ## Locale
 

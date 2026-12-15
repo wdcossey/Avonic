@@ -15,6 +15,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Controls;
+using Avonic.Components.Tests.Behaviors;
 
 namespace Avonic.Components.Tests.Controls;
 
@@ -556,6 +557,75 @@ public class AvonicInputOtpTests
         other.Focus();
         Settle();
         Assert.Equal(["focus", "blur", "change:43"], log.Take());
+    }
+
+    // ── An app's handler that throws (#360) ──────────────────────────────────────────────────
+
+    [AvaloniaFact]
+    public void B24_A_Throwing_IonInput_Is_Logged_And_Typing_Moves_On_And_Completes()
+    {
+        using var errors = new ErrorLog();
+        var (otp, _, scene) = Stub();
+        using var _ = scene;
+        var log = Log.Of(otp);
+        otp.IonInput += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        // Ionic's ionInput.emit reports the exception and returns: the next box takes focus, and the full value completes.
+        otp.SetFocus();
+        Settle();
+        Type(scene, "1");
+        Assert.Equal(1, FocusedBox(otp));
+        Assert.Equal("-1,0,-1,-1", TabStops(otp));
+        Type(scene, "234");
+        Assert.Equal("1234", otp.Value);
+        Assert.Equal(["focus", "input:1", "input:12", "input:123", "input:1234", "complete:1234"], log.Take());
+        Assert.Equal(4, errors.HandlerThrew);
+
+        // The boxes' record of what they held moved on too: Backspace in the last box empties it.
+        Key(scene, PhysicalKey.Backspace);
+        Assert.Equal("123", otp.Value);
+        Assert.Equal("1|2|3|", Shown(otp));
+    }
+
+    [AvaloniaFact]
+    public void B24_A_Throwing_IonFocus_Is_Logged_And_Focus_Lands_On_The_First_Empty_Box_With_No_Change_At_The_Blur()
+    {
+        using var errors = new ErrorLog();
+        var (otp, other, scene) = Stub(new AvonicInputOtp { Value = "43" });
+        using var _ = scene;
+        var log = Log.Of(otp);
+        otp.IonFocus += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        // onFocus goes on after ionFocus: the value at focus, the host's focus class, and the first empty box.
+        Boxes(otp)[3].Focus();
+        Settle();
+        Assert.Equal(2, FocusedBox(otp));
+        Assert.Contains(":has-focus", otp.Classes);
+        Assert.Equal(1, errors.HandlerThrew);
+
+        // Nothing changed since focus: no ionChange.
+        other.Focus();
+        Settle();
+        Assert.Equal(["focus", "blur"], log.Take());
+        Assert.DoesNotContain(":has-focus", otp.Classes);
+    }
+
+    [AvaloniaFact]
+    public void B24_A_Throwing_IonBlur_Is_Logged_And_IonChange_Still_Follows()
+    {
+        using var errors = new ErrorLog();
+        var (otp, other, scene) = Stub();
+        using var _ = scene;
+        var log = Log.Of(otp);
+        otp.IonBlur += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        otp.SetFocus();
+        Settle();
+        Type(scene, "12");
+        other.Focus();
+        Settle();
+        Assert.Equal(["focus", "input:1", "input:12", "blur", "change:12"], log.Take());
+        Assert.Equal(1, errors.HandlerThrew);
     }
 
     // ── 11, 12: paste and autofill ───────────────────────────────────────────────────────────
