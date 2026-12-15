@@ -14,6 +14,12 @@
     <DefineConstants>$(DefineConstants);AVONIC_PERF</DefineConstants>
   </PropertyGroup>
 
+  <!-- The perf build's #346 probe makes its JPEGs with SkiaSharp, which every head has through Avalonia.Skia already
+       (Diagnostics/Pixel/ImgProbe.cs). A normal build doesn't reference it. -->
+  <ItemGroup Condition="'$(AvonicPerf)' == 'true'">
+    <PackageReference Include="Avalonia.Skia" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <!-- Window, ScrollViewer, TextBlock etc. need a base theme; Avonic styles only Avonic controls. -->

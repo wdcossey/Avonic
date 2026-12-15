@@ -38,6 +38,23 @@ public class MainActivity : AvaloniaMainActivity
             SampleShell.PageCostsOnly = only;
         }
 
+        // The Pixel session's switches (tools/perf/pixel-session.mjs): which case, #350's flatten, #346's decode to size. Read once,
+        // here, before the shell, which applies the flatten and starts the case.
+        if (Intent?.GetStringExtra(Diagnostics.Pixel.PerfSwitches.CaseVariable) is { Length: > 0 } perfCase)
+        {
+            Diagnostics.Pixel.PerfSwitches.Case = perfCase;
+        }
+
+        Diagnostics.Pixel.PerfSwitches.Flatten = Intent?.GetStringExtra(Diagnostics.ThemeFlatten.Variable) == "1";
+        Diagnostics.Pixel.PerfSwitches.DecodeToSize = Intent?.GetStringExtra(Diagnostics.Pixel.PerfSwitches.DecodeToSizeVariable) == "1";
+        if (int.TryParse(Intent?.GetStringExtra(Diagnostics.Pixel.PerfSwitches.ImgCountVariable), out var imgCount) && imgCount > 0)
+        {
+            Diagnostics.Pixel.PerfSwitches.ImgCount = imgCount;
+        }
+
+        Diagnostics.Pixel.PerfSwitches.NativeHeap = static () => global::Android.OS.Debug.NativeHeapAllocatedSize;
+        Diagnostics.Pixel.PerfSwitches.CacheDir = CacheDir?.AbsolutePath;
+
         SampleShell.PageCostsPlatform = Accessibility;
         SampleShell.PageCostsForeground = Foreground;
         base.OnCreate(savedInstanceState);

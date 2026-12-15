@@ -26,6 +26,7 @@ public partial class SampleShell : UserControl
 
     public SampleShell()
     {
+        BeforeShell();
         InitializeComponent();
         var list = new StackPanel { Margin = new(16) };
         foreach (var (title, create) in Pages)
@@ -141,6 +142,9 @@ public partial class SampleShell : UserControl
     partial void Reported(string line);
 
     partial void StartPageCosts();
+
+    /// <summary>What a <c>-p:AvonicPerf=true</c> build does before the first shell is built: #350's flatten, when it's asked for.</summary>
+    partial void BeforeShell();
 
     /// <summary>What took a page away from the page-cost rounds while they run, other than the rounds themselves.</summary>
     partial void PageCostsNote(string what);

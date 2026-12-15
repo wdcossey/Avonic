@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Controls;
 using Avonic.Sample.Diagnostics;
+using Avonic.Sample.Diagnostics.Pixel;
 
 namespace Avonic.Sample;
 
@@ -52,6 +53,20 @@ public partial class SampleShell
     /// keyguard, the activity paused). With <see cref="PerfChecks.Cpuset"/>, each round's check says it, and warns.
     /// </summary>
     public static Func<string?>? PageCostsForeground { get; set; }
+
+    private static ThemeFlatten.Result? _flattened;
+
+    /// <summary>
+    /// #350's flatten (<see cref="ThemeFlatten"/>), once, before the first shell looks a resource up, when <c>AVONIC_FLATTEN=1</c>
+    /// (on Android the intent extra, which the head reads first). Its line follows the run's first lines.
+    /// </summary>
+    partial void BeforeShell()
+    {
+        if (PerfSwitches.Flatten && _flattened is null && Application.Current is { } app)
+        {
+            _flattened = ThemeFlatten.Apply(app.Styles);
+        }
+    }
 
     partial void Reported(string line)
     {
@@ -109,12 +124,39 @@ public partial class SampleShell
             Write($"platform: {platform}");
         }
 
+        Write(PerfSwitches.Line());
+        if (_flattened is { } flattened)
+        {
+            Write(flattened.Line());
+        }
+
         // Past the first frames and the start-up work.
         await Task.Delay(TimeSpan.FromSeconds(3));
         _pageCostsRunning = true;
         try
         {
-            await RunRounds(pages);
+            switch (PerfSwitches.Case)
+            {
+                case "pages":
+                    await RunRounds(pages);
+                    break;
+                case "lookup":
+                    await LookupBench.Run(BenchmarkHost, Write, PageCostsForeground);
+                    break;
+                case "alloc":
+                    await AllocProbes.Run(ShowProbe, () => TopLevel.GetTopLevel(this), Write, PageCostsForeground);
+                    break;
+                case "img":
+                    await ImgProbe.Run(ShowProbe, Write, PageCostsForeground);
+                    break;
+                default:
+                    Write($"no such case: {PerfSwitches.Case} (pages, lookup, alloc, img)");
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Write($"{PerfSwitches.Case}: failed: {ex.GetType().Name}: {ex.Message}");
         }
         finally
         {
@@ -128,6 +170,14 @@ public partial class SampleShell
         {
             desktop.Shutdown();
         }
+    }
+
+    /// <summary>A probe's content, shown as a page is but not timed.</summary>
+    private void ShowProbe(Control content)
+    {
+        PageTitle.Text = PerfSwitches.Case;
+        BackButton.IsVisible = true;
+        Host.Content = content;
     }
 
     /// <summary>The rounds: each page opened and left, and the month changes on their pages.</summary>
