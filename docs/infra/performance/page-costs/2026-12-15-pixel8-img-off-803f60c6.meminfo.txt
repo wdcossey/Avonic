@@ -1,0 +1,401 @@
+== img: round 1, before
+Applications Memory Usage (in Kilobytes):
+Uptime: 361758415 Realtime: 1875685227
+
+** MEMINFO in pid 29942 [io.github.wdcossey.avonic.sample] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    58900    58892        0       10    61568    80236    69809     6347
+  Dalvik Heap     1443     1424        4       23     3632   262144     3184   258960
+ Dalvik Other     1230     1208        0        0     2024                           
+        Stack      720      720        0        0      728                           
+       Ashmem        9        0        0        0     1188                           
+    Other dev       12        0       12        0      324                           
+     .so mmap    24013     1232    20020        6    59160                           
+    .jar mmap      446        0       20        0    35296                           
+    .apk mmap      121        0        4        0     1408                           
+    .ttf mmap      331        0       92        0      692                           
+    .dex mmap     7660     7656        0        0     8412                           
+    .oat mmap      158        0        0        0    11324                           
+    .art mmap      494      344       12        9    21552                           
+   Other mmap      928        4      892        0     2052                           
+   EGL mtrack    41456    41456        0        0    41456                           
+    GL mtrack    31672    31672        0        0    31672                           
+      Unknown    31773    31692       80        3    32648                           
+        TOTAL   201417   176300    21136       51   315136   342380    72993   265307
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1780                          25184
+         Native Heap:    58892                          61568
+                Code:    29024                         116324
+               Stack:      720                            728
+            Graphics:    73128                          73128
+       Private Other:    33892
+              System:     3981
+             Unknown:                                   38204
+ 
+           TOTAL PSS:   201417            TOTAL RSS:   315136       TOTAL SWAP PSS:       51
+ 
+ Objects
+               Views:        9         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       33        AssetManagers:        0
+       Local Binders:       21        Proxy Binders:       61
+       Parcel memory:        6         Parcel count:       26
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      385                             35
+ Other (nonmalloced):       85                             62
+ 
+ Shared Bitmaps
+                         Count                       Size(KB)
+                        ------                         ------
+              Mapped:        0                              0
+  (Enable debug.hwui.bitmap_ashmem_long_name sysprop to count unique bitmap allocations)
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 
+
+== img: round 1, loaded
+Applications Memory Usage (in Kilobytes):
+Uptime: 361765638 Realtime: 1875692451
+
+** MEMINFO in pid 29942 [io.github.wdcossey.avonic.sample] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap  1912371  1909468     2892    43734  1914696  1959388  1949032     5814
+  Dalvik Heap     1580     1392      160       73     3656   262144     3192   258952
+ Dalvik Other     1047     1012       20      181     1764                           
+        Stack     1028     1028        0      140     1036                           
+       Ashmem        8        0        0        0      736                           
+    Other dev       13        0       12        0      324                           
+     .so mmap    18268      616    13884      664    53320                           
+    .jar mmap      518        0        4        0    33832                           
+    .apk mmap       26        0        0        0      584                           
+    .ttf mmap      136        0        0        0      324                           
+    .dex mmap      118       72       40     7544      840                           
+    .oat mmap      209        0        0        0    11320                           
+    .art mmap      607      320       72       45    20236                           
+   Other mmap       50        4       24        0      916                           
+   EGL mtrack    62184    62184        0        0    62184                           
+    GL mtrack    33952    33952        0        0    33952                           
+      Unknown    35329    34368      940    20788    36040                           
+        TOTAL  2140613  2044416    18048    73169  2175760  2221532  1952224   264766
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1784                          23892
+         Native Heap:  1909468                        1914696
+                Code:    14616                         100236
+               Stack:     1028                           1036
+            Graphics:    96136                          96136
+       Private Other:    39432
+              System:    78149
+             Unknown:                                   39764
+ 
+           TOTAL PSS:  2140613            TOTAL RSS:  2175760       TOTAL SWAP PSS:    73169
+ 
+ Objects
+               Views:        9         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       33        AssetManagers:        0
+       Local Binders:       21        Proxy Binders:       61
+       Parcel memory:        6         Parcel count:       26
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      385                             35
+ Other (nonmalloced):       85                             62
+ 
+ Shared Bitmaps
+                         Count                       Size(KB)
+                        ------                         ------
+              Mapped:        0                              0
+  (Enable debug.hwui.bitmap_ashmem_long_name sysprop to count unique bitmap allocations)
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 
+
+== img: round 1, left
+Applications Memory Usage (in Kilobytes):
+Uptime: 361770457 Realtime: 1875697269
+
+** MEMINFO in pid 29942 [io.github.wdcossey.avonic.sample] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    54127    50824     3292    27086    56452    84028    73990     5845
+  Dalvik Heap     3545     1416     2100       31     5620   262144     3192   258952
+ Dalvik Other     1089     1052       20      173     1796                           
+        Stack     1028     1028        0      140     1036                           
+       Ashmem        8        0        0        0      736                           
+    Other dev       13        0       12        0      324                           
+     .so mmap    18647      632    14252      640    53708                           
+    .jar mmap      527        0        4        0    34088                           
+    .apk mmap       26        0        0        0      584                           
+    .ttf mmap      136        0        0        0      324                           
+    .dex mmap      118       72       40     7544      840                           
+    .oat mmap      209        0        0        0    11320                           
+    .art mmap     1425      476      720       22    21072                           
+   Other mmap       50        4       24        0      916                           
+   EGL mtrack    62184    62184        0        0    62184                           
+    GL mtrack    33952    33952        0        0    33952                           
+      Unknown    35061    33068     1972    19556    35772                           
+        TOTAL   267337   184708    22436    55192   320724   346172    77182   264797
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     2612                          26692
+         Native Heap:    50824                          56452
+                Code:    15000                         100880
+               Stack:     1028                           1036
+            Graphics:    96136                          96136
+       Private Other:    41544
+              System:    60193
+             Unknown:                                   39528
+ 
+           TOTAL PSS:   267337            TOTAL RSS:   320724       TOTAL SWAP PSS:    55192
+ 
+ Objects
+               Views:        9         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       33        AssetManagers:        0
+       Local Binders:       21        Proxy Binders:       63
+       Parcel memory:        6         Parcel count:       26
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      385                             35
+ Other (nonmalloced):       89                             65
+ 
+ Shared Bitmaps
+                         Count                       Size(KB)
+                        ------                         ------
+              Mapped:        0                              0
+  (Enable debug.hwui.bitmap_ashmem_long_name sysprop to count unique bitmap allocations)
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 
+
+== img: round 2, before
+Applications Memory Usage (in Kilobytes):
+Uptime: 361774625 Realtime: 1875701437
+
+** MEMINFO in pid 29942 [io.github.wdcossey.avonic.sample] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    54143    50816     3316    27058    56468    84028    73905     5930
+  Dalvik Heap     3545     1416     2100       31     5620   262144     3192   258952
+ Dalvik Other     1089     1052       20      173     1796                           
+        Stack     1028     1028        0      140     1036                           
+       Ashmem        8        0        0        0      736                           
+    Other dev       13        0       12        0      324                           
+     .so mmap    18647      632    14252      640    53708                           
+    .jar mmap      527        0        4        0    34088                           
+    .apk mmap       26        0        0        0      584                           
+    .ttf mmap      136        0        0        0      324                           
+    .dex mmap      118       72       40     7544      840                           
+    .oat mmap      209        0        0        0    11320                           
+    .art mmap     1421      468      720       22    21072                           
+   Other mmap       50        4       24        0      916                           
+   EGL mtrack    62184    62184        0        0    62184                           
+    GL mtrack    33952    33952        0        0    33952                           
+      Unknown    35061    33068     1972    19556    35772                           
+        TOTAL   267321   184692    22460    55164   320740   346172    77097   264882
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     2604                          26692
+         Native Heap:    50816                          56468
+                Code:    15000                         100880
+               Stack:     1028                           1036
+            Graphics:    96136                          96136
+       Private Other:    41568
+              System:    60169
+             Unknown:                                   39528
+ 
+           TOTAL PSS:   267321            TOTAL RSS:   320740       TOTAL SWAP PSS:    55164
+ 
+ Objects
+               Views:        9         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       33        AssetManagers:        0
+       Local Binders:       21        Proxy Binders:       63
+       Parcel memory:        6         Parcel count:       26
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      385                             35
+ Other (nonmalloced):       89                             65
+ 
+ Shared Bitmaps
+                         Count                       Size(KB)
+                        ------                         ------
+              Mapped:        0                              0
+  (Enable debug.hwui.bitmap_ashmem_long_name sysprop to count unique bitmap allocations)
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 
+
+== img: round 2, loaded
+Applications Memory Usage (in Kilobytes):
+Uptime: 361780605 Realtime: 1875707417
+
+** MEMINFO in pid 29942 [io.github.wdcossey.avonic.sample] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap  1937539  1933872     3656    26418  1939864  1959388  1949168     5732
+  Dalvik Heap     3545     1416     2100       31     5620   262144     3192   258952
+ Dalvik Other     1089     1052       20      173     1796                           
+        Stack     1040     1032        8      128     1048                           
+       Ashmem        8        0        0        0      736                           
+    Other dev       13        0       12        0      324                           
+     .so mmap    18988      640    14580      616    54084                           
+    .jar mmap      527        0        4        0    34088                           
+    .apk mmap       26        0        0        0      584                           
+    .ttf mmap      136        0        0        0      324                           
+    .dex mmap      118       72       40     7544      840                           
+    .oat mmap      209        0        0        0    11320                           
+    .art mmap     1416      468      712       22    21072                           
+   Other mmap       50        4       24        0      916                           
+   EGL mtrack    62184    62184        0        0    62184                           
+    GL mtrack    34092    34092        0        0    34092                           
+      Unknown    41245    38696     2528    15300    41956                           
+        TOTAL  2152457  2073528    23684    50232  2210848  2221532  1952360   264684
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     2596                          26692
+         Native Heap:  1933872                        1939864
+                Code:    15336                         101256
+               Stack:     1032                           1048
+            Graphics:    96276                          96276
+       Private Other:    48100
+              System:    55245
+             Unknown:                                   45712
+ 
+           TOTAL PSS:  2152457            TOTAL RSS:  2210848       TOTAL SWAP PSS:    50232
+ 
+ Objects
+               Views:        9         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       33        AssetManagers:        0
+       Local Binders:       21        Proxy Binders:       63
+       Parcel memory:        6         Parcel count:       26
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      385                             35
+ Other (nonmalloced):       89                             65
+ 
+ Shared Bitmaps
+                         Count                       Size(KB)
+                        ------                         ------
+              Mapped:        0                              0
+  (Enable debug.hwui.bitmap_ashmem_long_name sysprop to count unique bitmap allocations)
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 
+
+== img: round 2, left
+Applications Memory Usage (in Kilobytes):
+Uptime: 361785468 Realtime: 1875712280
+
+** MEMINFO in pid 29942 [io.github.wdcossey.avonic.sample] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    62499    58832     3656    26418    64824    84028    74098     5762
+  Dalvik Heap     3545     1416     2100       31     5620   262144     3192   258952
+ Dalvik Other     1089     1052       20      173     1796                           
+        Stack     1040     1032        8      128     1048                           
+       Ashmem        8        0        0        0      736                           
+    Other dev       13        0       12        0      324                           
+     .so mmap    18990      640    14584      616    54084                           
+    .jar mmap      527        0        4        0    34088                           
+    .apk mmap       26        0        0        0      584                           
+    .ttf mmap      136        0        0        0      324                           
+    .dex mmap      118       72       40     7544      840                           
+    .oat mmap      209        0        0        0    11320                           
+    .art mmap     1416      468      712       22    21072                           
+   Other mmap       50        4       24        0      916                           
+   EGL mtrack    62184    62184        0        0    62184                           
+    GL mtrack    34092    34092        0        0    34092                           
+      Unknown    39901    37344     2536    15300    40612                           
+        TOTAL   276075   197136    23696    50232   334464   346172    77290   264714
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     2596                          26692
+         Native Heap:    58832                          64824
+                Code:    15340                         101256
+               Stack:     1032                           1048
+            Graphics:    96276                          96276
+       Private Other:    46756
+              System:    55243
+             Unknown:                                   44368
+ 
+           TOTAL PSS:   276075            TOTAL RSS:   334464       TOTAL SWAP PSS:    50232
+ 
+ Objects
+               Views:        9         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       33        AssetManagers:        0
+       Local Binders:       21        Proxy Binders:       63
+       Parcel memory:        6         Parcel count:       26
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      385                             35
+ Other (nonmalloced):       89                             65
+ 
+ Shared Bitmaps
+                         Count                       Size(KB)
+                        ------                         ------
+              Mapped:        0                              0
+  (Enable debug.hwui.bitmap_ashmem_long_name sysprop to count unique bitmap allocations)
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 

@@ -1,0 +1,11 @@
+start: Android (API level 37), Arm64, 9 cores, .NET 10.0.15
+platform: accessibility off, touch exploration off, services: none
+switches: case lookup, flatten off, decode-to-size off, img count 20
+lookup: a string key that isn't there, missed, best 21.524 us, median 21.725 us, 50000 a round, 5 rounds
+lookup: typeof(Border), missed, best 16.434 us, median 16.480 us, 50000 a round, 5 rounds
+lookup: Avonic.BreadcrumbCollapsedIndicator (first file, Controls/AvonicBreadcrumb.axaml), found, best 11.562 us, median 11.617 us, 50000 a round, 5 rounds
+lookup: Avonic.Item.Background (middle file, Tokens/Item.axaml), found, best 2.772 us, median 2.780 us, 50000 a round, 5 rounds
+lookup: Avonic.Buttons.Md.ButtonBorderRadius (last file, Tokens/Toolbar.axaml), found, best 0.458 us, median 0.463 us, 50000 a round, 5 rounds
+lookup: Avonic.Color.PrimaryBrush (Tokens/Colors.axaml), found, best 3.817 us, median 3.841 us, 50000 a round, 5 rounds
+lookup: 10000 plain elements attached and laid out, best 1211.4 ms, median 1225.2 ms, over 7 rounds
+done

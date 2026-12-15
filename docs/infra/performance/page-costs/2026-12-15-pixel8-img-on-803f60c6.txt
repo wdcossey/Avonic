@@ -1,0 +1,19 @@
+start: Android (API level 37), Arm64, 9 cores, .NET 10.0.15
+platform: accessibility off, touch exploration off, services: none
+switches: case img, flatten off, decode-to-size on, img count 20
+img: 4 pictures of 4000x3000 in /data/user/0/io.github.wdcossey.avonic.sample/cache/avonic-perf-img, 1560 KB each, ready in 37 ms
+img: round 1, before: managed 9.60 MB, gc heap n/a, committed n/a, native heap 68.30 MB
+meminfo-mark img: round 1, before
+img: round 1, every picture loaded: 40 loaded, 0 failed, 40 started of 40, all within 625 ms of the page, each from its start to its did-load median 347 ms, min 216, max 480 ms, decode-to-size on, 40 sized (4000x3000 to 224x168 for a box of 168x168 px, UniformToFill)
+img: round 1, loaded: managed 31.27 MB, gc heap n/a, committed n/a, native heap 76.82 MB
+meminfo-mark img: round 1, loaded
+img: round 1, left: managed 30.85 MB, gc heap n/a, committed n/a, native heap 76.85 MB
+meminfo-mark img: round 1, left
+img: round 2, before: managed 27.76 MB, gc heap n/a, committed n/a, native heap 72.29 MB
+meminfo-mark img: round 2, before
+img: round 2, every picture loaded: 40 loaded, 0 failed, 40 started of 40, all within 486 ms of the page, each from its start to its did-load median 273 ms, min 122, max 370 ms, decode-to-size on, 40 sized (4000x3000 to 224x168 for a box of 168x168 px, UniformToFill)
+img: round 2, loaded: managed 33.29 MB, gc heap n/a, committed n/a, native heap 76.88 MB
+meminfo-mark img: round 2, loaded
+img: round 2, left: managed 32.85 MB, gc heap n/a, committed n/a, native heap 76.88 MB
+meminfo-mark img: round 2, left
+done
