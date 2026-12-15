@@ -447,6 +447,25 @@ public class AvonicSegmentViewTests
     }
 
     [AvaloniaFact]
+    public void S19_A_Throwing_IonSegmentViewScroll_On_The_View_Still_Lets_The_Segment_Follow_A_Persons_Scroll()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var built = Build();
+        built.View.IonSegmentViewScroll += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(built.Root);
+        var page = Show(built, scene);
+        clock.At(200);
+
+        // The segment listens on the window, as Ionic's on body, past the handler that threw.
+        page.Scroll.Offset = new Vector(390, 0);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("v2", page.Segment.Value);
+        Assert.Equal(["v2"], page.Changes);
+        Assert.Equal(1, errors.HandlerThrew);
+    }
+
+    [AvaloniaFact]
     public void S19_A_Throwing_IonStyle_Handler_At_Load_Is_Logged_And_The_Segment_Still_Follows_Its_View()
     {
         using var errors = new ErrorLog();

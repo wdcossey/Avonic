@@ -101,7 +101,8 @@ Each has a test, in `AvonicSegmentTests`, `AvonicSegmentFamilyTests` and `Avonic
   throws still checks the button and slides the indicator, a drag's release still ends it, a throwing `ionStyle` handler at load
   doesn't stop the segment finding its view, and a throwing `IonSegmentViewScroll` doesn't stop the view's scroll end, so hit
   testing comes back. Avalonia's route stops at it, so the handlers after it on the route aren't called, which the DOM's would
-  be: the segment's own listener for a person's scroll is on the window, last.
+  be; but after a throwing `IonSegmentViewScroll` the view raises it again on the window, where a segment listens for a person's
+  scroll, as Ionic's does on `body`.
 
 ## Extensions
 
