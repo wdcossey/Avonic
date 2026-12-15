@@ -84,6 +84,49 @@ the rows above. It says when a row isn't for the table: a Debug build, or Avalon
 The phone is 3 to 6 times slower than the PC, which is in line with their CPUs ([comparison](../android/COMPARISON.md#the-benchmark)). The cost
 is style matching on the UI thread, before anything is drawn, so a different renderer wouldn't change it.
 
+## Resource lookups
+
+Avalonia looks a key up in each merged dictionary of a `ResourceDictionary` in turn, last first, and asks each child of a `Styles`,
+and each rule under it, in turn. Every element asks for its implicit `ControlTheme` by its type, which for a `Border`, a
+`TextBlock` or a `Panel` the theme doesn't have, so a miss is paid once per element at least; and the templates hold about 1,290
+`DynamicResource`s. Until #350 the theme merged each discovered file as a dictionary of its own, 199 of them, and its 22 `Styles/`
+files' 229 rules were asked for every key it doesn't have. Now:
+
+- **Each project's dictionaries are one,** merged at build by Avalonia's XAML compiler (`MergeResourceInclude`,
+  [auto-discovery](../auto-discovery/README.md#how-it-works)), with nothing done at start. `ThemeResourcesTests` fails if a lookup can
+  reach a dictionary per file again.
+- **The `Styles/` files aren't asked:** they have no resources, and `SlottedStyles` holds them and answers none. A test fails if a
+  `Styles/` file gets a resource.
+
+The prototype, which flattened the 199 into two at start (5.2 ms) and left the `Styles/` files asked, on a Pixel 8, Release (the
+session of 2026-12-15, on `perf/pixel-2026-12`), before this implementation:
+
+| On the Pixel 8 | Merged | Flattened at start | Ratio |
+|---|---:|---:|---:|
+| Later page opens, 60 pages | 6,704 ms | 6,017 ms | 0.90 |
+| A key that isn't there | 21.5 µs | 5.9 µs | 0.27 |
+| `typeof(Border)` | 16.4 µs | 5.8 µs | 0.35 |
+| A key in the first file | 11.6 µs | 0.44 µs | 0.04 |
+| 10,000 plain elements attached and laid out | 1,211 ms | 1,053 ms | 0.87 |
+
+This implementation, on the desktop (CT 109, Release, headless Skia, net10.0, best of 7 rounds of 100,000 lookups from a control four
+levels down, and of 25 rounds of 5,000 `Border`s and 5,000 `TextBlock`s; two runs each, alternated, other builds on the machine): a
+check, not the phone's numbers.
+
+| On the desktop | main at 31f92b7 | This | Ratio |
+|---|---:|---:|---:|
+| A key that isn't there | 3.3 µs | 0.08 to 0.11 µs | 0.03 |
+| `typeof(Border)` | 2.1 µs | 0.07 µs | 0.03 |
+| A key in the first file | 2.3 µs | 0.07 µs | 0.03 |
+| A key in the middle file (`Avonic.Item.Background`) | 0.43 µs | 0.06 to 0.09 µs | 0.2 |
+| `Avonic.Color.PrimaryBrush` | 0.62 µs | 0.06 µs | 0.1 |
+| 10,000 plain elements attached and laid out | 186 to 188 ms | 163 ms | 0.87 |
+
+Of the miss that was left once the dictionaries were one (0.47 µs), the `Styles/` files' rules were 0.39 µs. Building the theme and
+its first lookup took 54 ms against main's 59 ms. The cost is in size: each file is also still compiled on its own, so that it can be
+loaded by URI, which makes `Avonic.Themes.dll` 1.24 MB against 0.81 MB and `Avonic.Components.dll` 1.87 MB against 1.76 MB (Release,
+net10.0).
+
 ## Scrolling a virtualised list
 
 Measured for [#68](https://github.com/wdcossey/Avonic/issues/68), by hand, in counts from Avalonia's diagnostics, as times

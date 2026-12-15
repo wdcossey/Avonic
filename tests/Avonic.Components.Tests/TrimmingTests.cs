@@ -24,20 +24,19 @@ public class TrimmingTests
         Assert.Contains(typeInIt.Assembly.GetCustomAttributes<AssemblyMetadataAttribute>(), a => a is { Key: "IsTrimmable", Value: "True" });
 
     /// <summary>
-    /// The themes load their files by URI, which Avalonia does through the compiled XAML loader its compiler adds to the
-    /// assembly, found by name: each method that loads one keeps it for a trimmed app, by a <see cref="DynamicDependencyAttribute"/> that has
-    /// to name the class the compiler really adds, with the method Avalonia calls. A trimmed app without it doesn't start
-    /// (measured on main at 3fa14c5: "No precompiled XAML found").
+    /// The theme loads its <c>Styles/</c> files by URI, which Avalonia does through the compiled XAML loader its compiler adds to the
+    /// assembly, found by name, and an app merges <c>Tokens/Palettes/Dark.axaml</c> and <c>Css/Typography.axaml</c> the same way: each
+    /// method that loads one keeps it for a trimmed app, by a <see cref="DynamicDependencyAttribute"/> that has to name the class the
+    /// compiler really adds, with the method Avalonia calls. A trimmed app without it doesn't start (measured on main at 3fa14c5:
+    /// "No precompiled XAML found").
     /// </summary>
-    [Theory]
-    [InlineData(typeof(AvonicComponentsStyles))]
-    [InlineData(typeof(AvonicTheme))]
-    public void A_Theme_Keeps_The_Compiled_Xaml_Loader_It_Loads_Its_Files_Through(Type theme)
+    [Fact]
+    public void The_Theme_Keeps_The_Compiled_Xaml_Loader_Its_Files_Are_Loaded_Through()
     {
+        var theme = typeof(AvonicTheme);
+
         // Every method that makes an include, and only those, keeps the loader.
-        var includes = theme.GetMethods(BindingFlags.NonPublic | BindingFlags.Static)
-            .Where(m => m.ReturnType == typeof(Avalonia.Markup.Xaml.Styling.ResourceInclude) || m.ReturnType == typeof(Avalonia.Markup.Xaml.Styling.StyleInclude))
-            .ToList();
+        var includes = Includes(theme);
         Assert.NotEmpty(includes);
         foreach (var include in includes)
         {
@@ -50,4 +49,17 @@ public class TrimmingTests
             Assert.NotNull(loader.GetMethod("TryLoad", BindingFlags.Public | BindingFlags.Static, [typeof(IServiceProvider), typeof(string)]));
         }
     }
+
+    /// <summary>
+    /// Each project's dictionaries are one, built by a class of its own (Directory.Build.targets, #350), which needs no reflection: the
+    /// component stubs load nothing by URI any more.
+    /// </summary>
+    [Fact]
+    public void The_Component_Stubs_Load_Nothing_By_Uri() =>
+        Assert.Empty(Includes(typeof(AvonicComponentsStyles)));
+
+    private static List<MethodInfo> Includes(Type theme) =>
+        theme.GetMethods(BindingFlags.NonPublic | BindingFlags.Static)
+            .Where(m => m.ReturnType == typeof(Avalonia.Markup.Xaml.Styling.ResourceInclude) || m.ReturnType == typeof(Avalonia.Markup.Xaml.Styling.StyleInclude))
+            .ToList();
 }

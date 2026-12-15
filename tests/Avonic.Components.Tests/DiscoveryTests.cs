@@ -19,8 +19,21 @@ namespace Avonic.Components.Tests;
 /// </summary>
 public class DiscoveryTests
 {
-    private static List<ResourceInclude> Includes(Styles styles) =>
-        styles.Resources.MergedDictionaries.OfType<ResourceInclude>().ToList();
+    private static readonly Uri ComponentsBase = new("avares://Avonic.Components/");
+
+    private static readonly Uri ThemesBase = new("avares://Avonic.Themes/");
+
+    /// <summary>
+    /// Each discovered dictionary file, loaded on its own: the theme merges them into one at build (Directory.Build.targets, #350),
+    /// and each is still compiled on its own too.
+    /// </summary>
+    private static List<ResourceInclude> Includes(Type project)
+    {
+        var (baseUri, paths) = project == typeof(AvonicTheme)
+            ? (ThemesBase, Avonic.Themes.XamlManifest.Paths.Where(path => !path.StartsWith("Styles/", StringComparison.Ordinal)))
+            : (ComponentsBase, Avonic.Components.XamlManifest.Paths);
+        return paths.Select(path => new ResourceInclude(baseUri) { Source = new Uri(baseUri, path) }).ToList();
+    }
 
     /// <summary>Every key in a dictionary, including theme variants and nested dictionaries.</summary>
     private static IEnumerable<(ThemeVariant? Variant, object Key)> Entries(IResourceDictionary dictionary)
@@ -67,37 +80,37 @@ public class DiscoveryTests
     public void Components_Discovers_The_Ripple_ControlTheme() =>
         AssertResolvesRippleTheme(new AvonicComponentsStyles());
 
-    [Fact]
-    public void Components_Merge_Order_Is_Ordinal()
-    {
-        string[] paths = ["Controls/b/B.axaml", "Controls/a/A.axaml", "Controls/B/B.axaml"];
-
-        Assert.Equal(
-            ["Controls/B/B.axaml", "Controls/a/A.axaml", "Controls/b/B.axaml"],
-            AvonicComponentsStyles.OrderForMerge(paths));
-    }
-
     [AvaloniaFact]
-    public void Theme_Discovers_Tokens() =>
-        Assert.Contains(
-            Includes(new AvonicTheme()),
-            include => include.Source == new Uri("avares://Avonic.Themes/Tokens/AvonicTokens.axaml"));
+    public void Theme_Discovers_Tokens()
+    {
+        Assert.Contains("Tokens/Colors.axaml", Avonic.Themes.XamlManifest.Paths);
+        var tokens = new ResourceInclude(ThemesBase) { Source = new Uri(ThemesBase, "Tokens/Colors.axaml") }.Loaded;
+        Assert.NotEmpty(tokens.Keys);
+
+        var theme = new AvonicTheme();
+        Assert.All(tokens.Keys, key => Assert.True(theme.TryGetResource(key, null, out _), $"{key}"));
+    }
 
     // A control's ::slotted rules, in a <Styles> file, because a ControlTheme's styles can't reach them.
     [AvaloniaFact]
     public void Theme_Discovers_Style_Files_And_They_Load()
     {
-        var includes = new AvonicTheme().OfType<StyleInclude>().ToList();
+        var includes = new AvonicTheme().OfType<SlottedStyles>().SelectMany(slotted => slotted.OfType<StyleInclude>()).ToList();
 
         Assert.Contains(includes, include => include.Source == new Uri("avares://Avonic.Themes/Styles/Item.axaml"));
+        Assert.Equal(Avonic.Themes.XamlManifest.Paths.Count(path => path.StartsWith("Styles/", StringComparison.Ordinal)), includes.Count);
         Assert.All(includes, include => Assert.IsType<Styles>(include.Loaded, exactMatch: false));
     }
 
+    // Styles/ apply in ordinal order: a later rule of the same specificity wins.
     [AvaloniaFact]
-    public void Theme_Does_Not_Merge_Style_Files_As_Dictionaries() =>
-        Assert.DoesNotContain(
-            Includes(new AvonicTheme()),
-            include => include.Source!.AbsolutePath.StartsWith("/Styles/", StringComparison.Ordinal));
+    public void Theme_Includes_Style_Files_In_Ordinal_Order()
+    {
+        var sources = new AvonicTheme().OfType<SlottedStyles>().SelectMany(slotted => slotted.OfType<StyleInclude>())
+            .Select(include => include.Source!.AbsolutePath).ToList();
+
+        Assert.Equal(sources.Order(StringComparer.Ordinal), sources);
+    }
 
     [AvaloniaFact]
     public void Theme_Still_Layers_Over_The_Component_Stubs() =>
@@ -119,9 +132,9 @@ public class DiscoveryTests
     public void Every_Discovered_Resource_Builds_With_The_Theme_Installed() =>
         WithInstalledTheme(theme =>
         {
-            foreach (var styles in new Styles[] { new AvonicComponentsStyles(), theme })
+            foreach (var project in new[] { typeof(AvonicComponentsStyles), typeof(AvonicTheme) })
             {
-                var includes = Includes(styles);
+                var includes = Includes(project);
                 Assert.NotEmpty(includes);
 
                 foreach (var (variant, key) in includes.SelectMany(include => Entries(include.Loaded)))
@@ -134,11 +147,12 @@ public class DiscoveryTests
     [AvaloniaFact]
     public void No_Key_Is_Defined_Twice_Within_A_Project()
     {
-        Assert.Empty(DuplicateKeys(new AvonicComponentsStyles()));
-        Assert.Empty(DuplicateKeys(new AvonicTheme()));
+        // The one dictionary each project's files are merged into at build would throw when it's built, naming the key.
+        Assert.Empty(DuplicateKeys(typeof(AvonicComponentsStyles)));
+        Assert.Empty(DuplicateKeys(typeof(AvonicTheme)));
 
-        static IEnumerable<(ThemeVariant? Variant, object Key)> DuplicateKeys(Styles styles) =>
-            Includes(styles)
+        static IEnumerable<(ThemeVariant? Variant, object Key)> DuplicateKeys(Type project) =>
+            Includes(project)
                 .SelectMany(include => Entries(include.Loaded))
                 .GroupBy(entry => entry)
                 .Where(group => group.Count() > 1)

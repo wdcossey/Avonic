@@ -38,13 +38,20 @@ The index sorts by `Order`, then by title. A page with no `Order` sorts last. Th
   constructor. `DiscoveryTests` shows every page in a window under the theme, and fails if `[SamplePage]`
   or the constructor is missing or the page throws. A page with any other class name that also lacks
   `[SamplePage]` isn't caught.
-- **Themes overrides the stubs.** `AvonicTheme` looks in its own dictionaries before
+- **Themes overrides the stubs.** `AvonicTheme` looks in its own dictionary before
   `AvonicComponentsStyles`, so a Themes `ControlTheme` with the same key replaces the stub.
-- **Merge order.** Both projects sort ordinally. The order only makes merging deterministic:
-  templates resolve tokens from the application, and keys are unique, so it doesn't change which value
-  a lookup returns.
-- **Keys are unique within a project**, per theme variant, because merged dictionaries are searched
-  last-to-first and a duplicate would resolve by file name. `DiscoveryTests` fails instead.
+- **One dictionary per project.** Each project's discovered dictionaries are merged into one at build
+  (below), so a lookup asks one dictionary per project, not one per file (#350). An entry is still built
+  on first use. `ThemeResourcesTests` fails if a lookup can reach a dictionary per file again.
+- **Merge order.** `Styles/` files are included in ordinal order, as a later rule of the same specificity
+  wins. The dictionaries' order doesn't matter: keys are unique, and templates resolve tokens from the
+  application.
+- **Keys are unique within a project**, per theme variant: two files with the same key make the project's
+  one dictionary throw when it's built, naming the key, so every test that installs the theme fails, and
+  `DiscoveryTests` names the key too.
+- **`Styles/` files have no resources.** Avalonia asks every rule under a `Styles` for a key, so the theme
+  keeps them behind `SlottedStyles`, which a lookup doesn't walk (#350). `ThemeResourcesTests` fails if one
+  gets a resource.
 - **Every resource must build.** Entries are built on first lookup, so `DiscoveryTests` looks up every
   discovered key with the theme installed. A mistyped `{StaticResource}` token fails there rather than
   when the control is first themed.
@@ -57,8 +64,21 @@ The index sorts by `Order`, then by title. A page with no `Order` sorts last. Th
 ## How it works
 
 `Directory.Build.targets` runs before each compile. It turns the `AvonicDiscoveredXaml` globs in the
-project file into `obj/.../XamlManifest.g.cs`, an internal `XamlManifest.Paths` array. The file is
-rewritten only when the list changes, so builds stay incremental.
+project file into two things in `obj/<Configuration>/<framework>/`, each rewritten only when the list changes, so builds stay
+incremental:
+
+- `XamlManifest.g.cs`, an internal `XamlManifest.Paths` array. `AvonicTheme` includes the `Styles/` files
+  from it, and the tests load each file from it.
+- `DiscoveredResources.g.axaml` and `DiscoveredResources.g.cs`: an internal `Styles` with no rules, whose
+  `Resources` is one `ResourceDictionary` with a `MergeResourceInclude` for each discovered file outside
+  `Styles/`. Avalonia's XAML compiler copies each file's entries into that dictionary, so it's one
+  dictionary when the app runs, and the class builds it with no reflection. `AvonicComponentsStyles` and
+  `AvonicTheme` each add their project's one. Each file is still compiled on its own as well, so it can be
+  loaded by URI.
+
+The dictionary is wrapped in a `Styles` because the compiler merges only into a dictionary whose type is
+`ResourceDictionary` itself, never a class of its own (`x:Class`): with the dictionary as the root, every
+file stayed a separate merged dictionary.
 
 `AssetLoader.GetAssets` can't do this job, because compiled `.axaml` isn't in the asset index. The
 evidence is in [PLAN.md](PLAN.md).
@@ -66,6 +86,9 @@ evidence is in [PLAN.md](PLAN.md).
 ## If something goes wrong
 
 - **A control renders nothing.** Check that the file matches a glob above, then look at
-  `obj/<Configuration>/<framework>/XamlManifest.g.cs` in that project (a library has one for each framework it targets).
+  `obj/<Configuration>/<framework>/XamlManifest.g.cs` and `DiscoveredResources.g.axaml` in that project (a library has them for
+  each framework it targets).
+- **`An item with the same key has already been added`** when the theme is built: two files of a project
+  have that key. `DiscoveryTests` names it.
 - **A page isn't on the index.** It's missing `[SamplePage]`, which
   `Sample_Every_Page_Is_Marked_For_Discovery` also catches for classes named `*Page`.

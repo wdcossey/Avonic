@@ -32,6 +32,56 @@
     </ItemGroup>
   </Target>
 
+  <!--
+    The discovered dictionaries as one, merged at build (#350): Avalonia looks a key up in each merged dictionary in turn, so 199
+    of them made every lookup a walk, and a miss (every Border's implicit theme) cost all 199. A project with AvonicDiscoveredXaml
+    gets obj/.../DiscoveredResources.g.axaml and the internal class $(RootNamespace).DiscoveredResources it builds, with no
+    reflection: a Styles with no rules, whose Resources is one ResourceDictionary of a MergeResourceInclude per discovered file but
+    those under Styles/ (<Styles> files, which AvonicTheme includes as styles, in ordinal order). Avalonia's XAML compiler copies
+    each file's entries into that dictionary, so it is one dictionary at run time, its templates still built on first use. Two
+    files with the same key make it throw when it's built, so every test that installs the theme fails; as no key can win over
+    another, the files' order doesn't matter. Each file is still compiled on its own too, so a test can load it by URI.
+
+    The root is a Styles, not the dictionary, as the compiler merges only into a dictionary whose type is ResourceDictionary
+    itself, never a class of its own (x:Class). Runs before Avalonia's targets read AvaloniaXaml (AddAvaloniaResources,
+    _InjectAvaloniaAdditionalFiles, GenerateAvaloniaResources) and before the C# compile, which needs the class for x:Class.
+  -->
+  <Target Name="GenerateAvonicDiscoveredResources"
+          BeforeTargets="AddAvaloniaResources;_InjectAvaloniaAdditionalFiles;GenerateAvaloniaResources;BeforeCompile"
+          Condition="'@(AvonicDiscoveredXaml)' != ''">
+
+    <PropertyGroup>
+      <_AvonicDiscoveredResourcesXaml>$(IntermediateOutputPath)DiscoveredResources.g.axaml</_AvonicDiscoveredResourcesXaml>
+      <_AvonicDiscoveredResourcesClass>$(IntermediateOutputPath)DiscoveredResources.g.cs</_AvonicDiscoveredResourcesClass>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_AvonicMergedXaml Include="@(AvonicDiscoveredXaml->Replace('\', '/'))" Exclude="Styles/**" />
+      <_AvonicDiscoveredResourcesLine Include="&lt;!-- &lt;auto-generated /&gt; Directory.Build.targets, from AvonicDiscoveredXaml. --&gt;" />
+      <_AvonicDiscoveredResourcesLine Include="&lt;Styles xmlns=&quot;https://github.com/avaloniaui&quot; xmlns:x=&quot;http://schemas.microsoft.com/winfx/2006/xaml&quot; x:Class=&quot;$(RootNamespace).DiscoveredResources&quot; x:ClassModifier=&quot;internal&quot;&gt;" />
+      <_AvonicDiscoveredResourcesLine Include="&lt;Styles.Resources&gt;&lt;ResourceDictionary&gt;&lt;ResourceDictionary.MergedDictionaries&gt;" />
+      <_AvonicDiscoveredResourcesLine Include="@(_AvonicMergedXaml->'&lt;MergeResourceInclude Source=&quot;avares://$(AssemblyName)/%(Identity)&quot; /&gt;')" />
+      <_AvonicDiscoveredResourcesLine Include="&lt;/ResourceDictionary.MergedDictionaries&gt;&lt;/ResourceDictionary&gt;&lt;/Styles.Resources&gt;" />
+      <_AvonicDiscoveredResourcesLine Include="&lt;/Styles&gt;" />
+    </ItemGroup>
+
+    <WriteLinesToFile File="$(_AvonicDiscoveredResourcesXaml)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true"
+                      Lines="@(_AvonicDiscoveredResourcesLine)" />
+
+    <WriteLinesToFile File="$(_AvonicDiscoveredResourcesClass)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true"
+                      Lines="// &lt;auto-generated /&gt;;namespace $(RootNamespace)%3B;/// &lt;summary&gt;The project's discovered dictionaries, merged into one at build, as its Resources: DiscoveredResources.g.axaml (Directory.Build.targets).&lt;/summary&gt;;internal sealed class DiscoveredResources : global::Avalonia.Styling.Styles;{;    internal DiscoveredResources() => global::Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(this)%3B;}" />
+
+    <ItemGroup>
+      <AvaloniaXaml Include="$(_AvonicDiscoveredResourcesXaml)" Link="DiscoveredResources.g.axaml" Visible="false" />
+      <Compile Include="$(_AvonicDiscoveredResourcesClass)" />
+      <FileWrites Include="$(_AvonicDiscoveredResourcesXaml);$(_AvonicDiscoveredResourcesClass)" />
+    </ItemGroup>
+  </Target>
+
   <!-- What nuget.org shows on each package's page: one readme and one icon for all of them, as they install together
        (docs/infra/packaging/README.md). The icon is assets/icon/avonic.png, 512 by 512, drawn from assets/icon/avonic.svg. In
        the targets, as a project sets IsPackable after the props. -->
