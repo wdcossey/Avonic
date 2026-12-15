@@ -302,6 +302,44 @@ public class AvonicSpinnerTests
         }
     }
 
+    [AvaloniaFact]
+    public void B8_Circular_Draws_Its_Dash_Where_Chromium_Does()
+    {
+        using var clock = new TestClock();
+        var spinner = new AvonicSpinner { SpinnerName = SpinnerName.Circular, Width = 128, Height = 128, Foreground = Brushes.Black };
+        using var scene = new Scene(new StackPanel { Background = Brushes.White, Children = { spinner } }, 128, 128);
+
+        // The circle is centred at 64, 64, r 20 of the 48-unit viewBox, 53.3 px; its stroke 14.9 px. Its path runs clockwise
+        // from 3 o'clock, so a distance d along it is d / 20 radians round.
+        int Ink(WriteableBitmap frame, double degrees)
+        {
+            var angle = degrees * Math.PI / 180;
+            return 255 - Frames.PixelAt(frame, (int)Math.Round(64 + 53.33 * Math.Cos(angle)), (int)Math.Round(64 + 53.33 * Math.Sin(angle))).R;
+        }
+
+        // 100 ms: dash 5.04952 from 0.613563 along, 1.8° to 16.2°.
+        clock.At(100);
+        var frame = Capture(scene.Window);
+        Assert.True(Ink(frame, 9) > 200);
+        Assert.True(Ink(frame, 30) < 30);
+        Assert.True(Ink(frame, -12) < 30);
+
+        // 350 ms: dash 50.5 from 7.5 along, 21.5° to 166.2°: the offset is negative, so the dash starts after 3 o'clock.
+        clock.At(350);
+        frame = Capture(scene.Window);
+        Assert.True(Ink(frame, 94) > 200);
+        Assert.True(Ink(frame, 5) < 30);
+        Assert.True(Ink(frame, 182) < 30);
+
+        // 1050 ms: dash 100 from 70 along, 200.5° to the end of the circle, and not wrapping round past 3 o'clock.
+        clock.At(1050);
+        frame = Capture(scene.Window);
+        Assert.True(Ink(frame, 280) > 200);
+        Assert.True(Ink(frame, 355) > 200);
+        Assert.True(Ink(frame, 185) < 30);
+        Assert.True(Ink(frame, 15) < 30);
+    }
+
     // ── B9: paused ───────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

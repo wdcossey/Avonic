@@ -20,21 +20,23 @@ namespace Avonic.Components.Tests.Controls;
 /// </summary>
 public class AvonicSpinnerAllocationTests(ITestOutputHelper output)
 {
-    private const int Controls = 8;
+    private const int Controls = 16;
     private const int Warm = 60;
-    private const int Measured = 120;
+    private const int Measured = 240;
 
     /// <summary>
     /// What a frame of <c>circular</c>, or a redraw of the pulling circle, may allocate of its own: the dash style its pen's
-    /// dash changes to, and the change. Measured 152 bytes for each; main's were 1,443 and 884.
+    /// dash changes to, and the change. Measured 155 bytes for each; main's were 1,443 and 884, and a list of the stretches
+    /// alone would be over 100 more.
     /// </summary>
-    private const double DashBound = 384;
+    private const double DashBound = 224;
 
     /// <summary>
     /// What a frame of any other name may allocate of its own: nothing, give or take Avalonia's pooled buffers, measured within
-    /// 16 bytes either way. Main's array of elements, and a closure every render, were 215 bytes (crescent) to 920.
+    /// 6 bytes either way. Main's array of elements, and a closure every render, were 215 bytes (crescent) to 920; the closure
+    /// alone is 32.
     /// </summary>
-    private const double NoneBound = 64;
+    private const double NoneBound = 20;
 
     [AvaloniaTheory]
     [InlineData(SpinnerName.Bubbles)]

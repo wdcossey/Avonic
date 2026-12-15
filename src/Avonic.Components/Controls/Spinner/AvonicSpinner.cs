@@ -492,7 +492,7 @@ public class AvonicSpinner : Control
                     // stroke-dasharray and stroke-dashoffset on the circle, as Ionic's svg has them.
                     _dashedCircle.Draw(context, color, config, frame.DashArray, SpinnerFrame.CircularGap, frame.DashOffset);
                 }
-                else if (frame.Arcs is { } arcs)
+                else if (config.Dash is not null && frame.Arcs is { } arcs)
                 {
                     // crescent's dash is fixed, and only its turn changes, so its arc is built once. It's the only fixed
                     // one, so the geometry needs no key: one would be a rule that nothing can break. Built in a method of its

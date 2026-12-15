@@ -242,6 +242,38 @@ public class AvonicRefresherTests
         Assert.Equal(expected.M32, actual.M32, 6);
     }
 
+    [AvaloniaFact]
+    public void B2_The_Pulling_Circle_Draws_Its_Dash_From_3_OClock()
+    {
+        var circle = new RefresherCircle { Width = 128, Height = 128, Foreground = Brushes.Black };
+        using var scene = new Scene(new StackPanel { Background = Brushes.White, Children = { circle } }, 128, 128);
+
+        // circular's circle: centred at 64, 64, r 53.3 px, its path clockwise from 3 o'clock; stroke-dasharray: <dash>, 200px.
+        int Ink(double degrees)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            var frame = Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(scene.Window)!;
+            var angle = degrees * Math.PI / 180;
+            return 255 - Frames.PixelAt(frame, (int)Math.Round(64 + 53.33 * Math.Cos(angle)), (int)Math.Round(64 + 53.33 * Math.Sin(angle))).R;
+        }
+
+        // A dash of 30 is 0° to 86°.
+        circle.Dash = 30;
+        Assert.True(Ink(43) > 200);
+        Assert.True(Ink(100) < 30);
+        Assert.True(Ink(-15) < 30);
+
+        // 100 is 0° to 286.5°.
+        circle.Dash = 100;
+        Assert.True(Ink(270) > 200);
+        Assert.True(Ink(300) < 30);
+
+        // Longer than the circle, it's all of it, and no more.
+        circle.Dash = 200;
+        Assert.True(Ink(350) > 200);
+        Assert.True(Ink(180) > 200);
+    }
+
     private static void AssertRotation(double cos, double sin, double degrees)
     {
         Assert.Equal(cos, Math.Cos(degrees * Math.PI / 180), 4);
