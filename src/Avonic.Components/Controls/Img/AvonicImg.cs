@@ -436,7 +436,9 @@ public class AvonicImg : TemplatedControl
         _cancel?.Dispose();
         _cancel = null;
         Show(bitmap);
-        RaiseEvent(new RoutedEventArgs(bitmap is null ? IonErrorEvent : IonImgDidLoadEvent, this));
+
+        // Logged, as emit() reports it, rather than lost in this task, which nobody awaits (#360)
+        ReportException.Raise(this, new RoutedEventArgs(bitmap is null ? IonErrorEvent : IonImgDidLoadEvent, this));
     }
 
     private void CancelFetch()
