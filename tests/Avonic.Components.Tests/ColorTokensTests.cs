@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avonic.Themes;
 
@@ -290,8 +291,13 @@ public partial class ColorTokensTests
         Assert.Contains("Tokens/Colors.axaml", files);
         Assert.Contains("Tokens/Global.axaml", files);
         Assert.DoesNotContain(files, path => path.Contains("Palettes", StringComparison.Ordinal));
-        Assert.True(new AvonicTheme().TryGetResource("Avonic.Color.Primary", null, out var primary));
-        Assert.Equal(Color.Parse("#0054e9"), primary);
+        // Dark's primary is #4d8dff, in either variant, had the theme merged it any other way.
+        var theme = new AvonicTheme();
+        foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+        {
+            Assert.True(theme.TryGetResource("Avonic.Color.Primary", variant, out var primary));
+            Assert.Equal(Color.Parse("#0054e9"), primary);
+        }
     }
 
     [AvaloniaFact]

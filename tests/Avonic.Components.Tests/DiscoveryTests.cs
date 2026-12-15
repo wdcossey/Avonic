@@ -185,7 +185,8 @@ public partial class DiscoveryTests
             {
                 var path = include.Source!.AbsolutePath.TrimStart('/');
                 var text = File.ReadAllText(RepoRoot.File(folder, path));
-                var ownKeys = XKey().Matches(text).Select(m => m.Groups[1].Value).ToHashSet();
+                // The file's own entries, as a lookup finds them; not a key of a template's own Resources inside it.
+                var ownKeys = include.Loaded.Keys.OfType<string>().ToHashSet();
                 crossing.AddRange(StaticReference().Matches(text)
                     .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
                     .Where(key => projectKeys.Contains(key) && !ownKeys.Contains(key))
@@ -218,9 +219,6 @@ public partial class DiscoveryTests
             app.Resources.Remove("Avonic.TextField.NativeInput");
         }
     }
-
-    [GeneratedRegex("x:Key=\"([^\"]+)\"")]
-    private static partial Regex XKey();
 
     [GeneratedRegex("\\{StaticResource\\s+(?:ResourceKey=)?([^}\\s,]+)|<StaticResource[^>]*ResourceKey=\"([^\"]+)\"")]
     private static partial Regex StaticReference();
