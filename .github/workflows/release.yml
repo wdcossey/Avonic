@@ -48,12 +48,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The SDK global.json names (.NET 11), with its runtime, and the runtimes of the other frameworks the packages target, as
-      # the smoke run runs once on each (docs/infra/packaging/README.md).
+      # The SDK global.json names (.NET 11), with its runtime, and the SDKs of the other frameworks the packages target, for
+      # their runtimes, as the smoke run runs once on each and fails on a framework whose runtime is missing
+      # (docs/infra/packaging/README.md). setup-dotnet takes no runtime on its own (#367); global.json still picks the .NET 11 SDK.
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-          dotnet-runtime: |
+          dotnet-version: |
             8.0.x
             9.0.x
             10.0.x

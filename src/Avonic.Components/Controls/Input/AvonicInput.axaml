@@ -49,7 +49,7 @@
                                     </Panel>
                                 </Border>
                                 <c:InputNativeInput Name="PART_NativeInput"
-                                                    Theme="{StaticResource Avonic.TextField.NativeInput}" />
+                                                    Theme="{DynamicResource Avonic.TextField.NativeInput}" />
                             </c:InputWrapperPanel>
                             <Grid Name="PART_InputEnd" Grid.Column="2" ColumnDefinitions="Auto,Auto">
                                 <Border Name="PART_ClearButton"

@@ -1732,4 +1732,132 @@ public class AvonicRefresherTests
         page.Drag(8 + 200).Wait(16).Lift().Wait(160);
         Assert.Equal(2, page.Names.Count(n => n == "ionRefresh"));
     });
+
+    // ── T: an app's handler that throws (#360) ──────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>A throwing handler of <paramref name="name"/>, added after the page's log, so the log still hears it.</summary>
+    private static void AddThrowing(AvonicRefresher refresher, string name)
+    {
+        var exception = new InvalidOperationException("an app's handler");
+        switch (name)
+        {
+            case "ionStart": refresher.IonStart += (_, _) => throw exception; break;
+            case "ionPullStart": refresher.IonPullStart += (_, _) => throw exception; break;
+            case "ionRefresh": refresher.IonRefresh += (_, _) => throw exception; break;
+            case "ionPullEnd": refresher.IonPullEnd += (_, _) => throw exception; break;
+            default: throw new ArgumentOutOfRangeException(nameof(name));
+        }
+    }
+
+    /// <summary>
+    /// The refresher's events are <c>emit()</c>, the DOM's <c>dispatchEvent</c>, which reports a listener's exception and returns.
+    /// So a throwing handler is logged, and the work around the event goes on: <c>ionPullStart</c> after <c>ionStart</c>, the
+    /// gesture turned back on after <c>ionRefresh</c> (the snap back's end) and after a complete's <c>ionPullEnd</c> (the reset,
+    /// Avonic's C3). A whole pull, refresh and complete, then the next pull refreshes too.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData("ionStart")]
+    [InlineData("ionPullStart")]
+    [InlineData("ionRefresh")]
+    [InlineData("ionPullEnd")]
+    public void T1_A_Throwing_Handler_Is_Logged_And_The_Refresh_And_The_Next_Pull_Still_Work(string name)
+    {
+        var previous = Avalonia.Logging.Logger.Sink;
+        var sink = new ErrorSink();
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var page = new Page();
+            AddThrowing(page.Refresher, name);
+
+            page.Drag(8 + 200).Wait(16).Lift().Wait(160);
+            Assert.Equal(["ionStart", "ionPullStart"], page.Names.Take(2));
+            Assert.Equal("ionRefresh", page.Names.Last());
+            page.LastRefresh!.Complete();
+            page.Wait(400);
+            Assert.Equal("ionPullEnd:Complete", page.Names.Last());
+            Assert.Equal(RefresherState.Inactive, page.Refresher.State);
+            Assert.Single(sink.Errors);
+
+            page.Drag(8 + 200).Wait(16).Lift().Wait(160);
+            Assert.Equal(2, page.Names.Count(n => n == "ionStart"));
+            Assert.Equal(2, page.Names.Count(n => n == "ionPullStart"));
+            Assert.Equal(2, page.Names.Count(n => n == "ionRefresh"));
+            Assert.Equal(RefresherState.Refreshing, page.Refresher.State);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    /// <summary>
+    /// A throwing <c>ionStart</c> or <c>ionPullStart</c> still leaves the pull's animation among the refresher's, as Ionic pushes it
+    /// after both: a cancel's reset during the pull destroys it (C9), so letting go after ends nothing a second time, and the next
+    /// pull pulls.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData("ionStart")]
+    [InlineData("ionPullStart")]
+    public void T2_A_Throwing_Start_Handler_Leaves_The_Pull_For_A_Cancels_Reset_To_End(string name)
+    {
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = new ErrorSink();
+        try
+        {
+            using var page = new Page();
+            AddThrowing(page.Refresher, name);
+
+            page.Drag(8 + 100).Wait(16);
+            page.Refresher.Cancel();
+            page.Wait(32 + 700);
+            Assert.Equal("ionPullEnd:Cancel", Assert.Single(page.Log, e => e.Name.StartsWith("ionPullEnd")).Name);
+
+            page.Lift().Wait(600);
+            Assert.Single(page.Log, e => e.Name.StartsWith("ionPullEnd"));
+            Assert.Equal(RefresherState.Inactive, page.Refresher.State);
+            page.Drag(8 + 40).Wait(16);
+            Assert.Equal(2, page.Names.Count(n => n == "ionStart"));
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
+    /// <summary>
+    /// A pull held when the page goes ends as a cancel, in the detach (#352). A throwing <c>ionPullEnd</c> handler there is logged,
+    /// and the detach goes on, rather than leaving Avalonia's half done and the gesture not destroyed: back in the tree, one pull
+    /// starts one pull and refreshes once (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void T3_A_Throwing_IonPullEnd_Handler_In_The_Detach_Is_Logged_And_The_Detach_Goes_On()
+    {
+        var previous = Avalonia.Logging.Logger.Sink;
+        var sink = new ErrorSink();
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var page = new Page();
+            AddThrowing(page.Refresher, "ionPullEnd");
+            var grid = (Grid)page.Content.Parent!;
+            page.Drag(8 + 100).Wait(16);
+
+            grid.Children.Remove(page.Content);
+            page.Wait(16);
+            Assert.Equal("ionPullEnd:Cancel", Assert.Single(page.Names, n => n.StartsWith("ionPullEnd")));
+            Assert.Single(sink.Errors);
+            page.Lift().Wait(600);
+
+            grid.Children.Add(page.Content);
+            page.Wait(16);
+            page.Drag(8 + 200).Wait(16).Lift().Wait(200);
+            Assert.Equal(2, page.Names.Count(n => n == "ionStart"));
+            Assert.Equal(1, page.Names.Count(n => n == "ionRefresh"));
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
 }

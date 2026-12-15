@@ -885,7 +885,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         _hasFocus = true;
         _focusedValue = Value;
         UpdateClasses();
-        RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
     }
 
     private void OnNativeLostFocus()
@@ -900,7 +900,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
 
         _didTextareaClearOnEdit = false;
         UpdateClasses();
-        RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
     }
 
     private void OnNativeKeyDown(KeyEventArgs e)
@@ -936,13 +936,13 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary><c>emitValueChange</c>. Ionic's also sets the value at focus, which only the blur after it reads; here the blur raises it.</summary>
-    private void EmitValueChange() => RaiseEvent(new TextareaChangeEventArgs(IonChangeEvent, this, Value));
+    private void EmitValueChange() => ReportException.Raise(this, new TextareaChangeEventArgs(IonChangeEvent, this, Value));
 
     /// <summary><c>emitInputChange</c>, through <c>debounceEvent</c> when <see cref="Debounce"/> is set.</summary>
     private void EmitInputChange()
     {
         var value = Value;
-        _field.Debounced(Debounce, () => RaiseEvent(new TextareaInputEventArgs(IonInputEvent, this, value)));
+        _field.Debounced(Debounce, () => ReportException.Raise(this, new TextareaInputEventArgs(IonInputEvent, this, value)));
     }
 
     // ── Input ────────────────────────────────────────────────────────────────────────────────

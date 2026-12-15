@@ -139,6 +139,11 @@ the text, the options, `compareWith`, opening and its guards, the interface choi
 disabled, validation, the layout, the fills, the highlight, automation, the item, each interface's options and buttons, the
 popover's and the modal's content and keys, focus at present, interface options, and changes while open.
 
+An app's handler of any of its events that throws is logged (Avalonia's `Logger`, `Error`), and the select goes on, as `emit()`'s
+`dispatchEvent` reports a listener's exception and returns (#360): a throwing `IonChange` from OK or `IonCancel` from Cancel still
+dismisses its interface, as Ionic's handlers can't fail on the event, and a throwing `IonDismiss` still focuses the select again.
+Avalonia's route stops at it, so the handlers after it on the route aren't called, which the DOM's would be.
+
 ## The parts
 
 `PART_Wrapper` (`.select-wrapper`), `PART_Start` and `PART_End` (the slots), `PART_Control` (`SelectControlPanel`,

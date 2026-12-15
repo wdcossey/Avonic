@@ -137,6 +137,10 @@ Each has a test in `AvonicInputTests`, named after its number in [PLAN.md](PLAN.
 - The clear button and `AvonicInputPasswordToggle` take no focus through `KeepFocus.During(e)`, from an ancestor's tunnel handler:
   every focusable element on the press's path is unfocusable until the press is handled, as Avalonia focuses in a class handler,
   before the element's own handlers.
+- An app's handler of any of its events that throws is logged (Avalonia's `Logger`, `Error`), and the input goes on, as `emit()`'s
+  `dispatchEvent` reports a listener's exception and returns (#360): an `IonInput` from `ClearOnEdit` that throws still uses up
+  the clear for that focus, and a throwing `IonChange` at the blur still blurs it. Avalonia's route stops at it, so the handlers
+  after it on the route aren't called, which the DOM's would be.
 
 ## Extensions
 

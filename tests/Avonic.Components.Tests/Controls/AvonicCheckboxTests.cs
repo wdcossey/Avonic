@@ -16,6 +16,7 @@ using Avalonia.VisualTree;
 using Avonic.Components.Animation;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
+using Avonic.Components.Tests.Behaviors;
 
 namespace Avonic.Components.Tests.Controls;
 
@@ -201,6 +202,21 @@ public class AvonicCheckboxTests
         Assert.True(box.Checked);
         Assert.False(box.Indeterminate);
         Assert.True(indeterminateDuring);
+    }
+
+    [AvaloniaFact]
+    public void B2_A_Throwing_IonChange_Is_Logged_And_Indeterminate_Is_Still_Cleared()
+    {
+        using var errors = new ErrorLog();
+        var box = new AvonicCheckbox { Content = "Label", Indeterminate = true };
+        using var scene = Plain(box);
+        box.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        // Ionic's ionChange.emit reports the exception and returns: toggleChecked goes on to indeterminate = false.
+        Click(scene, Centre(box, scene));
+        Assert.True(box.Checked);
+        Assert.False(box.Indeterminate);
+        Assert.Equal(1, errors.HandlerThrew);
     }
 
     // ── B3: code ─────────────────────────────────────────────────────────────────────────────

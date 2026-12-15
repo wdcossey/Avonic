@@ -14,6 +14,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
+using Avonic.Components.Tests.Behaviors;
 using Avonic.Components.Overlays;
 using static Avonic.Components.Tests.Controls.AvonicDatetimeCaptureTests;
 
@@ -300,6 +301,62 @@ public class AvonicDatetimeTests
         datetime.Cancel(closeOverlay: true);
         Settle(clock, 600);
         Assert.Equal([AvonicDatetime.ConfirmRole, AvonicDatetime.CancelRole], roles);
+    });
+
+    [AvaloniaFact]
+    public void B6_A_Throwing_IonChange_From_Done_Is_Logged_And_The_Popover_Still_Closes() => Run((scene, clock) =>
+    {
+        using var errors = new ErrorLog();
+        var datetime = new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = June15, ShowDefaultButtons = true };
+        var log = Log.Of(datetime);
+        datetime.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+        var popover = new AvonicPopover { Content = datetime, KeepContentsMounted = true };
+        scene.Window.Content = new StackPanel { Children = { popover } };
+        var roles = new List<string?>();
+        popover.IonPopoverDidDismiss += (_, e) => roles.Add(e.Role);
+        _ = popover.Present(scene.Window);
+        Settle(clock, 600);
+
+        // Ionic's ionChange.emit reports the exception and returns: confirm goes on to dismiss the popover.
+        Click(scene, Day(datetime, 22));
+        Click(scene, Part<AvonicButton>(datetime, "PART_ConfirmButton"));
+        Settle(clock, 600);
+        Assert.Equal(["ionChange:2023-06-22T13:47:00"], log.Events);
+        Assert.Equal([AvonicDatetime.ConfirmRole], roles);
+        Assert.Equal(1, errors.HandlerThrew);
+    });
+
+    [AvaloniaFact]
+    public void B7_A_Throwing_IonCancel_Is_Logged_And_Cancel_Still_Closes_The_Popover_And_Discards_The_Selection() => Run((scene, clock) =>
+    {
+        using var errors = new ErrorLog();
+        var datetime = new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = June15, ShowDefaultButtons = true };
+        var log = Log.Of(datetime);
+        datetime.IonCancel += (_, _) => throw new InvalidOperationException("an app's handler");
+        var popover = new AvonicPopover { Content = datetime, KeepContentsMounted = true };
+        scene.Window.Content = new StackPanel { Children = { popover } };
+        var roles = new List<string?>();
+        popover.IonPopoverDidDismiss += (_, e) => roles.Add(e.Role);
+        _ = popover.Present(scene.Window);
+        Settle(clock, 600);
+
+        Click(scene, Day(datetime, 22));
+        Click(scene, Part<AvonicButton>(datetime, "PART_CancelButton"));
+        Settle(clock, 600);
+        Assert.Equal(["ionCancel"], log.Events);
+        Assert.Equal([AvonicDatetime.CancelRole], roles);
+        Assert.Equal(1, errors.HandlerThrew);
+
+        // Without an overlay, cancel discards the selection at once.
+        scene.Window.Content = null;
+        Settle(clock, 100);
+        var shown = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = June15, ShowDefaultButtons = true });
+        shown.IonCancel += (_, _) => throw new InvalidOperationException("an app's handler");
+        Click(scene, Day(shown, 22));
+        Assert.Equal(["6-22"], ActiveDays(shown));
+        shown.Cancel();
+        Settle(clock, 800);
+        Assert.Equal(["6-15"], ActiveDays(shown));
     });
 
     [AvaloniaFact]

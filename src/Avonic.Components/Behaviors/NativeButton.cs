@@ -147,7 +147,9 @@ internal sealed class NativeButton
     /// <summary>
     /// The control's <c>Click</c>, then its command, as Avalonia's own <c>Button</c>: setting <c>Handled</c> stops the command. A
     /// browser has one click, which reaches each control on its way up. So if one of this type inside has clicked, its
-    /// <c>Click</c> has already been through this control's handlers, and raising another would run them twice.
+    /// <c>Click</c> has already been through this control's handlers, and raising another would run them twice. A handler's
+    /// exception is logged, as the DOM's <c>click</c> reports a listener's, and the click goes on: to a control around, the
+    /// command, and what the control does after it, such as the item's click on its first control (#360).
     /// </summary>
     public void Click(RoutedEvent<RoutedEventArgs> click)
     {
@@ -155,7 +157,7 @@ internal sealed class NativeButton
         if (!ReferenceEquals(_nestedClick, click))
         {
             var args = new RoutedEventArgs(click, _owner);
-            _owner.RaiseEvent(args);
+            ReportException.Raise(_owner, args);
             handled = args.Handled;
         }
 

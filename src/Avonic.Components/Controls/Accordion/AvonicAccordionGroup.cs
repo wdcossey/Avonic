@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Logging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
 
@@ -263,11 +264,14 @@ public class AvonicAccordionGroup : ItemsControl
         ValueChange?.Invoke();
     }
 
-    /// <summary><c>setValue</c>: only for a user's action. <see cref="AvaloniaObject.SetCurrentValue"/>, so a binding stays.</summary>
+    /// <summary>
+    /// <c>setValue</c>: only for a user's action. <see cref="AvaloniaObject.SetCurrentValue"/>, so a binding stays. A handler's
+    /// exception is logged, as <c>emit()</c> reports it, and the tap goes on: the accordion's render, and the click around (#360).
+    /// </summary>
     private void SetValueFromUser(object? value)
     {
         SetCurrentValue(ValueProperty, value);
-        RaiseEvent(new AccordionGroupChangeEventArgs(IonChangeEvent, value));
+        ReportException.Raise(this, new AccordionGroupChangeEventArgs(IonChangeEvent, value));
     }
 
     /// <summary>The value as a list of strings, which both a tap and <see cref="Includes"/> read, so that they agree.</summary>

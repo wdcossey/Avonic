@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avonic.Themes;
 
@@ -284,11 +285,19 @@ public partial class ColorTokensTests
     [AvaloniaFact]
     public void Dark_Is_Not_Merged_By_The_Theme()
     {
-        var includes = new AvonicTheme().Resources.MergedDictionaries.OfType<ResourceInclude>().Select(i => i.Source!.AbsolutePath);
+        // The files the theme merges into its one dictionary at build (Directory.Build.targets).
+        var files = Avonic.Themes.XamlManifest.Paths;
 
-        Assert.Contains("/Tokens/Colors.axaml", includes);
-        Assert.Contains("/Tokens/Global.axaml", includes);
-        Assert.DoesNotContain(includes, path => path.Contains("Palettes", StringComparison.Ordinal));
+        Assert.Contains("Tokens/Colors.axaml", files);
+        Assert.Contains("Tokens/Global.axaml", files);
+        Assert.DoesNotContain(files, path => path.Contains("Palettes", StringComparison.Ordinal));
+        // Dark's primary is #4d8dff, in either variant, had the theme merged it any other way.
+        var theme = new AvonicTheme();
+        foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+        {
+            Assert.True(theme.TryGetResource("Avonic.Color.Primary", variant, out var primary));
+            Assert.Equal(Color.Parse("#0054e9"), primary);
+        }
     }
 
     [AvaloniaFact]

@@ -126,9 +126,10 @@ public class AvonicSkeletonText : TemplatedControl
         if (!_rendered)
         {
             // componentWillLoad's emitStyle, once: an item clips its label for it. Then the first render, which is the only one
-            // until animated changes: measured, moving it or changing the config later changes nothing.
+            // until animated changes: measured, moving it or changing the config later changes nothing. A handler's exception is
+            // logged, as emit() reports it, and the render and the attach go on (#360).
             _rendered = true;
-            RaiseEvent(new IonStyleEventArgs(new Dictionary<string, bool> { ["skeleton-text"] = true }));
+            ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["skeleton-text"] = true }));
             Render();
         }
 

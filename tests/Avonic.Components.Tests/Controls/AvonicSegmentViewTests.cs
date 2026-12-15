@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Controls;
+using Avonic.Components.Tests.Behaviors;
 using Avonic.Components.Tests.Gestures;
 
 namespace Avonic.Components.Tests.Controls;
@@ -392,5 +393,101 @@ public class AvonicSegmentViewTests
 
         Assert.Equal(300, page.Scroll.Offset.X);
         Assert.Equal("v3", page.Segment.Value);
+    }
+
+    // ── An app's handler that throws (#360) ──────────────────────────────────────────────────
+
+    [AvaloniaFact]
+    public void S19_A_Throwing_IonChange_On_A_Click_Is_Logged_And_A_Scrollable_Segment_Still_Checks_The_Button()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var built = Build();
+        built.Segment.Scrollable = true;
+        built.Segment.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(built.Root);
+        var page = Show(built, scene);
+        var buttons = page.Segment.Items.OfType<AvonicSegmentButton>().ToArray();
+        Assert.Contains(":after-checked", buttons[1].Classes);
+
+        // Ionic's ionChange.emit reports the exception and returns: onClick goes on to checkButton, which marks the button after.
+        Tap(scene, Centre(buttons[1], scene));
+        Assert.Equal("v2", page.Segment.Value);
+        Assert.Equal(["v2"], page.Changes);
+        Assert.Contains(":after-checked", buttons[2].Classes);
+        Assert.DoesNotContain(":after-checked", buttons[1].Classes);
+        Assert.Equal(1, errors.HandlerThrew);
+
+        Frames(clock, clock.Now.TotalMilliseconds + 1000);
+        Assert.Equal(390, page.Scroll.Offset.X);
+    }
+
+    [AvaloniaFact]
+    public void S19_A_Throwing_IonSegmentViewScroll_Is_Logged_And_Hit_Testing_Still_Comes_Back_After_The_Scroll()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var built = Build();
+        built.View.IonSegmentViewScroll += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(built.Root);
+        var page = Show(built, scene);
+        var files = page.Segment.Items.OfType<AvonicSegmentButton>().Last();
+
+        // handleScroll: ionSegmentViewScroll.emit reports the exception and returns, then the scroll end's timeout again.
+        Tap(scene, Centre(files, scene));
+        var start = clock.Now.TotalMilliseconds;
+        var duration = Math.Sqrt(780) / 60 * 1000;
+        Frames(clock, start + duration + 16);
+        Assert.Equal(780, page.Scroll.Offset.X);
+        Assert.False(page.View.IsHitTestVisible);
+        Frames(clock, start + duration + 16 + 100);
+        Assert.True(page.View.IsHitTestVisible);
+        Assert.True(errors.HandlerThrew > 0);
+        Assert.Equal(errors.HandlerThrew, page.Scrolls.Count);
+    }
+
+    [AvaloniaFact]
+    public void S19_A_Throwing_IonSegmentViewScroll_On_The_View_Still_Lets_The_Segment_Follow_A_Persons_Scroll()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var built = Build();
+        built.View.IonSegmentViewScroll += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(built.Root);
+        var page = Show(built, scene);
+        clock.At(200);
+
+        // The segment listens on the window, as Ionic's on body, past the handler that threw.
+        page.Scroll.Offset = new Vector(390, 0);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("v2", page.Segment.Value);
+        Assert.Equal(["v2"], page.Changes);
+        Assert.Equal(1, errors.HandlerThrew);
+    }
+
+    [AvaloniaFact]
+    public void S19_A_Throwing_IonStyle_Handler_At_Load_Is_Logged_And_The_Segment_Still_Follows_Its_View()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var built = Build();
+        built.Segment.AddHandler(Avonic.Components.Behaviors.IonStyle.IonStyleEvent, (_, e) =>
+        {
+            // The segment's own, not its labels'.
+            if (e.Source == built.Segment)
+            {
+                throw new InvalidOperationException("an app's handler");
+            }
+        });
+
+        // connectedCallback: emitStyle, then getSegmentView and the view's scroll listener, which a person's scroll needs.
+        using var scene = new Scene(built.Root);
+        var page = Show(built, scene);
+        Assert.Equal(1, errors.HandlerThrew);
+        clock.At(200);
+        page.Scroll.Offset = new Vector(390, 0);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("v2", page.Segment.Value);
+        Assert.Equal(["v2"], page.Changes);
     }
 }

@@ -76,7 +76,9 @@ public partial class AvonicNav
 
         var ti = _transInstr[0];
         _transInstr.RemoveAt(0);
-        _ = RunTransition(ti);
+
+        // RunTransition catches what a transition throws; a fault past that is logged, not lost in a task nobody reads (#360)
+        ReportException.LogFault(this, "[ion-nav] A transition failed: {Exception}", RunTransition(ti));
     }
 
     /// <summary>Ionic <c>runTransition</c>.</summary>

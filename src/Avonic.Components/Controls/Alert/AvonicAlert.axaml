@@ -105,7 +105,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="PART_Field">
-                    <TextBox Name="PART_Native" Theme="{StaticResource Avonic.TextField.NativeInput}" />
+                    <TextBox Name="PART_Native" Theme="{DynamicResource Avonic.TextField.NativeInput}" />
                 </Border>
             </ControlTemplate>
         </Setter>
@@ -116,7 +116,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="PART_Field">
-                    <c:TextareaNativeInput Name="PART_Native" Theme="{StaticResource Avonic.Textarea.NativeInput}" />
+                    <c:TextareaNativeInput Name="PART_Native" Theme="{DynamicResource Avonic.Textarea.NativeInput}" />
                 </Border>
             </ControlTemplate>
         </Setter>

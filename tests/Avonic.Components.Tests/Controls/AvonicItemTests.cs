@@ -479,6 +479,36 @@ public class AvonicItemTests
         Assert.Equal(2, toggle.ItemTaps);
     }
 
+    /// <summary>
+    /// Ionic's item <c>onClick</c> is its own listener, which an app's throwing <c>click</c> listener doesn't stop: the DOM reports
+    /// the exception and goes on. So the item's click still reaches its first interactive, each time (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void B5_A_Throwing_Click_Handler_Is_Logged_And_The_Click_Still_Forwards_To_The_First_Interactive()
+    {
+        var sink = new AvonicNavTests.ErrorSink();
+        var previous = Avalonia.Logging.Logger.Sink;
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            var toggle = StubControl(ItemControlType.Toggle);
+            var item = new AvonicItem { Button = true, EndContent = toggle };
+            item.Click += (_, _) => throw new InvalidOperationException("an app's handler");
+            using var scene = new Scene(item);
+            item.Focus();
+
+            PressKey(scene, PhysicalKey.Enter);
+            Assert.Equal(1, toggle.ItemTaps);
+            PressKey(scene, PhysicalKey.Enter);
+            Assert.Equal(2, toggle.ItemTaps);
+            Assert.Equal(2, sink.Messages.Count);
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
+
     [AvaloniaFact]
     public void B5_Turning_Button_Off_During_A_Space_Press_Does_Not_Click()
     {

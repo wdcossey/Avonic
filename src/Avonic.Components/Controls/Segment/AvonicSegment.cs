@@ -221,7 +221,7 @@ public class AvonicSegment : ItemsControl, IItemControl
         base.OnAttachedToVisualTree(e);
 
         // connectedCallback: emitStyle, getSegmentView. And the ionSegmentViewScroll listener on body.
-        RaiseEvent(new IonStyleEventArgs(new Dictionary<string, bool> { ["segment"] = true }));
+        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["segment"] = true }));
         _segmentView = GetSegmentView();
         UpdateClasses();
         _topLevel = TopLevel.GetTopLevel(this);
@@ -319,7 +319,7 @@ public class AvonicSegment : ItemsControl, IItemControl
 
     private void EmitStyle()
     {
-        RaiseEvent(new IonStyleEventArgs(new Dictionary<string, bool> { ["segment"] = true }));
+        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["segment"] = true }));
         StyleChanged?.Invoke();
     }
 
@@ -651,7 +651,7 @@ public class AvonicSegment : ItemsControl, IItemControl
     /// <summary>
     /// <c>emitValueChange</c>: <c>ionChange</c>, for a change the user committed.
     /// </summary>
-    private void EmitValueChange() => RaiseEvent(new SegmentChangeEventArgs(IonChangeEvent, Value));
+    private void EmitValueChange() => ReportException.Raise(this, new SegmentChangeEventArgs(IonChangeEvent, Value));
 
     /// <summary>
     /// <c>checkButton</c>: the new button's indicator starts on top of the last one's, scaled to its width, and slides back, in

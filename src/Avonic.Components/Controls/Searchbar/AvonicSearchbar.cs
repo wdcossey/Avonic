@@ -494,7 +494,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         base.OnAttachedToVisualTree(e);
 
         // connectedCallback: emitStyle, which an item or a toolbar takes as a class.
-        RaiseEvent(new IonStyleEventArgs(new Dictionary<string, bool> { ["searchbar"] = true }));
+        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["searchbar"] = true }));
         UpdateClasses();
     }
 
@@ -640,7 +640,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         // onFocus
         _focused = true;
         _focusedValue = Value;
-        RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
         PositionElements();
     }
 
@@ -651,7 +651,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
 
         // onBlur: ionBlur, then ionChange if the value isn't what it was at focus, or at the last change.
         _focused = false;
-        RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
         PositionElements();
         if (_focusedValue != Value)
         {
@@ -682,14 +682,14 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     {
         var value = Value;
         _focusedValue = value;
-        RaiseEvent(new SearchbarChangeEventArgs(IonChangeEvent, this, value));
+        ReportException.Raise(this, new SearchbarChangeEventArgs(IonChangeEvent, this, value));
     }
 
     /// <summary><c>emitInputChange</c>, through <c>debounceEvent</c> when <see cref="Debounce"/> is set.</summary>
     private void EmitInputChange()
     {
         var value = Value;
-        _field.Debounced(Debounce, () => RaiseEvent(new SearchbarInputEventArgs(IonInputEvent, this, value)));
+        _field.Debounced(Debounce, () => ReportException.Raise(this, new SearchbarInputEventArgs(IonInputEvent, this, value)));
     }
 
     // ── The buttons ──────────────────────────────────────────────────────────────────────────
@@ -703,7 +703,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     {
         _clearTimeout?.Dispose();
         _clearTimeout = null;
-        RaiseEvent(new RoutedEventArgs(IonClearEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonClearEvent, this));
 
         _clearTimeout = AvonicConfig.Schedule(() =>
         {
@@ -727,7 +727,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     /// <summary><c>onCancelSearchbar</c>, on a press of the cancel button.</summary>
     private void OnCancelSearchbar()
     {
-        RaiseEvent(new RoutedEventArgs(IonCancelEvent, this));
+        ReportException.Raise(this, new RoutedEventArgs(IonCancelEvent, this));
 
         // The values before the input is cleared.
         var value = CurrentValue;

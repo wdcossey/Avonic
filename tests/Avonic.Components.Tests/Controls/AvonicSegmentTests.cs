@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
+using Avonic.Components.Tests.Behaviors;
 using Avonic.Components.Tests.Gestures;
 
 namespace Avonic.Components.Tests.Controls;
@@ -300,4 +301,44 @@ public class AvonicSegmentTests
         clock.At(80 + 16);
         Assert.True(b.Slide!.IsRunning);
     });
+
+    // ── An app's handler that throws (#360) ──────────────────────────────────────────────────
+
+    [AvaloniaFact]
+    public void S19_A_Throwing_IonChange_At_The_Drags_End_Is_Logged_And_The_Next_Drag_Works()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var segment = FriendsEnemies();
+        segment.Value = "b";
+        var changes = Changes(segment);
+        var throws = true;
+        segment.IonChange += (_, _) =>
+        {
+            if (throws)
+            {
+                throw new InvalidOperationException("an app's handler");
+            }
+        };
+        using var scene = new Scene(segment);
+        var y = Centre(segment, scene).Y;
+
+        // Ionic's ionChange.emit reports the exception and returns, out of the gesture's onEnd.
+        Down(scene, new Point(292, y));
+        Move(scene, new Point(150, y + 6));
+        clock.At(clock.Now.TotalMilliseconds + 40);
+        Up(scene, new Point(150, y + 6));
+        Assert.Equal("a", segment.Value);
+        Assert.Equal(["a"], changes);
+        Assert.DoesNotContain(":segment-activated", segment.Classes);
+        Assert.Equal(1, errors.HandlerThrew);
+
+        throws = false;
+        Down(scene, new Point(100, y));
+        Move(scene, new Point(292, y + 6));
+        clock.At(clock.Now.TotalMilliseconds + 40);
+        Up(scene, new Point(292, y + 6));
+        Assert.Equal("b", segment.Value);
+        Assert.Equal(["a", "b"], changes);
+    }
 }

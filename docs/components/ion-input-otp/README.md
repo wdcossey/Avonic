@@ -96,6 +96,10 @@ Each has a test in `AvonicInputOtpTests`, named by its number:
     Backspace in a filled box, which Ionic writes itself ([#332](https://github.com/wdcossey/Avonic/issues/332)). A focused box
     is still brought into view by its focus and by typing, and any box by `BringIntoView()` or automation, as
     `scrollIntoView()` does.
+24. An app's handler of any of its events that throws is logged (Avalonia's `Logger`, `Error`), and the OTP goes on, as `emit()`'s
+    `dispatchEvent` reports a listener's exception and returns (#360): typing still moves to the next box and completes, focus
+    still lands on the first empty box with the value at focus recorded, and `IonChange` still follows a throwing `IonBlur`.
+    Avalonia's route stops at it, so the handlers after it on the route aren't called, which the DOM's would be.
 
 ## Resource keys
 
