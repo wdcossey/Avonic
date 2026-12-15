@@ -129,7 +129,7 @@ list is from `utils/menu-controller`. Every row is in [PLAN.md](PLAN.md#fidelity
   logged (Avalonia's `Logger`, `Error`) and the open or close goes on, as `dispatchEvent` reports a listener's exception and
   returns (#341); the handlers after it on the route aren't called, which the DOM's would be. A close the menu starts itself, from a
   click outside, Escape, back or its detach, that fails (a type with no animation, a builder that throws) is logged, as a browser
-  reports an unhandled rejection, and the menu stays open and usable (#360).
+  reports an unhandled rejection, and the menu stays open and usable; after its detach it's closed anyway (#360).
 - **Types**: overlay slides the 304-wide container in from `-(width + 8)` over a backdrop at 0.25 with a shadow; push slides the
   container in and the content out by its width, the content with a shadow; reveal moves only the content. The end side is the far
   edge, and in right to left the start side is; the movement is physical, as Ionic's `translateX`. Up to 340 wide the container

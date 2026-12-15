@@ -523,7 +523,9 @@ public class AvonicRefresher : ContentControl
                 DestroyAnimations();
                 gesture.Enable(IsEnabled);
                 State = RefresherState.Inactive;
-                RaiseEvent(new RefresherPullEndEventArgs(IonPullEndEvent, RefresherPullEndReason.Cancel));
+
+                // Logged, as emit() reports it: a pull ended by the page going raises it in the detach, which must go on (#360)
+                ReportException.Raise(this, new RefresherPullEndEventArgs(IonPullEndEvent, RefresherPullEndReason.Cancel));
             }
 
             if (leaving)

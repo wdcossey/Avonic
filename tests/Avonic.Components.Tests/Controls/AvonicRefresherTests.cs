@@ -1824,4 +1824,40 @@ public class AvonicRefresherTests
             Avalonia.Logging.Logger.Sink = previous;
         }
     }
+
+    /// <summary>
+    /// A pull held when the page goes ends as a cancel, in the detach (#352). A throwing <c>ionPullEnd</c> handler there is logged,
+    /// and the detach goes on, rather than leaving Avalonia's half done and the gesture not destroyed: back in the tree, one pull
+    /// starts one pull and refreshes once (#360).
+    /// </summary>
+    [AvaloniaFact]
+    public void T3_A_Throwing_IonPullEnd_Handler_In_The_Detach_Is_Logged_And_The_Detach_Goes_On()
+    {
+        var previous = Avalonia.Logging.Logger.Sink;
+        var sink = new ErrorSink();
+        Avalonia.Logging.Logger.Sink = sink;
+        try
+        {
+            using var page = new Page();
+            AddThrowing(page.Refresher, "ionPullEnd");
+            var grid = (Grid)page.Content.Parent!;
+            page.Drag(8 + 100).Wait(16);
+
+            grid.Children.Remove(page.Content);
+            page.Wait(16);
+            Assert.Equal("ionPullEnd:Cancel", Assert.Single(page.Names, n => n.StartsWith("ionPullEnd")));
+            Assert.Single(sink.Errors);
+            page.Lift().Wait(600);
+
+            grid.Children.Add(page.Content);
+            page.Wait(16);
+            page.Drag(8 + 200).Wait(16).Lift().Wait(200);
+            Assert.Equal(2, page.Names.Count(n => n == "ionStart"));
+            Assert.Equal(1, page.Names.Count(n => n == "ionRefresh"));
+        }
+        finally
+        {
+            Avalonia.Logging.Logger.Sink = previous;
+        }
+    }
 }
