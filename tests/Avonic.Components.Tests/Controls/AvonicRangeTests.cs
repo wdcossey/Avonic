@@ -1404,6 +1404,8 @@ public class AvonicRangeTests
         using var clock = new TestClock();
         var range = new AvonicRange { Value = 75 };
         using var scene = Stub(range);
+        var inputs = new List<RangeValue>();
+        range.IonInput += (_, e) => inputs.Add(e.Value);
         var throws = true;
         range.IonInput += (_, _) =>
         {
@@ -1424,7 +1426,10 @@ public class AvonicRangeTests
         Assert.Equal(new RangeValue(55), range.Value);
         Assert.DoesNotContain(":range-pressed", range.Classes);
         Assert.DoesNotContain(":range-knob-pressed", HandleA(range).Classes);
-        Assert.True(errors.HandlerThrew > 0);
+        // One ionInput, from the move's frame: the release, where the knob already is, changes nothing.
+        Assert.Equal([new RangeValue(55)], inputs);
+        Assert.Equal(1, errors.HandlerThrew);
+        inputs.Clear();
 
         // The pressed knob was let go: a tap moves the knob.
         throws = false;

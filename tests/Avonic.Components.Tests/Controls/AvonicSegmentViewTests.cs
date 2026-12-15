@@ -423,6 +423,30 @@ public class AvonicSegmentViewTests
     }
 
     [AvaloniaFact]
+    public void S19_A_Throwing_IonSegmentViewScroll_Is_Logged_And_Hit_Testing_Still_Comes_Back_After_The_Scroll()
+    {
+        using var errors = new ErrorLog();
+        using var clock = new TestClock();
+        var built = Build();
+        built.View.IonSegmentViewScroll += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(built.Root);
+        var page = Show(built, scene);
+        var files = page.Segment.Items.OfType<AvonicSegmentButton>().Last();
+
+        // handleScroll: ionSegmentViewScroll.emit reports the exception and returns, then the scroll end's timeout again.
+        Tap(scene, Centre(files, scene));
+        var start = clock.Now.TotalMilliseconds;
+        var duration = Math.Sqrt(780) / 60 * 1000;
+        Frames(clock, start + duration + 16);
+        Assert.Equal(780, page.Scroll.Offset.X);
+        Assert.False(page.View.IsHitTestVisible);
+        Frames(clock, start + duration + 16 + 100);
+        Assert.True(page.View.IsHitTestVisible);
+        Assert.True(errors.HandlerThrew > 0);
+        Assert.Equal(errors.HandlerThrew, page.Scrolls.Count);
+    }
+
+    [AvaloniaFact]
     public void S19_A_Throwing_IonStyle_Handler_At_Load_Is_Logged_And_The_Segment_Still_Follows_Its_View()
     {
         using var errors = new ErrorLog();

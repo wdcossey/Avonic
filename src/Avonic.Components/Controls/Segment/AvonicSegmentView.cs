@@ -177,7 +177,7 @@ public class AvonicSegmentView : ItemsControl
             _page = (int)Math.Round(_scroll.Offset.X / Bounds.Width, MidpointRounding.AwayFromZero);
         }
 
-        RaiseEvent(new SegmentViewScrollEventArgs(IonSegmentViewScrollEvent, scrollRatio, _isManualScroll ?? true));
+        ReportException.Raise(this, new SegmentViewScrollEventArgs(IonSegmentViewScrollEvent, scrollRatio, _isManualScroll ?? true));
         ResetScrollEndTimeout();
     }
 
