@@ -35,30 +35,29 @@ public class AvonicTheme : Styles
     {
         Add(new AvonicComponentsStyles());
 
+        // Every discovered Tokens/ and Controls/ file, merged into one dictionary at build (Directory.Build.targets, #350). The theme's
+        // own Resources are asked before its children, so a template here with a stub's key replaces the stub.
+        Resources.MergedDictionaries.Add(DiscoveredResources.Build());
+
+        // The Styles/ files, in ordinal order, behind a Styles that a resource lookup doesn't walk (#350).
+        var slotted = new SlottedStyles();
         foreach (var path in OrderForMerge(XamlManifest.Paths))
         {
-            var source = new Uri(BaseUri, path);
             if (path.StartsWith(StylesFolder, StringComparison.Ordinal))
             {
-                Add(IncludeStyles(source));
-            }
-            else
-            {
-                Resources.MergedDictionaries.Add(Include(source));
+                slotted.Add(IncludeStyles(new Uri(BaseUri, path)));
             }
         }
+
+        Add(slotted);
     }
 
     /// <summary>
-    /// A file of this assembly, loaded by URI, which Avalonia does through the assembly's compiled XAML loader, found by reflection
-    /// (<c>AvaloniaXamlLoader.Load</c>): a trimmed app keeps it, and every file it builds, through the
-    /// <see cref="DynamicDependencyAttribute"/> (docs/infra/packaging/README.md, "Trimming and AOT").
+    /// A <c>&lt;Styles&gt;</c> file of this assembly, loaded by URI, which Avalonia does through the assembly's compiled XAML loader,
+    /// found by reflection (<c>AvaloniaXamlLoader.Load</c>): a trimmed app keeps it, and every file it builds, through the
+    /// <see cref="DynamicDependencyAttribute"/>, which also keeps the files an app merges itself by URI (<c>Tokens/Palettes/Dark.axaml</c>,
+    /// <c>Css/Typography.axaml</c>) (docs/infra/packaging/README.md, "Trimming and AOT").
     /// </summary>
-    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods, XamlLoaderType, "Avonic.Themes")]
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The compiled XAML loader the URIs are found through is kept by the DynamicDependency.")]
-    private static ResourceInclude Include(Uri source) => new(BaseUri) { Source = source };
-
-    /// <summary>A <c>&lt;Styles&gt;</c> file of this assembly, loaded by URI as <see cref="Include"/> loads one.</summary>
     [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods, XamlLoaderType, "Avonic.Themes")]
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The compiled XAML loader the URIs are found through is kept by the DynamicDependency.")]
     private static StyleInclude IncludeStyles(Uri source) => new(BaseUri) { Source = source };

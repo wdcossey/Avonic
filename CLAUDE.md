@@ -47,9 +47,10 @@ src/Avonic.Components/   controls: behaviour, properties, events, structure — 
                          SmoothScroll, CssTransition, AnimationGroupOpacity
   AvonicConfig.cs        Ionic global config equivalents; internal clock/scheduler hooks for tests
   Icons/                 generated: all of ionicons, compressed, for AvonicIcon (tools/ionicons/generate.js)
-  AvonicComponentsStyles.cs   merges every discovered Controls/**/*.axaml; AvonicTheme includes it
+  AvonicComponentsStyles.cs   every discovered Controls/**/*.axaml, as one dictionary merged at build; AvonicTheme includes it
 src/Avonic.Themes/       md-mode templates + resource keys (one per Ionic CSS variable); AvonicTheme
-                         merges every discovered Tokens/**/*.axaml, Controls/**/*.axaml and Styles/**/*.axaml
+                         has every discovered Tokens/**/*.axaml and Controls/**/*.axaml as one dictionary merged at build,
+                         and includes every Styles/**/*.axaml (SlottedStyles, which a resource lookup doesn't walk)
   Tokens/Colors.axaml    Ionic's palette; Tokens/Global.axaml: global --ion-* variables
   Tokens/Palettes/       merged by the consumer, not the theme (Dark.axaml)
   Styles/                <Styles> files for ::slotted rules, which a ControlTheme can't reach
@@ -71,7 +72,8 @@ samples/Avonic.Sample.Android/   the Android head, in Avonic.slnx, not in Avonic
                          (docs/infra/android/README.md)
 samples/Avonic.Starter/  the starter app, an app to copy: tabs, plain MVVM, JSON saving, theme and accent
                          (samples/Avonic.Starter/README.md); its Android head as the sample's; tests in tests/…/Starter/
-Directory.Build.targets  generates XamlManifest.Paths from a project's AvonicDiscoveredXaml globs
+Directory.Build.targets  generates XamlManifest.Paths and DiscoveredResources (the dictionaries as one, MergeResourceInclude)
+                         from a project's AvonicDiscoveredXaml globs
 assets/icon/             the packages' icon: avonic.svg, its source, and avonic.png, 512 by 512, which every package carries
 tools/                   described in tools/README.md:
   ionic-api.js           core.json → fidelity checklist (the spec for every control)

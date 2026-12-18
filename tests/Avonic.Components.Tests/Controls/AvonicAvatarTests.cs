@@ -86,15 +86,16 @@ public class AvonicAvatarTests
         var app = Application.Current!;
         var theme = new AvonicTheme();
         var source = new Uri($"avares://Avonic.Themes/Styles/{file}");
-        var include = theme.OfType<StyleInclude>().Single(include => include.Source == source);
-        theme.Remove(include);
+        var styles = theme.OfType<SlottedStyles>().Single();
+        var include = styles.OfType<StyleInclude>().Single(include => include.Source == source);
+        styles.Remove(include);
         if (first)
         {
-            theme.Insert(theme.IndexOf(theme.OfType<StyleInclude>().First()), include);
+            styles.Insert(0, include);
         }
         else
         {
-            theme.Add(include);
+            styles.Add(include);
         }
 
         app.Styles.Add(theme);
