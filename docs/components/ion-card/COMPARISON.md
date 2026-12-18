@@ -93,7 +93,7 @@ Not in Ionic, where the two cards look the same. Avonic, with focus on the secon
 ## Behaviours
 
 The numbers are from [PLAN.md](PLAN.md#behaviours). Each has tests in `AvonicCardTests` (1–14) and `AvonicCardFamilyTests`
-(15–28), named after its number. The Ionic results were measured in Chromium with `ion-app`.
+(15–29), named after its number. The Ionic results were measured in Chromium with `ion-app`.
 
 | # | Behaviour | Ionic | Result |
 |---|---|---|---|
@@ -125,6 +125,7 @@ The numbers are from [PLAN.md](PLAN.md#behaviours). Each has tests in `AvonicCar
 | 26 | `h1`–`h6`, `p` | 24, 16, 14, 14, 14, 14, 14; 400; 28.8, 19.2, 16.8, 16.8, 16.8, 16.8, 21 with `typography.css`; without it the headings are 1.5 × their size: 36, 24, 21 | match directly or in a panel, but not deeper. See the plan |
 | 27 | RTL | text at the right, the same boxes | match |
 | 28 | Together | `full`: 370 wide, header over content | match. 10 between cards needs `Spacing="-10"` |
+| 29 | Safe area inside | with 20 and 10 at `:root`, an item in a card 16 from each side, its `.item-inner` at 26, 354 wide; outside 36 and 26; a divider and a list header in a card at 26; the same in RTL | match, since #383 |
 
 ## Known differences, in behaviour
 

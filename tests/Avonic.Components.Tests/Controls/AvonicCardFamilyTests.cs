@@ -974,4 +974,110 @@ public class AvonicCardFamilyTests
         // Measured s1, s2: 10 apart.
         Assert.Equal(10, Box(second, scene.Window).Y - Box(first, scene.Window).Bottom);
     });
+
+    // ── 29: no left or right safe area inside ────────────────────────────────────────────────
+
+    private static T Part<T>(Control host, string name)
+        where T : Control =>
+        host.GetVisualDescendants().OfType<T>().First(part => part.Name == name);
+
+    /// <summary><c>--ion-safe-area-left</c> and <c>-right</c> at the root, as <c>AppSafeArea</c> sets them for an edge-to-edge app.</summary>
+    private static void WithSafeArea(double left, double right, Action test) => InstalledTheme.Run(_ =>
+    {
+        var app = Application.Current!;
+        app.Resources["Avonic.SafeAreaLeft"] = left;
+        app.Resources["Avonic.SafeAreaRight"] = right;
+        try
+        {
+            test();
+        }
+        finally
+        {
+            app.Resources.Remove("Avonic.SafeAreaLeft");
+            app.Resources.Remove("Avonic.SafeAreaRight");
+        }
+    });
+
+    // Measured with :root { --ion-safe-area-left: 20px; --ion-safe-area-right: 10px }: in a card, an item's .item-inner at 26, 354
+    // wide, and its .input-wrapper 338 wide, 16 each side; outside, at 36 and 328 wide.
+    [AvaloniaFact]
+    public void B29_An_Item_In_A_Card_Has_No_Left_Or_Right_Safe_Area() => WithSafeArea(20, 10, () =>
+    {
+        var inside = new AvonicItem { Content = "x" };
+        var outside = new AvonicItem { Content = "x" };
+        using var scene = Show(new AvonicCard { Content = inside }, outside);
+
+        Assert.Equal(new Thickness(16, 0, 0, 0), Part<FlexRow>(inside, "PART_Layout").Margin);
+        Assert.Equal(new Thickness(0, 0, 16, 0), Part<Border>(inside, "PART_Inner").Padding);
+        Assert.Equal(new Thickness(36, 0, 0, 0), Part<FlexRow>(outside, "PART_Layout").Margin);
+        Assert.Equal(new Thickness(0, 0, 26, 0), Part<Border>(outside, "PART_Inner").Padding);
+    });
+
+    // Measured in dir="rtl": in a card, .input-wrapper 16 from each side of the card; outside, 26 from the right and 36 from the left.
+    [AvaloniaFact]
+    public void B29_An_Item_In_A_Card_Has_No_Safe_Area_In_RTL() => WithSafeArea(20, 10, () =>
+    {
+        var inside = new AvonicItem { Content = "x" };
+        var outside = new AvonicItem { Content = "x" };
+        using var scene = new Scene(new StackPanel
+        {
+            FlowDirection = FlowDirection.RightToLeft,
+            Children = { new AvonicCard { Content = inside }, outside },
+        });
+
+        Assert.Equal(new Thickness(16, 0, 0, 0), Part<FlexRow>(inside, "PART_Layout").Margin);
+        Assert.Equal(new Thickness(0, 0, 16, 0), Part<Border>(inside, "PART_Inner").Padding);
+        Assert.Equal(new Thickness(26, 0, 0, 0), Part<FlexRow>(outside, "PART_Layout").Margin);
+        Assert.Equal(new Thickness(0, 0, 36, 0), Part<Border>(outside, "PART_Inner").Padding);
+    });
+
+    // Measured: a divider's and a list header's .item-divider-inner and .list-header-inner at 26, 354 wide, in a card.
+    [AvaloniaFact]
+    public void B29_A_Divider_And_A_Header_In_A_Card_Have_No_Safe_Area() => WithSafeArea(20, 10, () =>
+    {
+        var divider = new AvonicItemDivider { Content = "x" };
+        var header = new AvonicListHeader { Content = "x" };
+        using var scene = Show(new AvonicCard { Content = new StackPanel { Children = { divider, header } } });
+
+        Assert.Equal(new Thickness(16, 0, 0, 0), divider.Padding);
+        Assert.Equal(new Thickness(0, 0, 16, 0), Part<Border>(divider, "PART_Inner").Padding);
+        Assert.Equal(new Thickness(16, 0, 0, 0), header.Padding);
+    });
+
+    // card.md.css sets only the left and the right.
+    [AvaloniaFact]
+    public void B29_The_Top_And_Bottom_Safe_Area_Pass_Through() => InstalledTheme.Run(_ =>
+    {
+        var app = Application.Current!;
+        app.Resources["Avonic.SafeAreaTop"] = 30d;
+        app.Resources["Avonic.SafeAreaBottom"] = 40d;
+        try
+        {
+            var item = new AvonicItem { Content = "x" };
+            using var scene = Show(new AvonicCard { Content = item });
+
+            Assert.True(item.TryFindResource("Avonic.SafeAreaTop", out var top));
+            Assert.True(item.TryFindResource("Avonic.SafeAreaBottom", out var bottom));
+            Assert.Equal(30d, top);
+            Assert.Equal(40d, bottom);
+        }
+        finally
+        {
+            app.Resources.Remove("Avonic.SafeAreaTop");
+            app.Resources.Remove("Avonic.SafeAreaBottom");
+        }
+    });
+
+    // As a style on the card would in CSS: an app's own value on the card beats the card's 0.
+    [AvaloniaFact]
+    public void B29_An_Apps_Own_Safe_Area_On_A_Card_Wins() => WithSafeArea(20, 10, () =>
+    {
+        var item = new AvonicItem { Content = "x" };
+        var card = new AvonicCard { Content = item };
+        card.Resources["Avonic.SafeAreaLeft"] = 5d;
+        using var scene = Show(card);
+
+        Assert.Equal(new Thickness(21, 0, 0, 0), Part<FlexRow>(item, "PART_Layout").Margin);
+        Assert.Equal(new Thickness(0, 0, 16, 0), Part<Border>(item, "PART_Inner").Padding);
+    });
 }

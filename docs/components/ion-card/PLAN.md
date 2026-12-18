@@ -94,6 +94,7 @@ Each becomes a test, named after its number.
 | 26 | `h1`–`h6` and `p`: sizes 24, 16, 14, 14, 14, 14, 14; weight normal; margins; line heights 1.2, or 1.5 for `p`, of their own size, without clipping. Directly in the content or in a panel directly in it | measured `h1`…`p`, `e-p`, `e-h` |
 | 27 | RTL: text starts at the right, and the boxes stay symmetrical | measured `rtl` |
 | 28 | The family together: a card with header and content has the header above, the content below, no gap and the full width | measured `full`: `10,36,370,114`, with the header 80 and the content 34 |
+| 29 | No left or right safe area inside a card (#383): an item, divider or list header in it keeps its own padding, in either direction, where one outside adds the safe area. The top and bottom pass through; an app's own key on the card wins | `card.md.css` `:host { --ion-safe-area-left: 0px; --ion-safe-area-right: 0px }`; measured with `20px` and `10px` at `:root` (`tools/ionic-ref/boxes.js`): in a card an item's `.item-inner` at 26, 354 wide, its `.input-wrapper` 338, a divider's and a header's inner at 26, 354; outside 36 and 328; in `dir="rtl"` 16 each side in a card, 26 and 36 outside |
 
 ## Design
 
@@ -180,7 +181,7 @@ descendant selector on a `TextBlock`. `line-height` is a factor, so it's `Css.Em
 |---|---|
 | `ion-card .list-md { margin: 0 }` | #9, `ion-list`, in its own `Styles/` file |
 | The default text size outside a host: Avalonia's, where a web page's is 16. A header outside a card inherits it | Its own decision, already raised at `ion-icon` |
-| `--ion-safe-area-*`: `:host` resets them to 0 for what's inside a card | #11, `ion-content`, which defines them |
+| `--ion-safe-area-left`, `-right`: `:host` resets them to 0 for what's inside a card | Done in #383: `AvonicCard` merges `Avonic.SafeAreaLeft` and `Avonic.SafeAreaRight` as 0 into its `Resources`, as the popover does. #11 closed without it |
 | `contain: content` | A rendering optimisation in CSS, with no equivalent to need |
 
 ## Dependencies

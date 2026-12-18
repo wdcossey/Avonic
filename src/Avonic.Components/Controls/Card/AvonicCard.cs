@@ -97,6 +97,16 @@ public class AvonicCard : ContentControl
     private readonly StyleValue<bool> _focusable = new();
     private readonly StyleValue<bool> _interactive = new();
 
+    /// <summary>
+    /// <c>:host { --ion-safe-area-left: 0px; --ion-safe-area-right: 0px; }</c>: no left or right safe area for the card and what's
+    /// inside it. Merged, so an app's own key in the card's <see cref="StyledElement.Resources"/> wins; the top and bottom are kept.
+    /// </summary>
+    private readonly ResourceDictionary _safeArea = new()
+    {
+        [AppSafeArea.LeftKey] = 0d,
+        [AppSafeArea.RightKey] = 0d,
+    };
+
     /// <summary>Initializes a new instance of the <see cref="AvonicCard"/> class.</summary>
     // A <button> takes focus, and is activatable and focus-visible. Behaviour, so it doesn't depend on the theme, which an app can
     // replace. At style priority, as CSS is, so an app's own value wins, bound once, before any style, so that an app's style
@@ -106,6 +116,7 @@ public class AvonicCard : ContentControl
         Bind(FocusableProperty, _focusable, BindingPriority.Style);
         Bind(Activatable.IsEnabledProperty, _interactive, BindingPriority.Style);
         Bind(FocusVisible.IsEnabledProperty, _interactive, BindingPriority.Style);
+        Resources.MergedDictionaries.Add(_safeArea);
     }
 
     /// <summary>A command only disables a button card. The base class's constructor reads this before there's a <see cref="NativeButton"/>.</summary>

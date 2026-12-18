@@ -92,6 +92,7 @@ over its own `Color`. A coloured header keeps its background. This is Ionic's `.
 | `ion-card-subtitle` `--color` | `Avonic.CardSubtitle.Color` | brush | Unset → `Avonic.TextColorStep450Brush` |
 | `--ion-card-background` | `Avonic.CardBackgroundBrush` | brush | Unset → `Avonic.ItemBackgroundBrush` |
 | `--ion-card-color` | `Avonic.CardColorBrush` | brush | Follows `Avonic.TextColorStep450` |
+| `ion-card` `--ion-safe-area-left`, `--ion-safe-area-right` | `Avonic.SafeAreaLeft`, `Avonic.SafeAreaRight` | `double` | 0 for the card and what's inside it, from a dictionary the card merges into its `Resources`, so an app's own key there wins. `Avonic.SafeAreaTop` and `Avonic.SafeAreaBottom` pass through |
 | none: `box-shadow` | `Avonic.Card.BoxShadow` | `BoxShadows`: write CSS through `{b:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | CSS's three layers. See [COMPARISON.md](COMPARISON.md) for how they draw above 1× |
 
 `Background` and `CornerRadius` are the card's own properties, and `Foreground` is what CSS calls `color`, so all can be
@@ -102,6 +103,7 @@ set directly.
 These are in [PLAN.md](PLAN.md#behaviours), numbered, each with tests named after its number. The ones that surprise:
 
 - A `Button` card has **no hover state**, as in Ionic.
+- **What's inside a card has no left or right safe area,** as Ionic's `:host` sets both to 0: an item, divider or list header in a card isn't pushed in by a landscape cutout, where one outside it is (#383).
 - **Keyboard focus shows on a `Button` card, which it doesn't in Ionic.** See [Extensions](#extensions).
 - **Cards in a column are 20 apart unless the panel has `Spacing="-10"`,** where CSS collapses their margins to 10. For bound cards, put it on the `StackPanel` in `ItemsPanel`.
 - A tap on a child also clicks a `Button` card. A nested `Button` card raises one `Click` that reaches both.
