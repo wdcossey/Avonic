@@ -1080,4 +1080,29 @@ public class AvonicCardFamilyTests
         Assert.Equal(new Thickness(21, 0, 0, 0), Part<FlexRow>(item, "PART_Layout").Margin);
         Assert.Equal(new Thickness(0, 0, 16, 0), Part<Border>(item, "PART_Inner").Padding);
     });
+
+    // XAML's <AvonicCard.Resources><ResourceDictionary>, or code, can replace the card's whole dictionary; card.md.css still applies.
+    [AvaloniaFact]
+    public void B29_A_Replaced_Resource_Dictionary_Keeps_The_Zeros() => WithSafeArea(20, 10, () =>
+    {
+        var before = new AvonicItem { Content = "x" };
+        var empty = new AvonicItem { Content = "x" };
+        var after = new AvonicItem { Content = "x" };
+        var beforeCard = new AvonicCard { Content = before, Resources = new ResourceDictionary { ["Other"] = 1d } };
+        var emptyCard = new AvonicCard { Content = empty, Resources = new ResourceDictionary() };
+        var afterCard = new AvonicCard { Content = after };
+        var emptyAfter = new AvonicItem { Content = "x" };
+        var emptyAfterCard = new AvonicCard { Content = emptyAfter };
+        using var scene = Show(beforeCard, emptyCard, afterCard, emptyAfterCard);
+
+        afterCard.Resources = new ResourceDictionary { ["Other"] = 1d };
+        emptyAfterCard.Resources = new ResourceDictionary();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(new Thickness(16, 0, 0, 0), Part<FlexRow>(before, "PART_Layout").Margin);
+        Assert.Equal(new Thickness(16, 0, 0, 0), Part<FlexRow>(empty, "PART_Layout").Margin);
+        Assert.Equal(new Thickness(16, 0, 0, 0), Part<FlexRow>(after, "PART_Layout").Margin);
+        Assert.Equal(new Thickness(0, 0, 16, 0), Part<Border>(after, "PART_Inner").Padding);
+        Assert.Equal(new Thickness(16, 0, 0, 0), Part<FlexRow>(emptyAfter, "PART_Layout").Margin);
+    });
 }
