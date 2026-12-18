@@ -8,7 +8,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 
@@ -124,16 +123,10 @@ public class AvonicCard : ContentControl
     /// <summary>A command only disables a button card. The base class's constructor reads this before there's a <see cref="NativeButton"/>.</summary>
     protected override bool IsEnabledCore => base.IsEnabledCore && (!Button || _native?.CanExecute != false);
 
-    /// <inheritdoc/>
-    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToLogicalTree(e);
-        MergeSafeArea();
-    }
-
     /// <summary>
     /// Merges <see cref="_safeArea"/> into <see cref="StyledElement.Resources"/>, again if an app replaced the dictionary (XAML's
-    /// <c>&lt;AvonicCard.Resources&gt;&lt;ResourceDictionary&gt;</c>): at construction, at attach, and when the resources change.
+    /// <c>&lt;AvonicCard.Resources&gt;&lt;ResourceDictionary&gt;</c>): at construction, and when the resources change, which a new
+    /// dictionary raises.
     /// </summary>
     private void MergeSafeArea()
     {
