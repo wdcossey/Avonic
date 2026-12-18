@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -489,6 +490,48 @@ public class AvonicSelectInterfaceTests
         Assert.Equal(350, AvonicPopoverTests.Box(popover, stage.Window).Width, 0.6);
         var description = popover.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Yellow and long");
         Assert.Equal(12, description.FontSize);
+    }
+
+    // .popover-content is overflow: auto, whose bar a phone doesn't draw (any-pointer: coarse), and a finger still scrolls it
+    // (#384). Under SimpleTheme a stock ScrollViewer would draw its own bar, about 20 wide, inside the 250 px box.
+    [AvaloniaFact]
+    public void B19_A_Long_Popover_Draws_No_Scroll_Bar_And_Scrolls_By_Wheel_And_Touch()
+    {
+        using var stage = new Stage();
+        var select = Mount(stage, s =>
+        {
+            s.Interface = SelectInterface.Popover;
+            s.Items.Clear();
+            s.Items.AddRange(Enumerable.Range(1, 30).Select(i => new AvonicSelectOption { Value = $"o{i}", Content = $"Option {i}" }));
+        });
+        var popover = Opened<AvonicPopover>(stage, select);
+        var scroller = popover.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "PART_Scroll");
+        Assert.True(scroller.Extent.Height > scroller.Viewport.Height, $"{scroller.Extent.Height} in {scroller.Viewport.Height}");
+
+        // No bar in the popover's tree, shown or taking width: the viewport is the box's whole width.
+        Assert.DoesNotContain(popover.GetVisualDescendants().OfType<ScrollBar>(), bar => bar.IsEffectivelyVisible && bar.Bounds.Width > 0);
+        Assert.Equal(AvonicPopoverTests.Box(popover, stage.Window).Width, scroller.Viewport.Width, 0.5);
+
+        var box = AvonicPopoverTests.Box(popover, stage.Window);
+        stage.Window.MouseWheel(box.Center, new Vector(0, -3));
+        Stage.Settle();
+        Assert.True(scroller.Offset.Y > 0, $"wheel: {scroller.Offset.Y}");
+
+        var before = scroller.Offset.Y;
+        stage.Render();
+        var at = new Point(box.Center.X, box.Bottom - 40);
+        var finger = stage.Window.TouchBegin(at, RawInputModifiers.None);
+        for (var i = 1; i <= 10; i++)
+        {
+            stage.Window.TouchMove(finger, at - new Point(0, i * 20), RawInputModifiers.None);
+            Stage.Settle();
+        }
+
+        stage.Window.TouchEnd(finger, at - new Point(0, 200), RawInputModifiers.None);
+        Stage.Settle();
+        Assert.True(scroller.Offset.Y > before + 100, $"touch: {before} to {scroller.Offset.Y}");
+        Assert.Same(popover, select.Overlay);
+        Assert.Empty(stage.Log);
     }
 
     [AvaloniaFact]
