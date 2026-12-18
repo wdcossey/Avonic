@@ -2,6 +2,26 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:c="using:Avonic.Components.Controls">
 
+    <!-- The popover's box, .popover-content's overflow: auto: only a presenter, as a phone's scroll bars are hidden
+         (any-pointer: coarse), and a finger still scrolls it (#384). The popover sets the vertical visibility: Disabled for an
+         AvonicContent, which scrolls itself. The presenter is hit by a finger anywhere in the box, as a browser's scroller is, even
+         over content with no background. -->
+    <ControlTheme x:Key="Avonic.Popover.Scroller" TargetType="ScrollViewer">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ScrollContentPresenter Name="PART_ContentPresenter" Background="Transparent"
+                                        ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+                    <ScrollContentPresenter.GestureRecognizers>
+                        <ScrollGestureRecognizer CanHorizontallyScroll="False"
+                                                 CanVerticallyScroll="True"
+                                                 IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}" />
+                    </ScrollContentPresenter.GestureRecognizers>
+                </ScrollContentPresenter>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
     <!-- ion-popover: structure only. The look is in Avonic.Themes/Controls/AvonicPopover.axaml. The host covers the overlay layer,
          the backdrop under the wrapper, which places the content where the enter animation puts it. The content scrolls when it's
          taller than its box; the presenter's content is set by the control, while it's mounted. -->
@@ -14,7 +34,7 @@
                                       Tappable="{TemplateBinding BackdropDismiss}" />
                     <c:PopoverPanel Name="PART_Wrapper" ZIndex="10" ContentWidth="250" ContentMaxHeight="90%">
                         <Border Name="PART_Content">
-                            <ScrollViewer Name="PART_Scroll" HorizontalScrollBarVisibility="Disabled">
+                            <ScrollViewer Name="PART_Scroll" Theme="{StaticResource Avonic.Popover.Scroller}">
                                 <ContentPresenter Name="PART_ContentPresenter" />
                             </ScrollViewer>
                         </Border>

@@ -33,10 +33,11 @@
                     <!-- .popover-wrapper: z-index 10, over the backdrop's 2, opacity 0 -->
                     <c:PopoverPanel Name="PART_Wrapper" ZIndex="10" Opacity="0">
                         <!-- .popover-content: radius 4, transform-origin left top (right top in RTL, which the mirrored layout gives).
-                             ClipToBounds is off so that it draws its shadow; PART_Clip is overflow: auto's clip. -->
+                             ClipToBounds is off so that it draws its shadow; PART_Clip is overflow: auto's clip,
+                             and Avonic.Popover.Scroller its scroller, with no bar, as a phone's (#384). -->
                         <Border Name="PART_Content" CornerRadius="4" ClipToBounds="False" RenderTransformOrigin="0%,0%">
                             <Border Name="PART_Clip" ClipToBounds="True" CornerRadius="{Binding $parent[Border].CornerRadius}">
-                                <ScrollViewer Name="PART_Scroll" HorizontalScrollBarVisibility="Disabled">
+                                <ScrollViewer Name="PART_Scroll" Theme="{StaticResource Avonic.Popover.Scroller}">
                                     <ContentPresenter Name="PART_ContentPresenter" />
                                 </ScrollViewer>
                             </Border>

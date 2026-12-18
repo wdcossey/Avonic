@@ -117,7 +117,9 @@ context request's point; `new PopoverEvent(element)` places it by any element, a
   parent; taken out of every popover, it's no longer nested (#343, [Ionic issue](../../infra/ionic-issues.md)).
 - **Focus**: the popover at present; the first focusable in it after a keyboard activation; back to what had it after.
 - **Content**: 250 wide, as tall as its content up to 90% of the window; longer content scrolls in the box, and an
-  `AvonicContent` fits the box and scrolls itself. The safe areas are 0 inside.
+  `AvonicContent` fits the box and scrolls itself. The safe areas are 0 inside. The box's scroller is the theme's
+  `Avonic.Popover.Scroller`, with no scroll bar, as a phone's `overflow: auto` draws none, and a finger or the wheel scrolls it
+  (#384).
 
 ## Resource keys
 

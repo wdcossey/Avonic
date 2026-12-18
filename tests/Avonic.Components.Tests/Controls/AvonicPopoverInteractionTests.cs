@@ -931,4 +931,45 @@ public class AvonicPopoverInteractionTests
         Assert.Equal(759.6, content.Bounds.Height, 0.5);
         Assert.Equal(scroller.Viewport.Height, scroller.Extent.Height, 0.5);
     }
+
+    // The box's scroller draws no bar (#384), and a finger drags what scrolls: the box for long content, an ion-content itself.
+    [AvaloniaFact]
+    public void B18_A_Finger_Scrolls_Long_Content_In_The_Box_And_An_AvonicContent_Itself()
+    {
+        using var stage = new Stage();
+        var popover = Popover(2000);
+        popover.Present(stage.Window);
+        stage.After(Entered);
+        var scroller = popover.ContentPart!.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "PART_Scroll");
+        Assert.DoesNotContain(popover.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>(), bar => bar.IsEffectivelyVisible);
+        Drag(stage, popover);
+        Assert.True(scroller.Offset.Y > 100, $"box: {scroller.Offset.Y}");
+        popover.Dismiss();
+        stage.After(Left);
+
+        var content = new AvonicContent { Content = new Border { Height = 2000 } };
+        popover.Content = content;
+        popover.Present(stage.Window);
+        stage.After(Entered);
+        Drag(stage, popover);
+        var own = content.GetVisualDescendants().OfType<ScrollViewer>().First();
+        Assert.True(own.Offset.Y > 100, $"content: {own.Offset.Y}");
+        Assert.Equal(0, scroller.Offset.Y);
+    }
+
+    private static void Drag(Stage stage, AvonicPopover popover)
+    {
+        stage.Render();
+        var box = Box(popover, stage.Window);
+        var at = new Point(box.Center.X, box.Bottom - 40);
+        var finger = stage.Window.TouchBegin(at, RawInputModifiers.None);
+        for (var i = 1; i <= 10; i++)
+        {
+            stage.Window.TouchMove(finger, at - new Point(0, i * 20), RawInputModifiers.None);
+            Stage.Settle();
+        }
+
+        stage.Window.TouchEnd(finger, at - new Point(0, 200), RawInputModifiers.None);
+        Stage.Settle();
+    }
 }
