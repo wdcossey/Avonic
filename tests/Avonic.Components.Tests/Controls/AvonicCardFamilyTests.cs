@@ -1105,4 +1105,32 @@ public class AvonicCardFamilyTests
         Assert.Equal(new Thickness(0, 0, 16, 0), Part<Border>(after, "PART_Inner").Padding);
         Assert.Equal(new Thickness(16, 0, 0, 0), Part<FlexRow>(emptyAfter, "PART_Layout").Margin);
     });
+
+    // An item that comes after the dictionary was replaced, and the card's old dictionary given to something else.
+    [AvaloniaFact]
+    public void B29_What_Comes_After_A_Replaced_Dictionary_Has_No_Safe_Area_And_The_Old_One_Has_None_Left() =>
+        WithSafeArea(20, 10, () =>
+        {
+            var card = new AvonicCard { Content = new AvonicItem { Content = "x" } };
+            var plain = new StackPanel();
+            using var scene = Show(card, plain);
+
+            var old = card.Resources;
+            card.Resources = new ResourceDictionary();
+            var later = new AvonicItem { Content = "x" };
+            card.Content = later;
+            var outside = new AvonicItem { Content = "x" };
+            plain.Resources = old;
+            plain.Children.Add(outside);
+            Dispatcher.UIThread.RunJobs();
+            scene.Window.UpdateLayout();
+
+            Assert.Equal(new Thickness(16, 0, 0, 0), Part<FlexRow>(later, "PART_Layout").Margin);
+            Assert.Equal(new Thickness(36, 0, 0, 0), Part<FlexRow>(outside, "PART_Layout").Margin);
+
+            // And the card still takes a dictionary of its own after that.
+            card.Resources = new ResourceDictionary { ["Other"] = 1d };
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(new Thickness(16, 0, 0, 0), Part<FlexRow>(later, "PART_Layout").Margin);
+        });
 }

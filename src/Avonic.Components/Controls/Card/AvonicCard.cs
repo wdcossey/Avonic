@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 
@@ -97,16 +98,6 @@ public class AvonicCard : ContentControl
     private readonly StyleValue<bool> _focusable = new();
     private readonly StyleValue<bool> _interactive = new();
 
-    /// <summary>
-    /// <c>:host { --ion-safe-area-left: 0px; --ion-safe-area-right: 0px; }</c>: no left or right safe area for the card and what's
-    /// inside it. Merged, so an app's own key in the card's <see cref="StyledElement.Resources"/> wins; the top and bottom are kept.
-    /// </summary>
-    private readonly ResourceDictionary _safeArea = new()
-    {
-        [AppSafeArea.LeftKey] = 0d,
-        [AppSafeArea.RightKey] = 0d,
-    };
-
     /// <summary>Initializes a new instance of the <see cref="AvonicCard"/> class.</summary>
     // A <button> takes focus, and is activatable and focus-visible. Behaviour, so it doesn't depend on the theme, which an app can
     // replace. At style priority, as CSS is, so an app's own value wins, bound once, before any style, so that an app's style
@@ -116,25 +107,22 @@ public class AvonicCard : ContentControl
         Bind(FocusableProperty, _focusable, BindingPriority.Style);
         Bind(Activatable.IsEnabledProperty, _interactive, BindingPriority.Style);
         Bind(FocusVisible.IsEnabledProperty, _interactive, BindingPriority.Style);
-        MergeSafeArea();
-        ResourcesChanged += (_, _) => MergeSafeArea();
+
+        // card.md.css's :host { --ion-safe-area-left: 0px; --ion-safe-area-right: 0px }, for the card and what's inside it; the top
+        // and bottom are kept. In the card's own Styles, which a lookup reads after its Resources, so an app's own key there wins,
+        // and which an app can't replace, as it can Resources (XAML's <AvonicCard.Resources><ResourceDictionary>).
+        Styles.Add(new Styles
+        {
+            Resources =
+            {
+                [AppSafeArea.LeftKey] = 0d,
+                [AppSafeArea.RightKey] = 0d,
+            },
+        });
     }
 
     /// <summary>A command only disables a button card. The base class's constructor reads this before there's a <see cref="NativeButton"/>.</summary>
     protected override bool IsEnabledCore => base.IsEnabledCore && (!Button || _native?.CanExecute != false);
-
-    /// <summary>
-    /// Merges <see cref="_safeArea"/> into <see cref="StyledElement.Resources"/>, again if an app replaced the dictionary (XAML's
-    /// <c>&lt;AvonicCard.Resources&gt;&lt;ResourceDictionary&gt;</c>): at construction, and when the resources change, which a new
-    /// dictionary raises.
-    /// </summary>
-    private void MergeSafeArea()
-    {
-        if (!Resources.MergedDictionaries.Contains(_safeArea))
-        {
-            Resources.MergedDictionaries.Add(_safeArea);
-        }
-    }
 
     /// <inheritdoc/>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

@@ -92,7 +92,7 @@ over its own `Color`. A coloured header keeps its background. This is Ionic's `.
 | `ion-card-subtitle` `--color` | `Avonic.CardSubtitle.Color` | brush | Unset → `Avonic.TextColorStep450Brush` |
 | `--ion-card-background` | `Avonic.CardBackgroundBrush` | brush | Unset → `Avonic.ItemBackgroundBrush` |
 | `--ion-card-color` | `Avonic.CardColorBrush` | brush | Follows `Avonic.TextColorStep450` |
-| `ion-card` `--ion-safe-area-left`, `--ion-safe-area-right` | `Avonic.SafeAreaLeft`, `Avonic.SafeAreaRight` | `double` | 0 for the card and what's inside it, from a dictionary the card merges into its `Resources`, again if the app replaces them, so an app's own key there wins. `Avonic.SafeAreaTop` and `Avonic.SafeAreaBottom` pass through |
+| `ion-card` `--ion-safe-area-left`, `--ion-safe-area-right` | `Avonic.SafeAreaLeft`, `Avonic.SafeAreaRight` | `double` | 0 for the card and what's inside it, from the resources of a `Styles` the card adds to its own `Styles`, read after its `Resources`, so an app's own key there wins, and a dictionary the app sets as the card's `Resources` doesn't lose them. `Avonic.SafeAreaTop` and `Avonic.SafeAreaBottom` pass through |
 | none: `box-shadow` | `Avonic.Card.BoxShadow` | `BoxShadows`: write CSS through `{b:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | CSS's three layers. See [COMPARISON.md](COMPARISON.md) for how they draw above 1× |
 
 `Background` and `CornerRadius` are the card's own properties, and `Foreground` is what CSS calls `color`, so all can be

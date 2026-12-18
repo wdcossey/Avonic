@@ -181,7 +181,7 @@ descendant selector on a `TextBlock`. `line-height` is a factor, so it's `Css.Em
 |---|---|
 | `ion-card .list-md { margin: 0 }` | #9, `ion-list`, in its own `Styles/` file |
 | The default text size outside a host: Avalonia's, where a web page's is 16. A header outside a card inherits it | Its own decision, already raised at `ion-icon` |
-| `--ion-safe-area-left`, `-right`: `:host` resets them to 0 for what's inside a card | Done in #383: `AvonicCard` merges `Avonic.SafeAreaLeft` and `Avonic.SafeAreaRight` as 0 into its `Resources`, as the popover does. #11 closed without it |
+| `--ion-safe-area-left`, `-right`: `:host` resets them to 0 for what's inside a card | Done in #383: `AvonicCard` puts `Avonic.SafeAreaLeft` and `Avonic.SafeAreaRight` as 0 in the resources of a `Styles` it adds to its own `Styles`, which a lookup reads after its `Resources` and an app can't replace. #11 closed without it |
 | `contain: content` | A rendering optimisation in CSS, with no equivalent to need |
 
 ## Dependencies
