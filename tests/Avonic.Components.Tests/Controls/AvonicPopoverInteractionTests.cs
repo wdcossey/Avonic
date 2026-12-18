@@ -957,6 +957,23 @@ public class AvonicPopoverInteractionTests
         Assert.Equal(0, scroller.Offset.Y);
     }
 
+    // An ion-content with scroll-y="false" scrolls nothing, and the box doesn't either, as its extent is its viewport: a finger's
+    // drag in it starts no scroll gesture in the box, which would take the drag from what's inside.
+    [AvaloniaFact]
+    public void B18_A_Drag_In_An_AvonicContent_That_Doesnt_Scroll_Starts_No_Scroll_In_The_Box()
+    {
+        using var stage = new Stage();
+        var inside = new Border { Height = 2000, Background = Brushes.Transparent };
+        var popover = new AvonicPopover { Content = new AvonicContent { ScrollY = false, Content = inside } };
+        var scrolls = new List<object?>();
+        popover.AddHandler(InputElement.ScrollGestureEvent, (_, e) => scrolls.Add(e.Source), handledEventsToo: true);
+        popover.Present(stage.Window);
+        stage.After(Entered);
+
+        Drag(stage, popover);
+        Assert.Empty(scrolls);
+    }
+
     private static void Drag(Stage stage, AvonicPopover popover)
     {
         stage.Render();

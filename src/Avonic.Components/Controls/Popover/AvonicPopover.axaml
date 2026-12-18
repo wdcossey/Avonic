@@ -4,8 +4,8 @@
 
     <!-- The popover's box, .popover-content's overflow: auto: only a presenter, as a phone's scroll bars are hidden
          (any-pointer: coarse), and a finger still scrolls it (#384). The popover sets the vertical visibility: Disabled for an
-         AvonicContent, which scrolls itself. The presenter is hit by a finger anywhere in the box, as a browser's scroller is, even
-         over content with no background. -->
+         AvonicContent, which scrolls itself, and the gesture follows it, so as not to take a drag from what's inside. The
+         presenter is hit by a finger anywhere in the box, as a browser's scroller is, even over content with no background. -->
     <ControlTheme x:Key="Avonic.Popover.Scroller" TargetType="ScrollViewer">
         <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
         <Setter Property="Template">
@@ -14,7 +14,7 @@
                                         ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
                     <ScrollContentPresenter.GestureRecognizers>
                         <ScrollGestureRecognizer CanHorizontallyScroll="False"
-                                                 CanVerticallyScroll="True"
+                                                 CanVerticallyScroll="{Binding CanVerticallyScroll, ElementName=PART_ContentPresenter}"
                                                  IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}" />
                     </ScrollContentPresenter.GestureRecognizers>
                 </ScrollContentPresenter>
