@@ -356,7 +356,11 @@ public class AvonicAccordionTests
         Assert.Equal(ContentHeight, Shown(scene, b));
     }
 
-    /// <summary>A tap sets the current value, not a local one, so an app's one-way binding stays and still drives the group.</summary>
+    /// <summary>
+    /// The default is two-way, not forced: an app's explicit one-way binding isn't written back, and it still drives the group
+    /// after a tap. (A local <c>SetValue</c> would keep the binding too, in Avalonia 12.1.4, so this doesn't tell it from
+    /// <c>SetCurrentValue</c>.)
+    /// </summary>
     [AvaloniaFact]
     public void B2_A_Tap_Keeps_A_One_Way_Binding()
     {
