@@ -1857,6 +1857,27 @@ public class AvonicRefresherTests
         }
     }
 
+    /// <summary><c>ionPull</c>, raised at each frame the pull moves in: each throw is logged, and the pull goes on (#387).</summary>
+    [AvaloniaFact]
+    public void T4_A_Throwing_IonPull_Handler_Is_Logged_And_The_Pull_Still_Refreshes()
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var page = new Page();
+        var pulls = 0;
+        page.Refresher.IonPull += (_, _) =>
+        {
+            pulls++;
+            throw new InvalidOperationException("an app's handler");
+        };
+
+        page.Drag(8 + 200).Wait(16).Lift().Wait(160);
+
+        Assert.True(pulls > 2);
+        Assert.Equal(pulls, log.HandlerThrew + log.GestureThrew("onMove"));
+        Assert.Equal("ionRefresh", page.Names.Last());
+        Assert.Equal(RefresherState.Refreshing, page.Refresher.State);
+    }
+
     /// <summary>
     /// A pull held when the page goes ends as a cancel, in the detach (#352). A throwing <c>ionPullEnd</c> handler there is logged,
     /// and the detach goes on, rather than leaving Avalonia's half done and the gesture not destroyed: back in the tree, one pull

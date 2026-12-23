@@ -65,7 +65,7 @@ No events, methods, slots, parts or CSS variables.
   first, as a browser's reads force one.
 - **It fires** when the distance is below 0, strictly: at the bottom `scrollHeight - its height - scrollTop - threshold - the
   scroller's height`; at the top `scrollTop - its height - threshold`. Hidden, its height is 0, and it doesn't check. Once fired, it
-  waits for `Complete()`.
+  waits for `Complete()`, a handler of `IonInfinite` that throws included: the exception is logged (#387).
 - **At the top** it scrolls to the end at the first frame after it's attached, and `Complete()` waits four frames, Ionic's
   `raf`, `readTask`, `raf`, `writeTask`, then scrolls by the height added above, so the rows shown stay put. It can't fire in the
   meantime. Call `Complete()` after adding the rows, before a layout: see Known gaps.

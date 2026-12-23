@@ -1470,4 +1470,58 @@ public class GestureTests
             Avalonia.Logging.Logger.Sink = previous;
         }
     }
+
+    /// <summary>
+    /// The other callbacks raise an app's events too (<c>ionReorderMove</c>, <c>ionPull</c>, <c>ionReorderEnd</c>): a throw from one
+    /// is logged, at the frame or in the release, and the drag and the next press go on (#387).
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData("onMove")]
+    [InlineData("onEnd")]
+    [InlineData("notCaptured")]
+    public void G19_A_Throwing_Callback_Is_Logged_And_The_Gesture_Goes_On(string callback)
+    {
+        using var clock = new TestClock();
+        using var errors = new Behaviors.ErrorLog();
+        var box = Box();
+        using var scene = new Scene(box);
+        var log = new Log(clock);
+        void Hear(string name, GestureDetail detail)
+        {
+            log.Add(name, detail);
+            if (name == callback)
+            {
+                throw new InvalidOperationException("an app's handler");
+            }
+        }
+
+        using var gesture = Gesture.Create(new GestureConfig
+        {
+            Element = box,
+            GestureName = "g",
+            Threshold = 10,
+            OnStart = detail => Hear("onStart", detail),
+            OnMove = detail => Hear("onMove", detail),
+            OnEnd = detail => Hear("onEnd", detail),
+            NotCaptured = detail => Hear("notCaptured", detail),
+        });
+        gesture.Enable();
+
+        for (var at = 1000; at <= 2000; at += 1000)
+        {
+            // Captured, then along the other axis, which isn't, then a tap, which isn't either.
+            new Finger(scene, clock).Down(100, 100, at).Move(120, 100, at + 16).Move(140, 100, at + 32).Move(160, 100, at + 48).Up(160, 100, at + 80);
+            Assert.Equal(["onStart", "onMove", "onEnd"], log.Names.Distinct());
+            Assert.Equal(2, log.Names.Count(name => name == "onMove"));
+            log.All.Clear();
+
+            new Finger(scene, clock).Down(100, 100, at + 200).Move(100, 140, at + 216).Up(100, 140, at + 232);
+            new Finger(scene, clock).Down(100, 100, at + 400).Up(100, 100, at + 416);
+            Assert.Equal(["notCaptured", "notCaptured"], log.Names);
+            log.All.Clear();
+        }
+
+        Assert.Equal(callback == "onEnd" ? 2 : 4, errors.GestureThrew(callback));
+        Assert.Equal(0, errors.FrameThrew);
+    }
 }

@@ -101,6 +101,31 @@ public class AvonicInfiniteScrollTests
         Assert.Equal(1, stage.Fired);
     }
 
+    /// <summary>
+    /// <c>ionInfinite</c> is raised at the frame the scroll comes in: a handler that throws is logged, and the others waiting for that
+    /// frame run. It's still loading, as in Ionic, until <c>complete()</c>, after which it fires again (#387).
+    /// </summary>
+    [AvaloniaFact]
+    public void B1_A_Throwing_Handler_Is_Logged_And_It_Fires_Again_Once_Complete()
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var stage = new Stage();
+        stage.Infinite.IonInfinite += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        stage.Scroll.Offset = new Vector(0, 530);
+        var ran = false;
+        AvonicConfig.RequestFrame(stage.Rows, () => ran = true);
+        stage.Frame();
+        Assert.Equal(1, stage.Fired);
+        Assert.True(ran);
+        Assert.Equal(1, log.HandlerThrew + log.FrameThrew);
+
+        stage.Infinite.Complete();
+        stage.ScrollTo(100);
+        stage.ScrollTo(600);
+        Assert.Equal(2, stage.Fired);
+    }
+
     // ── B2: the threshold ────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

@@ -1251,8 +1251,11 @@ public class AvonicNavTests
 
         public void Log(Avalonia.Logging.LogEventLevel level, string area, object? source, string messageTemplate) => Messages.Add(messageTemplate);
 
-        public void Log(Avalonia.Logging.LogEventLevel level, string area, object? source, string messageTemplate, params object?[] propertyValues) =>
+        public void Log(Avalonia.Logging.LogEventLevel level, string area, object? source, string messageTemplate, params object?[] propertyValues)
+        {
             Messages.Add(messageTemplate);
+            UncaughtErrors.ThrowAssertion(propertyValues);
+        }
     }
 
     internal static string[] Names(AvonicNav nav) =>

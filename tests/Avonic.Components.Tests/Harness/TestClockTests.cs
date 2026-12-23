@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avonic.Components;
+using Avonic.Components.Tests.Behaviors;
 
 namespace Avonic.Components.Tests.Harness;
 
@@ -97,6 +98,38 @@ public class TestClockTests
 
         clock.At(21);
         Assert.Equal(["window@21", "detached@21"], ran);
+    }
+
+    // As a real frame's (FrameCallbackTests): logged, and the frame's other callbacks run (#387).
+    [AvaloniaFact]
+    public void A_Frame_That_Throws_Is_Logged_And_The_Others_Run()
+    {
+        using var clock = new TestClock();
+        using var log = new ErrorLog();
+        var element = new Border();
+        using var scene = new Scene(element);
+        var ran = 0;
+        AvonicConfig.RequestFrame(element, () => throw new InvalidOperationException("an app's handler"));
+        AvonicConfig.RequestFrame(element, () => ran++);
+
+        clock.At(16);
+
+        Assert.Equal(1, ran);
+        Assert.Equal(1, log.FrameThrew);
+    }
+
+    // A timer's isn't caught, and nor is a frame's outside a window, which is a timer.
+    [AvaloniaFact]
+    public void A_Timer_That_Throws_Is_Not_Caught()
+    {
+        using var clock = new TestClock();
+        using var log = new ErrorLog();
+        AvonicConfig.Schedule(() => throw new InvalidOperationException("a timer"), TimeSpan.FromMilliseconds(10));
+        AvonicConfig.RequestFrame(new Border(), () => throw new InvalidOperationException("detached"));
+
+        Assert.Equal("a timer", Assert.Throws<InvalidOperationException>(() => clock.At(10)).Message);
+        Assert.Equal("detached", Assert.Throws<InvalidOperationException>(() => clock.At(16)).Message);
+        Assert.Equal(0, log.FrameThrew);
     }
 
     [AvaloniaFact]

@@ -57,6 +57,22 @@ internal static class ReportException
     }
 
     /// <summary>
+    /// <see cref="Call(object?, string, Action)"/> for a callback that takes <paramref name="argument"/>, so that a call made at
+    /// every move needs no closure.
+    /// </summary>
+    public static void Call<T>(object? source, string messageTemplate, Action<T> call, T argument)
+    {
+        try
+        {
+            call(argument);
+        }
+        catch (Exception exception)
+        {
+            Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(source, messageTemplate, exception);
+        }
+    }
+
+    /// <summary>
     /// A task nobody awaits, as one started by input: a fault is logged with <paramref name="messageTemplate"/>, whose one property
     /// is the exception, rather than lost in a task no one reads, as a browser reports an unhandled rejection. Logged on the
     /// caller's synchronization context (the UI thread's dispatcher) when it has one, as the browser reports it on its event loop.

@@ -65,7 +65,8 @@ All bubble.
 Times are in milliseconds and velocities in pixels per millisecond, as in Ionic. `IonScrollStart` comes at once, `IonScroll` a frame later,
 and `IonScrollEnd` when a 100 ms watchdog finds 120 ms of quiet. `event` and `data` aren't there: there's no DOM event, and Ionic never sets `data`.
 A handler of `IonScrollStart` or `IonScrollEnd` that throws is logged (Avalonia's `Logger`, `Error`), and the scroll goes on, its end and the
-next start included, as `dispatchEvent` reports a listener's exception and returns (#360); so does the detach, which ends a scroll.
+next start included, as `dispatchEvent` reports a listener's exception and returns (#360); so does the detach, which ends a scroll. One of
+`IonScroll` that throws is logged by the frame that raised it, and the next frame raises it again (#387).
 
 ### Methods
 

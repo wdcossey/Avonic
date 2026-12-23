@@ -17,5 +17,12 @@ internal sealed class ErrorLog : IDisposable
     /// <summary>How many times a handler's exception was reported, as <c>ReportException.Raise</c> logs it.</summary>
     public int HandlerThrew => _sink.Messages.Count(message => message.StartsWith("A handler of {Event} threw", StringComparison.Ordinal));
 
+    /// <summary>How many times an exception out of a frame's callback was reported, as <c>AvonicConfig.RequestFrame</c> logs it.</summary>
+    public int FrameThrew => _sink.Messages.Count(message => message.StartsWith("A frame's callback threw", StringComparison.Ordinal));
+
+    /// <summary>How many times an exception out of a gesture's <paramref name="callback"/> was reported, as <c>Gesture</c> logs it.</summary>
+    public int GestureThrew(string callback) =>
+        _sink.Messages.Count(message => message.StartsWith($"The gesture's {callback} threw", StringComparison.Ordinal));
+
     public void Dispose() => Logger.Sink = _previous;
 }

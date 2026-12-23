@@ -10,7 +10,8 @@ namespace Avonic.Components.Tests;
 /// <summary>
 /// Headless application used by every <c>[AvaloniaFact]</c> test. Renders with Skia so tests
 /// can capture real frames for the compare step; loads the Components stub templates only.
-/// Frames are composed only on a forced render tick (<see cref="ManualRenderTimer"/>).
+/// Frames are composed only on a forced render tick (<see cref="ManualRenderTimer"/>), and an exception a control logs, with no
+/// log of the test's to catch it, fails the test (<see cref="UncaughtErrors"/>).
 /// </summary>
 public class TestApp : Application
 {
@@ -19,7 +20,11 @@ public class TestApp : Application
             .UseSkia()
             .WithRoboto()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
-            .AfterSetup(_ => ManualRenderTimer.Install());
+            .AfterSetup(_ =>
+            {
+                ManualRenderTimer.Install();
+                UncaughtErrors.Install();
+            });
 
     public override void Initialize()
     {

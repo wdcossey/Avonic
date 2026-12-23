@@ -228,6 +228,29 @@ public class AvonicItemSlidingTests
         Assert.Equal(-EndWidth, f.ItemX, 3);
     }
 
+    /// <summary>
+    /// <c>ionDrag</c> goes out with <c>emit()</c>, whose <c>dispatchEvent</c> reports a listener's exception and returns: every move
+    /// is logged, the item follows the finger, and at the release, which raises it too, <c>ionSwipe</c> still comes (#387).
+    /// </summary>
+    [AvaloniaFact]
+    public void S04_A_Throwing_IonDrag_Handler_Is_Logged_And_The_Swipe_And_The_Next_Drag_Still_Work()
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var f = Make();
+        f.Sliding.IonDrag += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        var t = SlowDrag(f, 0, 300, 30);
+
+        Assert.True(f.Drags.Count > 2);
+        Assert.Equal(f.Drags.Count, log.HandlerThrew);
+        Assert.Equal([ItemOptionsSide.End], f.Swipes);
+        Assert.Equal(EndWidth, f.Sliding.GetOpenAmount(), 3);
+        f.At(t + 600);
+
+        SlowDrag(f, t + 700, 100, 250);
+        Assert.Equal(0, f.Sliding.GetOpenAmount());
+    }
+
     [AvaloniaFact]
     public void S04_Just_Short_Of_The_Swipe_Margin_There_Is_No_IonSwipe()
     {

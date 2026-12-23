@@ -102,6 +102,56 @@ public class ManualRenderTimerTests
         Assert.True(ran);
     }
 
+    /// <summary>
+    /// What Avalonia 12.1.4 does with a frame callback that throws (#387): the pass has no catch, so the exception ends it and reaches
+    /// the dispatcher as unhandled. The callbacks after it aren't dropped: they stay in the queue, with no pass asked for, until
+    /// something else asks for a frame, and then come a pass after that one. So <see cref="AvonicConfig.RequestFrame"/> catches it
+    /// itself. If this fails after an upgrade, Avalonia has changed that: see <c>docs/infra/avalonia-issues.md</c>.
+    /// </summary>
+    [AvaloniaFact]
+    public void Avalonias_Pass_Ends_At_A_Callback_That_Throws_And_The_Rest_Wait_For_Another_To_Ask_For_A_Frame()
+    {
+        using var scene = new Scene(new Border());
+        using (Capture(scene))
+        {
+            // Drawn: nothing in flight.
+        }
+
+        var ran = new List<string>();
+        void OnUnhandled(object? sender, DispatcherUnhandledExceptionEventArgs e)
+        {
+            ran.Add($"unhandled {e.Exception.Message}");
+            e.Handled = true;
+        }
+
+        void Ticks(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                Dispatcher.UIThread.RunJobs();
+            }
+        }
+
+        Dispatcher.UIThread.UnhandledException += OnUnhandled;
+        try
+        {
+            scene.Window.RequestAnimationFrame(_ => ran.Add("before"));
+            scene.Window.RequestAnimationFrame(_ => throw new InvalidOperationException("thrown"));
+            scene.Window.RequestAnimationFrame(_ => ran.Add("after"));
+            Ticks(5);
+            Assert.Equal(["before", "unhandled thrown"], ran);
+
+            scene.Window.RequestAnimationFrame(_ => ran.Add("later"));
+            Ticks(5);
+            Assert.Equal(["before", "unhandled thrown", "later", "after"], ran);
+        }
+        finally
+        {
+            Dispatcher.UIThread.UnhandledException -= OnUnhandled;
+        }
+    }
+
     private static Avalonia.Media.Imaging.WriteableBitmap Capture(Scene scene)
     {
         Dispatcher.UIThread.RunJobs();
