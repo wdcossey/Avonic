@@ -270,7 +270,7 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// </remarks>
     public DatetimeValue? Value
     {
-        get => GetValue(ValueProperty);
+        get => GetValue(ValueProperty)?.WithoutSource();
         set => SetValue(ValueProperty, value);
     }
 

@@ -311,6 +311,37 @@ public class MultipleWriteBackTests
         Assert.Equal([1, 2], model.Values);
     }
 
+    /// <summary>A null property took a <c>string[]</c>, so it takes the empty one after it too.</summary>
+    [AvaloniaFact]
+    public void Select_Clears_A_Model_That_Started_Null()
+    {
+        var model = new Model<string[]?>(null);
+        var select = new AvonicSelect { Multiple = true };
+        select.Bind(AvonicSelect.ValueProperty, model.Binding(true));
+
+        select.SetValueFromUser(new object?[] { "apple" });
+        Assert.Equal(["apple"], model.Values!);
+        select.SetValueFromUser(Array.Empty<object?>());
+        Assert.Empty(model.Values!);
+    }
+
+    /// <summary>A list the control wrote, that the app gives again after another value, is the app's.</summary>
+    [AvaloniaFact]
+    public void Select_Knows_Its_Own_List_When_The_Model_Comes_Back()
+    {
+        var model = new Model<List<string>>(["a"]);
+        var select = new AvonicSelect { Multiple = true, DataContext = model };
+        select.Bind(AvonicSelect.ValueProperty, new Binding(nameof(model.Values)) { Mode = BindingMode.TwoWay });
+        select.SetValueFromUser(new object?[] { "a", "b" });
+        Assert.Equal(["a", "b"], model.Values);
+
+        select.DataContext = null;
+        Assert.Null(select.Value);
+        select.DataContext = model;
+        select.SetValueFromUser(new object?[] { "b" });
+        Assert.Equal(["b"], model.Values);
+    }
+
     /// <summary>The model's list is what the app last gave, so another view model's own type is written after a change of model.</summary>
     [AvaloniaFact]
     public void Select_Follows_The_Type_The_App_Gives_Next()
@@ -393,6 +424,17 @@ public class MultipleWriteBackTests
         Assert.Equal(["b"], Assert.IsType<string[]>(group.Value));
     }
 
+    /// <summary>The group reads any list as strings, so numbers open accordions, and closing the last must not throw.</summary>
+    [AvaloniaFact]
+    public void Accordion_Group_Closes_The_Last_Of_A_List_Of_Numbers()
+    {
+        var model = new Model<int[]>([1]);
+        var group = new AvonicAccordionGroup { Multiple = true };
+        group.Bind(AvonicAccordionGroup.ValueProperty, model.Binding(true));
+        group.RequestAccordionToggle("1", false);
+        Assert.Empty(model.Values);
+    }
+
     // ── ion-datetime ────────────────────────────────────────────────────────────────────────
 
     [AvaloniaTheory]
@@ -462,6 +504,21 @@ public class MultipleWriteBackTests
         Assert.Equal(["2023-06-12"], model.Values);
         Assert.Equal(2, loaded.Count);
         Assert.Equal(2, model.Sets);
+    }
+
+    /// <summary>A value read in code is a copy: set on another datetime, its view model gets a list of its own.</summary>
+    [AvaloniaFact]
+    public void Datetime_Values_Copied_In_Code_Do_Not_Share_The_App_List()
+    {
+        var model = new Model<List<string>>(["2023-06-05"]);
+        var draft = new Model<List<string>>([]);
+        AvonicDatetime datetime = new() { Multiple = true }, editor = new() { Multiple = true };
+        datetime.Bind(AvonicDatetime.ValueProperty, model.Binding(true));
+        editor.Bind(AvonicDatetime.ValueProperty, draft.Binding(true));
+
+        editor.Value = datetime.Value;
+        Assert.Equal(["2023-06-05"], draft.Values);
+        Assert.NotSame(model.Values, draft.Values);
     }
 
     [Fact]

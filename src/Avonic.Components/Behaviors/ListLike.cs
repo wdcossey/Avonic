@@ -23,7 +23,9 @@ internal sealed class ListLike
     {
         if (!ReferenceEquals(value, _written))
         {
+            // The list written, if it comes back after this, comes from the app.
             _given = value;
+            _written = null;
         }
     }
 
@@ -33,15 +35,15 @@ internal sealed class ListLike
     /// <summary>
     /// <paramref name="values"/> in a new array, <see cref="List{T}"/> or <see cref="ObservableCollection{T}"/>, as
     /// <paramref name="current"/> is: an array of any type, or a list of strings, integers or objects. Another list of one of those
-    /// is an array of them, which a property typed as an interface takes. With no list to go by, strings are a <c>string[]</c>;
-    /// otherwise, and where a value isn't of the list's type, it's <paramref name="values"/> as they are.
+    /// is an array of them, which a property typed as an interface takes. With no list to go by, strings, or no values, are a
+    /// <c>string[]</c>; otherwise, and where a value isn't of the list's type, it's <paramref name="values"/> as they are.
     /// </summary>
     private static object From(object? current, object?[] values) =>
         OfArray(current, values)
         ?? Of<string>(current, values)
         ?? Of<int>(current, values)
         ?? Of<object>(current, values)
-        ?? (values.Length > 0 && Cast<string>(values) is { } strings ? strings.ToArray() : values);
+        ?? (Cast<string>(values) is { } strings ? strings.ToArray() : values);
 
     private static object? Of<T>(object? current, object?[] values)
     {
@@ -91,7 +93,12 @@ internal sealed class ListLike
         }
 
         var copy = NewArray(type, element, values.Length);
-        Array.Copy(values, copy, values.Length);
+        if (values.Length > 0)
+        {
+            // It checks the arrays' types even with nothing to copy: a string[] into an int[] throws.
+            Array.Copy(values, copy, values.Length);
+        }
+
         return copy;
     }
 

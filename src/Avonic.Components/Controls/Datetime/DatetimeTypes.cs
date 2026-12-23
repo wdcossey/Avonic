@@ -98,14 +98,17 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
         _list = [.. values ?? throw new ArgumentNullException(nameof(values))];
     }
 
-    private DatetimeValue(IEnumerable<string> values, IEnumerable<string> source)
-        : this(values)
+    private DatetimeValue(string[]? list, IEnumerable<string>? source)
     {
+        _list = list;
         _source = source;
     }
 
+    /// <summary>The value without the app's list, for the app: set elsewhere, it mustn't share that list.</summary>
+    internal DatetimeValue WithoutSource() => _source is null ? this : new(_list, null);
+
     /// <summary>A list from a binding, which <see cref="ToList"/> gives back.</summary>
-    internal static DatetimeValue FromSource(IEnumerable<string> source) => new(source, source);
+    internal static DatetimeValue FromSource(IEnumerable<string> source) => new([.. source], source);
 
     /// <summary>
     /// The list for a property of the type, one of <see cref="DatetimeValueTypeConverter"/>'s. The one this was read from, if it was
