@@ -5,7 +5,6 @@
     See README.md. In the repository it references the libraries' projects; an app of your own references the package instead:
 
         <PackageReference Include="Avonic" Version="0.0.1-alpha" />
-        <PackageReference Include="Avonic.Fonts.Roboto" Version="0.0.1-alpha" />
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -26,8 +25,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Avonic\Avonic.csproj" />
-    <!-- Roboto, md's font, which the theme doesn't ship: the opt-in Avonic.Fonts.Roboto, mapped by WithRoboto() in each head. -->
-    <ProjectReference Include="..\..\src\Avonic.Fonts.Roboto\Avonic.Fonts.Roboto.csproj" />
   </ItemGroup>
 
 </Project>

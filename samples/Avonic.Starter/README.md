@@ -78,7 +78,7 @@ Avonic.Starter/            the app, shared by its heads
   ViewModels/              one per page, and a small ObservableObject and RelayCommand
   Views/                   MainView (the tabs) and one page per screen; TaskActions, the overlays made in code
 Avonic.Starter.Desktop/    Program.cs, with WithRoboto(): md's font, from Avonic.Fonts.Roboto
-Avonic.Starter.Android/    MainActivity and the Application class
+Avonic.Starter.Android/    MainActivity and the Application class; the font is Android's own Roboto
 ```
 
 - **Pages** are an `AvonicHeader` and an `AvonicContent` in a `Grid`, as an Ionic page is a header and a content. A tab that pushes
@@ -141,12 +141,15 @@ Avonic.Starter.Android/    MainActivity and the Application class
    packages:
 
    ```xml
+   <!-- In Avonic.Starter -->
    <PackageReference Include="Avonic" Version="0.0.1-alpha" />
+   <!-- In Avonic.Starter.Desktop -->
    <PackageReference Include="Avonic.Fonts.Roboto" Version="0.0.1-alpha" />
    ```
 
-   `Avonic.Fonts.Roboto` is Roboto, md's font, which the heads map with `WithRoboto()` ([PACKAGE.md](../../docs/infra/packaging/PACKAGE.md#roboto)).
-   Leave it out, and the `WithRoboto()` calls, to use the system's font.
+   `Avonic.Fonts.Roboto` is Roboto, md's font, for the desktop head alone, which maps it with `WithRoboto()` ([PACKAGE.md](../../docs/infra/packaging/PACKAGE.md#roboto)).
+   Leave it out, and the `WithRoboto()` call, to use the system's font. The Android head has neither, as Roboto is Android's system
+   font: with it, the APK is 1.3 MB larger. Add both there too for the same Roboto on a phone whose maker has replaced it.
 
    The starter's other packages, `Avalonia`, `Avalonia.Themes.Simple`, `Avalonia.Desktop` and `Avalonia.Android`, come from the
    repository's `Directory.Packages.props`: give them a version (12.1.4) or a props file of your own.

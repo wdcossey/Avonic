@@ -254,7 +254,7 @@ load too. Roboto is under the SIL Open Font License 1.1, packed at `licenses/rob
 `Avonic.Fonts.Roboto.WithRoboto()`, an `AppBuilder` extension, registers the files as a font collection (`fonts:Avonic.Roboto`),
 maps the family name `Roboto` to it, so the theme finds them unchanged, and makes it the default family, as Ionic sets its font on
 `<html>`. In Avalonia 12.1 a mapping is applied before the system's fonts are asked, so these files win over an installed Roboto.
-It replaces any `FontManagerOptions` the app set before. The sample, the starter and the tests call it.
+It replaces any `FontManagerOptions` the app set before. The sample, the starter's desktop head and the tests call it.
 
 The umbrella package `Avonic` doesn't reference it: Android has Roboto as its system font, and the three files are about 1.2 MB.
 The package references neither `Avonic.Components` nor `Avonic.Themes`: it's only the font.
