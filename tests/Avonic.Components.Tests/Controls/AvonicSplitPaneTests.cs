@@ -3,6 +3,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Logging;
 using Avalonia.Media;
@@ -218,6 +219,38 @@ public class AvonicSplitPaneTests
         stage.Root.AddHandler(AvonicSplitPane.IonSplitPaneVisibleEvent, (_, _) => heard++);
         stage.Attach();
         Assert.Equal(1, heard);
+    }
+
+    /// <summary>
+    /// The menus listen on <c>body</c>, here the top level, at the end of the route, and the DOM's <c>dispatchEvent</c> reports a
+    /// listener's exception and calls the rest. So with a handler on the split pane that throws, or one on the window before the
+    /// menu's, the menu is still shown in the pane and hidden with it, each time (#387).
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B2_A_Throwing_Handler_Is_Logged_And_The_Menu_Still_Follows_The_Pane(bool onWindow)
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var stage = new Stage(500, 600, s => s.Pane.When = "md", attach: false);
+        EventHandler<SplitPaneVisibleEventArgs> throws = (_, _) => throw new InvalidOperationException("an app's handler");
+        (onWindow ? stage.Window : (Interactive)stage.Pane).AddHandler(AvonicSplitPane.IonSplitPaneVisibleEvent, throws);
+        stage.Attach();
+        Assert.False(stage.Menu.IsPaneShown);
+
+        for (var i = 1; i <= 2; i++)
+        {
+            stage.Resize(800);
+            Assert.True(stage.Pane.Visible);
+            Assert.True(stage.Menu.IsPaneShown);
+            Assert.True(stage.Menu.IsVisible);
+            Assert.Equal(2 * i - 1, log.HandlerThrew);
+
+            stage.Resize(500);
+            Assert.False(stage.Pane.Visible);
+            Assert.False(stage.Menu.IsPaneShown);
+            Assert.Equal(2 * i, log.HandlerThrew);
+        }
     }
 
     // ── B3: shortcuts ────────────────────────────────────────────────────────────────────────

@@ -68,7 +68,8 @@ Ionic's `ionKeyboardDidShow` and `ionKeyboardDidHide`: `KeyboardAssist.IonKeyboa
 `TopLevel.InputPane`, once its animation has finished. `KeyboardHeight` is how much of the `TopLevel` the keyboard covers: on a
 phone, the pane's own height, as before (iOS gives UIKit's frame in the screen's coordinates, not the view's); on Windows, the
 part of the touch keyboard over the window. A touch keyboard over none of the window is reported as hidden. Windows 10 and later give every window a pane, which reports the touch keyboard (see [Windows](#windows));
-macOS and Linux have none, and nothing comes.
+macOS and Linux have none, and nothing comes. A handler of either that throws is logged, and the input shims and an open sheet still
+hear the event, as with `IonBackButton` (#387).
 
 ## The input shims
 

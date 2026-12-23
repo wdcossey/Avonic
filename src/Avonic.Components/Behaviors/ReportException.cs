@@ -14,8 +14,8 @@ namespace Avonic.Components.Behaviors;
 /// One difference stays: the DOM calls the listeners after the one that threw; Avalonia's route stops at it, and a control can't
 /// call the rest, as Avalonia doesn't expose an element's handlers. So the handlers after a throwing one on the route aren't called.
 /// Where Avonic's own listeners are known, the raiser calls those the route didn't reach itself, as <see cref="Raise"/> returns false
-/// after a throw: an overlay's <c>OnWillDismiss()</c> and <c>OnDidDismiss()</c>, and the back button's listeners added through
-/// <c>HardwareBackButton.AddOwnListener</c> (#360).
+/// after a throw: an overlay's <c>OnWillDismiss()</c> and <c>OnDidDismiss()</c>, a split pane's side menus, and the back button's and
+/// the keyboard's listeners, through <see cref="OwnListeners{TArgs}"/> (#360, #387).
 /// </remarks>
 internal static class ReportException
 {

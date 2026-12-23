@@ -80,7 +80,8 @@ From `node tools/ionic-api.js ion-split-pane`. Every row is in [PLAN.md](PLAN.md
   units, exponents), checked against Chromium's `matchMedia`; a bracket it can't read is unknown, as Chromium's; `never`, an
   empty string and a malformed query hide it. It's followed while the
   split pane is attached.
-- **`IonSplitPaneVisible`** when the state changes, and only then: at the first attach too, if it shows.
+- **`IonSplitPaneVisible`** when the state changes, and only then: at the first attach too, if it shows. A handler that throws is
+  logged, and the side menus still follow the pane, as the DOM calls the listeners after one that threw (#387).
 - **The main content**, the item named `ContentId`, gets `:split-pane-main` when the split pane is attached, and a warning is
   logged if there's none. While the side shows it takes what's left of the row (`flex: 1`) and clips (`overflow: hidden`).
 - **The side**: a menu in the split pane and not in its main content. While the side shows it's `clamp(SideWidth, SideMinWidth,

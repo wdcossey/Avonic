@@ -345,7 +345,15 @@ public class AvonicSplitPane : ItemsControl
             panel.IsSplit = visible;
         }
 
-        RaiseEvent(new SplitPaneVisibleEventArgs(IonSplitPaneVisibleEvent, visible));
+        // A handler's exception is logged, as emit() reports it. The side menus listen at the top level, the end of the route, which
+        // stopped at the handler that threw; the DOM's listeners on body hear it all the same (#387).
+        if (!ReportException.Raise(this, new SplitPaneVisibleEventArgs(IonSplitPaneVisibleEvent, visible)))
+        {
+            foreach (var side in _sides.ToArray())
+            {
+                side.HearSplitPane();
+            }
+        }
     }
 
     /// <summary>

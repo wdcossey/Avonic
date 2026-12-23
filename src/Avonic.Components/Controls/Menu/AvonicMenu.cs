@@ -816,7 +816,23 @@ public partial class AvonicMenu : ContentControl
             return;
         }
 
-        _isPaneVisible = e.Visible;
+        SetPaneVisible(e.Visible);
+    }
+
+    /// <summary>
+    /// The split pane's state as it is now, if the event of its last change didn't reach this menu: a handler on the way threw (#387).
+    /// </summary>
+    internal void HearSplitPane()
+    {
+        if (_splitPane is { } pane && pane.Visible != _isPaneVisible)
+        {
+            SetPaneVisible(pane.Visible);
+        }
+    }
+
+    private void SetPaneVisible(bool visible)
+    {
+        _isPaneVisible = visible;
         UpdatePaneState();
         UpdateState();
         MenuController.RaiseMenuChanged(this);
