@@ -182,6 +182,17 @@ public class KeptSelectionTests
         field.WindowAwayAndBack(() => field.Before.Focus());
         Assert.False(field.Native.IsFocused);
         field.AssertSelected(0, field.Length, painted: false, "the window active again, the focus elsewhere");
+
+        // Focused and blurred to a button, all while the window is inactive: the window has no part in that blur.
+        field.WindowAwayAndBack(() =>
+        {
+            field.Native.Focus();
+            field.Native.SelectAll();
+            Settle();
+            field.Before.Focus();
+            Settle();
+            field.AssertSelected(0, field.Length, painted: false, "blurred to a button, the window inactive");
+        });
     });
 
     // Measured, another tab in front and this one back, an input's caret at the end of a value wider than it, scrolled to: blurred,

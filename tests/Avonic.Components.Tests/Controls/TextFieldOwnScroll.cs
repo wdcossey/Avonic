@@ -110,9 +110,10 @@ internal sealed class TextFieldOwnScroll
 
     /// <summary>
     /// The window loses its focus and its activation, and then gets both back, as a platform says so (Win32's
-    /// <c>WM_ACTIVATE</c> and <c>WM_KILLFOCUS</c>). <paramref name="away"/> runs while it's inactive.
+    /// <c>WM_ACTIVATE</c> and <c>WM_KILLFOCUS</c>). <paramref name="away"/> runs while it's inactive,
+    /// and <paramref name="back"/> as soon as it's active again.
     /// </summary>
-    public static void WindowAwayAndBack(Window window, Action away)
+    public static void WindowAwayAndBack(Window window, Action away, Action? back = null)
     {
         Raise("Deactivated");
         Raise("LostFocus");
@@ -122,6 +123,7 @@ internal sealed class TextFieldOwnScroll
         away();
         Settle();
         Raise("Activated");
+        back?.Invoke();
         Settle();
         Assert.True(window.IsActive);
 

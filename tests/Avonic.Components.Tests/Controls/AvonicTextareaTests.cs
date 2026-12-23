@@ -1947,6 +1947,9 @@ public class AvonicTextareaTests
         Settle();
         field.AssertPageShowsCaret("setFocus(), the window active again");
         field.Page.Offset = new Vector(0, top);
+        TextFieldOwnScroll.WindowAwayAndBack(field.Scene.Window, () => field.Before.Focus(), back: () => textarea.SetFocus());
+        field.AssertPageShowsCaret("setFocus(), as soon as the window is active again");
+        field.Page.Offset = new Vector(0, top);
         Settle();
 
         // Focus lost to nothing in an active window, and given back from code, is a focus() as any.
