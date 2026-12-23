@@ -60,7 +60,7 @@ Ionic's on the left of each.
 | B13 | Hover child, the pointer back in the parent | dismissed unless `elementFromPoint` is the trigger itself | dismissed unless the point is in the trigger | **Deliberate difference:** below |
 | B14 | Focus | the host at present; the first focusable after a key; back after | The same | Match |
 | B16 | RTL | M5: `start` and `end` swap; places are left to right | The same, also in a right-to-left window | Match |
-| B18 | Long content | `overflow: auto`; an `ion-content` shrinks to the box and scrolls | The same | Match |
+| B18 | Long content | `overflow: auto`, no bar at rest on a phone (`any-pointer: coarse`); an `ion-content` shrinks to the box and scrolls | The same: no bar in the box, whatever the base theme (#384); a finger or the wheel scrolls it | Match |
 
 ## Deliberate differences
 
