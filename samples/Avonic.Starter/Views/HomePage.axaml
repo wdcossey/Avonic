@@ -16,50 +16,55 @@
 
         <c:AvonicContent Grid.Row="1">
             <StackPanel>
-                <!-- CSS collapses the margins between cards to 10, and Avalonia adds them up to 20. -->
-                <StackPanel Spacing="-10">
-                    <c:AvonicCard>
-                        <StackPanel>
-                            <c:AvonicCardHeader>
-                                <StackPanel>
-                                    <c:AvonicCardSubtitle Content="Avonic Starter" />
-                                    <c:AvonicCardTitle Content="Welcome" />
+                <!-- A list's items keep clear of a phone's camera and its bar in landscape by themselves; cards, as Ionic's, don't. -->
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="{DynamicResource Avonic.SafeAreaLeft}" />
+                    <Border DockPanel.Dock="Right" Width="{DynamicResource Avonic.SafeAreaRight}" />
+                    <!-- CSS collapses the margins between cards to 10, and Avalonia adds them up to 20. -->
+                    <StackPanel Spacing="-10">
+                        <c:AvonicCard>
+                            <StackPanel>
+                                <c:AvonicCardHeader>
+                                    <StackPanel>
+                                        <c:AvonicCardSubtitle Content="Avonic Starter" />
+                                        <c:AvonicCardTitle Content="Welcome" />
+                                    </StackPanel>
+                                </c:AvonicCardHeader>
+                                <c:AvonicCardContent Content="A small app made with Avonic, Ionic's components for Avalonia. Copy it, rename it and make it yours: every page is in Views/, and the settings show how to theme it." />
+                                <StackPanel Orientation="Horizontal" Margin="8,0,8,8">
+                                    <c:AvonicButton Fill="Clear" Content="Settings" Click="OnSettings">
+                                        <c:AvonicButton.StartContent>
+                                            <c:AvonicIcon IconName="color-palette-outline" />
+                                        </c:AvonicButton.StartContent>
+                                    </c:AvonicButton>
+                                    <c:AvonicButton Fill="Clear" Content="Components" Click="OnRepository">
+                                        <c:AvonicButton.StartContent>
+                                            <c:AvonicIcon IconName="logo-github" />
+                                        </c:AvonicButton.StartContent>
+                                    </c:AvonicButton>
                                 </StackPanel>
-                            </c:AvonicCardHeader>
-                            <c:AvonicCardContent Content="A small app made with Avonic, Ionic's components for Avalonia. Copy it, rename it and make it yours: every page is in Views/, and the settings show how to theme it." />
-                            <StackPanel Orientation="Horizontal" Margin="8,0,8,8">
-                                <c:AvonicButton Fill="Clear" Content="Settings" Click="OnSettings">
-                                    <c:AvonicButton.StartContent>
-                                        <c:AvonicIcon IconName="color-palette-outline" />
-                                    </c:AvonicButton.StartContent>
-                                </c:AvonicButton>
-                                <c:AvonicButton Fill="Clear" Content="Components" Click="OnRepository">
-                                    <c:AvonicButton.StartContent>
-                                        <c:AvonicIcon IconName="logo-github" />
-                                    </c:AvonicButton.StartContent>
-                                </c:AvonicButton>
                             </StackPanel>
-                        </StackPanel>
-                    </c:AvonicCard>
+                        </c:AvonicCard>
 
-                    <c:AvonicCard>
-                        <StackPanel>
-                            <c:AvonicCardHeader>
-                                <StackPanel>
-                                    <c:AvonicCardSubtitle Content="Today" />
-                                    <c:AvonicCardTitle Content="Your tasks" />
-                                </StackPanel>
-                            </c:AvonicCardHeader>
-                            <c:AvonicCardContent>
-                                <StackPanel Spacing="12">
-                                    <TextBlock Text="{Binding Tasks.Summary}" />
-                                    <c:AvonicProgressBar Value="{Binding Tasks.Progress}" />
-                                </StackPanel>
-                            </c:AvonicCardContent>
-                            <c:AvonicButton Fill="Solid" Expand="Block" Content="Open tasks" Margin="16,0,16,16" Click="OnTasks" />
-                        </StackPanel>
-                    </c:AvonicCard>
-                </StackPanel>
+                        <c:AvonicCard>
+                            <StackPanel>
+                                <c:AvonicCardHeader>
+                                    <StackPanel>
+                                        <c:AvonicCardSubtitle Content="Today" />
+                                        <c:AvonicCardTitle Content="Your tasks" />
+                                    </StackPanel>
+                                </c:AvonicCardHeader>
+                                <c:AvonicCardContent>
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="{Binding Tasks.Summary}" />
+                                        <c:AvonicProgressBar Value="{Binding Tasks.Progress}" />
+                                    </StackPanel>
+                                </c:AvonicCardContent>
+                                <c:AvonicButton Fill="Solid" Expand="Block" Content="Open tasks" Margin="16,0,16,16" Click="OnTasks" />
+                            </StackPanel>
+                        </c:AvonicCard>
+                    </StackPanel>
+                </DockPanel>
 
                 <c:AvonicList>
                     <c:AvonicListHeader>

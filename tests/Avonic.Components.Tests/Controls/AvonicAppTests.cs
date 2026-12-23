@@ -1578,7 +1578,8 @@ public class AvonicAppTests
 
     // ── A: the safe area ─────────────────────────────────────────────────────────────────────
 
-    private sealed class FakeInsets
+    /// <summary>A platform's insets, which a headless window has none of. The starter's tests use it too.</summary>
+    internal sealed class FakeInsets
     {
         private EventHandler<SafeAreaChangedArgs>? _changed;
 
@@ -1591,6 +1592,8 @@ public class AvonicAppTests
         public IInsetsManager Insets { get; }
 
         public Thickness Padding { get; private set; }
+
+        public void SetWithoutRaising(Thickness padding) => Padding = padding;
 
         public void Set(Thickness padding)
         {
@@ -1684,6 +1687,22 @@ public class AvonicAppTests
         stage.Fake.Set(new Thickness(50.3, 28.2, 0, 24));
         Assert.Equal(28.2, stage.Key(stage.App, "Top"));
         Assert.Equal(50.3, stage.Key(stage.App, "Left"));
+    }
+
+    // Measured on Android 15 (#417): the insets come first with the scaling still 1, so 132 and 63 pixels, then the scaling, 2.625,
+    // with no change of the insets raised, though they now read 50.3 and 24.
+    [AvaloniaFact]
+    public void A1_The_Keys_Follow_The_Scaling_Which_Android_Gives_After_The_Insets()
+    {
+        using var stage = new SafeAreaStage(padded: false);
+        stage.Fake.Set(new Thickness(0, 132, 0, 63));
+        Assert.Equal(132, stage.Key(stage.App, "Top"));
+
+        stage.Fake.SetWithoutRaising(new Thickness(0, 132 / 2.625, 0, 24));
+        stage.Window.SetRenderScaling(2.625);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(132 / 2.625, stage.Key(stage.App, "Top"));
+        Assert.Equal(24, stage.Key(stage.App, "Bottom"));
     }
 
     [AvaloniaFact]

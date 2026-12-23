@@ -4,7 +4,12 @@
              xmlns:v="using:Avonic.Starter.Views"
              xmlns:vm="using:Avonic.Starter.ViewModels"
              x:Class="Avonic.Starter.Views.MainView"
-             x:DataType="vm:MainViewModel">
+             x:DataType="vm:MainViewModel"
+             TopLevel.AutoSafeAreaPadding="False">
+
+    <!-- AutoSafeAreaPadding off: as in an Ionic app, the toolbar and the tab bar fill the bands behind a phone's status and
+         navigation bars, and AvonicApp gives every part the room it needs, through the Avonic.SafeArea* keys. Left on, Avalonia
+         pads this whole view, and the bands show the window's own background. It has to be on the root, which is this view. -->
 
     <!-- The app: ion-app around three tabs, as Ionic's tabs starter has them. The tasks and the settings each have a nav, for the
          pages they push (a task, About) with a back button; the home page has none. -->
