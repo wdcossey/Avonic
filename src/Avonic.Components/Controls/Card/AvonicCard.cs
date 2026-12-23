@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 
@@ -106,6 +107,18 @@ public class AvonicCard : ContentControl
         Bind(FocusableProperty, _focusable, BindingPriority.Style);
         Bind(Activatable.IsEnabledProperty, _interactive, BindingPriority.Style);
         Bind(FocusVisible.IsEnabledProperty, _interactive, BindingPriority.Style);
+
+        // card.md.css's :host { --ion-safe-area-left: 0px; --ion-safe-area-right: 0px }, for the card and what's inside it; the top
+        // and bottom are kept. In the card's own Styles, which a lookup reads after its Resources, so an app's own key there wins,
+        // and which an app can't replace, as it can Resources (XAML's <AvonicCard.Resources><ResourceDictionary>).
+        Styles.Add(new Styles
+        {
+            Resources =
+            {
+                [AppSafeArea.LeftKey] = 0d,
+                [AppSafeArea.RightKey] = 0d,
+            },
+        });
     }
 
     /// <summary>A command only disables a button card. The base class's constructor reads this before there's a <see cref="NativeButton"/>.</summary>
