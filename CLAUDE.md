@@ -86,8 +86,8 @@ tools/                   described in tools/README.md:
   ionic-ref/             renders the real Ionic component in headless Chromium → docs/components/<tag>/ref/; compare-icons.js,
                          side.js, settle.js
   ionicons/              generates src/Avonic.Components/Icons/ from the ionicons package
-  fonts/roboto/          Roboto 400, 500, 700 (OFL): Avonic.Fonts.Roboto embeds them (the sample, the starter and the tests call
-                         WithRoboto()), and the Chromium tools load them; the theme and the components don't ship them
+  fonts/roboto/          Roboto 400, 500, 700 (OFL): Avonic.Fonts.Roboto embeds them (the sample, the starter's desktop head and
+                         the tests call WithRoboto()), and the Chromium tools load them; the theme and the components don't ship them
                          (tools/fonts/roboto/README.md)
   breakage/              breaks each behaviour in a copy of the repo, and checks that a test notices
   page-costs/            table.js: page-cost runs as a table; kept runs in docs/infra/performance/page-costs/
@@ -375,7 +375,7 @@ in the published npm package — do not look for `.tsx` or `.scss` files.
 | Per-item elements `render` makes, each a part | A part drawing them, a brush per part; given input, focus or separators, own types and `ControlTheme`s, the host's state as pseudoclasses | `RangeTicks`; `InputOtpBox` |
 | `::slotted(ion-icon[slot])` on a host with slots | A host pseudoclass from each slot's content, read by its own `ControlTheme`, not `Styles/` | `AvonicRange`'s `:start-icon` |
 | `rows`, `cols`, `autoGrow` on a `<textarea>` | A `TextBox` that measures `Rows` lines of its line height (2 when unset), and with `AutoGrow` as many lines as its text has, never fewer; width `ceil(Cols × c) + 4`, `c` the `x` glyph's advance, or that rounded when it rounds up, which shows when the host is as wide as its content; `AutoGrow` drops the 4 (`overflow: hidden`) and widens to its longest line | `TextareaNativeInput` |
-| `line-height: normal`, where lines add up | Chromium's, through `Css.NormalLine`: the font's ascent, descent and line gap, each rounded, the gap shared as half-leading, its larger half below; at style priority on the text box, so an app's style wins and an inherited value doesn't | `TextareaNativeInput`; `AvonicLoading.NormalLineHeight` |
+| `line-height: normal`, where lines add up | Chromium's, through `Css.NormalLine`: the font's ascent, descent and line gap, each rounded, the gap shared as half-leading, its larger half below; at style priority on the text box, so an app's style wins and an inherited value doesn't. In a theme, `Css.NormalLineHeight` on the text's font family, weight and size, never the number Roboto gives, which cuts a taller font's text (#418) | `TextareaNativeInput`; `AvonicLoading.NormalLineHeight` |
 | `display: flex; justify-content: center; gap`, a shrinking `width` basis | `FlexRow`: `Spacing`, centred content, `FlexRow.FlexBasis` (a `Width` can't shrink) | `ion-input-otp`'s group |
 | `setTimeout(fn, ms)` | `AvonicConfig.Schedule`, internal, on the test clock; frames (`16 * 4`) are still ms | the searchbar's clear |
 | A native `change` event (Enter, blur) | Only after a user's edit changing the text since focus or the last change; on blur, before the blur event | `AvonicSearchbar` |
