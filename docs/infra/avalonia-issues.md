@@ -168,6 +168,17 @@ divider itself doesn't carry over, and an item that is itself a control can't be
 reproduce: an `ItemsControl` with a `VirtualizingStackPanel` in a `ScrollViewer`, 1,000 rows of 48, scrolled to 2,000: row 0's
 container is gone, and nothing public brings it back without scrolling to it or raising `CacheLength` past it.
 
+## A `VirtualizingStackPanel` tabs through its rows in the order it made them
+
+**Measured, in a bare app** (12.1.4, SimpleTheme, headless; an `ItemsControl` of 200 `Button`s of 48 in a `ScrollViewer` 480 high, no
+Avonic). The panel adds each row it makes at the end of `Children`, and tab navigation reads the children in that order. Scrolled down
+60 rows and back up 30, 96 a step, `Children` is items 39, 38, … 30, and from item 34 Tab goes 33, 32, 31, 30, 39, and Shift+Tab
+35, 36, … 39. A `StackPanel` in its place goes 35, 36, … and 33, 32, …. After scrolling down only, the order is right.
+
+Beside it: with no `CacheLength`, focus can't reach a row that isn't made yet. Scrolled down 60, Shift+Tab from item 60, the first one
+made, goes round to 69, where a `StackPanel`'s goes to 59. Whether a screen reader follows the same order wasn't checked. Found in the
+starter's task list (#415); #421 is Avonic's.
+
 ## An implicit `ControlTheme` merged at runtime doesn't restyle controls already shown
 
 **Measured in #145's review, and not held by a test.** `Css/Typography.axaml`'s `ControlTheme` for `TextBlock` (`x:Key="{x:Type
