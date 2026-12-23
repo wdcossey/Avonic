@@ -9,10 +9,11 @@ on:
 permissions:
   contents: read
 
-# One run per branch or pull request: a push to a pull request cancels its run still going, as only the newest commit counts.
-# On main nothing is cancelled: a run waits for the one before it, and GitHub keeps only the newest run waiting.
+# One run per pull request: a push to it cancels its run still going, as only the newest commit counts. On main, a group per
+# commit, so that every commit has a result of its own, which release.yml asks for: in one group for the branch, GitHub keeps
+# only the newest run waiting, and a merge soon after another cancelled the run between (#382).
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

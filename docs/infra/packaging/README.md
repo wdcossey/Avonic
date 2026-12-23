@@ -179,14 +179,14 @@ approves (the maintainer's choices, 2026-12-04):
    (NuGet compares `alpha.10` after `alpha.9`), and the numbers carry on across channels (`alpha.6`, then `beta.7`). Moving to
    0.1.0 is an edit of `VersionPrefix`, and `-alpha` to `-beta` is only the choice here: the props' `VersionSuffix` is what a pack
    by hand uses.
-2. The **pack** job, read-only, runs `pack.cs` at that version: the checks and the smoke run, as on every pull request. It fails if
-   the tag `v<version>` exists, or if the version isn't ahead of every version on nuget.org by SemVer's order (`0.0.1-alpha.9` <
-   `0.0.1-beta.8` < `0.0.1` < `0.0.2-alpha.10`): raise `VersionPrefix` after a release, and don't go back a channel. nuget.org
+2. The **pack** job, read-only, first checks that [CI passed on the commit](#ci-has-to-have-passed-on-the-commit), and stops if it
+   didn't. Then it runs `pack.cs` at that version: the checks and the smoke run, as on every pull request. It fails if the tag
+   `v<version>` exists, or if the version isn't ahead of every version on nuget.org by SemVer's order (`0.0.1-alpha.9` < `0.0.1-beta.8` < `0.0.1` < `0.0.2-alpha.10`): raise `VersionPrefix` after a release, and don't go back a channel. nuget.org
    lists a push only once it has indexed it, some minutes on, so a version pushed just before passes here and fails at the push.
    It keeps the packages as the run's artifact.
 3. The **publish** job waits on the `nuget` environment, which only the owner approves and which takes only `main`; the run's
-   summary names the version. Approved, it pushes the artifact's packages (not packed again), dependencies first, each
-   `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. nuget.org is the record of what's been pushed: a version it
+   summary names the version, and says that CI passed on the commit, with a link to its run. Approved, it pushes the
+   artifact's packages (not packed again), dependencies first, each `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. nuget.org is the record of what's been pushed: a version it
    already serves is skipped if its contents are the package's (the signature nuget.org adds aside), and fails the job
    otherwise. So a run that stops part way is finished by **Re-run failed jobs**, which pushes the rest of the same packages
    (a package nuget.org took and hasn't listed yet, some minutes, refuses the push with a conflict: run it again later), and
@@ -194,6 +194,26 @@ approves (the maintainer's choices, 2026-12-04):
    finishes the run only if the packages come out the same, which the pack job checks before asking for approval; otherwise
    a new run is needed (for the `release` channel, after raising `VersionPrefix`). Only one run waits behind one waiting for
    approval; a third cancels it. Update the README's packages section if it names a version.
+
+### CI has to have passed on the commit
+
+`pack.cs` runs no tests, so the pack job releases only a commit of `main` on which CI's three jobs, `build-test`, `packages` and
+`android`, succeeded (#382). It stops, before packing, at anything else: CI still going, failed or cancelled, no run, a job skipped or
+missing, or no answer from GitHub. The error says which, links CI's run, and says what to do: wait for CI or re-run it there, then
+**Re-run all jobs** on the release's run, which keeps its commit; or fix `main` and start a new release.
+
+- **Which run counts:** the one the push to `main` started. A pull request's run doesn't, even when it's on the same commit: GitHub
+  shows it on the branch's head, but its `build-test` and `android` built GitHub's merge of the branch into `main`.
+- **A re-run counts by its newest attempt**, so a failure that passes when run again is a pass, and a pass that fails when run again
+  isn't.
+- **Every push to `main` has a result:** `ci.yml` gives each commit there a concurrency group of its own, so runs go side by side and
+  none is cancelled by the next merge. A push of several commits runs CI on the last of them only.
+- **The names are written in both files:** a CI job renamed in `ci.yml` has to be renamed in `release.yml`, which otherwise stops
+  every release.
+
+The job has `actions: read` for this, which reads workflow runs, beside `contents: read`.
+
+### Secrets and setup
 
 It holds no secret: nuget.org's [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) gives the
 approved job a key that lasts an hour, for GitHub's OIDC token. The swap is a `curl` in the job, as the docs show it, rather than
