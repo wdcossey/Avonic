@@ -229,9 +229,10 @@ Avalonia 12.1.4, headless. `ThemeVariantFactsTests` holds the first five, so tha
 
 ### What it costs
 
-A lookup in the theme is about 0.04 µs more, building the theme 0.2 to 0.4 ms, and a switch of theme about twice main's. No difference in a page's time
-could be measured, and its lookups come to about half a percent of it. So it's always on, not an include to opt in to. The numbers, and how sure they are, are in
-[Performance](../performance/README.md#the-theme-variants-dictionaries). **A phone hasn't been measured.**
+On the desktop, headless: a lookup in the theme is 0.02 to 0.04 µs more, a page about 1% more in light and the same in dark, building the
+theme 0.2 ms, and a switch of theme four times main's, 29 ms against 7 on the kitchen sink. It's always on, not an include to opt in
+to, as a page's cost is that small. The numbers are in [Performance](../performance/README.md#the-theme-variants-dictionaries). **A phone hasn't been
+measured.**
 
 ### Rejected
 
