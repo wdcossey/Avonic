@@ -521,6 +521,12 @@ public class MultipleWriteBackTests
         Assert.NotSame(model.Values, draft.Values);
     }
 
+    /// <summary>The converter's own string, which a binding doesn't ask for: Avalonia calls <c>ToString()</c> itself.</summary>
+    [Fact]
+    public void Datetime_Converts_A_List_To_A_Joined_String() =>
+        Assert.Equal("2023-06-05,2023-06-09",
+            TypeDescriptor.GetConverter(typeof(DatetimeValue)).ConvertTo(new DatetimeValue(["2023-06-05", "2023-06-09"]), typeof(string)));
+
     [Fact]
     public void Datetime_Converts_To_No_Other_Type()
     {
