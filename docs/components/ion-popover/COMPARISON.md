@@ -42,7 +42,7 @@ Ionic's on the left of each.
 | B3 | Events | M3: `ionPopoverWillDismiss`, `willDismiss`, then the did pair at the end | The same order, each bubbling | Match |
 | B4, B5 | Positions | M5: 108 cases, every side and alignment at six places | Each to the pixel, from the same maths (`PopoverPosition`) | Match (108 tests, generated from the measurements) |
 | B5 | Tall content | M5: stretched to 12 from the bottom (392 high), flipped (at 195), 90% high (759.59) | The same, 760 for 759.59 | Match, to Avalonia's whole pixels at a scale of 1 |
-| B5 | Safe areas | `getSafeAreaInsets`: added where the clamp is, none with cover | `Avonic.SafeArea*` from the window, 0 inside | Match (from the code; Chromium's safe areas are 0) |
+| B5 | Safe areas | `getSafeAreaInsets`: added where the clamp is, none with cover | `Avonic.SafeArea*` from the window, 0 inside, also when an app replaces the popover's `Resources` (#419); an app's own key there wins | Match (from the code; Chromium's safe areas are 0) |
 | B5 | Pulled up | `calculateWindowAdjustment`: a stretched box starting past the bottom padding moves to the top | The same | Match (from the code, not measured) |
 | B6 | No event | M5: centred, 70, 362, origin `left top` | The same | Match |
 | B6 | `reference="event"` | M5, M9: at the point, plus 1 down, pushed in at the edges; a right click at 247.25, 41 opens it at 128, 42 | The same | Match |

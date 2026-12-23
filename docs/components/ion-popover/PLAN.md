@@ -201,8 +201,9 @@ From `popover.js`, `utils.js`, `animations/md.enter.js`, `md.leave.js`, `popover
   the same physical place.
 - **The viewport**: `ion-content` alone has `min-height: 0` in the viewport's flex column, so it shrinks to the box and scrolls
   itself; anything else is as tall as it is, and the box (`overflow: auto`) scrolls it. So the scroller doesn't scroll vertically
-  when the content is an `AvonicContent`, and does otherwise. The safe areas are 0 inside (`Avonic.SafeArea*` in a dictionary the
-  popover merges), and read from the overlay host for the position.
+  when the content is an `AvonicContent`, and does otherwise. The safe areas are 0 inside (`Avonic.SafeArea*` in the
+  resources of a `Styles` the popover adds to its own `Styles`, which a lookup reads after its `Resources` and an app can't
+  replace, as the card's, #419), and read from the overlay host for the position.
 - **Positioning**: `PopoverPosition`, internal and pure: `getPopoverPosition` and `calculateWindowAdjustment` line for line, so
   tests check it against the 108 measured cases. The md enter builder reads the boxes after a layout pass (the forced reflow of
   `getBoundingClientRect`) in the top level's coordinates, and gives the panel the result in a `BeforeAddWrite`, as Ionic's

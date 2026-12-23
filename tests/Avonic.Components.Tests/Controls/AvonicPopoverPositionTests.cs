@@ -372,4 +372,58 @@ public class AvonicPopoverPositionTests
         var (box, _, _) = Place(stage, popover, new PopoverEvent(trigger));
         AssertBox(10, 340, 180, 120, box);
     }
+
+    private static readonly string[] SafeAreaKeys = ["Avonic.SafeAreaTop", "Avonic.SafeAreaBottom", "Avonic.SafeAreaLeft", "Avonic.SafeAreaRight"];
+
+    /// <summary>The safe areas as what's inside the popover reads them: top, bottom, left, right.</summary>
+    private static object?[] SafeAreaInside(AvonicPopover popover) =>
+        [.. SafeAreaKeys.Select(key => ((Control)popover.Content!).TryFindResource(key, out var value) ? value : null)];
+
+    // ::slotted(.popover-viewport)'s zeros are the popover's own CSS, which nothing an app declares takes away. XAML's
+    // <AvonicPopover.Resources><ResourceDictionary>, or code, replaces the popover's whole dictionary (#419).
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B5_A_Replaced_Resource_Dictionary_Keeps_The_Zeros_Inside(bool whilePresented)
+    {
+        using var stage = new Stage();
+        foreach (var key in SafeAreaKeys)
+        {
+            stage.Window.Resources[key] = 20d;
+        }
+
+        var popover = Popover();
+        if (!whilePresented)
+        {
+            popover.Resources = new ResourceDictionary { ["Other"] = 1d };
+        }
+
+        // The popover's place still keeps the window's safe area: 12 + 20 from the left.
+        var (box, _, _) = Place(stage, popover, new PopoverEvent(stage.Trigger(25, 300)));
+        AssertBox(32, 340, 250, 120, box);
+        if (whilePresented)
+        {
+            popover.Resources = new ResourceDictionary { ["Other"] = 1d };
+        }
+
+        Assert.Equal([0d, 0d, 0d, 0d], SafeAreaInside(popover));
+    }
+
+    // As a rule of the app's on what's inside would in CSS: its own value beats the popover's 0, and the others stay.
+    [AvaloniaFact]
+    public void B5_An_Apps_Own_Safe_Area_On_The_Popover_Wins()
+    {
+        using var stage = new Stage();
+        foreach (var key in SafeAreaKeys)
+        {
+            stage.Window.Resources[key] = 20d;
+        }
+
+        var popover = Popover();
+        popover.Resources = new ResourceDictionary { ["Avonic.SafeAreaTop"] = 5d };
+        var (box, _, _) = Place(stage, popover, new PopoverEvent(stage.Trigger(25, 300)));
+
+        Assert.Equal([5d, 0d, 0d, 0d], SafeAreaInside(popover));
+        AssertBox(32, 340, 250, 120, box);
+    }
 }

@@ -10,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Animation;
@@ -110,8 +111,6 @@ public partial class AvonicPopover : AvonicOverlay
     public static readonly RoutedEvent<OverlayEventArgs> IonPopoverDidDismissEvent =
         RoutedEvent.Register<AvonicPopover, OverlayEventArgs>(nameof(IonPopoverDidDismiss), RoutingStrategies.Bubble);
 
-    private static readonly string[] SafeAreaKeys = [AppSafeArea.TopKey, AppSafeArea.BottomKey, AppSafeArea.LeftKey, AppSafeArea.RightKey];
-
     /// <summary>
     /// What a call to <see cref="Present(PopoverEvent?)"/> or <c>presentFromTrigger</c> gave, for <see cref="OnPresenting"/>, which
     /// runs in the same asynchronous flow under the lock: Ionic's arguments to <c>present()</c>. Kept with the popover it's for, so
@@ -121,9 +120,6 @@ public partial class AvonicPopover : AvonicOverlay
 
     /// <summary>A call to <see cref="Dismiss(object?, string?, bool)"/> with <c>dismissParentPopover</c> false, for <see cref="OnDismissing"/>.</summary>
     private static readonly AsyncLocal<AvonicPopover?> s_keepParent = new();
-
-    /// <summary>The safe areas inside, 0: <c>::slotted(.popover-viewport)</c>. The popover's position reads the host's.</summary>
-    private readonly ResourceDictionary _safeArea = new();
 
     private AvonicBackdrop? _backdrop;
     private PopoverPanel? _wrapper;
@@ -145,12 +141,19 @@ public partial class AvonicPopover : AvonicOverlay
     /// <summary>Initializes a new instance of the <see cref="AvonicPopover"/> class.</summary>
     public AvonicPopover()
     {
-        foreach (var key in SafeAreaKeys)
+        // The safe areas inside, 0: ::slotted(.popover-viewport). The popover's position reads the host's. In the popover's own
+        // Styles, as the card's: a lookup reads them after its Resources, so an app's own key there wins, and an app can't replace
+        // them, as it can Resources (XAML's <AvonicPopover.Resources><ResourceDictionary>).
+        Styles.Add(new Styles
         {
-            _safeArea[key] = 0d;
-        }
-
-        Resources.MergedDictionaries.Add(_safeArea);
+            Resources =
+            {
+                [AppSafeArea.TopKey] = 0d,
+                [AppSafeArea.BottomKey] = 0d,
+                [AppSafeArea.LeftKey] = 0d,
+                [AppSafeArea.RightKey] = 0d,
+            },
+        });
         UpdateSide();
     }
 
