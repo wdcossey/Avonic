@@ -72,8 +72,8 @@ window:
   but a phone's keyboard can cover the focused field, and plain text, in a page or an overlay, has the base theme's size, not 16.
 - **Android's Back** closes an overlay or a menu, or goes back a page in an `AvonicNav`. With nothing to close it does nothing, as
   in Ionic. For it to leave the app then, set `AvonicConfig.HandleUnclaimedBack = false` (in `Avonic.Components`) as the app starts.
-- **Dark:** merge Ionic's dark palette, `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml`, into the app's `Resources`, and set
-  `RequestedThemeVariant` to `Dark` for Avalonia's own controls. The palette doesn't follow the variant by itself.
+- **Dark:** Avonic follows Avalonia's `RequestedThemeVariant`, on the application, a window or a `ThemeVariantScope`: `Dark` is Ionic's
+  dark palette, and `Default`, Avalonia's own default, follows the system. Set `Light` for an app that's light only.
 - **Roboto,** md's font, is a package of its own, except on Android, which has it: see [Roboto](#roboto) below.
 - **Typography:** Ionic's `typography.css` is opt-in, as in Ionic: `avares://Avonic.Themes/Css/Typography.axaml`, in the app's
   `Resources`.

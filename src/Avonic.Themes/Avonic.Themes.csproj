@@ -22,10 +22,11 @@
 
   <!-- *.axaml files are included automatically by Avalonia 12's build props. -->
 
-  <!-- Merged by AvonicTheme; see Directory.Build.targets. Palettes are merged by the consumer:
-       merging one here would replace the light values. -->
+  <!-- Merged by AvonicTheme; see Directory.Build.targets. A palette is a theme variant's, its file name the variant's: the tokens
+       are merged once for the default variant (light), and once for each palette, under that palette's own values. -->
   <ItemGroup>
     <AvonicDiscoveredXaml Include="Tokens/**/*.axaml;Controls/**/*.axaml;Styles/**/*.axaml" Exclude="Tokens/Palettes/**/*.axaml" />
+    <AvonicPaletteXaml Include="Tokens/Palettes/*.axaml" />
   </ItemGroup>
 
   <ItemGroup>

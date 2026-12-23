@@ -220,9 +220,9 @@
                                                           VerticalAlignment="Center" FontSize="16" />
                                         </StackPanel>
                                     </Button>
-                                    <c:AvonicButtons Name="PART_NavButtons" Grid.Column="1">
+                                    <c:AvonicButtons Name="PART_NavButtons" Grid.Column="1"
+                                                     b:ResourceAlias.Keys="Avonic.Button.Color=Avonic.TextColorStep350Brush">
                                         <c:AvonicButtons.Resources>
-                                            <StaticResource x:Key="Avonic.Button.Color" ResourceKey="Avonic.TextColorStep350Brush" />
                                             <SolidColorBrush x:Key="Avonic.Button.Background" Color="Transparent" />
                                         </c:AvonicButtons.Resources>
                                         <c:AvonicButton Name="PART_PreviousButton" Classes="navigation-button" AutomationProperties.Name="Previous month">
@@ -283,10 +283,8 @@
                                               Content="{TemplateBinding ButtonsContent}"
                                               ContentTemplate="{TemplateBinding ButtonsContentTemplate}"
                                               IsVisible="False" />
-                            <c:AvonicButtons Name="PART_DefaultButtons" HorizontalAlignment="Right" IsVisible="False">
-                                <c:AvonicButtons.Resources>
-                                    <StaticResource x:Key="Avonic.Button.Color" ResourceKey="Avonic.Color.PrimaryBrush" />
-                                </c:AvonicButtons.Resources>
+                            <c:AvonicButtons Name="PART_DefaultButtons" HorizontalAlignment="Right" IsVisible="False"
+                                             b:ResourceAlias.Keys="Avonic.Button.Color=Avonic.Color.PrimaryBrush">
                                 <c:AvonicButtons.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" />

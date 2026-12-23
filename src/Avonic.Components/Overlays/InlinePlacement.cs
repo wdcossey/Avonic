@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Data;
 using Avalonia.VisualTree;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Overlays;
 
@@ -16,22 +17,23 @@ namespace Avonic.Components.Overlays;
 /// overlay can be in a <see cref="Panel"/>'s <c>Children</c>, a <see cref="Decorator"/>'s <c>Child</c>, or the <c>Content</c> of a
 /// <see cref="ContentControl"/> or a <see cref="ContentPresenter"/>. Its <see cref="StyledElement.DataContext"/> stays the
 /// page's, through a style-priority binding to the placeholder's, as a framework's bindings work across Ionic's teleport; a
-/// local value still wins.
+/// local value still wins. So does its <see cref="StyledElement.ActualThemeVariant"/>, as an Avalonia <c>Popup</c>'s does: one
+/// declared in a dark <see cref="ThemeVariantScope"/> is dark (#390).
 /// </remarks>
 internal sealed class InlinePlacement
 {
     private readonly Control _overlay;
     private readonly Action _restore;
     private readonly Action _onParentRemoved;
-    private readonly IDisposable _dataContext;
+    private readonly IDisposable _inherited;
 
-    private InlinePlacement(Control overlay, Control placeholder, Action restore, Action onParentRemoved, IDisposable dataContext)
+    private InlinePlacement(Control overlay, Control placeholder, Action restore, Action onParentRemoved, IDisposable inherited)
     {
         _overlay = overlay;
         Placeholder = placeholder;
         _restore = restore;
         _onParentRemoved = onParentRemoved;
-        _dataContext = dataContext;
+        _inherited = inherited;
         placeholder.DetachedFromVisualTree += OnPlaceholderDetached;
     }
 
@@ -51,7 +53,8 @@ internal sealed class InlinePlacement
         var parent = overlay.Parent ?? overlay.GetVisualParent() as StyledElement;
 
         // The page's DataContext held while it moves, so that it never reads null on the way, which a two-way binding would write back.
-        using var holding = overlay.SetValue(StyledElement.DataContextProperty, overlay.DataContext, BindingPriority.Style);
+        // Its theme variant too, so that it isn't looked up in another one on the way.
+        using var holding = Hold(overlay);
         Action restore;
         switch (parent)
         {
@@ -113,18 +116,30 @@ internal sealed class InlinePlacement
                     $"Panel's Children, a Decorator's Child, or a ContentControl's or ContentPresenter's Content. This one is in a {parent?.GetType().Name}.");
         }
 
-        var dataContext = overlay.Bind(StyledElement.DataContextProperty, placeholder.GetObservable(StyledElement.DataContextProperty), BindingPriority.Style);
-        return new InlinePlacement(overlay, placeholder, restore, onParentRemoved, dataContext);
+        var inherited = new Subscriptions(
+        [
+            overlay.Bind(StyledElement.DataContextProperty, placeholder.GetObservable(StyledElement.DataContextProperty), BindingPriority.Style),
+            overlay.Bind(ThemeVariantScope.ActualThemeVariantProperty, new LastThemeVariant(placeholder), BindingPriority.Style),
+        ]);
+        return new InlinePlacement(overlay, placeholder, restore, onParentRemoved, inherited);
     }
+
+    /// <summary>What <paramref name="overlay"/> inherits from its page, held as it is until disposed.</summary>
+    private static Subscriptions Hold(Control overlay) => new(
+        new IDisposable?[]
+        {
+            overlay.SetValue(StyledElement.DataContextProperty, overlay.DataContext, BindingPriority.Style),
+            overlay.SetValue(ThemeVariantScope.ActualThemeVariantProperty, overlay.ActualThemeVariant, BindingPriority.Style),
+        }.OfType<IDisposable>().ToArray());
 
     /// <summary>Puts the overlay back in its place, if the placeholder is still there. The overlay has to have no parent by then.</summary>
     public void Restore()
     {
         Placeholder.DetachedFromVisualTree -= OnPlaceholderDetached;
 
-        // The page's DataContext held while it moves back: the placeholder's goes null as it leaves.
-        using var holding = _overlay.SetValue(StyledElement.DataContextProperty, _overlay.DataContext, BindingPriority.Style);
-        _dataContext.Dispose();
+        // The page's DataContext and variant held while it moves back: the placeholder's go null as it leaves.
+        using var holding = Hold(_overlay);
+        _inherited.Dispose();
         if (_overlay.Parent is null && _overlay.GetVisualParent() is null)
         {
             _restore();
