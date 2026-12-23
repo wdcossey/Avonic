@@ -124,6 +124,9 @@ Each has a test in `AvonicInputTests`, named after its number in [PLAN.md](PLAN.
   shows the start of its text, and goes back to it on blur; focus by Tab selects the text and shows its start; focus from code,
   the label or an item brings the caret into view in the field's text, not the page; a click puts the caret where it's clicked
   ([#337](https://github.com/wdcossey/Avonic/issues/337)).
+- A selection is kept when the input loses focus, and isn't painted until it has focus again; a new value set in code collapses it.
+  It stays painted while the input's own context menu is open or its window isn't active
+  ([#340](https://github.com/wdcossey/Avonic/pull/340)).
 - `Debounce` raises one `IonInput`, with the last value, after the wait.
 - `ClearOnEdit` (on for passwords) clears on the first key that edits, once per focus.
 - The clear button shows with a value, clears, raises `IonInput` with `""`, and leaves the field focused.
@@ -173,4 +176,4 @@ See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): a click on t
 Chromium blurs and refocuses; no date or time types and no number filtering; an icon-only button in a slot keeps its own look;
 an app's background and border keys win at rest with a fill, where Ionic's fill wins; outside an item's start or end slot, a
 container that sizes to its content gives the input its text's width, where Chromium gives it 20 characters; the notch has no
-`max-width`; focus scrolls the page only to bring the field just into view, where Chromium centres it; blur clears the selection; right to left, the caret at the end of a left-to-right value is at the text's end, where Chromium's is at the line's; the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller; a slotted label's text isn't followed live for the screen reader; `Required` is set for automation, but nothing in Avalonia 12.1.4 reads it. Not tried in a real window, with a soft keyboard, or on a device.
+`max-width`; focus scrolls the page only to bring the field just into view, where Chromium centres it; an inactive window's selection keeps its colour, where Chromium's turns grey; a right press on an unfocused input doesn't focus it; right to left, the caret at the end of a left-to-right value is at the text's end, where Chromium's is at the line's; the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller; a slotted label's text isn't followed live for the screen reader; `Required` is set for automation, but nothing in Avalonia 12.1.4 reads it. Not tried in a real window, with a soft keyboard, or on a device.

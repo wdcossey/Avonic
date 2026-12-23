@@ -39,6 +39,7 @@ public sealed class InputNativeInput : TextBox, INativeFieldAutomation
         _automation = new NativeFieldAutomation(this);
         _twoCh = new TwoCh(this);
         _twoCh.Update();
+        KeptSelection.Keep(this);
     }
 
     NativeFieldAutomation INativeFieldAutomation.Automation => _automation;

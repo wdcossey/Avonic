@@ -42,6 +42,7 @@ public sealed class InputOtpBox : TextBox
         // to the caret of a value set in code (#332). Here, on the way out of the box, so that whatever its template holds, a
         // scroller included, can't pass the caret's request on.
         CaretStaysOutOfView.Attach(this, this);
+        KeptSelection.Keep(this);
     }
 
     /// <summary>Its place in the row, from 0.</summary>

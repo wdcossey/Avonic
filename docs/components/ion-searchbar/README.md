@@ -98,7 +98,8 @@ Each has a test in `AvonicSearchbarTests`, named after its number in [PLAN.md](P
 - A value set in code doesn't scroll the page to the field, focused or not; focus and typing do, as `ion-input` ([#332](https://github.com/wdcossey/Avonic/issues/332)).
   Nor its own text: unfocused, the field shows its text's start, and goes back to it on blur; Tab selects the text and shows its
   start; focus from code brings the caret into the field's text; a click puts the caret where it's clicked, as `ion-input`'s
-  ([#337](https://github.com/wdcossey/Avonic/issues/337)).
+  ([#337](https://github.com/wdcossey/Avonic/issues/337)). Its selection is kept on blur, as `ion-input`'s
+  ([#340](https://github.com/wdcossey/Avonic/pull/340)).
 - `Debounce`, `Maxlength`, the type and the keyboard hints, as `ion-input`.
 - md's look, measured: the white card with md's shadow, the icons, the toolbar's tighter padding, `Color`, disabled at 0.4, RTL.
 - An item takes it as `item-searchbar` and counts it as an input; the host is a search landmark.

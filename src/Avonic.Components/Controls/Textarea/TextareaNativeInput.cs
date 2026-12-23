@@ -81,6 +81,7 @@ public sealed class TextareaNativeInput : TextBox, INativeFieldAutomation
         // that isn't focused, or of a value set in code, and its focus brings the caret into its lines, where Avalonia's asks for
         // nothing. At the presenter, as the field's own scroller is the first to act on it; a textarea keeps its lines on blur.
         CaretStaysOutOfView.Follow(this, oneLine: false);
+        KeptSelection.Keep(this);
     }
 
     NativeFieldAutomation INativeFieldAutomation.Automation => _automation;

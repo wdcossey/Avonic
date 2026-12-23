@@ -111,13 +111,20 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
 ## Deliberate differences and gaps
 
 - **Where focus scrolls the page** is Avalonia's `ScrollViewer.BringIntoViewOnFocusChange`: the text box just into view, where
-  Chromium centres it (an input 3,000 px down an 844 px `ion-content`: Tab 2588, `focus()` 2618). The field's own reveal on
-  focus ([#337](https://github.com/wdcossey/Avonic/issues/337)) stays in the field, by the maintainer's choice, so a field taller
-  than the page, which only a textarea is, doesn't scroll the page to its caret, where Chromium's does (`ion-textarea/COMPARISON.md`).
-- **Blur clears the selection**, Avalonia's text box's default (`ClearSelectionOnLostFocus`), and leaves the caret where it was;
-  Chromium keeps the selection. So focus from code after Tab and blur reveals the caret, where Chromium reveals the selection
-  again. Avalonia could keep it, with the unfocused highlight hidden as Chromium's is, but that's a change of its own, not made
-  here (#337). Before #337 too.
+  Chromium centres it (an input 3,000 px down an 844 px `ion-content`: Tab 2588, `focus()` 2618). In a field taller than the
+  page, which only a textarea is, focus brings the caret's line into the page's view too
+  ([#340](https://github.com/wdcossey/Avonic/pull/340), `ion-textarea/COMPARISON.md`).
+- **The highlight in an inactive window keeps its colour.** The selection is kept on blur and not painted, as Chromium's, since
+  [#340](https://github.com/wdcossey/Avonic/pull/340)'s follow-up: measured on 9.0.11, all of an input's text
+  selected, then focus to a button, `blur()` or the same value set in code: still selected, the highlight's colour in none of the
+  field's pixels (28 % while focused); `setFocus()`: selected and painted, `scrollLeft` 0, as `focus()` reveals a caret but
+  never a selection; a new value while blurred: the caret at its end. With another tab in front, Chromium paints the selection in
+  grey, `(200, 200, 200)`; here it's the field's own colour, as Avonic has no second selection colour. The tab in front again, an
+  input whose caret was at the end of its text shows its start (`scrollLeft` 0), here too. `KeptSelectionTests` reads
+  each from the frame.
+- **A right press on an unfocused field** doesn't focus it, as Avalonia's doesn't focus any control; Chromium's does. It clears a
+  selection that was kept, which isn't seen, so that a menu can't copy it; Chromium's puts the caret where it's pressed, which
+  Avalonia's does on release.
 - **Right to left, the caret at the end of a left-to-right value** (Latin text in a `dir="rtl"` field) is drawn at the end of the
   text, where Chromium draws it at the end of the line, its left. So focus from code reveals the other end of such a value
   (Chromium `scrollLeft` −249, here 0). An unfocused field and Tab show the start of the line in both (#337).

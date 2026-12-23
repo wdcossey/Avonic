@@ -110,8 +110,10 @@ Each has a test in `AvonicTextareaTests`, named after its number in [PLAN.md](PL
 - Typing raises `IonInput` with each value; Enter types a line break. Leaving the field after a change raises `IonChange` once.
 - A value set in code raises nothing; an `IonInput` handler can replace what was typed. It scrolls neither the page nor the
   field's own lines to its caret, focused or not; typing does ([#332](https://github.com/wdcossey/Avonic/issues/332)). Focus by
-  Tab or from code brings the caret into the field's lines, not the page; a click puts the caret where it's clicked; blur keeps
-  the lines where they are ([#337](https://github.com/wdcossey/Avonic/issues/337)).
+  Tab or from code brings the caret into the field's lines, and into the page's view if the field is taller than the page
+  ([#340](https://github.com/wdcossey/Avonic/pull/340)); a click puts the caret where it's clicked; blur keeps the lines where
+  they are ([#337](https://github.com/wdcossey/Avonic/issues/337)), and the selection, which isn't painted until the textarea has
+  focus again ([#340](https://github.com/wdcossey/Avonic/pull/340)).
 - `Debounce` raises one `IonInput`, with the last value, after the wait.
 - `ClearOnEdit` clears on the first key that edits, Enter included, once per focus.
 - A click on the label focuses the field; in an item, so does a tap on the item's padding.
@@ -151,4 +153,4 @@ The textarea shares its native field with the input and the searchbar (`Controls
 See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): `cols` follows Chromium on Windows in a phone viewport, which
 Chromium on Android would make wider; a click on the label while focused keeps focus; an icon-only button in a slot keeps its own
 look; an app's background, border and top padding keys win where Ionic's host classes would; no `align-self: baseline` in an item;
-the notch has no `max-width`; focus scrolls the page only to bring the field into view, so a textarea taller than the page doesn't scroll it to its caret, where Chromium's does; the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller. Tried in a real window by `tools/real-window` before Ionic 9 (#201's layout not yet); not with a soft keyboard, or on a device.
+the notch has no `max-width`; focus brings the field, and in one taller than the page its caret, just into the page's view, where Chromium centres it; the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller. Tried in a real window by `tools/real-window` before Ionic 9 (#201's layout not yet); not with a soft keyboard, or on a device.

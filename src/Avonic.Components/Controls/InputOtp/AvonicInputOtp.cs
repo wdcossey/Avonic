@@ -692,7 +692,9 @@ public class AvonicInputOtp : ContentControl
             {
                 box.Text = text;
                 box.CaretIndex = text.Length;
-                box.ClearSelection();
+
+                // The caret can have been there already, with a selection, which a box keeps when it loses focus.
+                box.SelectionStart = box.SelectionEnd = text.Length;
             }
         }
         finally
@@ -1091,6 +1093,13 @@ public class AvonicInputOtp : ContentControl
 
         var value = text[..start] + e.Text + text[end..];
         var caret = start + e.Text.Length;
+        if (start != end)
+        {
+            // The native input has replaced its selection by now. What onInput writes can be what the box holds already: the same
+            // character again, or the last one for one that's refused.
+            box.SelectionStart = box.SelectionEnd = text.Length;
+        }
+
         OnInput(box, value, caret, caret, e.Text);
     }
 

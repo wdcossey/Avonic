@@ -26,10 +26,12 @@ namespace Avonic.Components.Controls;
 /// <para>A request for the field itself, <c>BringIntoView()</c> from an app or automation, or a scroller bringing a
 /// newly focused field into view, isn't the caret's, and goes on, as <c>scrollIntoView()</c> and focus do.</para>
 /// <para>A field it <see cref="Follow"/>s is handled at its text presenter, so that the field's own scroller, the text's, doesn't
-/// act on a dropped request either, and Chromium's own scroll is kept (#337): focus by a key or from code brings the selection,
-/// or the caret, into view in the field's own scroller only, as Chromium's <c>focus()</c> reveals it, where Avalonia asks for
-/// nothing; a click doesn't, as it puts the caret where it's clicked; and a one-line field shows its start once it loses focus,
-/// as an <c>&lt;input&gt;</c> does, where a <c>&lt;textarea&gt;</c> keeps its lines.</para>
+/// act on a dropped request either, and Chromium's own scroll is kept (#337): focus by a key or from code brings the caret into
+/// view, in the field's own scroller and then in the page's, which shows it in a field taller than the page (#340), as
+/// Chromium's <c>focus()</c> reveals it, where Avalonia asks for nothing. Not a selection, which Chromium leaves where it is;
+/// not for a click, which puts the caret where it's clicked; nor for the focus a window gives back when it's active again. And a
+/// one-line field shows its start once it loses focus, as an <c>&lt;input&gt;</c> does, where a <c>&lt;textarea&gt;</c> keeps
+/// its lines.</para>
 /// </remarks>
 internal sealed class CaretStaysOutOfView
 {
@@ -44,6 +46,7 @@ internal sealed class CaretStaysOutOfView
     private int _caret;
     private int _epoch;
     private bool _waitingForMenu;
+    private bool _lostWithItsWindow;
 
     private CaretStaysOutOfView(TextBox field)
     {
@@ -65,8 +68,8 @@ internal sealed class CaretStaysOutOfView
 
     /// <summary>
     /// Handles <paramref name="field"/>'s caret requests at its template's <c>PART_TextPresenter</c>, or at the field if it has none,
-    /// following each new template, and keeps the field's own scroll as Chromium's: the selection or caret brought into view on
-    /// focus that isn't a click, and, for a <paramref name="oneLine"/> field, its start shown when it loses focus.
+    /// following each new template, and keeps the field's own scroll as Chromium's: the caret brought into view on focus that
+    /// isn't a click, in the page too, and, for a <paramref name="oneLine"/> field, its start shown when it loses focus.
     /// </summary>
     public static void Follow(TextBox field, bool oneLine)
     {
@@ -125,12 +128,13 @@ internal sealed class CaretStaysOutOfView
         Attach(_field, e.NameScope.Find<TextPresenter>("PART_TextPresenter") ?? (Control)_field);
 
     /// <summary>
-    /// Chromium's <c>focus()</c> reveals the selection, or the caret, in the field's own scroller: from code, by a label or an
-    /// item, by Tab (which selects a one-line field's text, whose start then shows). Not the page, which a scroller brings to the
-    /// field (<c>ScrollViewer.BringIntoViewOnFocusChange</c>). Not for a click, which puts the caret where it's clicked. After
-    /// the field's own work on focus (Tab's select-all, and its caret's request), and after the next layout if the text isn't
-    /// laid out yet, a value set just before focus or a host that changes its layout on focus: at <c>Loaded</c>, after the layout
-    /// and after the caret's request, which Avalonia posts at its internal <c>AfterRender</c>.
+    /// Chromium's <c>focus()</c> reveals the caret, in the field's own scroller and in every one around it: from code, by a label
+    /// or an item, by Tab. Not a selection, such as Tab's of a one-line field's text, whose start shows, or one kept since the
+    /// field last had focus. Not for a click, which puts the caret where it's clicked, nor for the focus a window gives back
+    /// when it's active again, which scrolls nothing. After the field's own work on focus (Tab's select-all, and its caret's
+    /// request), and after the next layout if the text isn't laid out yet, a value set just before focus or a host that changes
+    /// its layout on focus: at <c>Loaded</c>, after the layout and after the caret's request, which Avalonia posts at its
+    /// internal <c>AfterRender</c>.
     /// </summary>
     /// <remarks>A posted reveal is for this focus, with its caret: not if the field was focused again, or written from code,
     /// before it runs, as Chromium's reveal came before them.</remarks>
@@ -142,14 +146,19 @@ internal sealed class CaretStaysOutOfView
         }
 
         var epoch = ++_epoch;
-        if (e.NavigationMethod == NavigationMethod.Pointer || _at is not TextPresenter presenter)
+
+        // Avalonia gives the focus back before it says the window is active. A field that lost it with its window is still the
+        // document's active element in Chromium, whose focus(), called meanwhile, scrolls nothing either.
+        var backWithItsWindow = _lostWithItsWindow && FieldBlur.InactiveWindow(_field) is not null;
+        _lostWithItsWindow = false;
+        if (e.NavigationMethod == NavigationMethod.Pointer || backWithItsWindow || _at is not TextPresenter presenter)
         {
             return;
         }
 
         if (presenter.IsMeasureValid && presenter.IsArrangeValid)
         {
-            RevealSelection(presenter);
+            RevealCaret(presenter);
         }
         else
         {
@@ -157,7 +166,7 @@ internal sealed class CaretStaysOutOfView
             {
                 if (epoch == _epoch)
                 {
-                    RevealSelection(presenter);
+                    RevealCaret(presenter);
                 }
             }, DispatcherPriority.Loaded);
         }
@@ -171,10 +180,21 @@ internal sealed class CaretStaysOutOfView
     /// </summary>
     private void OnLostFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (_oneLine && ReferenceEquals(e.Source, _field))
+        if (!ReferenceEquals(e.Source, _field))
         {
-            Dispatcher.UIThread.Post(ShowStartIfBlurred, DispatcherPriority.Normal);
+            return;
         }
+
+        var toNothing = e.NewFocusedElement is null;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _lostWithItsWindow = toNothing && !_field.IsFocused
+                && FieldBlur.WaitForWindow(_field, () => _lostWithItsWindow = false);
+            if (_oneLine)
+            {
+                ShowStartIfBlurred();
+            }
+        }, DispatcherPriority.Normal);
     }
 
     private void ShowStartIfBlurred()
@@ -184,17 +204,9 @@ internal sealed class CaretStaysOutOfView
             return;
         }
 
-        if (_field.ContextFlyout is { IsOpen: true } flyout)
+        if (FieldBlur.WaitForMenu(_field, AfterMenu))
         {
             _waitingForMenu = true;
-            flyout.Closed += OnFlyoutClosed;
-            return;
-        }
-
-        if (_field.ContextMenu is { IsOpen: true } menu)
-        {
-            _waitingForMenu = true;
-            menu.Closed += OnMenuClosed;
             return;
         }
 
@@ -204,46 +216,46 @@ internal sealed class CaretStaysOutOfView
         }
     }
 
-    private void OnFlyoutClosed(object? sender, EventArgs e)
-    {
-        ((FlyoutBase)sender!).Closed -= OnFlyoutClosed;
-        AfterMenu();
-    }
-
-    private void OnMenuClosed(object? sender, RoutedEventArgs e)
-    {
-        ((ContextMenu)sender!).Closed -= OnMenuClosed;
-        AfterMenu();
-    }
-
-    /// <summary>After the menu closes, and after the focus it gives back, if it does.</summary>
     private void AfterMenu()
     {
         _waitingForMenu = false;
-        Dispatcher.UIThread.Post(ShowStartIfBlurred, DispatcherPriority.Loaded);
+        ShowStartIfBlurred();
     }
 
     /// <summary>
-    /// The selection's box, or with no selection the caret's, as the presenter's own request has it, brought into view in the
-    /// field's own scroller with the least scroll. A box wider than the scroller that covers it stays where it is: a one-line
-    /// field whose text Tab selects is at its start, having gone back to it on blur, and shows its start, as Chromium does.
+    /// The caret's box, as the presenter's own request has it, brought into view with the least scroll: in the field's own
+    /// scroller, and then in each scroller around the field that brings what's focused in it into view
+    /// (<c>ScrollViewer.BringIntoViewOnFocusChange</c>), from the closest. In a field that fits its page, the caret is in view with
+    /// it. On the layout as it is now, as Chromium's <c>focus()</c> lays out first, and again after each scroll, which moves the
+    /// caret for the next.
     /// </summary>
-    private void RevealSelection(TextPresenter presenter)
+    private void RevealCaret(TextPresenter presenter)
     {
-        if (!ReferenceEquals(_at, presenter) || !_field.IsKeyboardFocusWithin
+        if (!ReferenceEquals(_at, presenter) || !_field.IsKeyboardFocusWithin || _field.SelectionStart != _field.SelectionEnd
             || presenter.FindAncestorOfType<ScrollContentPresenter>() is not { } scroller || !_field.IsVisualAncestorOf(scroller))
         {
             return;
         }
 
-        var layout = presenter.TextLayout;
-        var start = Math.Min(_field.SelectionStart, _field.SelectionEnd);
-        var end = Math.Max(_field.SelectionStart, _field.SelectionEnd);
-        var caret = layout.HitTestTextPosition(start == end ? presenter.CaretIndex : start).WithWidth(0);
-        var box = start == end
-            ? caret
-            : layout.HitTestTextRange(start, end - start).Aggregate(caret, static (union, rect) => union.Union(rect));
-        scroller.BringDescendantIntoView(presenter, box);
+        _field.UpdateLayout();
+        var caret = presenter.TextLayout.HitTestTextPosition(presenter.CaretIndex).WithWidth(0);
+        Scroll(scroller);
+        foreach (var viewer in _field.GetVisualAncestors().OfType<ScrollViewer>().ToArray())
+        {
+            if (viewer.BringIntoViewOnFocusChange
+                && _field.GetVisualAncestors().OfType<ScrollContentPresenter>().FirstOrDefault(content => content.TemplatedParent == viewer) is { } page)
+            {
+                Scroll(page);
+            }
+        }
+
+        void Scroll(ScrollContentPresenter content)
+        {
+            if (content.BringDescendantIntoView(presenter, caret))
+            {
+                _field.UpdateLayout();
+            }
+        }
     }
 
     /// <summary>The scroller of the field's text, in its template, if the field is handled at its text presenter.</summary>
