@@ -85,6 +85,11 @@ its own height and clips it, so the content slides rather than squeezes.
   and raises `IonChange`; `Value` binds two-way by default, so the tap reaches a bound view model, and the binding stays (#378).
   Setting `Value` in code raises nothing. A handler that throws is logged (Avalonia's `Logger`, `Error`),
   and the toggle goes on, as `dispatchEvent` reports a listener's exception and returns (#360).
+- With `Multiple`, a tap writes a new list of the type the app gave, for a view model's own property (#380): an array, a
+  `List<string>` or an `ObservableCollection<string>` (or of `object`). Any other list, or null, becomes a `string[]`, which
+  an `IList<string>`, `IReadOnlyList<string>` or `IEnumerable<string>` property takes too; so start a `List<string>` property empty,
+  not null, and give it a setter. What the property can't take (a `HashSet<string>`) isn't written. `IonChange` always has a
+  `string[]`.
 - A readonly or disabled accordion or group can't be toggled. An accordion outside a group never opens.
 - When it first loads, an accordion makes the `AvonicItem` in its header slot, given or from `HeaderContentTemplate` (not one
   inside a panel there, as Ionic

@@ -39,6 +39,11 @@ datetime.Value = new[] { "2023-06-05", "2023-06-09" };   // with Multiple
 **Values are ISO 8601 strings, as Ionic's**: `2023-06-15T13:47:00`, `2023-06-15`, or `13:47`. A zone (`Z`, `+05:30`) is read and
 dropped: the wall clock as written is the value, and what the datetime writes has no zone. A list of strings with `Multiple`.
 
+**With `Multiple`, bind `Value` to a list**: a `string[]`, a `List<string>`, an `ObservableCollection<string>`, or an interface a
+`string[]` has (`IList<string>`, `IReadOnlyList<string>`, `IEnumerable<string>`), null or not (#380). The property needs a setter:
+each choice is a new list, and null once the last date is removed. A `string` property gets the dates joined with commas, which
+don't read back as dates. A `DatetimeValue?` or an `object` gets the `DatetimeValue`.
+
 ## Checklist
 
 ### Props

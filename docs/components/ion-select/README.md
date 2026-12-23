@@ -28,7 +28,7 @@ choose: an [`AvonicAlert`](../ion-alert/README.md), an [`AvonicActionSheet`](../
 toppings.Items.AddRange(models.Select(m => new AvonicSelectOption { Value = m.Id, Content = m.Name }));
 toppings.CompareWith = "Id";                                 // or a Func<object?, object?, bool>: current value, then the option's
 toppings.InterfaceOptions = new Dictionary<string, object?> { ["header"] = "Toppings", ["cssClass"] = "mine" };
-toppings.IonChange += (_, e) => Save((object?[])e.Value!);    // with Multiple, the values are an object?[]
+toppings.IonChange += (_, e) => Save((object?[])e.Value!);    // with Multiple, the event has an object?[]; Value, see below
 
 var overlay = await select.Open(PopoverEvent.From(e));       // the interface, presented; null if disabled or open
 ```
@@ -42,6 +42,21 @@ reflection: `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties,
 `Value` is two-way and set with `SetCurrentValue` when the user chooses; `IonChange` is raised only then, and only when the value
 isn't equal to what it was. An option with no `Value` has its text as its value. Its text is its `Content`: a string, or the text of
 the controls in it, white space collapsed.
+
+**With `Multiple`, `Value` can be bound to a view model's own list** (#380). The user's choice is written as a new list of the type
+the app gave, as Avalonia's binding doesn't convert one kind of list to another:
+
+| The property | Written |
+|---|---|
+| An array, `T[]`, of any type | A new `T[]` |
+| `List<T>` or `ObservableCollection<T>` of `string`, `int` or `object` | A new one of the same |
+| `IList<T>`, `IReadOnlyList<T>`, `IEnumerable<T>` of `string` or `int`; `IList`; `object` | A new one of the list it holds, if that's in the rows above; otherwise a `T[]` |
+| Null | A `string[]` if every value is a string (an `object?[]` property takes that too, but then only strings can be stored in it), else an `object?[]` |
+
+So start a `List<string>` or an `ObservableCollection<string>` property empty, not null, and give it a setter: the list is replaced,
+not changed in place. For any other list (an `ImmutableList<T>`, a `List<MyModel>`), use an array, or a converter on the binding.
+What the property can't take isn't written: the view model keeps its old list, and the select shows the new choice. `IonChange`
+always has the values as an `object?[]`.
 
 **Interfaces.** `Alert` (the default): radios, or checkboxes with `Multiple`, and Cancel and OK. `ActionSheet`: a radio button per
 option and Cancel; with `Multiple`, the alert. `Popover`: at the select, or as wide as it with a fill or a floating or stacked label;
