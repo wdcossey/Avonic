@@ -119,7 +119,7 @@ internal sealed class InlinePlacement
         var inherited = new Subscriptions(
         [
             overlay.Bind(StyledElement.DataContextProperty, placeholder.GetObservable(StyledElement.DataContextProperty), BindingPriority.Style),
-            overlay.Bind(ThemeVariantScope.ActualThemeVariantProperty, placeholder.GetObservable(ThemeVariantScope.ActualThemeVariantProperty), BindingPriority.Style),
+            overlay.Bind(ThemeVariantScope.ActualThemeVariantProperty, new LastThemeVariant(placeholder), BindingPriority.Style),
         ]);
         return new InlinePlacement(overlay, placeholder, restore, onParentRemoved, inherited);
     }

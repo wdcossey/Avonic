@@ -79,7 +79,7 @@ public partial class AvonicSelect
         }
 
         // Its interface is dark in a dark ThemeVariantScope, as an Avalonia Popup is, though it's shown outside it (#390).
-        var variant = overlay.Bind(ThemeVariantScope.ActualThemeVariantProperty, this.GetObservable(ThemeVariantScope.ActualThemeVariantProperty), BindingPriority.Style);
+        var variant = overlay.Bind(ThemeVariantScope.ActualThemeVariantProperty, new LastThemeVariant(this), BindingPriority.Style);
         _ = WaitForDismiss(overlay, variant);
 
         try

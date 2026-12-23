@@ -337,6 +337,71 @@ public class ThemeVariantTests
         Assert.False(overlay.IsSet(ThemeVariantScope.ActualThemeVariantProperty));
     }
 
+    // A page that goes while its overlay is open has no variant any more: the overlay keeps the one it had until it's away.
+    [AvaloniaFact]
+    public void An_Open_Overlay_Stays_Dark_As_Its_Page_Is_Removed()
+    {
+        using var stage = new Stage();
+        stage.Window.RequestedThemeVariant = ThemeVariant.Dark;
+        var item = Item();
+        var popover = new AvonicPopover { Content = item };
+        var page = new Panel { Children = { popover } };
+        stage.Page.Children.Add(page);
+        Stage.Settle();
+        popover.IsOpen = true;
+        stage.After(600);
+        AssertColor(DarkItem, Background(item));
+        var variants = new List<ThemeVariant?>();
+        popover.ActualThemeVariantChanged += (_, _) => variants.Add(popover.ActualThemeVariant);
+
+        stage.Page.Children.Remove(page);
+
+        Assert.IsType<OverlayHost>(popover.Parent);
+        Assert.Empty(variants);
+        AssertColor(DarkItem, Background(item));
+    }
+
+    [AvaloniaFact]
+    public void A_Selects_Interface_Stays_Dark_As_The_Select_Is_Removed()
+    {
+        using var stage = new Stage();
+        stage.Window.RequestedThemeVariant = ThemeVariant.Dark;
+        var select = AvonicSelectCaptureTests.Select("s", s => { s.Interface = SelectInterface.Alert; s.Value = "banana"; });
+        var page = new Border { Width = 390, Child = select };
+        stage.Page.Children.Add(page);
+        Stage.Settle();
+        stage.Click(select.TranslatePoint(new Point(select.Bounds.Width / 2, select.Bounds.Height / 2), stage.Window)!.Value);
+        stage.After(600);
+        var overlay = select.Overlay!;
+        Assert.Equal(ThemeVariant.Dark, overlay.ActualThemeVariant);
+
+        stage.Page.Children.Remove(page);
+
+        Assert.IsType<OverlayHost>(overlay.Parent);
+        Assert.Equal(ThemeVariant.Dark, overlay.ActualThemeVariant);
+    }
+
+    [AvaloniaFact]
+    public async Task An_Overlay_Stays_Dark_As_The_App_Is_Replaced()
+    {
+        using var stage = new Stage();
+        stage.Window.RequestedThemeVariant = ThemeVariant.Dark;
+        stage.Window.Content = new AvonicApp { Content = new Panel() };
+        Stage.Settle();
+        var alert = new AvonicAlert { Header = "Header" };
+        var present = alert.Present(stage.Window);
+        stage.After(600);
+        await present;
+        var variants = new List<ThemeVariant?>();
+        alert.ActualThemeVariantChanged += (_, _) => variants.Add(alert.ActualThemeVariant);
+
+        stage.Window.Content = new AvonicApp { Content = new Panel() };
+        Stage.Settle();
+
+        Assert.Empty(variants);
+        Assert.Equal(ThemeVariant.Dark, alert.ActualThemeVariant);
+    }
+
     // The checked option's rule, .item-radio-checked, is a dictionary of the theme's brushes copied into the item.
     [AvaloniaTheory]
     [InlineData(false, "Avonic.Item.Background")]
