@@ -108,4 +108,21 @@ public class ThemeServiceTests
         theme.Apply(ThemeMode.Light, "blue");
         Assert.Equal(light, Shown());
     });
+
+    /// <summary>The colours can be taken out of the resources and put back, the palette's own brushes with them.</summary>
+    [AvaloniaFact]
+    public void The_Colours_Can_Be_Taken_Out_And_Put_Back() => StarterStage.Run(_ =>
+    {
+        var merged = Application.Current!.Resources.MergedDictionaries;
+        var colors = new ThemeColors();
+        colors.Show(AccentPalette.Find("pink"), dark: true);
+
+        merged.Add(colors);
+        merged.Remove(colors);
+        Assert.False(StarterStage.DarkPaletteOn);
+
+        merged.Add(colors);
+        Assert.Equal(AccentPalette.Find("pink").Dark, Brush("Avonic.Color.PrimaryBrush"));
+        Assert.Equal(Color.Parse("#363636"), Brush("Avonic.Toolbar.Md.BorderColorBrush"));
+    });
 }
