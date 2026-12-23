@@ -72,13 +72,13 @@ picker) puts two focusable sentinels around its wrapper, as Ionic's `tabindex="0
 
 **Inline overlays** (`CoreDelegate`, #42): an overlay with a parent when it's presented is moved to the overlay host, with an
 invisible placeholder in its place (in a `Panel`, a `Decorator`, a `ContentControl` or a `ContentPresenter`; anything else throws),
-and moved back after its dismiss. `Present()` uses its own top level, or, in a popup, the one the popup belongs to. It keeps the page's `DataContext` through a style-priority
-binding to the placeholder's, but not the page's own `Styles` and `Resources`, which it's out of the reach of; a placeholder that leaves the visual tree while it's out dismisses it with `parent-removed`. See
+and moved back after its dismiss. `Present()` uses its own top level, or, in a popup, the one the popup belongs to. It keeps the page's `DataContext` and theme variant (#390) through style-priority
+bindings to the placeholder's, but not the page's own `Styles` and `Resources`, which it's out of the reach of; a placeholder that leaves the visual tree while it's out dismisses it with `parent-removed`. See
 [ion-modal](../../components/ion-modal/README.md).
 
 **Text and resources** (#301): an overlay inherits its text from the host, and looks its resources up through it, and the host is
 out of any `AvonicApp`. While an [`AvonicApp`](../../components/ion-app/README.md#text) is in the top level, the host follows
-the app: its own font size, family, weight, style and stretch, its `Foreground` and its `FlowDirection`, bound to the app's
+the app: its own font size, family, weight, style and stretch, its `Foreground`, its `FlowDirection` and its theme variant (#390), bound to the app's
 values, so a plain `TextBlock` in an overlay is the app's 16 px in `Avonic.FontFamily` and the text colour, as an Ionic overlay
 inherits the document's; and its resources, through a `ResourceProvider` merged into the host's `Resources` that looks a key up
 from the app (`TryFindResource`) and passes the app's resource changes on to the host as the same change (its sequence number,

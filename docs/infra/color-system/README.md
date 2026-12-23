@@ -145,23 +145,104 @@ Ionic; see [PLAN.md](PLAN.md#a-limit-of-the-brush-keys).
 
 ## Dark palette
 
-Merge it yourself, in `Application.Resources`. It has to be there, rather than on a window, for the `…Brush`
-keys to follow it. It can be added or removed at runtime:
+Avonic follows Avalonia's theme variant ([#390](https://github.com/wdcossey/Avonic/issues/390)): `ThemeVariant.Dark` is Ionic's dark
+palette, and any other variant is light. Ask for it where Avalonia has it, on the application, on one window, or around a part of a
+page, and change it while the app runs:
 
 ```xml
-<Application.Resources>
-    <ResourceDictionary>
-        <ResourceDictionary.MergedDictionaries>
-            <ResourceInclude Source="avares://Avonic.Themes/Tokens/Palettes/Dark.axaml" />
-        </ResourceDictionary.MergedDictionaries>
-    </ResourceDictionary>
-</Application.Resources>
+<Application RequestedThemeVariant="Dark">          <!-- or Default, which follows the system -->
+<Window RequestedThemeVariant="Dark">
+<ThemeVariantScope RequestedThemeVariant="Dark">
 ```
 
-`AvonicTheme` doesn't merge anything under `Tokens/Palettes/`. Theme-variant switching isn't wired up.
+<img src="theme-variant.png" alt="One window with the same list, card, buttons and chips twice: in a light scope on the left, in a dark one on the right" width="520">
+
+Headless, one window, a light scope beside a dark one.
+
+- **What an app sets in `Application.Resources` wins, in both variants.** For a value for each, use Avalonia's theme dictionaries. A
+  `Color="sea"` and the theme's own brushes both follow them:
+
+  ```xml
+  <Application.Resources>
+      <ResourceDictionary>
+          <ResourceDictionary.ThemeDictionaries>
+              <ResourceDictionary x:Key="Default">
+                  <Color x:Key="Avonic.Color.Primary">#7C3AED</Color>
+              </ResourceDictionary>
+              <ResourceDictionary x:Key="Dark">
+                  <Color x:Key="Avonic.Color.Primary">#B794F6</Color>
+              </ResourceDictionary>
+          </ResourceDictionary.ThemeDictionaries>
+      </ResourceDictionary>
+  </Application.Resources>
+  ```
+
+- **An app made for light only** sets `RequestedThemeVariant="Light"`. With `Default`, Avalonia's own default, it's dark on a device in
+  dark mode, and a light background it set in `Application.Resources` then has the dark palette's white text on it.
+- **An overlay** declared in a page has its place's variant while it's presented, as Avalonia's `Popup` has, and an `ion-select`'s
+  interface has the select's. One presented from code has the `AvonicApp`'s, or without one the window's.
+- **In code, say which variant.** `FindResource(key)` with no variant gives light's value; `control.FindResource(control.ActualThemeVariant, key)`
+  gives the control's. `GetResourceObservable` and `{DynamicResource}` do so by themselves.
+- **A brush of an app's own** in `Application.Resources` with a `{DynamicResource}` colour follows the application's variant, not a
+  window's or a scope's, as [below](#how-it-follows-the-variant): put one in each theme dictionary.
+
+**The palette by itself** can still be merged in `Application.Resources`, as apps did before this. The app is then dark whatever its
+variant is, light scopes included, as an app's resources win:
+
+```xml
+<ResourceInclude Source="avares://Avonic.Themes/Tokens/Palettes/Dark.axaml" />
+```
 
 Ionic's other dark palette, `high-contrast-dark.always.css`, isn't here: Avonic has no high-contrast palette, light or dark. Its
 8.8.19 change is the same new `--ion-tab-bar-background-focused`, `#353535` for md, for when one is added.
+
+## How it follows the variant
+
+Every file in `Tokens/` is in the theme twice: as the `Default` theme dictionary, which is light, and in the `Dark` one, under
+`Tokens/Palettes/Dark.axaml`'s own values. `Directory.Build.targets` does it at build, for any project with an `AvonicPaletteXaml` item, a
+file named after its variant ([auto-discovery](../auto-discovery/README.md#how-it-works)), so a token file is written once and a
+control's author does nothing. A Material 3 theme gets the same from the same item. The control themes, in `Controls/`, are in it once,
+outside the theme dictionaries: a `{DynamicResource}` in a template looks from its control, in the control's variant, but one inside a theme
+dictionary would always look in that dictionary's.
+
+### What Avalonia does
+
+Avalonia 12.1.4, headless. `ThemeVariantFactsTests` holds the first five, so that an upgrade that changes one is seen.
+
+| Tried | Result |
+|---|---|
+| A brush outside the theme dictionaries, `Color="{DynamicResource …}"`, the colour in both | Follows the **application's** variant, not its reader's: in a light app with a dark scope both read `#111111`, in a dark one both `#EEEEEE`. It's one brush, and its lookup starts at the dictionary's owner |
+| The same brush in each theme dictionary | Follows its **reader**: `#111111` in a light scope and `#EEEEEE` in a dark one, whatever the application's is |
+| `{StaticResource}` to a colour or a brush that's in both, from outside them | The `Default` one's, once, also in a template built in a dark scope |
+| `{StaticResource}` to a key beside it in the same theme dictionary | That dictionary's own |
+| A `Popup` opened in a dark scope | Dark: Avalonia binds its host's variant to the popup's |
+| `ThemeDictionaries` filled by `MergeResourceInclude`, the same files in two of them | Works. Each file's brushes look in the variant of the dictionary they were merged into. An entry of the dictionary itself beats one merged into it, which is how the palette wins over the tokens |
+| A variant of an app's own that inherits `Dark` | Dark |
+| An Avonic overlay presented from a dark scope | Light, before this: it moves to the overlay host, outside the scope. `InlinePlacement` binds its variant to its place's, `OverlayHost` its own to the `AvonicApp`'s |
+
+### What reads a variant in code
+
+- `ColorPalette` looks up from its element with `GetResourceObservable`, so it followed the variant already.
+- **An alias in a template** (`--color: var(--ion-color-primary)` on the datetime's buttons) was a `{StaticResource}`, so light for ever.
+  `Behaviors/ResourceAlias` sets it from the element's own lookup: `b:ResourceAlias.Keys="Avonic.Button.Color=Avonic.Color.PrimaryBrush"`.
+- **A select's checked option** has a copy of a theme's dictionary of brushes, which is made again when its variant changes.
+
+### What it costs
+
+A lookup in the theme is about 0.04 µs more, building the theme 0.2 to 0.4 ms, and a switch of theme about twice main's. No difference in a page's time
+could be measured, and its lookups come to about half a percent of it. So it's always on, not an include to opt in to. The numbers, and how sure they are, are in
+[Performance](../performance/README.md#the-theme-variants-dictionaries). **A phone hasn't been measured.**
+
+### Rejected
+
+- **Only the colours in the theme dictionaries, the brushes outside.** Half the size, but the brushes follow the application, so a window
+  or a scope of the other variant gets half of each palette: what the palette merged on a window did.
+- **An opt-in include.** It would keep an app's half-and-half look the default, for the cost above.
+- **A list of the brushes that need a dark copy.** Fewer entries, but a token file's author would have to know which of its brushes
+  follow a colour that dark changes, and an app can make any of them do so.
+- **Copying at start, in code.** Entries are built when they're first asked for, and only the XAML compiler knows how to build one for another variant.
+- **Resolving each brush from its reader, in the control themes** (`Color` keys and a converter). It would allocate a brush per part per
+  control, and an app could no longer override a brush key.
 
 ## Testing
 

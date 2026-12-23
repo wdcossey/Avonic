@@ -44,8 +44,16 @@
 
     The root is a Styles holding the dictionary as its Resources, not the dictionary, as the compiler merges only into a dictionary
     whose type is ResourceDictionary itself, never a class of its own (x:Class). A {StaticResource} now finds a key of another file
-    of the project in the dictionary before the app's, so it may name only a key of its own file (DiscoveryTests). Runs before Avalonia's targets read AvaloniaXaml (AddAvaloniaResources,
-    _InjectAvaloniaAdditionalFiles, GenerateAvaloniaResources) and before the C# compile, which needs the class for x:Class.
+    of the project in the dictionary before the app's, so it may name only a key of its own file (DiscoveryTests).
+
+    A project with AvonicPaletteXaml too, a dictionary per theme variant named after it (Tokens/Palettes/Dark.axaml), has its Tokens/
+    files in the dictionary's ThemeDictionaries instead of beside the rest (#390): one copy as Default, which is light, and one for
+    each palette, merged under it. A copy each, because a brush with a {DynamicResource} colour looks the colour up in the variant
+    of the theme dictionary it's in, and outside them in the application's, whatever its reader's is
+    (docs/infra/color-system/README.md, "How it follows the variant").
+
+    Runs before Avalonia's targets read AvaloniaXaml (AddAvaloniaResources, _InjectAvaloniaAdditionalFiles,
+    GenerateAvaloniaResources) and before the C# compile, which needs the class for x:Class.
   -->
   <Target Name="GenerateAvonicDiscoveredResources"
           BeforeTargets="AddAvaloniaResources;_InjectAvaloniaAdditionalFiles;GenerateAvaloniaResources;BeforeCompile"
@@ -58,9 +66,26 @@
 
     <ItemGroup>
       <_AvonicMergedXaml Include="@(AvonicDiscoveredXaml->Replace('\', '/'))" Exclude="Styles/**" />
+      <!-- With a palette, the Tokens/ files go in the theme dictionaries, a copy for each variant, and the rest stays outside them. -->
+      <_AvonicVariantlessXaml Include="@(_AvonicMergedXaml)" Exclude="Tokens/**" Condition="'@(AvonicPaletteXaml)' != ''" />
+      <_AvonicTokenXaml Include="@(_AvonicMergedXaml)" Exclude="@(_AvonicVariantlessXaml)" Condition="'@(AvonicPaletteXaml)' != ''" />
+      <_AvonicMergedXaml Remove="@(_AvonicTokenXaml)" />
+      <_AvonicPalette Include="@(AvonicPaletteXaml->Replace('\', '/'))" />
+    </ItemGroup>
+
+    <PropertyGroup>
+      <_AvonicTokenIncludes>@(_AvonicTokenXaml->'&lt;MergeResourceInclude Source=&quot;avares://$(AssemblyName)/%(Identity)&quot; /&gt;', '')</_AvonicTokenIncludes>
+    </PropertyGroup>
+
+    <ItemGroup>
       <_AvonicDiscoveredResourcesLine Include="&lt;!-- &lt;auto-generated /&gt; Directory.Build.targets, from AvonicDiscoveredXaml. --&gt;" />
       <_AvonicDiscoveredResourcesLine Include="&lt;Styles xmlns=&quot;https://github.com/avaloniaui&quot; xmlns:x=&quot;http://schemas.microsoft.com/winfx/2006/xaml&quot; x:Class=&quot;$(RootNamespace).DiscoveredResources&quot; x:ClassModifier=&quot;internal&quot;&gt;" />
-      <_AvonicDiscoveredResourcesLine Include="&lt;Styles.Resources&gt;&lt;ResourceDictionary&gt;&lt;ResourceDictionary.MergedDictionaries&gt;" />
+      <_AvonicDiscoveredResourcesLine Include="&lt;Styles.Resources&gt;&lt;ResourceDictionary&gt;" />
+      <_AvonicDiscoveredResourcesLine Condition="'@(_AvonicPalette)' != ''" Include="&lt;ResourceDictionary.ThemeDictionaries&gt;" />
+      <_AvonicDiscoveredResourcesLine Condition="'@(_AvonicPalette)' != ''" Include="&lt;ResourceDictionary x:Key=&quot;Default&quot;&gt;&lt;ResourceDictionary.MergedDictionaries&gt;$(_AvonicTokenIncludes)&lt;/ResourceDictionary.MergedDictionaries&gt;&lt;/ResourceDictionary&gt;" />
+      <_AvonicDiscoveredResourcesLine Condition="'@(_AvonicPalette)' != ''" Include="@(_AvonicPalette->'&lt;ResourceDictionary x:Key=&quot;%(Filename)&quot;&gt;&lt;ResourceDictionary.MergedDictionaries&gt;&lt;ResourceDictionary&gt;&lt;ResourceDictionary.MergedDictionaries&gt;$(_AvonicTokenIncludes)&lt;/ResourceDictionary.MergedDictionaries&gt;&lt;/ResourceDictionary&gt;&lt;MergeResourceInclude Source=&quot;avares://$(AssemblyName)/%(Identity)&quot; /&gt;&lt;/ResourceDictionary.MergedDictionaries&gt;&lt;/ResourceDictionary&gt;')" />
+      <_AvonicDiscoveredResourcesLine Condition="'@(_AvonicPalette)' != ''" Include="&lt;/ResourceDictionary.ThemeDictionaries&gt;" />
+      <_AvonicDiscoveredResourcesLine Include="&lt;ResourceDictionary.MergedDictionaries&gt;" />
       <_AvonicDiscoveredResourcesLine Include="@(_AvonicMergedXaml->'&lt;MergeResourceInclude Source=&quot;avares://$(AssemblyName)/%(Identity)&quot; /&gt;')" />
       <_AvonicDiscoveredResourcesLine Include="&lt;/ResourceDictionary.MergedDictionaries&gt;&lt;/ResourceDictionary&gt;&lt;/Styles.Resources&gt;" />
       <_AvonicDiscoveredResourcesLine Include="&lt;/Styles&gt;" />

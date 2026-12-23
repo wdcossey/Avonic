@@ -181,7 +181,8 @@ internal sealed class OverlayHost : Panel
 
     /// <summary>
     /// What a page's text inherits, which the host takes from the app: the font, the text colour and the direction, as an Ionic
-    /// overlay, appended to <c>ion-app</c> or left in its page, inherits them from the document.
+    /// overlay, appended to <c>ion-app</c> or left in its page, inherits them from the document. And Avalonia's theme variant, as an
+    /// app can be in a <see cref="ThemeVariantScope"/>, which the host is outside of (#390).
     /// </summary>
     private static readonly AvaloniaProperty[] s_inherited =
     [
@@ -192,6 +193,7 @@ internal sealed class OverlayHost : Panel
         TextElement.FontStretchProperty,
         TextElement.ForegroundProperty,
         FlowDirectionProperty,
+        ThemeVariantScope.ActualThemeVariantProperty,
     ];
 
     private AvonicApp? _app;

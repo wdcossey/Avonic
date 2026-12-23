@@ -53,6 +53,9 @@ internal sealed class SelectOptionList
         // The radio group's keys inside a select interface, ahead of the group's own (see OnKeyDown).
         host.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         host.AddHandler(InputElement.KeyUpEvent, OnKeyUp, RoutingStrategies.Bubble, handledEventsToo: true);
+
+        // The rules' brushes are a theme variant's own.
+        host.ActualThemeVariantChanged += (_, _) => MergeAgain();
     }
 
     /// <summary>An Enter that opened the select is still down: its repeats aren't presses here, as <c>ev.repeat</c> says.</summary>
@@ -251,9 +254,33 @@ internal sealed class SelectOptionList
     /// </summary>
     private void Merge(AvonicItem item, string key)
     {
-        if (!_host.TryFindResource(key, out var value) || value is not ResourceDictionary rule)
+        if (Rule(key) is { } copy)
         {
-            return;
+            item.Resources.MergedDictionaries.Add(copy);
+        }
+    }
+
+    /// <summary>The copies the items have, made again from the theme's rules for the host's variant now.</summary>
+    private void MergeAgain()
+    {
+        foreach (var (_, item, _) in _rows)
+        {
+            var merged = item.Resources.MergedDictionaries;
+            for (var i = 0; i < merged.Count; i++)
+            {
+                if (merged[i] is RuleDictionary old && Rule(old.Key) is { } copy)
+                {
+                    merged[i] = copy;
+                }
+            }
+        }
+    }
+
+    private RuleDictionary? Rule(string key)
+    {
+        if (!_host.TryFindResource(key, _host.ActualThemeVariant, out var value) || value is not ResourceDictionary rule)
+        {
+            return null;
         }
 
         var copy = new RuleDictionary(key);
@@ -265,7 +292,7 @@ internal sealed class SelectOptionList
             }
         }
 
-        item.Resources.MergedDictionaries.Add(copy);
+        return copy;
     }
 
     /// <summary>A copy of one of the theme's item rules, which knows which.</summary>

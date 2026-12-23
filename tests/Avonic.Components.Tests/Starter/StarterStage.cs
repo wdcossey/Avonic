@@ -58,8 +58,8 @@ internal static class StarterStage
         }
     }
 
-    /// <summary>Whether the starter has Ionic's dark palette on: its step 50, which only that palette sets to this.</summary>
-    public static bool DarkPaletteOn => Application.Current!.FindResource("Avonic.BackgroundColorStep50") is Color { R: 0x1E };
+    /// <summary>Whether the starter shows Ionic's dark palette, in the variant it's in: its step 50, which only that palette sets to this.</summary>
+    public static bool DarkPaletteOn => Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "Avonic.BackgroundColorStep50") is Color { R: 0x1E };
 
     /// <summary>How many times <paramref name="act"/> changes the application's resources: each goes through the whole UI.</summary>
     public static int ResourceChanges(Action act)

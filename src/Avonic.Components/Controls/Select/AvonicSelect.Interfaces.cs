@@ -1,6 +1,7 @@
 using System.Collections;
 using Avalonia;
 using Avalonia.Automation.Peers;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -77,7 +78,9 @@ public partial class AvonicSelect
             overlay.WillPresent += OnWillPresent;
         }
 
-        _ = WaitForDismiss(overlay);
+        // Its interface is dark in a dark ThemeVariantScope, as an Avalonia Popup is, though it's shown outside it (#390).
+        var variant = overlay.Bind(ThemeVariantScope.ActualThemeVariantProperty, this.GetObservable(ThemeVariantScope.ActualThemeVariantProperty), BindingPriority.Style);
+        _ = WaitForDismiss(overlay, variant);
 
         try
         {
@@ -96,6 +99,7 @@ public partial class AvonicSelect
         }
         catch
         {
+            variant.Dispose();
             if (_overlay == overlay)
             {
                 _overlay = null;
@@ -112,9 +116,10 @@ public partial class AvonicSelect
     private void LogFault(Task task) => ReportException.LogFault(this, "[ion-select] open: {Exception}", task);
 
     /// <summary><c>overlay.onDidDismiss().then</c>: not expanded, <c>ionDismiss</c>, and the select focused again.</summary>
-    private async Task WaitForDismiss(AvonicOverlay overlay)
+    private async Task WaitForDismiss(AvonicOverlay overlay, IDisposable variant)
     {
         await overlay.OnDidDismiss();
+        variant.Dispose();
         if (_overlay == overlay)
         {
             _overlay = null;

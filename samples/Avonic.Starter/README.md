@@ -101,19 +101,18 @@ Avonic.Starter.Android/    MainActivity and the Application class
 
 `Services/ThemeService.cs` puts the settings on the application:
 
-- **Light, dark or system.** The theme sets Avalonia's `RequestedThemeVariant`, `Default` for the system's. Whenever the actual
-  variant is dark, Ionic's dark palette, `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml`, is on in the application's
-  resources ([colour system](../../docs/infra/color-system/README.md#dark-palette)). So the app turns dark with the system while it
-  runs, too.
+- **Light, dark or system.** The theme sets Avalonia's `RequestedThemeVariant`, `Default` for the system's, and Avonic follows the
+  actual variant, with Ionic's dark palette for dark ([colour system](../../docs/infra/color-system/README.md#dark-palette)). So the
+  app turns dark with the system while it runs, too.
 - **The primary colour.** `Services/AccentPalette.cs` sets `Avonic.Color.Primary`, `PrimaryContrast`, `PrimaryShade` and
   `PrimaryTint`, which win over the dark palette's own. They're worked out as Ionic's color generator works them
   out: the shade is 12% towards black, the tint 10% towards white, the contrast black or white, whichever reads better (the tests
   check this against Ionic's own palettes). Each colour has a base for light and a lighter one for dark, as Ionic's primary has.
   Every control that is primary by default follows: the selected tab, the segment, the checkboxes, toggles, badges and the fab.
 - **One change for a switch.** Each change of the application's resources goes through the whole UI, and a dictionary makes one
-  for every key set and every dictionary merged or taken out. So the palette and the primary colour are in one resource provider,
-  `Services/ThemeColors.cs`, merged once when the app starts, which tells the app once a switch, and not at all for the settings
-  that have nothing to do with colour.
+  for every key set and every dictionary merged or taken out. So the primary colour's keys, for light and for dark, are in one
+  resource provider, `Services/ThemeColors.cs`, merged once when the app starts, which tells the app once a change of colour, and not
+  at all for a switch of theme or the settings that have nothing to do with colour.
 - **A fixed brand colour** needs none of this. Set the key in `App.axaml`:
 
   ```xml
@@ -143,7 +142,7 @@ Avonic.Starter.Android/    MainActivity and the Application class
 
    The starter's other packages, `Avalonia`, `Avalonia.Themes.Simple`, `Avalonia.Desktop` and `Avalonia.Android`, come from the
    repository's `Directory.Packages.props`: give them a version (12.1.4) or a props file of your own.
-3. Update the `avares://Avonic.Starter/` paths in `App.axaml` and `Services/ThemeColors.cs` to your assembly's name, and `JsonStore.AppFolderName`, the folder the settings and tasks are saved in.
+3. Update the `avares://Avonic.Starter/` path in `App.axaml` to your assembly's name, and `JsonStore.AppFolderName`, the folder the settings and tasks are saved in.
 4. In the Android head, give it your own `ApplicationId` and `ApplicationTitle`, the activity's `Label`, `android:label` in
    `Properties/AndroidManifest.xml`, and the style's name in `Resources/values/styles.xml` (and in the activity's `Theme`).
 5. Replace the tasks with what your app does: a model, a view model, and a page in `Views/`.

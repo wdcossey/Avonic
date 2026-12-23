@@ -283,20 +283,24 @@ public partial class ColorTokensTests
     // ── Dark palette ─────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]
-    public void Dark_Is_Not_Merged_By_The_Theme()
+    public void Dark_Is_Only_The_Dark_Variants()
     {
-        // The files the theme merges into its one dictionary at build (Directory.Build.targets).
+        // The files the theme merges for every variant at build (Directory.Build.targets).
         var files = Avonic.Themes.XamlManifest.Paths;
 
         Assert.Contains("Tokens/Colors.axaml", files);
         Assert.Contains("Tokens/Global.axaml", files);
         Assert.DoesNotContain(files, path => path.Contains("Palettes", StringComparison.Ordinal));
-        // Dark's primary is #4d8dff, in either variant, had the theme merged it any other way.
+        // With no variant asked for, or one the theme doesn't have, it's light.
         var theme = new AvonicTheme();
-        foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+        foreach (var (variant, expected) in new (ThemeVariant?, string)[]
+                 {
+                     (null, "#0054e9"), (ThemeVariant.Default, "#0054e9"), (ThemeVariant.Light, "#0054e9"),
+                     (new ThemeVariant("Sepia", null), "#0054e9"), (ThemeVariant.Dark, "#4d8dff"),
+                 })
         {
             Assert.True(theme.TryGetResource("Avonic.Color.Primary", variant, out var primary));
-            Assert.Equal(Color.Parse("#0054e9"), primary);
+            Assert.Equal(Color.Parse(expected), primary);
         }
     }
 

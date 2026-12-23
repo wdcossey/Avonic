@@ -10,7 +10,7 @@ it. They're headless frames, not screenshots of a device or a window.
 
 A small app built only from Avonic controls: the sample's `showcase` page, first on its list. Each screen is a page of its own in
 [`samples/Avonic.Sample/Pages/Showcase/`](samples/Avonic.Sample/Pages/Showcase/), in plain XAML, so it doubles as example
-code. Dark is Ionic's own dark palette, `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml`, merged into the app's resources
+code. Dark is Ionic's own dark palette, which `RequestedThemeVariant="Dark"` on the application turns on
 ([colour system](docs/infra/color-system/README.md#dark-palette)), with no change to the screens.
 
 <table>
@@ -73,7 +73,7 @@ What's in them:
 ## Starter app
 
 [`samples/Avonic.Starter`](samples/Avonic.Starter/README.md), an app to copy and make your own: Home, Tasks and Settings in tabs,
-with view models bound to the controls. Dark is the app's own setting, which merges the same dark palette; **Colour** is the task
+with view models bound to the controls. Dark is the app's own setting, which asks for the same variant; **Colour** is the task
 list with purple chosen as the primary colour on the settings page.
 
 <table>

@@ -127,6 +127,32 @@ its first lookup took 49 to 54 ms against main's 57 to 60 ms. The cost is in siz
 loaded by URI, which makes `Avonic.Themes.dll` 1.24 MB against 0.81 MB and `Avonic.Components.dll` 1.87 MB against 1.76 MB (Release,
 net10.0).
 
+### The theme variant's dictionaries
+
+Since [#390](https://github.com/wdcossey/Avonic/issues/390) the theme's token files are in two theme dictionaries, light and dark
+([colour system](../color-system/README.md#how-it-follows-the-variant)), so a lookup that reaches the theme asks a second dictionary,
+and a dark one a third. On the desktop (Release, headless Skia, net10.0, best of 9 rounds of 100,000 lookups; medians of processes run in turn, with
+the lowest and highest; other builds on the machine):
+
+| Light | main at 560269a7 | This |
+|---|---:|---:|
+| A key that isn't there | 0.18 µs (0.18 to 0.28) | 0.22 µs (0.21 to 0.24) |
+| `typeof(Border)` | 0.14 µs (0.14 to 0.23) | 0.18 µs (0.16 to 0.18) |
+| `Avonic.Color.PrimaryBrush` | 0.10 µs (0.10 to 0.15) | 0.14 µs (0.13 to 0.15) |
+| `Avonic.Item.Background` | 0.10 µs (0.09 to 0.13) | 0.14 µs (0.13 to 0.16) |
+| Building the theme and its first lookup, in a new process | 2.3 ms (2.1 to 4.6), 162 KB | 2.7 ms (2.5 to 3.6), 289 KB |
+| The same again | 0.24 ms, 161 KB | 0.48 ms, 288 KB |
+| Dark on or off, on the kitchen sink | 16 ms (8 to 85), 1.7 MB | 36 ms (31 to 219), 4.4 MB |
+| `Avonic.Themes.dll` | 1.24 MB | 1.31 MB |
+
+Dark, main with the palette merged by the app: 0.03 to 0.04 µs more on each key, and the switch 16 against 35 ms. Main's switch merges the palette, which
+changes no variant; this one changes the application's, which each control hears of.
+
+**A page's time: no difference that could be measured.** 62 pages, each opened again three times a process, main's sum of medians against this one's:
+1,042 and 1,140 ms in one set of 12 processes (+9%), 1,160 and 1,100 ms in the next, of 8 (-5%); of both, the lowest times come to 836 and 839 ms. The runs differ among
+themselves by more than either, so a change under about 10% wouldn't show here. The lookups bound it: 95,081 of them reach the theme in
+opening the 62 pages once, which at 0.042 µs is 4.0 ms of 892, 0.45%, and 1.0% on the page with the most for its time (`ion-input-otp`). Allocation is within 0.3% in all.
+
 ## Scrolling a virtualised list
 
 Measured for [#68](https://github.com/wdcossey/Avonic/issues/68), by hand, in counts from Avalonia's diagnostics, as times

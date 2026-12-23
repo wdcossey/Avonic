@@ -77,11 +77,11 @@ sets up the theme and Roboto as `PACKAGE.md` says, shows its example and an icon
   missing, and that still runs,
 - the item's template is applied and it has a size (the theme loaded), and the toggle's is md's, with its `PART_Focus`, which
   Avonic.Components' functional template doesn't have (the theme's templates are in the package),
-- `Avonic.Color.Primary` resolves (its keys are),
+- `Avonic.Color.Primary` resolves (its keys are), and `Avonic.Color.PrimaryBrush` in the dark variant is the dark palette's,
 - the checked toggle draws in md's primary blue, which its grey unchecked track doesn't, and the `heart` icon draws something (the
   embedded, compressed ionicons are),
 - `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml` and `avares://Avonic.Themes/Css/Typography.axaml` load (what an app
-  merges by URI is in the package).
+  can merge by URI is in the package).
 - with `WithRoboto()`, the theme's `Avonic.FontFamily` resolves at 400, 500 and 700 to the files `Avonic.Fonts.Roboto` embeds,
   byte for byte, and the item's label is drawn with the regular one (the fonts are in the package, and the mapping works),
 - the reflection an app's types go through ([`ReflectionChecks.cs`](../../../tools/packaging/smoke/ReflectionChecks.cs)): a nav's
