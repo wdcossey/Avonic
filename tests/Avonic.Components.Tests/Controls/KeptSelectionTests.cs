@@ -184,6 +184,49 @@ public class KeptSelectionTests
         field.AssertSelected(0, field.Length, painted: false, "the window active again, the focus elsewhere");
     });
 
+    // Measured, another tab in front and this one back, an input's caret at the end of a value wider than it, scrolled to: blurred,
+    // scrollLeft 0, and focused again, still 0. The window's focus doesn't reveal the caret.
+    [AvaloniaTheory]
+    [InlineData("input")]
+    [InlineData("searchbar")]
+    public void The_window_active_again_leaves_a_one_line_field_at_its_start(string name) => Run(name, field =>
+    {
+        field.Value = TextFieldOwnScroll.LongValue;
+        Settle();
+        var own = field.Native.GetVisualDescendants().OfType<ScrollViewer>().First(viewer => viewer.Name == "PART_ScrollViewer");
+        field.Native.Focus();
+        Settle();
+        Assert.True(own.Offset.X > 50);
+
+        field.WindowAwayAndBack(() => Assert.Equal(0, own.Offset.X));
+        Assert.True(field.Native.IsFocused);
+        Assert.Equal(field.Length, field.Native.CaretIndex);
+        Assert.Equal(0, own.Offset.X);
+    });
+
+    // An OTP box whose character is selected, and the same one typed, or one it refuses, which it writes back: the native input has
+    // replaced its selection, and its caret is at the end, so there's none to keep.
+    [AvaloniaTheory]
+    [InlineData("4")]
+    [InlineData("x")]
+    public void Typing_over_an_otp_boxs_selection_leaves_none_to_keep(string typed) => Run("otp", field =>
+    {
+        var last = field.Control.GetVisualDescendants().OfType<TextBox>().Last();
+        last.Focus();
+        last.SelectAll();
+        Settle();
+        field.Scene.Window.KeyTextInput(typed);
+        Settle();
+        Assert.Equal("4", last.Text);
+        Assert.Equal((1, 1), (last.SelectionStart, last.SelectionEnd));
+
+        field.Before.Focus();
+        Settle();
+        last.Focus();
+        Settle();
+        Assert.Equal((1, 1), (last.SelectionStart, last.SelectionEnd));
+    });
+
     // blur(): the focus goes to nothing, in a window that's active.
     [AvaloniaTheory]
     [MemberData(nameof(Fields))]

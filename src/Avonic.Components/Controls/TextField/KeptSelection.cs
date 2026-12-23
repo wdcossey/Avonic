@@ -86,9 +86,9 @@ internal sealed class KeptSelection
             _waitingForMenu = false;
             UpdateHighlight();
         });
-        var windowIsInactive = !_waitingForMenu && _lostToNothing && FieldBlur.WindowIsInactive(_field);
-        WaitForWindow(windowIsInactive ? TopLevel.GetTopLevel(_field) as WindowBase : null);
-        ShowHighlight(_waitingForMenu || windowIsInactive);
+        var inactive = !_waitingForMenu && _lostToNothing ? FieldBlur.InactiveWindow(_field) : null;
+        WaitForWindow(inactive);
+        ShowHighlight(_waitingForMenu || inactive is not null);
     }
 
     private void WaitForWindow(WindowBase? window)

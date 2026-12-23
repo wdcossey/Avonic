@@ -1093,6 +1093,13 @@ public class AvonicInputOtp : ContentControl
 
         var value = text[..start] + e.Text + text[end..];
         var caret = start + e.Text.Length;
+        if (start != end)
+        {
+            // The native input has replaced its selection by now. What onInput writes can be what the box holds already: the same
+            // character again, or the last one for one that's refused.
+            box.SelectionStart = box.SelectionEnd = text.Length;
+        }
+
         OnInput(box, value, caret, caret, e.Text);
     }
 

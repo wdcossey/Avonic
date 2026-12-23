@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
@@ -43,6 +44,18 @@ internal static class FieldBlur
         }
     }
 
-    /// <summary>Whether <paramref name="field"/> is in a window that isn't active.</summary>
-    public static bool WindowIsInactive(TextBox field) => TopLevel.GetTopLevel(field) is WindowBase { IsActive: false };
+    /// <summary>
+    /// The window <paramref name="field"/> is in, if it isn't active. For a field in a popup, the window it's over: a popup's own is
+    /// never active.
+    /// </summary>
+    public static WindowBase? InactiveWindow(TextBox field)
+    {
+        var topLevel = TopLevel.GetTopLevel(field);
+        while (topLevel is PopupRoot popup)
+        {
+            topLevel = popup.ParentTopLevel;
+        }
+
+        return topLevel is WindowBase { IsActive: false } window ? window : null;
+    }
 }

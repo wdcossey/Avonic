@@ -119,7 +119,8 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
   selected, then focus to a button, `blur()` or the same value set in code: still selected, the highlight's colour in none of the
   field's pixels (28 % while focused); `setFocus()`: selected and painted, `scrollLeft` 0, as `focus()` reveals a caret but
   never a selection; a new value while blurred: the caret at its end. With another tab in front, Chromium paints the selection in
-  grey, `(200, 200, 200)`; here it's the field's own colour, as Avonic has no second selection colour. `KeptSelectionTests` reads
+  grey, `(200, 200, 200)`; here it's the field's own colour, as Avonic has no second selection colour. The tab in front again, an
+  input whose caret was at the end of its text shows its start (`scrollLeft` 0), here too. `KeptSelectionTests` reads
   each from the frame.
 - **A right press on an unfocused field** doesn't focus it, as Avalonia's doesn't focus any control; Chromium's does. It clears a
   selection that was kept, which isn't seen, so that a menu can't copy it; Chromium's puts the caret where it's pressed, which
