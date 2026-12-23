@@ -101,6 +101,26 @@
             <Setter Property="ContentMaxHeight" Value="{DynamicResource Avonic.Toast.MaxHeight}" />
         </Style>
 
+        <!-- .toast-header, .toast-message: line-height: 1.25rem, fixed. A font with taller lines is centred over it, and isn't clipped
+             to it: the padding is half the difference, 0 for Roboto, which has room and stays clipped as any TextBlock. -->
+        <Style Selector="^ /template/ TextBlock#PART_Header, ^ /template/ TextBlock#PART_Message">
+            <Setter Property="ClipToBounds">
+                <Binding Path="Padding" RelativeSource="{RelativeSource Self}" Converter="{x:Static ObjectConverters.Equal}">
+                    <Binding.ConverterParameter>
+                        <Thickness>0</Thickness>
+                    </Binding.ConverterParameter>
+                </Binding>
+            </Setter>
+            <Setter Property="Padding">
+                <MultiBinding Converter="{x:Static b:Css.HalfLeading}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="LineHeight" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+
         <!-- .toast-wrapper: background, border-radius, the border and box-shadow from the variables -->
         <Style Selector="^ /template/ Border#PART_Wrapper">
             <Setter Property="Background">
@@ -196,8 +216,8 @@
     </ControlTheme>
 
     <!-- .toast-button: padding 10px 15px; transparent; 14 px, 500, letter-spacing 0.84px, uppercase; color: var(button-color);
-         overflow: hidden, for the ripple; outline: none; line-height: normal, 16 at 14 px (Chromium's rounded ascent and descent),
-         where Avalonia's is 16.41. -->
+         overflow: hidden, for the ripple; outline: none; line-height: normal, 16 at 14 px Roboto (Chromium's rounded ascent and
+         descent), where Avalonia's is 16.41, and the font's own in another (#418). -->
     <ControlTheme x:Key="{x:Type c:ToastNativeButton}" TargetType="c:ToastNativeButton">
         <Setter Property="Padding" Value="15,10" />
         <Setter Property="FontFamily" Value="{DynamicResource Avonic.FontFamily}" />
@@ -232,7 +252,7 @@
                                 </c:AvonicIcon.FontSize>
                             </c:AvonicIcon>
                             <TextBlock Name="PART_Label" Text="{TemplateBinding Text, Converter={x:Static c:ToastNativeButton.Uppercase}}"
-                                       LetterSpacing="0.84" LineHeight="16" VerticalAlignment="Center"
+                                       LetterSpacing="0.84" VerticalAlignment="Center"
                                        IsVisible="{TemplateBinding Text, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </c:FlexRow>
                     </Panel>
@@ -242,6 +262,15 @@
 
         <Style Selector="^ /template/ c|AvonicRippleEffect#PART_Ripple">
             <Setter Property="Foreground" Value="{Binding $parent[c:ToastNativeButton].Foreground}" />
+        </Style>
+        <Style Selector="^ /template/ TextBlock#PART_Label">
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static b:Css.NormalLineHeight}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
         </Style>
 
         <!-- .toast-button-cancel: md's step-100 -->

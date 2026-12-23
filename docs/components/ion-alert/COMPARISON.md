@@ -27,6 +27,10 @@ in a real window: `tools/real-window/drive.ps1` has an `ion-alert` section for t
 
 Ionic's on the left of each.
 
+In a font with taller lines than Roboto's, Noto Sans (#418): Ionic, Avonic before the fix, and Avonic now, headless, at 300 x 340.
+
+![](compare/taller-font-ionic-before-after.png)
+
 ## Visual
 
 Boxes are x, y, width, height in the window, asserted by the capture tests within 0.5 px unless said.
@@ -37,6 +41,7 @@ Boxes are x, y, width, height in the window, asserted by the capture tests withi
 | Basic: title, message, button group | 94, 352.91, 202 x 24; 70, 416.09, 250 x 39; 70, 455.09, 250 x 56 | the same | Match (asserted) |
 | Basic: Cancel, OK | 184.53, 463.09, 72.97 x 40; 265.5, 463.09, 38.5 x 40 | the same within 1 | Match (asserted) |
 | The sub header's line | 19.2, `line-height: 1.2` from `typography.css`, which `render.js`'s bundle loads | 19, Chromium's `normal` for 16 px Roboto | **Deliberate difference, 0.2 px:** without the opt-in typography an `h3` is `normal`; `Css/Typography.axaml` doesn't reach the alert's own heading |
+| A font with taller lines (#418): Roboto's glyphs with an ascent of 2700 and a descent of 1000 of 2048, the same bytes in both | `line-height: normal` is the font's own: the title 36, the sub header 29, the message 49, an option 55, an input 46, a textarea 71; Basic's wrapper 210, the radios' 239. The buttons' fixed `1.25rem` stays 20, the text centred over it. No text is cut | The same, through `Css.NormalLineHeight` and `Css.HalfLeading` (`OverlayLineHeightTests`); fixed heights of Roboto's cut the descenders before | Match (asserted), but the room under a textarea (Gaps) |
 | Radios: wrapper, group, rows, the icon | 70, 267.5, 250 x 309; group 194 with its borders; rows 48; the icon 20 at 94, 341.5 | the same | Match (asserted) |
 | Checkboxes: a long label makes the wrapper 280; its row 83 | 55, 250, 280 x 344; 55, 406, 280 x 83 | the same | Match (asserted) |
 | Text fields: the group, an input, the textarea | 70, 300, 250 x 247; 94, 325, 202 x 37; 94, 466, 202 x 53 | the same | Match (asserted) |
@@ -81,7 +86,9 @@ Boxes are x, y, width, height in the window, asserted by the capture tests withi
 
 | Gap | Why | Measured |
 |---|---|---|
+| The room under a textarea in another font | It's the line's descent, which an inline-block's baseline leaves; the theme has Roboto's 3 px | 7 in the taller font above, so its alert is 367 high in Ionic and 363 here |
+| A glyph from a fallback font doesn't make its line taller | A line's height is the primary font's; Chromium's grows with each font it uses | Not measured |
 | The date and time types' pickers | A browser's own control, which Avalonia has no counterpart of in a text box | They're text boxes with the text keyboard |
-| A desktop's scroll bars on the message and the groups | Ionic hides them for a coarse pointer; Chromium on a desktop with a mouse shows them. Avonic is mobile first, and draws none, as on a phone | A mouse wheel and a finger still scroll them |
+| A desktop's scroll bars on the message and the groups | Ionic hides them for a coarse pointer; Chromium on a desktop with a mouse shows them. Avonic is mobile first, and draws none, as on a phone | A mouse wheel and a finger still scroll them, from anywhere in the box (asserted, #235) |
 | The wrapper's focus ring | Chromium draws its default ring on the wrapper when it's focused by a key (`.alert-wrapper` has no `outline: none`); here none is drawn | Seen in a frame presented from script, which isn't how a user opens one |
 | `aria-activedescendant` on the radio group | No Avalonia counterpart | |

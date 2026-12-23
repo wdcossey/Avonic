@@ -130,18 +130,31 @@
         <Style Selector="^ /template/ Border#PART_Head">
             <Setter Property="Padding" Value="24,20,24,15" />
         </Style>
-        <!-- .alert-title: color: var(ion-text-color, #000); font-size: 1.25rem; font-weight: 500; line-height: normal, 24 at 20 px -->
+        <!-- .alert-title: color: var(ion-text-color, #000); font-size: 1.25rem; font-weight: 500; line-height: normal, 24 at
+             20 px Roboto, and the font's own in another, as each normal line here (#418) -->
         <Style Selector="^ /template/ TextBlock#PART_Title">
             <Setter Property="Foreground" Value="{DynamicResource Avonic.TextColorBrush}" />
             <Setter Property="FontSize" Value="20" />
             <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="LineHeight" Value="24" />
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static b:Css.NormalLineHeight}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
         </Style>
         <!-- .alert-sub-title: margin-top: 5px; font-weight: normal; font-size: 1rem; line-height: normal, 19 at 16 px -->
         <Style Selector="^ /template/ TextBlock#PART_SubTitle">
             <Setter Property="Foreground" Value="{DynamicResource Avonic.TextColorBrush}" />
             <Setter Property="FontSize" Value="16" />
-            <Setter Property="LineHeight" Value="19" />
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static b:Css.NormalLineHeight}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
             <Setter Property="Margin" Value="0,5,0,0" />
         </Style>
 
@@ -155,7 +168,13 @@
             <Setter Property="Foreground" Value="{DynamicResource Avonic.TextColorStep450Brush}" />
             <Setter Property="FontSize" Value="16" />
             <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="LineHeight" Value="19" />
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static b:Css.NormalLineHeight}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
         </Style>
 
         <!-- .alert-input-group: padding 20px 24px, inside the scroller; color: step 550 -->
@@ -221,6 +240,25 @@
         <Style Selector="^ /template/ c|AvonicRippleEffect#PART_Ripple">
             <Setter Property="Foreground" Value="{Binding $parent[c:AlertActionButton].Foreground}" />
         </Style>
+        <!-- line-height: 1.25rem, fixed. A font with taller lines is centred over it, and isn't clipped to it: the padding is half
+             the difference, 0 for Roboto, which has room and stays clipped as any TextBlock. -->
+        <Style Selector="^ /template/ TextBlock#PART_Inner">
+            <Setter Property="ClipToBounds">
+                <Binding Path="Padding" RelativeSource="{RelativeSource Self}" Converter="{x:Static ObjectConverters.Equal}">
+                    <Binding.ConverterParameter>
+                        <Thickness>0</Thickness>
+                    </Binding.ConverterParameter>
+                </Binding>
+            </Setter>
+            <Setter Property="Padding">
+                <MultiBinding Converter="{x:Static b:Css.HalfLeading}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="LineHeight" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
+        </Style>
         <!-- .alert-button.ion-focused: background: step 100 -->
         <Style Selector="^:ion-focused">
             <Setter Property="Background" Value="{DynamicResource Avonic.BackgroundColorStep100Brush}" />
@@ -248,7 +286,7 @@
                         <!-- .alert-radio-label: padding 13px; 56px after the 20 px icon, 24px at the end; 1rem, step 850 (text 150);
                              line-height: normal, 19 at 16 px -->
                         <TextBlock Name="PART_Label" Text="{TemplateBinding Label}" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Margin="76,13,24,13" LineHeight="19" />
+                                   Margin="76,13,24,13" />
                     </Panel>
                 </Panel>
             </ControlTemplate>
@@ -261,6 +299,13 @@
         </Style>
         <Style Selector="^ /template/ TextBlock#PART_Label">
             <Setter Property="Foreground" Value="{DynamicResource Avonic.TextColorStep150Brush}" />
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static b:Css.NormalLineHeight}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
         </Style>
         <!-- [aria-checked=true]: the icon's border primary, the dot scaled to 1 -->
         <Style Selector="^:checked /template/ Border#PART_Icon">
@@ -319,7 +364,7 @@
                         </Border>
                         <!-- .alert-checkbox-label: 56px after the 16 px icon -->
                         <TextBlock Name="PART_Label" Text="{TemplateBinding Label}" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Margin="72,13,24,13" LineHeight="19" />
+                                   Margin="72,13,24,13" />
                     </Panel>
                 </Panel>
             </ControlTemplate>
@@ -329,6 +374,13 @@
         </Style>
         <Style Selector="^ /template/ TextBlock#PART_Label">
             <Setter Property="Foreground" Value="{DynamicResource Avonic.TextColorStep150Brush}" />
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static b:Css.NormalLineHeight}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
         </Style>
         <Style Selector="^ /template/ c|AvonicRippleEffect#PART_Ripple">
             <Setter Property="Foreground" Value="{Binding $parent[c:AlertCheckboxButton].Foreground}" />
@@ -357,8 +409,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="PART_Field" Margin="0,5" BorderThickness="0,0,0,1">
-                    <TextBox Name="PART_Native" Theme="{StaticResource Avonic.TextField.NativeInput}" Padding="0,10"
-                             LineHeight="16" />
+                    <TextBox Name="PART_Native" Theme="{StaticResource Avonic.TextField.NativeInput}" Padding="0,10" />
                 </Border>
             </ControlTemplate>
         </Setter>
@@ -367,6 +418,13 @@
         </Style>
         <Style Selector="^ /template/ TextBox#PART_Native">
             <Setter Property="Foreground" Value="{DynamicResource Avonic.TextColorBrush}" />
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static b:Css.NormalLineHeight}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
             <Setter Property="PlaceholderForeground" Value="{DynamicResource Avonic.PlaceholderColorBrush}" />
             <Setter Property="CaretBrush" Value="{DynamicResource Avonic.TextColorBrush}" />
             <!-- Selected text: primary, as the focused field's line, at Avonic.TextSelectionOpacity (Tokens/Global.axaml) -->

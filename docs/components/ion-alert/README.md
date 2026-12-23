@@ -122,6 +122,9 @@ handler on Escape and the backdrop, the values, the radios' roving tab stop and 
 text fields, Tab and Shift+Tab, `BackdropDismiss`, Enter in a field doing nothing (as Ionic's alert has no form), the button group's
 column, the measured boxes, the head, the message, classes and automation, and changes while open.
 
+The text's lines are the font's own, as Chromium's `line-height: normal`, so an app's font isn't cut (#418); a button's line stays
+`1.25rem`, as Ionic's.
+
 ## The parts
 
 `PART_Backdrop` (`AvonicBackdrop`), `PART_Wrapper` (`AlertWrapper`, `.alert-wrapper`), `PART_Head`, `PART_Title`, `PART_SubTitle`,
@@ -147,6 +150,7 @@ None. `Present(TopLevel)` is the overlay's.
 - `date`, `time`, `week`, `month` and `datetime-local` inputs are text boxes, not the browser's pickers.
 - The radios' arrows don't also scroll the group, as Chromium's unprevented default does; focus brings the radio into view.
 - No scroll bars on a desktop; a wheel and a finger scroll.
+- In a font other than Roboto, the room under a textarea is still Roboto's 3 px ([COMPARISON.md](COMPARISON.md)).
 - The sub header's line is 19, Chromium's `normal`, where Ionic's bundle with `typography.css` makes it 19.2.
 - Avalonia has no `alertdialog`, `alert` or `radiogroup` control type, nor `aria-activedescendant`: the wrapper is a `Window`.
 - `ion-select`'s rich options (`startContent`, `description` and the rest, which only the select passes) are for #45.

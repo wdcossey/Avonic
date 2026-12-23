@@ -40,10 +40,18 @@ public static class Css
     /// <summary>
     /// <c>line-height: 1</c>. CSS splits a line's leading above and below the text, and Avalonia keeps a line with a
     /// smaller <c>LineHeight</c> at the top, which puts the text about 3 px low in a 36 px button. So this moves the
-    /// text up by half the leading, without changing its box. The values are the <c>TextBlock</c>'s font family,
-    /// weight, size and line height.
+    /// text up by half the leading, without changing its box: as its <c>Margin</c>, or its <c>Padding</c> where it has a margin of
+    /// its own. The values are the <c>TextBlock</c>'s font family, weight, size and line height. A line with room for the text
+    /// gives none, as Avalonia centres the text in it.
     /// </summary>
     public static readonly IMultiValueConverter HalfLeading = new HalfLeadingConverter();
+
+    /// <summary>
+    /// <c>line-height: normal</c> as Chromium works it out, for a <c>LineHeight</c>: the font's ascent, descent and line gap, each
+    /// rounded, which for Roboto is 16 at 14 px, 19 at 16 px and 24 at 20 px. The values are the text's font family, weight and
+    /// size. A fixed <c>LineHeight</c> cuts the text of a font whose own line is taller.
+    /// </summary>
+    public static readonly IMultiValueConverter NormalLineHeight = new NormalLineHeightConverter();
 
     /// <summary>The percentage in <c>translateY(50%)</c>, as a fraction such as <c>0.5</c>. A style can ease it.</summary>
     public static readonly AttachedProperty<double> TranslateYProperty =
@@ -89,7 +97,7 @@ public static class Css
     /// <c>SkScalarRoundToScalar</c>), and the line is their sum, the gap shared as half-leading: its smaller half above, the larger
     /// below. 13 + 3 at 14 px Roboto (gap 0), 15 + 4 at 16 px, where Avalonia's own line heights are 16.41 and 18.75; Liberation
     /// Sans, whose gap is 67 of 2048, is 10 + 2 at 11 px and 16 + 5 at 18 px (measured). The loading's message and spinner box,
-    /// and the textarea's lines, read it.
+    /// and the textarea's lines, read it, and a theme through <see cref="NormalLineHeight"/>.
     /// </summary>
     internal static (double Ascent, double Descent) NormalLine(Typeface typeface, double fontSize) =>
         NormalLine(typeface.GlyphTypeface.Metrics, fontSize);
@@ -246,8 +254,22 @@ public static class Css
 
             var metrics = new Typeface(family, weight: weight).GlyphTypeface.Metrics;
             var natural = (double)metrics.LineSpacing / metrics.DesignEmHeight * fontSize;
-            var halfLeading = (natural - lineHeight) / 2;
+            var halfLeading = Math.Max(0, natural - lineHeight) / 2;
             return new Thickness(0, -halfLeading, 0, halfLeading);
+        }
+    }
+
+    private sealed class NormalLineHeightConverter : IMultiValueConverter
+    {
+        public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
+        {
+            if (values is not [FontFamily family, FontWeight weight, double fontSize])
+            {
+                return AvaloniaProperty.UnsetValue;
+            }
+
+            var (ascent, descent) = NormalLine(new Typeface(family, weight: weight), fontSize);
+            return ascent + descent;
         }
     }
 

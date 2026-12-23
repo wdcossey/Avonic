@@ -3,13 +3,21 @@
                     xmlns:c="using:Avonic.Components.Controls">
 
     <!-- The alert's scrollers, the message and the input group: only a presenter, as a phone's scroll bars are hidden
-         (any-pointer: coarse), and a finger still scrolls them. -->
+         (any-pointer: coarse), and a finger still scrolls them (#235). The presenter is hit anywhere in the box, as a browser's
+         scroller is, and not only on the text's glyphs. -->
     <ControlTheme x:Key="Avonic.Alert.Scroller" TargetType="ScrollViewer">
         <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
         <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
         <Setter Property="Template">
             <ControlTemplate>
-                <ScrollContentPresenter Name="PART_ContentPresenter" />
+                <ScrollContentPresenter Name="PART_ContentPresenter" Background="Transparent"
+                                        ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+                    <ScrollContentPresenter.GestureRecognizers>
+                        <ScrollGestureRecognizer CanHorizontallyScroll="False"
+                                                 CanVerticallyScroll="True"
+                                                 IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}" />
+                    </ScrollContentPresenter.GestureRecognizers>
+                </ScrollContentPresenter>
             </ControlTemplate>
         </Setter>
     </ControlTheme>
