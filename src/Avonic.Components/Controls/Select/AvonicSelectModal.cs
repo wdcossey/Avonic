@@ -138,6 +138,6 @@ public class AvonicSelectModal : TemplatedControl
     {
         var modal = this.GetLogicalAncestors().OfType<AvonicModal>().FirstOrDefault()
                     ?? this.GetVisualAncestors().OfType<AvonicModal>().FirstOrDefault();
-        _ = modal?.Dismiss();
+        modal?.DismissFromInput(null);
     }
 }

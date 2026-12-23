@@ -63,7 +63,8 @@ private void OnReorderEndBound(object? sender, ReorderEndEventArgs e) => e.Compl
    300 ms (`ease`). `IonReorderMove` comes with each move, `From` being the last `To`.
 7. Within 60 px of the closest `AvonicContent`'s top or bottom, each move scrolls it 10 px. A finger held still doesn't.
 8. On release: `IonItemReorder` if it moved, then `IonReorderEnd` always, even after an `IonItemReorder` handler that threw, which
-   is logged, as `dispatchEvent` reports it (#360). Dropped where it began, it completes itself.
+   is logged, as `dispatchEvent` reports it (#360). A throwing `IonReorderMove` or `IonReorderEnd` is logged too, and the drag, or the
+   detach that ends one, goes on (#387). Dropped where it began, it completes itself.
 9. `Complete()` moves the item in `Items` and clears every transform in the next frame, so nothing eases. `Complete(false)` puts it
    back. `Complete(list)` moves the item in the list (an `ObservableCollection<T>` with one `Move`) and returns a copy, and nothing
    moves in the group itself. Before the end, or a second time, it does nothing.

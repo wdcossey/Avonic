@@ -387,7 +387,8 @@ public class AvonicReorderGroup : ItemsControl
             ReportException.Raise(this, new ItemReorderEventArgs(IonItemReorderEvent, this, fromIndex, toIndex));
         }
 
-        RaiseEvent(new ReorderEndEventArgs(IonReorderEndEvent, this, fromIndex, toIndex));
+        // Logged too: leaving the tree mid-drag raises it in the detach, which must go on (#387)
+        ReportException.Raise(this, new ReorderEndEventArgs(IonReorderEndEvent, this, fromIndex, toIndex));
     }
 
     /// <returns>Whether there was a reorder to complete.</returns>

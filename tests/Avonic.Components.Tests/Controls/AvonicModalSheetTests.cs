@@ -1067,7 +1067,76 @@ public class AvonicModalSheetTests
         drag.Lift();
     }
 
+    /// <summary>An app's keyboard handler, added before the sheet's, that throws: the sheet still hears the keyboard (#387).</summary>
+    [AvaloniaFact]
+    public void S17_A_Throwing_App_Handler_Does_Not_Keep_A_Sheet_From_Hearing_The_Keyboard()
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var stage = new Stage();
+        var pane = new AvonicAppTests.FakePane();
+        var paneOf = KeyboardController.InputPaneOf;
+        KeyboardController.InputPaneOf = _ => pane.Pane;
+        try
+        {
+            using var assist = KeyboardAssist.Start(stage.Window);
+            stage.Window.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+            var modal = Presented(stage);
+            var ends = 0;
+            modal.IonDragEnd += (_, _) => ends++;
+            var drag = new Drag(stage, 447).By(-24);
+
+            pane.Set(Avalonia.Controls.Platform.InputPaneState.Open, 300, 0);
+            stage.After(1);
+            Assert.Equal(1, ends);
+            Assert.Equal(1, log.HandlerThrew);
+            drag.Lift();
+        }
+        finally
+        {
+            KeyboardController.InputPaneOf = paneOf;
+        }
+    }
+
     // ── S18: an app's handler that throws (#360) ─────────────────────────────────────────────
+
+    /// <summary>
+    /// <c>ionDragStart</c>, <c>ionDragMove</c> and <c>ionDragEnd</c>, raised in the gesture's callbacks: each throw is logged by the
+    /// event's name, the drag to 0 still dismisses, and the next sheet drags (#387).
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData("start")]
+    [InlineData("move")]
+    [InlineData("end")]
+    public void S18_A_Throwing_Drag_Handler_Is_Logged_And_The_Drag_Still_Dismisses(string name)
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var stage = new Stage();
+        var modal = Presented(stage);
+        var thrown = 0;
+        void Throw()
+        {
+            thrown++;
+            throw new InvalidOperationException("an app's handler");
+        }
+
+        switch (name)
+        {
+            case "start": modal.IonDragStart += (_, _) => Throw(); break;
+            case "move": modal.IonDragMove += (_, _) => Throw(); break;
+            default: modal.IonDragEnd += (_, _) => Throw(); break;
+        }
+
+        for (var i = 1; i <= 2; i++)
+        {
+            var released = new Drag(stage, 447).By(336, step: 24).Lift();
+            stage.At(released + 16 + 512 + 240);
+            Assert.Null(modal.GetVisualParent());
+            Assert.True(thrown >= i);
+            Assert.Equal(thrown, log.HandlerThrew);
+            modal.Present(stage.Window);
+            stage.After(Entered + 16);
+        }
+    }
 
     /// <summary>
     /// <c>ionBreakpointDidChange</c> goes out with <c>emit()</c>, the DOM's <c>dispatchEvent</c>, which reports a listener's exception

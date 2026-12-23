@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
 
 namespace Avonic.Components;
@@ -314,6 +315,13 @@ public static class AvonicConfig
     /// Ionic's <c>requestAnimationFrame</c> and <c>readTask</c>: before the next frame the visual's window draws. Outside a window
     /// there's no frame to wait for, so it's a timer. Tests substitute one driven by the same manual clock as <see cref="Now"/>.
     /// </summary>
+    /// <remarks>
+    /// A callback that throws, as one that raises an app's event (<c>ionScroll</c>) whose handler throws, is logged, and the frame's
+    /// other callbacks run, as a browser reports it and goes on. Avalonia's pass has no catch of its own: it would stop there, the
+    /// animations' callbacks after it left waiting for a pass that something else asks for, and the layout and drawing of that
+    /// frame skipped (#387; <c>docs/infra/avalonia-issues.md</c>). A timer's callback is alone, so it isn't caught, as no
+    /// <see cref="Schedule"/>'s is.
+    /// </remarks>
     internal static Func<Visual, Action, IDisposable> RequestFrame { get; set; } = static (visual, callback) =>
     {
         if (TopLevel.GetTopLevel(visual) is not { } top)
@@ -321,24 +329,31 @@ public static class AvonicConfig
             return Schedule(callback, FrameInterval);
         }
 
-        var frame = new CancellableFrame();
-        top.RequestAnimationFrame(_ =>
-        {
-            if (!frame.IsCancelled)
-            {
-                callback();
-            }
-        });
+        var frame = new Frame(visual, callback);
+        top.RequestAnimationFrame(frame.Run);
         return frame;
     };
 
     /// <summary>A frame, for what doesn't have one: a test's clock, and no window.</summary>
     internal static readonly TimeSpan FrameInterval = TimeSpan.FromMilliseconds(16);
 
-    private sealed class CancellableFrame : IDisposable
-    {
-        public bool IsCancelled { get; private set; }
+    /// <summary>A frame's callback, run: what it throws is logged. One for the real frames and a test clock's.</summary>
+    internal static void RunFrame(Visual visual, Action callback) =>
+        ReportException.Call(visual, "A frame's callback threw: {Exception}", callback);
 
-        public void Dispose() => IsCancelled = true;
+    /// <summary>A callback waiting for its frame. It's every frame of every animation, so it's the one object, with no closure.</summary>
+    private sealed class Frame(Visual visual, Action callback) : IDisposable
+    {
+        private bool _cancelled;
+
+        public void Run(TimeSpan time)
+        {
+            if (!_cancelled)
+            {
+                RunFrame(visual, callback);
+            }
+        }
+
+        public void Dispose() => _cancelled = true;
     }
 }

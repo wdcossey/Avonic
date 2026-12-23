@@ -725,6 +725,41 @@ public class AvonicBackButtonTests
         Assert.Equal(["/home"], requests.Select(r => r.DefaultHref));
     }
 
+    // A click awaits nothing, so a browser would report the rejection; without it a page that can't be built fails with no sign.
+    [AvaloniaFact]
+    public void K20_A_DefaultPage_That_Cannot_Be_Built_Is_Logged_And_The_Page_Stays()
+    {
+        using var log = new Behaviors.ErrorLog();
+        var button = new AvonicBackButton { DefaultPage = new object() };
+        using var stage = Loaded(Page("one", button));
+
+        Click(stage, button);
+        stage.After(600);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, log.Logged("[ion-back-button] The navigation failed"));
+        Assert.Equal("one", stage.Nav.GetActive()!.Element!.Name);
+
+        // The nav isn't left busy: a page that can be built is shown.
+        button.DefaultPage = typeof(PageTwo);
+        Click(stage, button);
+        stage.After(600);
+        Assert.IsType<PageTwo>(stage.Nav.GetActive()!.Element);
+    }
+
+    [AvaloniaFact]
+    public void K5_A_Pop_That_Fails_Is_Logged()
+    {
+        using var log = new Behaviors.ErrorLog();
+        var button = new AvonicBackButton { RouterAnimation = (_, _) => throw new InvalidOperationException("an app's animation") };
+        using var stage = Loaded(Page("one", null));
+        stage.Stack(Page("two", button));
+
+        Click(stage, button);
+        stage.After(600);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, log.Logged("[ion-back-button] The navigation failed"));
+    }
+
     // ── K19: no hardware back of its own ─────────────────────────────────────────────────────
 
     [AvaloniaFact]

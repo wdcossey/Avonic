@@ -231,13 +231,13 @@ public partial class AvonicBackButton : TemplatedControl
         var nav = this.FindAncestorOfType<AvonicNav>();
         if (nav is not null && nav.CanGoBack())
         {
-            _ = nav.Pop(new NavOptions { AnimationBuilder = RouterAnimation, SkipIfBusy = true });
+            LogFault(nav.Pop(new NavOptions { AnimationBuilder = RouterAnimation, SkipIfBusy = true }));
             return;
         }
 
         if (nav is not null && DefaultPage is { } page)
         {
-            _ = nav.SetRoot(page, null, new NavOptions { Direction = NavDirection.Back, AnimationBuilder = RouterAnimation, SkipIfBusy = true });
+            LogFault(nav.SetRoot(page, null, new NavOptions { Direction = NavDirection.Back, AnimationBuilder = RouterAnimation, SkipIfBusy = true }));
             return;
         }
 
@@ -246,6 +246,9 @@ public partial class AvonicBackButton : TemplatedControl
             RaiseEvent(new BackButtonDefaultHrefEventArgs(DefaultHrefRequestedEvent, this, url, RouterAnimation));
         }
     }
+
+    /// <summary>A navigation from the click, which nothing awaits: a fault is logged, as an unhandled rejection is (#387).</summary>
+    private void LogFault(Task<bool> call) => ReportException.LogFault(this, "[ion-back-button] The navigation failed: {Exception}", call);
 
     /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

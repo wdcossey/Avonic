@@ -152,7 +152,7 @@ public partial class AvonicSelect
     }
 
     /// <summary><c>close()</c>: dismisses the open interface.</summary>
-    internal Task<bool> Close() => _overlay?.Dismiss() ?? Task.FromResult(false);
+    internal void Close() => _overlay?.DismissFromInput(null);
 
     /// <summary>
     /// <c>createOverlay</c>: the action sheet can't take several values, and a popover needs an event; either uses the alert.
@@ -281,7 +281,7 @@ public partial class AvonicSelect
                 SetValueFromUser(selected);
                 if (!Multiple)
                 {
-                    _ = Close();
+                    Close();
                 }
 
                 return null;

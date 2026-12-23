@@ -326,6 +326,28 @@ public class AvonicDatetimeTests
         Assert.Equal(1, errors.HandlerThrew);
     });
 
+    [AvaloniaTheory]
+    [InlineData("PART_ConfirmButton")]
+    [InlineData("PART_CancelButton")]
+    public void B6_A_Dismiss_Of_The_Parent_Overlay_That_Fails_Is_Logged(string part) => Run((scene, clock) =>
+    {
+        using var errors = new ErrorLog();
+        var datetime = new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = June15, ShowDefaultButtons = true };
+        var popover = new AvonicPopover
+        {
+            Content = datetime,
+            KeepContentsMounted = true,
+            LeaveAnimation = (_, _) => throw new InvalidOperationException("an app's animation"),
+        };
+        scene.Window.Content = new StackPanel { Children = { popover } };
+        _ = popover.Present(scene.Window);
+        Settle(clock, 600);
+
+        Click(scene, Part<AvonicButton>(datetime, part));
+        Settle(clock, 600);
+        Assert.Equal(1, errors.Logged("The overlay's {What} failed"));
+    });
+
     [AvaloniaFact]
     public void B7_A_Throwing_IonCancel_Is_Logged_And_Cancel_Still_Closes_The_Popover_And_Discards_The_Selection() => Run((scene, clock) =>
     {

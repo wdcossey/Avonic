@@ -594,7 +594,9 @@ public class AvonicItemSliding : ItemsControl
         }
 
         MoveItem(-openAmount);
-        RaiseEvent(new ItemSlidingDragEventArgs(IonDragEvent, this, openAmount, GetSlidingRatioSync()));
+
+        // A handler's exception is logged, as emit() reports it: at the release, ionSwipe still comes after it (#387)
+        ReportException.Raise(this, new ItemSlidingDragEventArgs(IonDragEvent, this, openAmount, GetSlidingRatioSync()));
     }
 
     private double GetSlidingRatioSync() => _openAmount switch

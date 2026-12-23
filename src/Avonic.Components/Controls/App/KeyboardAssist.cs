@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Interactivity;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
 
@@ -28,6 +29,27 @@ public static class KeyboardAssist
     /// <summary>Ionic <c>ionKeyboardDidHide</c>. Raised on the top level; it doesn't bubble.</summary>
     public static readonly RoutedEvent<RoutedEventArgs> IonKeyboardDidHideEvent =
         RoutedEvent.Register<RoutedEventArgs>("IonKeyboardDidHide", RoutingStrategies.Direct, typeof(KeyboardAssist));
+
+    private static readonly OwnListeners<KeyboardDidShowEventArgs> s_ownShow =
+        new(IonKeyboardDidShowEvent, "[AvonicApp] - Exception in a keyboard listener: {Exception}");
+
+    private static readonly OwnListeners<RoutedEventArgs> s_ownHide =
+        new(IonKeyboardDidHideEvent, "[AvonicApp] - Exception in a keyboard listener: {Exception}");
+
+    /// <summary>
+    /// Avonic's own listener of <see cref="IonKeyboardDidShowEvent"/> on <paramref name="topLevel"/> (the input shims', a sheet's),
+    /// which still hears it when an app's listener before it threw (<see cref="OwnListeners{TArgs}"/>, #387).
+    /// </summary>
+    internal static void AddOwnShowListener(TopLevel topLevel, EventHandler<KeyboardDidShowEventArgs> listener) => s_ownShow.Add(topLevel, listener);
+
+    /// <summary>Takes away what <see cref="AddOwnShowListener"/> added.</summary>
+    internal static void RemoveOwnShowListener(TopLevel topLevel, EventHandler<KeyboardDidShowEventArgs> listener) => s_ownShow.Remove(topLevel, listener);
+
+    /// <summary><see cref="AddOwnShowListener"/>, for <see cref="IonKeyboardDidHideEvent"/>.</summary>
+    internal static void AddOwnHideListener(TopLevel topLevel, EventHandler<RoutedEventArgs> listener) => s_ownHide.Add(topLevel, listener);
+
+    /// <summary>Takes away what <see cref="AddOwnHideListener"/> added.</summary>
+    internal static void RemoveOwnHideListener(TopLevel topLevel, EventHandler<RoutedEventArgs> listener) => s_ownHide.Remove(topLevel, listener);
 
     private static readonly TopLevelStarts<Watch> s_started = new(top => new Watch(top), watch => watch.Attach(), watch => watch.Detach());
 
@@ -84,11 +106,11 @@ public static class KeyboardAssist
                 _pending = null;
                 if (open)
                 {
-                    topLevel.RaiseEvent(new KeyboardDidShowEventArgs(IonKeyboardDidShowEvent, topLevel, height));
+                    s_ownShow.Raise(topLevel, new KeyboardDidShowEventArgs(IonKeyboardDidShowEvent, topLevel, height));
                 }
                 else
                 {
-                    topLevel.RaiseEvent(new RoutedEventArgs(IonKeyboardDidHideEvent, topLevel));
+                    s_ownHide.Raise(topLevel, new RoutedEventArgs(IonKeyboardDidHideEvent, topLevel));
                 }
             }, e.AnimationDuration);
         }

@@ -381,7 +381,7 @@ public partial class AvonicDatetime
             return false;
         }
 
-        _ = overlay.Dismiss(null, role);
+        overlay.DismissFromInput(role);
         return true;
     }
 

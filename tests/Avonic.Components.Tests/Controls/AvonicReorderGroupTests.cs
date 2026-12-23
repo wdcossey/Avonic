@@ -965,6 +965,65 @@ public class AvonicReorderGroupTests
         }
     }
 
+    /// <summary><c>ionReorderMove</c>, raised at the gesture's frame, and <c>ionReorderEnd</c>, at its end, as above (#387).</summary>
+    [AvaloniaTheory]
+    [InlineData("move")]
+    [InlineData("end")]
+    public void B16_A_Throwing_Move_Or_End_Handler_Is_Logged_And_The_Drag_And_The_Next_Still_Reorder(string name)
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var page = new Page();
+        page.OnEnd = e => e.Complete();
+        if (name == "move")
+        {
+            page.Group.IonReorderMove += (_, _) => throw new InvalidOperationException("an app's handler");
+        }
+        else
+        {
+            page.Group.IonReorderEnd += (_, _) => throw new InvalidOperationException("an app's handler");
+        }
+
+        var press = page.Press(1);
+        page.Up(press.Finger, page.Move(press, 80));
+        page.Tick();
+        Assert.Equal(["Item 1", "Item 3", "Item 4", "Item 2", "Item 5"], page.Order);
+
+        press = page.Press(0);
+        page.Up(press.Finger, page.Move(press, 48));
+        page.Tick();
+        Assert.Equal(["Item 3", "Item 1", "Item 4", "Item 2", "Item 5"], page.Order);
+        Assert.Equal(page.Log.Count(l => l.StartsWith(name)), log.HandlerThrew + log.GestureThrew(name == "move" ? "onMove" : "onEnd"));
+        Assert.NotEqual(0, log.HandlerThrew + log.GestureThrew(name == "move" ? "onMove" : "onEnd"));
+    }
+
+    /// <summary>
+    /// A drag that leaving the tree ends raises <c>ionReorderEnd</c> in the detach: a throw from it is logged, and the detach goes
+    /// on, its gesture destroyed, so that back in the tree one drag is one drag (#387).
+    /// </summary>
+    [AvaloniaFact]
+    public void B16_A_Throwing_IonReorderEnd_Handler_In_The_Detach_Is_Logged_And_The_Detach_Goes_On()
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var page = new Page();
+        page.Group.IonReorderEnd += (_, _) => throw new InvalidOperationException("an app's handler");
+        var press = page.Press(1);
+        var at = page.Move(press, 80);
+        var parent = (StackPanel)page.Group.Parent!;
+
+        parent.Children.Remove(page.Group);
+        Assert.Single(page.Log, l => l == "end 1>3");
+        page.Up(press.Finger, at);
+        page.Group.Complete(false);
+
+        parent.Children.Add(page.Group);
+        Render();
+        page.Log.Clear();
+        press = page.Press(0);
+        page.Up(press.Finger, page.Move(press, 48));
+        Assert.Single(page.Log, l => l.StartsWith("start"));
+        Assert.Equal(["end 0>1"], page.Log.Where(l => l.StartsWith("end")));
+    }
+
     [AvaloniaFact]
     public void Routed_Events_Bubble()
     {

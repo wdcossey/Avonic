@@ -77,6 +77,8 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
 
 - **A click** anywhere on the toggle flips it, on release, every time. **Space** flips it on key down, and again on each
   repeat. Enter does nothing. `IonChange` fires for each, and not when `Checked` is set in code.
+- **A handler** of `IonChange`, `IonFocus` or `IonBlur` **that throws** is logged (Avalonia's `Logger`, `Error`), and the click, the drag or the
+  focus goes on, as `emit()`'s `dispatchEvent` reports a listener's exception and returns (#373).
 - **A drag on the track** captures 5 px from the press, and then flips the toggle each time it's more than 10 px past the
   capture towards the other side, with `IonChange` each time. The drag focuses the toggle. A click within 300 ms of a drag's end
   is ignored. A drag that starts on the label isn't one, and a mouse still clicks on release.

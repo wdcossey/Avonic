@@ -154,6 +154,6 @@ None.
 - **A handler that throws,** of `IonStart`, `IonPullStart`, `IonRefresh`, or `IonPullEnd` from a reset or a page leaving
   mid-pull, is logged (Avalonia's `Logger`, `Error`), and the pull goes on: the other start event comes, the gesture comes back on
   for the next pull, and a detach finishes, as `dispatchEvent` reports a listener's exception and returns (#360). The handlers
-  after it on the route aren't called.
+  after it on the route aren't called. A throwing `IonPull` is logged by the gesture, and the next move raises it again (#387).
 - Tried in a real window with touch, the wheel and the mouse by `tools/real-window`; not on a device. #176's four checks there
   haven't been run yet.

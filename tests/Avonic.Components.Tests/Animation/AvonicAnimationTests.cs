@@ -564,6 +564,41 @@ public class AvonicAnimationTests
         Assert.Same(animation, seen);
     }
 
+    // Play()'s own callback is the last, and the parent waits for its child, so a throw that ended the loop left both for good, as
+    // Ionic's do (docs/infra/ionic-issues.md).
+    [AvaloniaTheory]
+    [InlineData("read", "after-read callback")]
+    [InlineData("write", "after-write callback")]
+    [InlineData("every", "onFinish")]
+    [InlineData("once", "onFinish")]
+    public void A5_A_Callback_That_Throws_At_The_End_Is_Logged_And_The_Play_And_The_Parents_Complete(string which, string logged)
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var clock = new TestClock();
+        var (scene, element) = Stage();
+        using var shown = scene;
+        var after = new List<string>();
+        var child = AvonicAnimation.Create().AddElement(element).FromTo("opacity", 0, 1).Duration(50);
+        void Throw() => throw new InvalidOperationException("an app's callback");
+        _ = which switch
+        {
+            "read" => child.AfterAddRead(Throw).AfterAddRead(() => after.Add("next")),
+            "write" => child.AfterAddWrite(Throw).AfterAddWrite(() => after.Add("next")),
+            "every" => child.OnFinish((_, _) => Throw()).OnFinish((_, _) => after.Add("next")),
+            _ => child.OnFinish((_, _) => Throw(), oneTimeCallback: true).OnFinish((_, _) => after.Add("next"), oneTimeCallback: true),
+        };
+        var parent = AvonicAnimation.Create().AddAnimation(child);
+
+        var play = parent.Play();
+        clock.At(100);
+
+        Assert.Equal(["next"], after);
+        Assert.True(play.IsCompletedSuccessfully);
+        Assert.False(child.IsRunning());
+        Assert.Equal(1, log.Logged($"An animation's {logged} threw"));
+        Assert.Equal(0, log.FrameThrew);
+    }
+
     [AvaloniaFact]
     public void A5_A_Later_Animation_Of_The_Same_Property_Wins_And_The_Earlier_Shows_Again_When_It_Goes()
     {

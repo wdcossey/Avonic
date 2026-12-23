@@ -8,6 +8,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -394,6 +395,27 @@ public class AvonicRadioTests
         button.Focus();
         Dispatcher.UIThread.RunJobs();
         Assert.Empty(log);
+    }
+
+    // ionFocus.emit and ionBlur.emit report a listener's exception and return (#373): the group's arrow still sets the value.
+    [AvaloniaFact]
+    public void R6_A_Throwing_IonFocus_Or_IonBlur_Is_Logged_And_The_Arrow_Still_Checks_The_Next()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var a = Radio("a");
+        var b = Radio("b");
+        var group = Group(a, b);
+        a.IonBlur += (_, _) => throw new InvalidOperationException("an app's handler");
+        b.IonFocus += (_, _) => throw new InvalidOperationException("an app's handler");
+        var changes = Changes(group);
+        using var scene = Show(group);
+
+        Click(scene, a);
+        Press(scene, PhysicalKey.ArrowDown);
+        Assert.True(b.IsFocused);
+        Assert.Equal("b", group.Value);
+        Assert.Equal(["a", "b"], changes);
+        Assert.Equal(2, errors.HandlerThrew);
     }
 
     // ── R7: the tab stop ─────────────────────────────────────────────────────────────────────
@@ -1432,6 +1454,28 @@ public class AvonicRadioTests
         Press(scene, PhysicalKey.Space);
         Assert.Equal("b", group.Value);
         Assert.Equal(["b"], changes);
+    }
+
+    // onKeydown's Space calls preventDefault after ionChange.emit, which reports a listener's exception and returns (#373).
+    [AvaloniaFact]
+    public void G4_A_Throwing_IonChange_Is_Logged_And_The_Key_Is_Still_Handled()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var (group, r) = Keyed(Radio("a"), Radio("b"));
+        group.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = Show(group);
+        var handled = new List<bool>();
+        scene.Window.AddHandler(InputElement.KeyDownEvent, (_, e) => handled.Add(e.Handled), RoutingStrategies.Bubble, handledEventsToo: true);
+        r[0].Focus(NavigationMethod.Tab);
+
+        Press(scene, PhysicalKey.Space);
+        Assert.Equal("a", group.Value);
+        Press(scene, PhysicalKey.ArrowDown);
+        Assert.Equal("b", group.Value);
+        Click(scene, r[0]);
+        Assert.Equal("a", group.Value);
+        Assert.Equal([true, true], handled);
+        Assert.Equal(3, errors.HandlerThrew);
     }
 
     [AvaloniaFact]

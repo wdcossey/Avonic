@@ -231,6 +231,20 @@ public sealed class Gesture : IDisposable
         }
     }
 
+    /// <summary>
+    /// A callback of the config's, called: its exception is logged, and the gesture goes on as after one that returned. A control
+    /// raises an app's events in them (<c>ionDrag</c>, <c>ionReorderMove</c>, <c>ionPull</c>), which Ionic raises with <c>emit()</c>,
+    /// whose <c>dispatchEvent</c> reports a listener's exception and returns; Avalonia's <c>RaiseEvent</c> passes it on, here to
+    /// the frame or to the input that the gesture was handling (#360, #387).
+    /// </summary>
+    private void Call(string messageTemplate, Action<GestureDetail>? callback)
+    {
+        if (callback is not null)
+        {
+            ReportException.Call(_el, messageTemplate, callback, _detail);
+        }
+    }
+
     private void FireOnMove()
     {
         _frame = null;
@@ -242,7 +256,7 @@ public sealed class Gesture : IDisposable
         }
 
         _isMoveQueued = false;
-        _config.OnMove?.Invoke(_detail);
+        Call("The gesture's onMove threw: {Exception}", _config.OnMove);
     }
 
     private bool TryToCapturePan(PointerEventArgs ev)
@@ -327,11 +341,7 @@ public sealed class Gesture : IDisposable
             TopLevel.GetTopLevel(_el)?.FocusManager?.Focus(null);
         }
 
-        if (_config.OnStart is { } onStart)
-        {
-            ReportException.Call(_el, "The gesture's onStart threw: {Exception}", () => onStart(_detail));
-        }
-
+        Call("The gesture's onStart threw: {Exception}", _config.OnStart);
         _hasFiredStart = true;
     }
 
@@ -366,19 +376,19 @@ public sealed class Gesture : IDisposable
 
         if (tmpHasCaptured)
         {
-            _config.OnEnd?.Invoke(_detail);
+            Call("The gesture's onEnd threw: {Exception}", _config.OnEnd);
             return;
         }
 
         // Not captured any event
-        _config.NotCaptured?.Invoke(_detail);
+        Call("The gesture's notCaptured threw: {Exception}", _config.NotCaptured);
     }
 
     private void AbortGesture()
     {
         Reset();
         StopPointerEvents();
-        _config.NotCaptured?.Invoke(_detail);
+        Call("The gesture's notCaptured threw: {Exception}", _config.NotCaptured);
     }
 
     private static void CalcGestureData(GestureDetail detail, PointerEventArgs? ev)

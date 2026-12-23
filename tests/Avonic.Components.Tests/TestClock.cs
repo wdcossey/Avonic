@@ -47,7 +47,7 @@ internal sealed class TestClock : IDisposable
         _installed = this;
         AvonicConfig.Now      = () => Now;
         AvonicConfig.Schedule = Schedule;
-        AvonicConfig.RequestFrame = (_, callback) => AvonicConfig.Schedule(callback, AvonicConfig.FrameInterval);
+        AvonicConfig.RequestFrame = RequestFrame;
         if (timesEvents)
         {
             AvonicConfig.EventTime = _ => Now.TotalMilliseconds;
@@ -85,7 +85,7 @@ internal sealed class TestClock : IDisposable
 
                 _scheduled.Remove(next);
                 Now = next.Due;              // callbacks observe the time they were due for
-                next.Callback();
+                next.Run();
             }
         }
         finally
@@ -117,15 +117,42 @@ internal sealed class TestClock : IDisposable
     private IDisposable Schedule(Action callback, TimeSpan delay)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
-        var item = new Scheduled(Now + delay, callback);
+        return Add(new Scheduled(Now + delay, callback));
+    }
+
+    /// <summary>
+    /// A frame, a frame interval on. In a window it runs as a real one does, its exception logged and the callbacks after it run;
+    /// outside one it's a timer. In a test, an exception logged with no log to catch it is thrown (<see cref="UncaughtErrors"/>),
+    /// so <see cref="At"/> still fails on a callback's failing assertion, or on a bug.
+    /// </summary>
+    private IDisposable RequestFrame(Avalonia.Visual visual, Action callback) =>
+        Avalonia.Controls.TopLevel.GetTopLevel(visual) is null
+            ? AvonicConfig.Schedule(callback, AvonicConfig.FrameInterval)
+            : Add(new Scheduled(Now + AvonicConfig.FrameInterval, callback, visual));
+
+    private Scheduled Add(Scheduled item)
+    {
         _scheduled.Add(item);
         return item;
     }
 
-    private sealed class Scheduled(TimeSpan due, Action callback) : IDisposable
+    /// <param name="frameOf">The visual whose frame it is, for a frame: it runs as a real one does, its exception logged.</param>
+    private sealed class Scheduled(TimeSpan due, Action callback, Avalonia.Visual? frameOf = null) : IDisposable
     {
-        public TimeSpan Due      { get; } = due;
-        public Action   Callback { get; } = callback;
+        public TimeSpan Due { get; } = due;
+
+        public void Run()
+        {
+            if (frameOf is null)
+            {
+                callback();
+            }
+            else
+            {
+                AvonicConfig.RunFrame(frameOf, callback);
+            }
+        }
+
         public bool     IsDisposed { get; private set; }
         public void Dispose() => IsDisposed = true;
     }

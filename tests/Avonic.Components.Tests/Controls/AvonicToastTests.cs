@@ -12,6 +12,7 @@ using Avonic.Components.Animation;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
 using Avonic.Components.Overlays;
+using Avonic.Components.Tests.Behaviors;
 using Stage = Avonic.Components.Tests.Controls.AvonicModalTests.Stage;
 
 namespace Avonic.Components.Tests.Controls;
@@ -457,7 +458,11 @@ public class AvonicToastTests
         await Task.Yield();
         Stage.Settle();
         Assert.Empty(stage.Log);
-        stage.Click(Centre(second.EndButtonControls[1], stage));
+        using (new ErrorLog())
+        {
+            stage.Click(Centre(second.EndButtonControls[1], stage));
+        }
+
         Assert.Contains(stage.Log, l => l.StartsWith("2:willDismiss(,)", StringComparison.Ordinal));
     }
 

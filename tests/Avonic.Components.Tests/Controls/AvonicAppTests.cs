@@ -374,7 +374,7 @@ public class AvonicAppTests
 
     // ── K: keyboard assist ───────────────────────────────────────────────────────────────────
 
-    private sealed class FakePane
+    internal sealed class FakePane
     {
         private EventHandler<InputPaneStateEventArgs>? _stateChanged;
 
@@ -508,6 +508,27 @@ public class AvonicAppTests
         stage.Pane.Set(InputPaneState.Open, 300, 0);
         stage.Clock.At(100);
         Assert.Empty(stage.Log);
+    }
+
+    /// <summary>
+    /// Ionic raises both with <c>dispatchEvent</c>, which reports a listener's exception and returns: it's logged, and the next change
+    /// of the keyboard is heard (#387).
+    /// </summary>
+    [AvaloniaFact]
+    public void K4_A_Throwing_Handler_Is_Logged_And_The_Next_Change_Is_Raised()
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var stage = new KeyboardStage();
+        stage.Window.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+        stage.Window.AddHandler(KeyboardAssist.IonKeyboardDidHideEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+
+        stage.Pane.Set(InputPaneState.Open, 300, 0);
+        stage.Clock.At(10);
+        stage.Pane.Set(InputPaneState.Closed, 0, 0);
+        stage.Clock.At(20);
+
+        Assert.Equal(["show 300@0", "hide@10"], stage.Log);
+        Assert.Equal(2, log.HandlerThrew);
     }
 
     // ── F: setFocus ──────────────────────────────────────────────────────────────────────────
@@ -919,6 +940,39 @@ public class AvonicAppTests
         KeyboardShows(stage.Scene.Window, 290);
         stage.At(950);
         Assert.Equal(78, stage.Offset);
+    }
+
+    // The scroll that waits for the keyboard hears it past an app's handler that throws, so it doesn't wait out its second (#387).
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void I7_A_Throwing_App_Handler_Does_Not_Keep_The_Scroll_Waiting(bool password)
+    {
+        using var log = new Behaviors.ErrorLog();
+        var pane = new FakePane();
+        using var stage = new ShimStage(after: 0, pane: pane);
+        stage.Scene.Window.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+        stage.Input.Type = password ? InputType.Password : InputType.Text;
+        stage.Native.Focus();
+        Dispatcher.UIThread.RunJobs();
+        stage.At(200);
+        Assert.Equal(0, stage.Offset);
+
+        pane.Set(InputPaneState.Open, 290, 0);
+        stage.At(210);
+        if (password)
+        {
+            // Its second show: the passwords bar.
+            stage.At(400);
+            Assert.Equal(0, stage.Offset);
+            pane.Set(InputPaneState.Open, 290, 0);
+            stage.At(410);
+        }
+
+        // To the end of the page, as in I7 above.
+        stage.At(900);
+        Assert.Equal(78, stage.Offset);
+        Assert.Equal(password ? 2 : 1, log.HandlerThrew);
     }
 
     [AvaloniaFact]
@@ -1428,6 +1482,40 @@ public class AvonicAppTests
         Assert.Equal(56, stage.Content.KeyboardOffset);
         stage.At(500);
         Assert.Equal(138, stage.Offset);
+    }
+
+    /// <summary>
+    /// An app's handlers of both keyboard events, added before the app is attached, so before the shims', and throwing: the DOM's
+    /// other listeners still hear them, so the field is padded for the keyboard, and the padding goes with it, as in W2 (#387).
+    /// </summary>
+    [AvaloniaFact]
+    public void W14_A_Throwing_App_Handler_Does_Not_Keep_The_Shims_From_Hearing_The_Keyboard()
+    {
+        using var log = new Behaviors.ErrorLog();
+        var pane = new FakePane();
+        using var stage = new ShimStage(pane: pane, platform: "windows");
+        var window = stage.Scene.Window;
+        var app = window.Content;
+        window.Content = null;
+        Dispatcher.UIThread.RunJobs();
+        window.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+        window.AddHandler(KeyboardAssist.IonKeyboardDidHideEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+        window.Content = app;
+        Dispatcher.UIThread.RunJobs();
+
+        stage.Native.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, stage.Content.KeyboardOffset);
+        pane.Set(InputPaneState.Open, 300, 0);
+        stage.At(10);
+        Assert.Equal(300, stage.Content.KeyboardOffset);
+        stage.At(600);
+        Assert.NotEqual(0, stage.Offset);
+
+        pane.Set(InputPaneState.Closed, 0, 0);
+        stage.At(800);
+        Assert.Equal(0, stage.Content.KeyboardOffset);
+        Assert.Equal(2, log.HandlerThrew);
     }
 
     // Measured on Windows 11 at 125% (#189): ITipInvocation's floating keyboard at 547.2, 797.6, 1194.4 x 488 in the client's DIPs, just

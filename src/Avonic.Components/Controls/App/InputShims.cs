@@ -129,16 +129,16 @@ internal static class InputShims
             _followsPane = !AvonicConfig.KeyboardIsTheOnlyOne(IsPlatform) && (_pane is not null || IsPlatform("windows"));
             topLevel.AddHandler(InputElement.GotFocusEvent, OnGotFocus, RoutingStrategies.Bubble, handledEventsToo: true);
             topLevel.AddHandler(InputElement.LostFocusEvent, OnLostFocus, RoutingStrategies.Bubble, handledEventsToo: true);
-            topLevel.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, OnKeyboardShow);
-            topLevel.AddHandler(KeyboardAssist.IonKeyboardDidHideEvent, OnKeyboardHide);
+            KeyboardAssist.AddOwnShowListener(topLevel, OnKeyboardShow);
+            KeyboardAssist.AddOwnHideListener(topLevel, OnKeyboardHide);
         }
 
         public void Detach()
         {
             topLevel.RemoveHandler(InputElement.GotFocusEvent, OnGotFocus);
             topLevel.RemoveHandler(InputElement.LostFocusEvent, OnLostFocus);
-            topLevel.RemoveHandler(KeyboardAssist.IonKeyboardDidShowEvent, OnKeyboardShow);
-            topLevel.RemoveHandler(KeyboardAssist.IonKeyboardDidHideEvent, OnKeyboardHide);
+            KeyboardAssist.RemoveOwnShowListener(topLevel, OnKeyboardShow);
+            KeyboardAssist.RemoveOwnHideListener(topLevel, OnKeyboardHide);
             _cancelWait?.Invoke();
             _cancelWait = null;
             _paddingTimer?.Dispose();
@@ -330,10 +330,10 @@ internal static class InputShims
             {
                 done = true;
                 timeout?.Dispose();
-                topLevel.RemoveHandler(KeyboardAssist.IonKeyboardDidShowEvent, OnShowForScroll);
+                KeyboardAssist.RemoveOwnShowListener(topLevel, OnShowForScroll);
                 if (onFirstShow is not null)
                 {
-                    topLevel.RemoveHandler(KeyboardAssist.IonKeyboardDidShowEvent, onFirstShow);
+                    KeyboardAssist.RemoveOwnShowListener(topLevel, onFirstShow);
                 }
             }
 
@@ -367,14 +367,14 @@ internal static class InputShims
                     scrollAmount += ScrollAmountPadding;
                     onFirstShow = (_, _) =>
                     {
-                        topLevel.RemoveHandler(KeyboardAssist.IonKeyboardDidShowEvent, onFirstShow!);
-                        topLevel.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, OnShowForScroll);
+                        KeyboardAssist.RemoveOwnShowListener(topLevel, onFirstShow!);
+                        KeyboardAssist.AddOwnShowListener(topLevel, OnShowForScroll);
                     };
-                    topLevel.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, onFirstShow);
+                    KeyboardAssist.AddOwnShowListener(topLevel, onFirstShow);
                 }
                 else
                 {
-                    topLevel.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, OnShowForScroll);
+                    KeyboardAssist.AddOwnShowListener(topLevel, OnShowForScroll);
                 }
 
                 timeout = AvonicConfig.Schedule(ScrollContent, KeyboardWait);

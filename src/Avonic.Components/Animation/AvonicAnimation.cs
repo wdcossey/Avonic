@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Animation.Easings;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Animation;
 
@@ -654,16 +655,21 @@ public sealed class AvonicAnimation
         ApplyClassesAndStyles(_beforeAddClasses, _beforeRemoveClasses, _beforeStyles);
     }
 
+    /// <summary>
+    /// Each callback's exception is logged, and the rest run: one that ended this here would leave <see cref="Play"/>'s task, whose own
+    /// callback is the last, and the parent animation waiting for good, and an overlay's dismiss with them, as Ionic's does (#387,
+    /// <c>docs/infra/ionic-issues.md</c>).
+    /// </summary>
     private void AfterAnimation()
     {
         foreach (var read in _afterAddRead)
         {
-            read();
+            ReportException.Call(this, "An animation's after-read callback threw: {Exception}", read);
         }
 
         foreach (var write in _afterAddWrite)
         {
-            write();
+            ReportException.Call(this, "An animation's after-write callback threw: {Exception}", write);
         }
 
         var currentStep = _willComplete ? 1 : 0;
@@ -675,14 +681,14 @@ public sealed class AvonicAnimation
 
         foreach (var (callback, _) in _onFinish.Where(c => !c.OneTime).ToArray())
         {
-            callback(currentStep, this);
+            Finish(callback);
         }
 
         var oneTime = _onFinish.Where(c => c.OneTime).ToArray();
         _onFinish.RemoveAll(c => c.OneTime);
         foreach (var (callback, _) in oneTime)
         {
-            callback(currentStep, this);
+            Finish(callback);
         }
 
         _shouldCalculateNumAnimations = true;
@@ -692,6 +698,9 @@ public sealed class AvonicAnimation
         }
 
         _willComplete = true;
+
+        void Finish(Action<int, AvonicAnimation> callback) =>
+            ReportException.Call(this, "An animation's onFinish threw: {Exception}", () => callback(currentStep, this));
     }
 
     private void ApplyClassesAndStyles(List<string> add, List<string> remove, Dictionary<string, object> styles)

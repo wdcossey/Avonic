@@ -337,6 +337,15 @@ behind a transition that never ends (or skipped, with `skipIfBusy`). A minimal p
 **Avonic** calls `done` once and logs its exception, as the DOM reports a listener's; the call settles and the queue goes on
 (`AvonicNavTests.N25_A_throwing_done_callback_is_called_once_and_the_call_settles_and_the_queue_runs`). Fairly sure, from the code.
 
+## `createAnimation`: an `onFinish` that throws leaves `play()` waiting for good
+
+`afterAnimation` calls the `afterAddRead`, `afterAddWrite` and `onFinish` callbacks in plain loops, and `play()` resolves through a
+one-time `onFinish` of its own, which comes last. So a callback of an app's that throws, in a custom `leaveAnimation` say, stops the
+loop: the promise never settles, `parentAnimation.animationFinish()` isn't called, and an overlay's `dismiss()` waits for ever, the
+overlay still there and its lock held. Read from `utils/animation/animation.js`, not run.
+
+**Avonic** logs each callback's exception and runs the rest, so the play completes (#387).
+
 ## `ion-split-pane`: the old main keeps its mark when `contentId` changes, so two children share the room
 
 **Measured in Ionic 9.0.11, md, headless Chromium (#78; `docs/components/ion-split-pane/ref/measurements.txt`, S20).**

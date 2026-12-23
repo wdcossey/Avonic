@@ -611,6 +611,71 @@ public class AvonicToggleTests
         AssertClose(OverWhite(Primary, 0.5), Pixel(scene, 46, 48 + 23));
     });
 
+    // Ionic's ionChange.emit reports a listener's exception and returns (#373): a click, a drag and a tap an item passes on each go on.
+    [AvaloniaFact]
+    public void T01_A_Throwing_IonChange_Is_Logged_And_Each_Click_And_Drag_Still_Flips_It()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var (toggle, scene) = Stub();
+        using var _ = scene;
+        using var clock = new TestClock();
+        toggle.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+        var start = Centre(Track(toggle), scene);
+
+        Click(scene, start);
+        Assert.True(toggle.Checked);
+        Click(scene, start);
+        Assert.False(toggle.Checked);
+        Assert.Equal(2, errors.HandlerThrew);
+
+        // The drag goes on after the throw, and ends: back the other way it flips again, and it's no longer activated.
+        var mouse = new Mouse(scene, clock).Down(start, 1000).Move(start + new Point(5, 0), 1020).Move(start + new Point(25, 0), 1040);
+        clock.At(1060);
+        Assert.True(toggle.Checked);
+        mouse.Move(start - new Point(25, 0), 1080);
+        clock.At(1100);
+        Assert.False(toggle.Checked);
+        mouse.Up(start - new Point(25, 0), 1120);
+        Assert.DoesNotContain(":activated", toggle.Classes);
+        Assert.Equal(4, errors.HandlerThrew);
+        Assert.Equal(0, errors.GestureThrew("onMove"));
+    }
+
+    [AvaloniaFact]
+    public void T12_After_A_Throwing_IonChange_From_The_Items_Padding_The_Tap_Is_Still_Stopped() => InstalledTheme.Run(_ =>
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var toggle = new AvonicToggle { Content = "Default" };
+        toggle.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = InItems(toggle);
+        var tapped = 0;
+        scene.Window.AddHandler(InputElement.TappedEvent, (_, _) => tapped++);
+
+        Click(scene, new Point(5, 20));
+        Assert.True(toggle.Checked);
+        Assert.Equal(0, tapped);
+        Assert.Equal(1, errors.HandlerThrew);
+    });
+
+    [AvaloniaFact]
+    public void T10_A_Throwing_IonFocus_Or_IonBlur_Is_Logged_And_The_Click_And_The_Focus_Go_On()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var other = new Button { Content = "Other" };
+        var toggle = new AvonicToggle { Content = "Label" };
+        using var scene = new Scene(new StackPanel { Children = { toggle, other } });
+        toggle.IonFocus += (_, _) => throw new InvalidOperationException("an app's handler");
+        toggle.IonBlur += (_, _) => throw new InvalidOperationException("an app's handler");
+
+        Click(scene, Centre(Track(toggle), scene));
+        Assert.True(toggle.IsFocused);
+        Assert.True(toggle.Checked);
+        other.Focus();
+        Settle();
+        Assert.True(other.IsFocused);
+        Assert.Equal(2, errors.HandlerThrew);
+    }
+
     // ── 10: focus ────────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

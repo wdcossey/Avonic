@@ -815,7 +815,7 @@ public class AvonicPickerColumn : ItemsControl
         }
 
         SetCurrentValue(ValueProperty, value);
-        RaiseEvent(new PickerColumnChangeEventArgs(IonChangeEvent, value));
+        ReportException.Raise(this, new PickerColumnChangeEventArgs(IonChangeEvent, value));
     }
 
     /// <summary>Ionic's <c>valueChange</c> watcher: only a visible column scrolls to its value.</summary>

@@ -325,7 +325,7 @@ public partial class AvonicModal
         if (TopLevel.GetTopLevel(this) is { } topLevel)
         {
             _keyboardTopLevel = topLevel;
-            topLevel.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, OnKeyboardDidShow);
+            KeyboardAssist.AddOwnShowListener(topLevel, OnKeyboardDidShow);
         }
 
         if (_isSheetModal)
@@ -430,8 +430,12 @@ public partial class AvonicModal
         _sheetTransition = null;
         SheetBackdropOff = false;
         _backdrop?.ClearValue(IsHitTestVisibleProperty);
-        _keyboardTopLevel?.RemoveHandler(KeyboardAssist.IonKeyboardDidShowEvent, OnKeyboardDidShow);
-        _keyboardTopLevel = null;
+        if (_keyboardTopLevel is { } keyboardTopLevel)
+        {
+            KeyboardAssist.RemoveOwnShowListener(keyboardTopLevel, OnKeyboardDidShow);
+            _keyboardTopLevel = null;
+        }
+
         _offsetTopWatch?.Dispose();
         _offsetTopWatch = null;
     }
@@ -691,11 +695,11 @@ public partial class AvonicModal
         }
     }
 
-    internal void RaiseDragStart() => RaiseEvent(new RoutedEventArgs(IonDragStartEvent, this));
+    internal void RaiseDragStart() => ReportException.Raise(this, new RoutedEventArgs(IonDragStartEvent, this));
 
-    internal void RaiseDragMove(ModalDragEventArgs e) => RaiseEvent(e);
+    internal void RaiseDragMove(ModalDragEventArgs e) => ReportException.Raise(this, e);
 
-    internal void RaiseDragEnd(ModalDragEventArgs e) => RaiseEvent(e);
+    internal void RaiseDragEnd(ModalDragEventArgs e) => ReportException.Raise(this, e);
 
     private void Warn(string message) =>
         Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "[ion-modal] - {Message}", message);

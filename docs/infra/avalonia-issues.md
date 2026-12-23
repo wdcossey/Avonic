@@ -200,6 +200,20 @@ timer by reflection, into `DefaultRenderLoop._timer`, `HeadlessRenderTimer._forc
 every Avalonia upgrade.** `Harness/ManualRenderTimerTests.cs` holds what it does. From CornflowerUI's harness (PR #157). An option on
 the headless platform for a manual render timer would remove the reflection.
 
+## A `RequestAnimationFrame` callback that throws ends the pass, and the callbacks after it wait for another
+
+**Measured in a headless test, and the cause read from 12.1.4 decompiled.** With three callbacks waiting for one frame and the second
+throwing, the first runs, the exception reaches `Dispatcher.UnhandledException` (or the app ends), and the third doesn't run, for any
+number of render ticks, until something else calls `RequestAnimationFrame`: then the new callback runs first, and the third a pass
+after it. `MediaContextClock.Pulse` swaps its two queues, then runs `while (queue.TryDequeue(out var frame)) frame(now);` with no
+catch, so what's left stays in the queue that the next pass swaps in for new callbacks, and nothing asks for that pass. The same
+exception leaves `RenderCore`, so that pass's layout and commit are skipped too. A browser runs every `requestAnimationFrame` callback
+of a frame and reports each exception. In Avonic an app's `IonScroll` handler that threw left the animations waiting for the same
+frame unfinished while nothing else asked for one, so `AvonicConfig.RequestFrame` catches and logs a callback's exception itself
+(#387). An app's own `TopLevel.RequestAnimationFrame` callback that throws still does it.
+`ManualRenderTimerTests.Avalonias_Pass_Ends_At_A_Callback_That_Throws_And_The_Rest_Wait_For_Another_To_Ask_For_A_Frame` holds what
+Avalonia does.
+
 ## A one-line `TextBox` takes Page Up and Page Down and does nothing with them
 
 **Measured in a headless test with `SimpleTheme`, and the cause not read.** With a one-line `TextBox` focused, Page Up and Page Down come

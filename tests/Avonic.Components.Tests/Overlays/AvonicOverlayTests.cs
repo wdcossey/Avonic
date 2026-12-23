@@ -507,6 +507,31 @@ public class AvonicOverlayTests
         Assert.Null(overlay.GetVisualParent());
     }
 
+    // An app's leave animation whose onFinish throws at its last frame: the dismiss still ends, and the overlay can be presented again.
+    [AvaloniaFact]
+    public void O10_A_Leave_Animation_Whose_OnFinish_Throws_Still_Dismisses()
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var stage = new Stage();
+        var overlay = new TestOverlay
+        {
+            LeaveAnimation = (element, _) => AvonicAnimation.Create().AddElement(element).FromTo("opacity", 1, 0).Duration(100)
+                .OnFinish((_, _) => throw new InvalidOperationException("an app's callback")),
+        };
+        overlay.Present(stage.Window);
+        stage.At(200);
+
+        var dismiss = overlay.Dismiss();
+        stage.At(400);
+        Assert.True(dismiss.IsCompletedSuccessfully);
+        Assert.Null(overlay.GetVisualParent());
+        Assert.Equal(1, log.Logged("An animation's onFinish threw"));
+
+        overlay.Present(stage.Window);
+        stage.At(600);
+        Assert.NotNull(overlay.GetVisualParent());
+    }
+
     [AvaloniaFact]
     public void O7_It_Cannot_Be_Hit_During_Its_Dismiss()
     {

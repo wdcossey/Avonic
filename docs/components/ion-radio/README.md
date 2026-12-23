@@ -80,6 +80,8 @@ The group has no variables: its helper text is `Avonic.TextColorStep300Brush` an
   nothing, unless `AllowEmptySelection`, when it clears the value. Alone, a click checks a radio.
 - **The keys**, on a focused radio of the group: Down and Right go to the next enabled radio, Up and Left to the previous, wrapping,
   focus it and check it. Space checks the focused radio, or with `AllowEmptySelection` clears a value. Enter does nothing.
+- **A handler** of `IonFocus`, `IonBlur` or the group's `IonChange` **that throws** is logged (Avalonia's `Logger`, `Error`), and the click or the
+  key goes on, as `emit()`'s `dispatchEvent` reports a listener's exception and returns (#373).
 - **The tab stop** is the first enabled radio whose value is the group's, or the first enabled radio, so Tab goes into the group at the
   choice and out again.
 - **In an item**, the radio fills the row, and the item is the cover: it ripples and shows focus, and a tap on its padding clicks the
