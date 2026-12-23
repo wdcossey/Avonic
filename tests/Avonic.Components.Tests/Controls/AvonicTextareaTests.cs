@@ -1730,24 +1730,140 @@ public class AvonicTextareaTests
         });
     }
 
-    // A textarea taller than the page's scroller, its caret on its last line, below the scroller's bottom, all its lines shown.
-    // Chromium's focus() reveals the caret in the page too: measured, an ion-textarea rows="60" with 50 lines, focused by code or
-    // Tab, the page at 505, centring the caret's line. Here focus leaves the page to its scroller, which brings the text box's top
-    // into view (ScrollViewer.BringIntoViewOnFocusChange), as before #337: the field's own reveal stays in the field.
+    // ── Focus in a textarea taller than the page scrolls the page to the caret (#340) ────────────
+
+    // Measured on Ionic 9.0.11 (measure-tall.js, a throwaway script), an ion-textarea rows="60" with 50 lines, 1080 high, at the
+    // top of an 844 px ion-content, its caret on its last line, below the fold: focused by setFocus(), by Tab, by Shift+Tab or by
+    // a click on its label, the page at 513, the caret's line centred; with the caret on line 10, in view, the page stays, at 0
+    // or at 60; with the caret at 0 and the page at 400, the page at 0. Here the caret's line comes just into view.
     [AvaloniaFact]
-    public void R04_Focus_Leaves_The_Page_To_Its_Scroller_For_A_Textarea_Taller_Than_The_Page()
+    public void R04_Focus_Scrolls_The_Page_To_The_Caret_Of_A_Textarea_Taller_Than_The_Page() => WithTall(29, (textarea, field) =>
     {
-        var textarea = new AvonicTextarea { Label = "Name", Rows = 30 };
+        textarea.SetFocus();
+        Settle();
+        field.AssertPageShowsCaret("setFocus()");
+        Assert.Equal(field.Page.Viewport.Height, field.CaretInPage().Bottom, 0.5);
+
+        field.Blur();
+        field.Page.Offset = default;
+        Settle();
+        field.Tab();
+        Assert.True(field.Native.IsKeyboardFocusWithin);
+        field.AssertPageShowsCaret("Tab");
+
+        field.Blur();
+        field.Page.Offset = default;
+        Settle();
+        field.Click(Part<Avalonia.Controls.Presenters.ContentPresenter>(textarea, "PART_LabelContent"));
+        Assert.True(field.Native.IsKeyboardFocusWithin);
+        field.AssertPageShowsCaret("a click on its label");
+
+        // The caret above the page's viewport, which the textarea covers.
+        field.Blur();
+        field.Native.CaretIndex = 0;
+        field.Page.Offset = new Vector(0, 300);
+        Settle();
+        textarea.SetFocus();
+        Settle();
+        field.AssertPageShowsCaret("setFocus(), the caret above");
+
+        // The caret already in view: the page stays.
+        field.Blur();
+        field.Native.CaretIndex = textarea.Value!.IndexOf("line 12", StringComparison.Ordinal);
+        field.Page.Offset = new Vector(0, 200);
+        Settle();
+        field.AssertPageShowsCaret("line 12");
+        textarea.SetFocus();
+        Settle();
+        Assert.Equal(200, field.Page.Offset.Y, 0.5);
+    });
+
+    // The caret out of view in the textarea's own lines and in the page: Chromium's focus() scrolls both.
+    [AvaloniaFact]
+    public void R04_Focus_Scrolls_A_Tall_Textareas_Own_Lines_And_Then_The_Page_To_The_Caret() => WithTall(60, (textarea, field) =>
+    {
+        field.AssertShowsFirstLines("unfocused");
+        textarea.SetFocus();
+        Settle();
+        field.AssertShowsLastLines("setFocus()");
+        field.AssertPageShowsCaret("setFocus()");
+        Assert.Equal(field.Page.Viewport.Height, field.CaretInPage().Bottom, 0.5);
+    });
+
+    // Measured, the same textarea: a click on it, its caret on its last line until then, the page stays at 0; setFocus() with
+    // lines 45 to 49 selected, below the fold, or all of it, the page stays at 0: Chromium's focus() reveals a caret, not a
+    // selection. Here the page's scroller brings the textarea's top into view, as it does any focused control.
+    [AvaloniaFact]
+    public void R04_A_Click_Or_A_Selection_Doesnt_Scroll_The_Page_To_A_Tall_Textareas_Caret() => WithTall(29, (textarea, field) =>
+    {
+        var top = field.Native.TranslatePoint(default, (Visual)field.Page.Content!)!.Value.Y;
+        field.Page.Offset = new Vector(0, top);
+        Settle();
+        var middle = field.Page.TranslatePoint(new Point(40, 100), field.Scene.Window)!.Value;
+        field.Scene.Window.MouseDown(middle, MouseButton.Left, RawInputModifiers.None);
+        field.Scene.Window.MouseUp(middle, MouseButton.Left, RawInputModifiers.None);
+        Settle();
+        Assert.True(field.Native.IsKeyboardFocusWithin);
+        Assert.Equal(top, field.Page.Offset.Y, 0.5);
+
+        field.Blur();
+        field.Native.SelectionStart = textarea.Value!.Length - 20;
+        field.Native.SelectionEnd = textarea.Value.Length;
+        field.Page.Offset = default;
+        Settle();
+        textarea.SetFocus();
+        Settle();
+        Assert.Equal(20, field.Native.SelectionEnd - field.Native.SelectionStart);
+        Assert.Equal(top, field.Page.Offset.Y, 0.5);
+    });
+
+    // An app that turns the page's own scroll on focus off, Avalonia's focus({ preventScroll: true }): measured, 0.
+    [AvaloniaFact]
+    public void R04_A_Page_That_Doesnt_Scroll_On_Focus_Stays_For_A_Tall_Textarea_Too() => WithTall(29, (textarea, field) =>
+    {
+        field.Page.BringIntoViewOnFocusChange = false;
+        textarea.SetFocus();
+        Settle();
+        Assert.True(field.Native.IsKeyboardFocusWithin);
+        Assert.Equal(0, field.Page.Offset.Y);
+    });
+
+    // Measured in Chromium (measure-window2.js), the same textarea focused, the page scrolled back to 0, then another tab in front
+    // and this one back: the textarea has blur and focus events, and the page stays at 0.
+    [AvaloniaFact]
+    public void R04_The_Window_Active_Again_Doesnt_Scroll_The_Page_To_A_Tall_Textareas_Caret() => WithTall(29, (textarea, field) =>
+    {
+        textarea.SetFocus();
+        Settle();
+        var top = field.Native.TranslatePoint(default, (Visual)field.Page.Content!)!.Value.Y;
+        field.Page.Offset = new Vector(0, top);
+        Settle();
+
+        TextFieldOwnScroll.WindowAwayAndBack(field.Scene.Window, () => { });
+        Assert.True(field.Native.IsKeyboardFocusWithin);
+        Assert.Equal(top, field.Page.Offset.Y, 0.5);
+
+        // Focus lost to nothing in an active window, and given back from code, is a focus() as any.
+        TopLevel.GetTopLevel(textarea)!.FocusManager!.Focus(null);
+        Settle();
+        Assert.False(field.Native.IsKeyboardFocusWithin);
+        textarea.SetFocus();
+        Settle();
+        field.AssertPageShowsCaret("setFocus()");
+    });
+
+    /// <summary>A textarea of 30 rows, 100 px down a 300-high page, with <paramref name="lines"/> lines set in code.</summary>
+    private static void WithTall(int lines, Action<AvonicTextarea, TextFieldOwnScroll> test)
+    {
+        var textarea = new AvonicTextarea { Label = "Name", LabelPlacement = TextareaLabelPlacement.Stacked, Rows = 30 };
         TextFieldOwnScroll.Run(textarea, field =>
         {
-            textarea.Value = string.Join("\n", Enumerable.Range(0, 29).Select(i => $"line {i}"));
+            textarea.Value = string.Join("\n", Enumerable.Range(0, lines).Select(i => $"line {i}"));
             Settle();
+            Assert.Equal(textarea.Value.Length, field.Native.CaretIndex);
             Assert.True(field.Native.Bounds.Height > field.Page.Viewport.Height, $"height {field.Native.Bounds.Height}");
-            var top = field.Native.TranslatePoint(default, (Visual)field.Page.Content!)!.Value.Y;
-
-            textarea.SetFocus();
-            Settle();
-            Assert.Equal(top, field.Page.Offset.Y, 0.5);
+            Assert.Equal(0, field.Page.Offset.Y);
+            test(textarea, field);
         }, above: 100);
     }
 

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -105,6 +106,49 @@ internal sealed class TextFieldOwnScroll
         Scene.Window.KeyTextInput(text);
         Scene.Window.KeyReleaseQwerty(key, RawInputModifiers.None);
         Settle();
+    }
+
+    /// <summary>
+    /// The window loses its focus and its activation, and then gets both back, as a platform says so (Win32's
+    /// <c>WM_ACTIVATE</c> and <c>WM_KILLFOCUS</c>). <paramref name="away"/> runs while it's inactive.
+    /// </summary>
+    public static void WindowAwayAndBack(Window window, Action away)
+    {
+        Raise("Deactivated");
+        Raise("LostFocus");
+        Settle();
+        Assert.False(window.IsActive);
+        Assert.Null(window.FocusManager!.GetFocusedElement());
+        away();
+        Settle();
+        Raise("Activated");
+        Settle();
+        Assert.True(window.IsActive);
+
+        // A callback of the window's platform implementation, which headless has no call for.
+        void Raise(string callback)
+        {
+            var platform = typeof(TopLevel).GetProperty("PlatformImpl")!.GetValue(window)!;
+            var property = platform.GetType().GetProperty(callback);
+            Assert.NotNull(property);
+            ((Action)property.GetValue(platform)!)();
+        }
+    }
+
+    /// <summary>The caret's line, in the page scroller's viewport.</summary>
+    public Rect CaretInPage()
+    {
+        var presenter = Native.GetVisualDescendants().OfType<TextPresenter>().First(text => text.Name == "PART_TextPresenter");
+        var caret = presenter.TextLayout.HitTestTextPosition(presenter.CaretIndex);
+        return caret.TransformToAABB(presenter.TransformToVisual(Page)!.Value);
+    }
+
+    /// <summary>The caret's line is in the page's viewport.</summary>
+    public void AssertPageShowsCaret(string step)
+    {
+        var caret = CaretInPage();
+        Assert.True(caret.Height > 10 && caret.Top >= -0.5 && caret.Bottom <= Page.Viewport.Height + 0.5,
+            $"{step}: the caret {caret} in the page's {Page.Viewport}, at {Page.Offset}");
     }
 
     /// <summary>A mouse click at the middle of <paramref name="target"/>.</summary>

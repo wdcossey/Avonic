@@ -111,9 +111,9 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
 ## Deliberate differences and gaps
 
 - **Where focus scrolls the page** is Avalonia's `ScrollViewer.BringIntoViewOnFocusChange`: the text box just into view, where
-  Chromium centres it (an input 3,000 px down an 844 px `ion-content`: Tab 2588, `focus()` 2618). The field's own reveal on
-  focus ([#337](https://github.com/wdcossey/Avonic/issues/337)) stays in the field, by the maintainer's choice, so a field taller
-  than the page, which only a textarea is, doesn't scroll the page to its caret, where Chromium's does (`ion-textarea/COMPARISON.md`).
+  Chromium centres it (an input 3,000 px down an 844 px `ion-content`: Tab 2588, `focus()` 2618). In a field taller than the
+  page, which only a textarea is, focus brings the caret's line into the page's view too
+  ([#340](https://github.com/wdcossey/Avonic/pull/340), `ion-textarea/COMPARISON.md`).
 - **Blur clears the selection**, Avalonia's text box's default (`ClearSelectionOnLostFocus`), and leaves the caret where it was;
   Chromium keeps the selection. So focus from code after Tab and blur reveals the caret, where Chromium reveals the selection
   again. Avalonia could keep it, with the unfocused highlight hidden as Chromium's is, but that's a change of its own, not made

@@ -47,7 +47,7 @@ internal sealed class NativeTextField
     /// <summary>
     /// A one-line field's: the text box's own requests to bring its caret into view are dropped while it isn't focused, and for a
     /// value set in code, at its text presenter, so that its text doesn't scroll to them either; focus that isn't a click
-    /// reveals its selection or caret, and it shows its start once it loses focus (<see cref="CaretStaysOutOfView.Follow"/>).
+    /// reveals its caret, and it shows its start once it loses focus (<see cref="CaretStaysOutOfView.Follow"/>).
     /// The textarea's field follows itself.
     /// </summary>
     public bool StaysOutOfView { get; init; }
