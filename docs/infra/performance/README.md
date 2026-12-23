@@ -84,6 +84,49 @@ the rows above. It says when a row isn't for the table: a Debug build, or Avalon
 The phone is 3 to 6 times slower than the PC, which is in line with their CPUs ([comparison](../android/COMPARISON.md#the-benchmark)). The cost
 is style matching on the UI thread, before anything is drawn, so a different renderer wouldn't change it.
 
+## Resource lookups
+
+Avalonia looks a key up in each merged dictionary of a `ResourceDictionary` in turn, last first, and asks each child of a `Styles`,
+and each rule under it, in turn. Every element asks for its implicit `ControlTheme` by its type, which for a `Border`, a
+`TextBlock` or a `Panel` the theme doesn't have, so a miss is paid once per element at least; and the templates hold about 1,290
+`DynamicResource`s. Until #350 the theme merged each discovered file as a dictionary of its own, 199 of them, and its 22 `Styles/`
+files' 229 rules were asked for every key it doesn't have. Now:
+
+- **Each project's dictionaries are one,** merged at build by Avalonia's XAML compiler (`MergeResourceInclude`,
+  [auto-discovery](../auto-discovery/README.md#how-it-works)), with nothing done at start. `ThemeResourcesTests` fails if a lookup can
+  reach a dictionary per file again.
+- **The `Styles/` files aren't asked:** they have no resources, and `SlottedStyles` holds them and answers none. A test fails if a
+  `Styles/` file gets a resource.
+
+The prototype, which flattened the 199 into two at start (5.2 ms) and left the `Styles/` files asked, on a Pixel 8, Release (the
+session of 2026-12-15, on `perf/pixel-2026-12`), before this implementation:
+
+| On the Pixel 8 | Merged | Flattened at start | Ratio |
+|---|---:|---:|---:|
+| Later page opens, 60 pages | 6,704 ms | 6,017 ms | 0.90 |
+| A key that isn't there | 21.5 µs | 5.9 µs | 0.27 |
+| `typeof(Border)` | 16.4 µs | 5.8 µs | 0.35 |
+| A key in the first file | 11.6 µs | 0.44 µs | 0.04 |
+| 10,000 plain elements attached and laid out | 1,211 ms | 1,053 ms | 0.87 |
+
+This implementation, on the desktop (CT 109, Release, headless Skia, net10.0, best of 7 rounds of 100,000 lookups from a control four
+levels down, and of 25 rounds of 5,000 `Border`s and 5,000 `TextBlock`s; four runs each, alternated, other builds on the machine, so
+the elements' times moved between pairs): a check, not the phone's numbers.
+
+| On the desktop | main at 31f92b7 | This | Ratio |
+|---|---:|---:|---:|
+| A key that isn't there | 3.3 µs | 0.08 to 0.11 µs | 0.03 |
+| `typeof(Border)` | 2.1 to 2.2 µs | 0.06 to 0.07 µs | 0.03 |
+| A key in the first file | 2.3 to 2.4 µs | 0.06 to 0.08 µs | 0.03 |
+| A key in the middle file (`Avonic.Item.Background`) | 0.43 µs | 0.06 to 0.09 µs | 0.2 |
+| `Avonic.Color.PrimaryBrush` | 0.61 to 0.63 µs | 0.06 µs | 0.1 |
+| 10,000 plain elements attached and laid out, by pair | 186, 188, 203, 203 ms | 163, 163, 185, 174 ms | 0.86 to 0.91 |
+
+Of the miss that was left once the dictionaries were one (0.47 µs), the `Styles/` files' rules were 0.39 µs. Building the theme and
+its first lookup took 49 to 54 ms against main's 57 to 60 ms. The cost is in size: each file is also still compiled on its own, so that it can be
+loaded by URI, which makes `Avonic.Themes.dll` 1.24 MB against 0.81 MB and `Avonic.Components.dll` 1.87 MB against 1.76 MB (Release,
+net10.0).
+
 ## Scrolling a virtualised list
 
 Measured for [#68](https://github.com/wdcossey/Avonic/issues/68), by hand, in counts from Avalonia's diagnostics, as times
@@ -368,6 +411,22 @@ pictures kept alive, as far as can be read from here:
 To confirm on the phone: at "left", collect, draw one more frame, and call `mallopt(M_PURGE_ALL, 0)` before `dumpsys meminfo`.
 The implementation reads the header from the bytes it has, so it makes one 1.5 MB native copy fewer per picture than the
 prototype.
+
+### A running spinner
+
+**A running spinner's frame allocates nothing of its own but `circular`'s new dash** ([#351](https://github.com/wdcossey/Avonic/issues/351)).
+On main before it, a Pixel 8 (Release, 2026-12-15, the `alloc` case of the experiment branch `perf/pixel-2026-12`'s
+`tools/perf/pixel-session.mjs`, 10 s each) measured on the UI thread: no spinner 40 KB/s; one `circular` 475 KB/s, 4 1,285 KB/s,
+16 4.5 MB/s with 13 gen0 collections, and frames over 16.7 ms up from 2 to 11 of about 1,190; `crescent`, which kept its arc,
+354, 806 and 2,616 KB/s. `circular` made a geometry per stretch of its dash every frame, a native path each that only the
+finalizer freed, and a list of the stretches; every name made an array of its elements and a closure.
+
+Now `circular` is one circle whose pen's dash changes, as Ionic's `stroke-dasharray` and `stroke-dashoffset` do, and the elements
+are worked out one at a time (`docs/components/ion-spinner/README.md`); the native refresher's pulling circle is drawn the same
+way. Headless, what a frame allocates of a spinner's own, beside a twin that draws the same with nothing of its own
+(`AvonicSpinnerAllocationTests`): `circular` 1,443 bytes before, 155 now; the pulling circle's redraw 884, 155; the other names
+215 to 920, none now. The rest of a frame's allocation is Avalonia's: recording the drawing again and composing it, about 900
+bytes a spinner headless. Not yet measured on a device.
 
 ### Keeping a run
 

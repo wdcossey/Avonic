@@ -40,9 +40,9 @@ Measured on the two 2× frames, the box of every pixel darker than half, and the
 
 | Region | Ionic | Avonic |
 |---|---|---|
-| Row 1, all nine names | 43,33 – 718,85, ink 2104 | 42,33 – 718,86, ink 2109 |
-| Row 2, default, danger, primary, success | 34,123 – 284,173, ink 911 | 34,123 – 284,174, ink 910 |
-| 80 px circular | 38,302 – 181,363, ink 3147 | 38,302 – 181,363, ink 3149 |
+| Row 1, all nine names | 43,33 – 718,85, ink 2104 | 42,33 – 718,86, ink 2111 |
+| Row 2, default, danger, primary, success | 34,123 – 284,173, ink 911 | 34,123 – 284,174, ink 912 |
+| 80 px circular | 38,302 – 181,363, ink 3147 | 38,302 – 181,363, ink 3147, every pixel Chromium's |
 | 80 px lines | 242,215 – 369,296, ink 2814 | 242,215 – 369,296, ink 2812 |
 | 80 px crescent | 410,218 – 479,301, ink 1150 | 410,218 – 478,301, ink 1145 |
 | 80 px dots | 602,278 – 621,297, ink 350 | 603,278 – 622,297, ink 350 |
@@ -50,6 +50,13 @@ Measured on the two 2× frames, the box of every pixel darker than half, and the
 
 The differences are a device pixel of anti-aliasing, at the edges of curves. The colours are the palette's: danger
 `#C5000F`, primary `#0054E9`, success `#2DD55B`, as both frames show.
+
+**`circular` is dashed as Chromium dashes it** (#351): the whole circle, its path from 3 o'clock, clockwise, with
+`stroke-dasharray` and `stroke-dashoffset` on the pen, which Skia applies as it does for Chromium. Before, each stretch of the
+dash was a geometry of its own, made every frame, and its ends fell up to a device pixel from Chromium's. Against
+[Ionic's page](ref/page.png), the 80 px `circular` went from a sum of differences of 7,812 (419 pixels, at most 132 levels) to
+none: every pixel the same. The 28 px ones went from 2,754 (at most 163) to 1,906 (at most 53). The other names didn't change,
+every byte. The pulling circle of the refresher is drawn the same way.
 
 A first try at this scene had the 80 px row at 84 px. Four of those and their gaps are 372 px, 14 more than the row has,
 so Ionic's flex items shrank to 80.5 × 84, and a spinner scales by its smaller side. That was the page's layout, not the
