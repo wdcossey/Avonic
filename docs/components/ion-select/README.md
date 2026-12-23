@@ -142,7 +142,8 @@ popover's and the modal's content and keys, focus at present, interface options,
 An app's handler of any of its events that throws is logged (Avalonia's `Logger`, `Error`), and the select goes on, as `emit()`'s
 `dispatchEvent` reports a listener's exception and returns (#360): a throwing `IonChange` from OK or `IonCancel` from Cancel still
 dismisses its interface, as Ionic's handlers can't fail on the event, and a throwing `IonDismiss` still focuses the select again.
-Avalonia's route stops at it, so the handlers after it on the route aren't called, which the DOM's would be.
+Avalonia's route stops at it, so the handlers after it on the route aren't called, which the DOM's would be. A dismiss of its
+interface that fails is logged too, as nothing awaits it (#387).
 
 ## The parts
 

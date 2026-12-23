@@ -106,6 +106,8 @@ Also `PART_Clip`, `PART_Overlay` (`.button-native::after`), `PART_Ripple`, `PART
 - The back button calls `nav.Pop(new NavOptions { AnimationBuilder = RouterAnimation, SkipIfBusy = true })` on the closest
   `AvonicNav` that can go back, as Ionic's does. It reads the nav's `:can-go-back`, which the nav sets at each transition (and which
   goes stale when a page is removed with no transition, as in Ionic).
+- A navigation from it that fails is logged (Avalonia's `Logger`, `Error`), as nothing awaits it: a `DefaultPage` that can't be built, or a
+  `RouterAnimation` that throws (#387).
 - It has no hardware back of its own, as Ionic's has none: `AvonicNav.HandleBackButton` (the nav's extension) takes Android's back,
   a mouse's back button and Alt+Left. A tap and a hardware back together pop once, by `SkipIfBusy`.
   `AvonicConfig.HandleUnclaimedBack` is never reached from the button, and a hardware back never follows its `DefaultHref` or

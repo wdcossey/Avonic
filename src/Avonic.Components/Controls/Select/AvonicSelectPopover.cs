@@ -167,6 +167,6 @@ public class AvonicSelectPopover : TemplatedControl
     {
         var popover = this.GetLogicalAncestors().OfType<AvonicPopover>().FirstOrDefault()
                       ?? this.GetVisualAncestors().OfType<AvonicPopover>().FirstOrDefault();
-        _ = popover?.Dismiss();
+        popover?.DismissFromInput(null);
     }
 }

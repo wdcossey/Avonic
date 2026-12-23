@@ -41,7 +41,7 @@ internal sealed class SelectAutomationPeer(AvonicSelect owner) : ControlAutomati
 
     public void Expand() => Invoke();
 
-    public void Collapse() => _ = owner.Close();
+    public void Collapse() => owner.Close();
 
     /// <summary>The name and help text again, raising a change for each that changed since the last it raised.</summary>
     public void Update()

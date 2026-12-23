@@ -24,5 +24,8 @@ internal sealed class ErrorLog : IDisposable
     public int GestureThrew(string callback) =>
         _sink.Messages.Count(message => message.StartsWith($"The gesture's {callback} threw", StringComparison.Ordinal));
 
+    /// <summary>How many times a message with this template, or one that starts with it, was logged.</summary>
+    public int Logged(string template) => _sink.Messages.Count(message => message.StartsWith(template, StringComparison.Ordinal));
+
     public void Dispose() => Logger.Sink = _previous;
 }

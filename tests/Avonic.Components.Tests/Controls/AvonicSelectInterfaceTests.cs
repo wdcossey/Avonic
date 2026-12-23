@@ -653,6 +653,43 @@ public class AvonicSelectInterfaceTests
         Assert.Equal(["ionChange(banana)", "ionDismiss"], stage.Log);
     }
 
+    // The checked radio and the modal's close button dismiss from the content, another radio from the select, and a screen reader's
+    // collapse from the peer: nothing awaits any of them, so a browser would report the rejection (#387).
+    [AvaloniaTheory]
+    [InlineData(SelectInterface.Popover, "checked")]
+    [InlineData(SelectInterface.Popover, "another")]
+    [InlineData(SelectInterface.Popover, "collapse")]
+    [InlineData(SelectInterface.Modal, "checked")]
+    [InlineData(SelectInterface.Modal, "another")]
+    [InlineData(SelectInterface.Modal, "close")]
+    public void B22_A_Dismiss_That_Fails_Is_Logged(SelectInterface kind, string how)
+    {
+        using var errors = new ErrorLog();
+        using var stage = new Stage();
+        var select = Mount(stage, s => { s.Interface = kind; s.Value = "apple"; });
+        Tap(stage, select);
+        stage.After(Settled);
+        stage.Render();
+        var overlay = select.Overlay!;
+        overlay.LeaveAnimation = (_, _) => throw new InvalidOperationException("an app's animation");
+
+        switch (how)
+        {
+            case "collapse":
+                ((IExpandCollapseProvider)ControlAutomationPeer.CreatePeerForElement(select)).Collapse();
+                break;
+            case "close":
+                Tap(stage, overlay.GetVisualDescendants().OfType<AvonicButton>().Single(b => b.Name == "PART_Cancel"));
+                break;
+            default:
+                Tap(stage, Rows(overlay)[how == "checked" ? 0 : 1]);
+                break;
+        }
+
+        stage.After(Settled);
+        Assert.Equal(1, errors.Logged("The overlay's {What} failed"));
+    }
+
     // ── B6, B4: expanded, opening ───────────────────────────────────────────────────────────
 
     [AvaloniaFact]
