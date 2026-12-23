@@ -40,7 +40,7 @@ italic, so there's no italic file: Avalonia would slant the regular one, and Chr
 
 - **The package, the tests, the sample and the starter:** `src/Avonic.Fonts.Roboto/Avonic.Fonts.Roboto.csproj` embeds these files,
   linked, and [`Roboto.cs`](../../../src/Avonic.Fonts.Roboto/Roboto.cs)'s `WithRoboto()` registers them as a font collection and maps the family
-  name `Roboto` to it, through `FontManagerOptions.FontFamilyMappings`. The sample's and the starter's heads and the tests' `TestApp` call it, so the theme
+  name `Roboto` to it, through `FontManagerOptions.FontFamilyMappings`. The sample's heads, the starter's desktop head and the tests' `TestApp` call it, so the theme
   finds them through its unchanged `Avonic.FontFamily`. In Avalonia 12.1 a mapping is applied before the system's fonts are asked, so
   an installed Roboto doesn't win over these.
 - **The Chromium tools:** [`roboto.css`](roboto.css) loads them with `@font-face` as `Roboto`, and [`roboto.js`](roboto.js) links it
