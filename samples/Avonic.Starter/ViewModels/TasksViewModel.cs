@@ -29,6 +29,7 @@ public sealed class TasksViewModel : ObservableObject
         _saveTimer.Tick += (_, _) => SaveNow();
         var saved = store.LoadTasks();
         Load(saved ?? SampleTasks());
+        Refilter();
         if (saved is null)
         {
             // The first run's tasks, saved at once, so they keep the time they were added.
@@ -72,7 +73,8 @@ public sealed class TasksViewModel : ObservableObject
 
     public int Total => _all.Count;
 
-    public int DoneCount => _all.Count(t => t.Done);
+    /// <summary>How many are done: counted once a change, as the rest of the counts are worked out from it.</summary>
+    public int DoneCount { get; private set; }
 
     public int Remaining => Total - DoneCount;
 
@@ -153,7 +155,7 @@ public sealed class TasksViewModel : ObservableObject
             _all.Add(Wrap(task));
         }
 
-        Refilter();
+        CountDone();
     }
 
     private TodoViewModel Wrap(TodoItem item) => new(item, OnTaskChanged);
@@ -186,6 +188,7 @@ public sealed class TasksViewModel : ObservableObject
         // Started again at each change, so the save comes once the changes stop.
         _saveTimer.Stop();
         _saveTimer.Start();
+        CountDone();
         Refilter();
         OnPropertyChanged(nameof(Total));
         OnPropertyChanged(nameof(DoneCount));
@@ -194,6 +197,8 @@ public sealed class TasksViewModel : ObservableObject
         OnPropertyChanged(nameof(Progress));
         OnPropertyChanged(nameof(Summary));
     }
+
+    private void CountDone() => DoneCount = _all.Count(t => t.Done);
 
     private void Refilter()
     {
@@ -206,28 +211,24 @@ public sealed class TasksViewModel : ObservableObject
                       || t.Title.Contains(Search, StringComparison.CurrentCultureIgnoreCase)
                       || t.Notes.Contains(Search, StringComparison.CurrentCultureIgnoreCase)).ToList();
 
-        // In place, so a row the filter keeps keeps its container (and a checkbox its animation).
+        // In place, so a row the filter keeps keeps its container (and a checkbox its animation). First out with the tasks that
+        // no longer show, by a set, as this runs at each key typed in the searchbar or in a task's title.
+        var keep = shown.ToHashSet();
         for (var i = Visible.Count - 1; i >= 0; i--)
         {
-            if (!shown.Contains(Visible[i]))
+            if (!keep.Contains(Visible[i]))
             {
                 Visible.RemoveAt(i);
             }
         }
 
+        // What's left is in the same order as what should show, as tasks are added and taken out but never change places. So where
+        // the two differ, a task is missing. (An app that sorts its list has to move the ones that are there.)
         for (var i = 0; i < shown.Count; i++)
         {
             if (i >= Visible.Count || Visible[i] != shown[i])
             {
-                var at = Visible.IndexOf(shown[i]);
-                if (at >= 0)
-                {
-                    Visible.Move(at, i);
-                }
-                else
-                {
-                    Visible.Insert(i, shown[i]);
-                }
+                Visible.Insert(i, shown[i]);
             }
         }
 

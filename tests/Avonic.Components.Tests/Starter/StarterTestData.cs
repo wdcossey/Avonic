@@ -29,6 +29,11 @@ internal sealed class StarterTestData : IDisposable
         return model;
     }
 
+    /// <summary>Tasks named <c>Task 0</c> on: every third done, every second with notes, so the rows have two heights.</summary>
+    public static List<TodoItem> ManyTasks(int count) => Enumerable.Range(0, count)
+        .Select(i => new TodoItem { Title = $"Task {i}", Notes = i % 2 == 0 ? $"Notes {i}" : "", Done = i % 3 == 0 })
+        .ToList();
+
     /// <summary>The tasks as saved, once what's waiting is written.</summary>
     public List<TodoItem> Saved(TasksViewModel tasks)
     {

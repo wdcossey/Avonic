@@ -41,6 +41,15 @@
 
             <StackPanel>
                 <c:AvonicList Name="List" ItemsSource="{Binding Visible}">
+                    <!-- Makes the rows near the screen only, as they scroll into view; without it every task has its row from the
+                         start, however long the list. CacheLength is how far past the screen it makes them, half a screen each
+                         way, so that Tab always has a next row to go to. The panel keeps its rows in the order it made them, so
+                         once a long list has been scrolled up, Tab goes through them in that order, not the list's. -->
+                    <c:AvonicList.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel CacheLength="0.5" />
+                        </ItemsPanelTemplate>
+                    </c:AvonicList.ItemsPanel>
                     <c:AvonicList.ItemTemplate>
                         <DataTemplate x:DataType="vm:TodoViewModel">
                             <c:AvonicItemSliding>

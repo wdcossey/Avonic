@@ -19,7 +19,7 @@ public sealed record Swatch(string Key, string Name, Color Light, Color Dark)
 
 /// <summary>
 /// The primary colours the settings page offers, and what it takes to make one the app's primary: Avonic's four keys for it,
-/// <c>Avonic.Color.Primary</c> and its contrast, shade and tint, in a dictionary merged into the application's resources. Every
+/// <c>Avonic.Color.Primary</c> and its contrast, shade and tint, in a dictionary <see cref="ThemeColors"/> puts in the application's resources. Every
 /// brush the theme has for primary follows those keys, so every control that's primary by default (a toggle, a checkbox, the selected tab, a segment's
 /// indicator, a progress bar, a fab) changes with them. See docs/infra/color-system/README.md, "Restyling an app".
 /// </summary>

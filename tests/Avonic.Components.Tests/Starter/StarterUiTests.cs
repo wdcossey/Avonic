@@ -93,7 +93,7 @@ public class StarterUiTests
         Assert.Same(first, view.Tasks.GetActive()?.Element?.DataContext);
     });
 
-    private static void Tap(Scene scene, Control control, double x)
+    internal static void Tap(Scene scene, Control control, double x)
     {
         var point = control.TranslatePoint(new Point(x, control.Bounds.Height / 2), scene.Window)!.Value;
         scene.Window.MouseDown(point, MouseButton.Left);
@@ -222,17 +222,22 @@ public class StarterUiTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("dark", model.Settings.Theme);
-        Assert.True(StarterStage.DarkPaletteMerged);
+        Assert.True(StarterStage.DarkPaletteOn);
 
         segment.Value = "light";
         Dispatcher.UIThread.RunJobs();
 
-        Assert.False(StarterStage.DarkPaletteMerged);
+        Assert.False(StarterStage.DarkPaletteOn);
     });
 
-    private static void Run(Action<MainView, MainViewModel, Scene, TestClock> test) => StarterStage.Run(theme =>
+    internal static void Run(Action<MainView, MainViewModel, Scene, TestClock> test, int? tasks = null) => StarterStage.Run(theme =>
     {
         using var data = new StarterTestData();
+        if (tasks is { } count)
+        {
+            data.Store.SaveTasks(StarterTestData.ManyTasks(count));
+        }
+
         using var clock = new TestClock();
         var model = data.Main(theme);
         var view = new MainView { DataContext = model };
@@ -242,7 +247,7 @@ public class StarterUiTests
         test(view, model, scene, clock);
     });
 
-    private static void Advance(TestClock clock, double by)
+    internal static void Advance(TestClock clock, double by)
     {
         var to = clock.Now.TotalMilliseconds + by;
         while (clock.Now.TotalMilliseconds < to)
