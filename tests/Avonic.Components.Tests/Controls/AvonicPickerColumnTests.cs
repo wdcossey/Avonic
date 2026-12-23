@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -456,6 +457,40 @@ public class AvonicPickerColumnTests
         Later(clock, 16);
         Assert.Equal("a", page.Column.Value);
         Assert.Equal(["a"], page.Changes);
+    });
+
+    // ionChange.emit reports a listener's exception and returns (#373): the key's default is still prevented, the next key moves on,
+    // and the render that takes the first option's value still tells a screen reader.
+    [AvaloniaFact]
+    public void C8_C9_A_Throwing_IonChange_Is_Logged_And_The_Key_And_The_Render_Go_On() => InstalledTheme.Run(_ =>
+    {
+        using var errors = new Behaviors.ErrorLog();
+        using var clock = new TestClock();
+        var page = Build("c", ["a", "b", "c"]);
+        page.Column.IonChange += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(page.Picker);
+        Show(clock);
+        page.Column.Focus();
+        var handled = new List<bool>();
+        scene.Window.AddHandler(InputElement.KeyDownEvent, (_, e) => handled.Add(e.Handled), RoutingStrategies.Bubble, handledEventsToo: true);
+
+        Key(scene, PhysicalKey.Home);
+        Later(clock, 600);
+        Assert.Equal("a", page.Column.Value);
+        Key(scene, PhysicalKey.End);
+        Later(clock, 600);
+        Assert.Equal("c", page.Column.Value);
+        Assert.Equal([true, true], handled);
+        Assert.Equal(2, errors.HandlerThrew);
+
+        var spoken = new List<object?>();
+        ControlAutomationPeer.CreatePeerForElement(page.Column).PropertyChanged += (_, e) => spoken.Add(e.NewValue);
+        page.Column.Value = "qqq";
+        Later(clock, 16);
+        Assert.Equal("a", page.Column.Value);
+        Assert.Equal("a", spoken.Last());
+        Assert.Equal(3, errors.HandlerThrew);
+        Assert.Equal(0, errors.FrameThrew);
     });
 
     // ── C10, C11: focus ──────────────────────────────────────────────────────────────────────

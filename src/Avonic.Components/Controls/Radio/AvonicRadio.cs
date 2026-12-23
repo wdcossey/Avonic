@@ -119,14 +119,14 @@ public class AvonicRadio : ContentControl, IItemControl
         {
             if (e.Source == this)
             {
-                RaiseEvent(new RoutedEventArgs(IonFocusEvent));
+                ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent));
             }
         });
         AddHandler(LostFocusEvent, (_, e) =>
         {
             if (e.Source == this)
             {
-                RaiseEvent(new RoutedEventArgs(IonBlurEvent));
+                ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent));
             }
         });
 

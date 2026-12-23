@@ -236,7 +236,7 @@ public class AvonicRadioGroup : ItemsControl
         }
     }
 
-    private void EmitValueChange() => RaiseEvent(new RadioGroupChangeEventArgs(IonChangeEvent, Value));
+    private void EmitValueChange() => ReportException.Raise(this, new RadioGroupChangeEventArgs(IonChangeEvent, Value));
 
     // ── Keys ─────────────────────────────────────────────────────────────────────────────────
 

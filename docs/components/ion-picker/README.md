@@ -87,6 +87,8 @@ All measured in Chromium, or read from the `.js` where they can't be seen; see [
 - A click on an option sets the value at once and scrolls it to the centre.
 - Keys on the focused column: ↓ ↑ one enabled option, PgDn PgUp five, Home End the first and last. Reversed on Android and iOS, as
   Ionic reverses them on a mobile platform.
+- A handler of `IonChange` that throws is logged (Avalonia's `Logger`, `Error`), and the key, the click or the scroll goes on, as `emit()`'s
+  `dispatchEvent` reports a listener's exception and returns (#373).
 - Focused, the column has its colour (primary without one) at 0.2 behind its options, except on Android and iOS (`any-hover`).
 - Numeric input (internal, for `ion-datetime`): a tap in the highlight lets the user type into every numeric column (the first two
   digits the first column's, the next two the second's), or into the only one; a column focused by the keyboard takes them for

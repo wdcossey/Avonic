@@ -545,7 +545,7 @@ public class AvonicToggle : ContentControl, IItemControl
     {
         var isNowChecked = !Checked;
         SetCurrentValue(CheckedProperty, isNowChecked);
-        RaiseEvent(new ToggleChangeEventArgs(IonChangeEvent, this, isNowChecked, Value));
+        ReportException.Raise(this, new ToggleChangeEventArgs(IonChangeEvent, this, isNowChecked, Value));
     }
 
     /// <summary><c>onStart</c>: <c>activated</c>, and <c>setFocus</c>.</summary>
@@ -592,7 +592,7 @@ public class AvonicToggle : ContentControl, IItemControl
         // onFocus is on the host, and focus doesn't bubble, so focus on something in the label isn't this.
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
         }
     }
 
@@ -603,7 +603,7 @@ public class AvonicToggle : ContentControl, IItemControl
 
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
         }
     }
 
