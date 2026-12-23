@@ -45,6 +45,27 @@ internal static class FieldBlur
     }
 
     /// <summary>
+    /// Whether <paramref name="field"/>'s window isn't active. Then <paramref name="activated"/> runs once it's active again, and
+    /// after the focus it gives back.
+    /// </summary>
+    public static bool WaitForWindow(TextBox field, Action activated)
+    {
+        if (InactiveWindow(field) is not { } window)
+        {
+            return false;
+        }
+
+        window.Activated += OnActivated;
+        return true;
+
+        void OnActivated(object? sender, EventArgs e)
+        {
+            window.Activated -= OnActivated;
+            Dispatcher.UIThread.Post(activated, DispatcherPriority.Loaded);
+        }
+    }
+
+    /// <summary>
     /// The window <paramref name="field"/> is in, if it isn't active. For a field in a popup, the window it's over: a popup's own is
     /// never active.
     /// </summary>

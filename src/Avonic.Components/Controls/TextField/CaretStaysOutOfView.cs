@@ -188,7 +188,8 @@ internal sealed class CaretStaysOutOfView
         var toNothing = e.NewFocusedElement is null;
         Dispatcher.UIThread.Post(() =>
         {
-            _lostWithItsWindow = toNothing && !_field.IsFocused && FieldBlur.InactiveWindow(_field) is not null;
+            _lostWithItsWindow = toNothing && !_field.IsFocused
+                && FieldBlur.WaitForWindow(_field, () => _lostWithItsWindow = false);
             if (_oneLine)
             {
                 ShowStartIfBlurred();

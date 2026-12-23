@@ -1820,9 +1820,19 @@ public class AvonicTextareaTests
     });
 
     // A layout that changes just before focus(), above the textarea or its own rows: Chromium's focus() lays out first.
-    [AvaloniaFact]
-    public void R04_Focus_Scrolls_The_Page_To_The_Caret_Where_A_Layout_Not_Yet_Made_Puts_It() => WithTall(29, (textarea, field) =>
+    // With the highlight an app keeps on, focus changes nothing in the text's own layout, which is then as it was before the change.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void R04_Focus_Scrolls_The_Page_To_The_Caret_Where_A_Layout_Not_Yet_Made_Puts_It(bool highlight) => WithTall(29, (textarea, field) =>
     {
+        field.Native.IsInactiveSelectionHighlightEnabled = highlight;
+        field.Native.Focus();
+        Settle();
+        field.Blur();
+        field.Page.Offset = default;
+        Settle();
+
         ((StackPanel)field.Page.Content!).Children.Insert(0, new Border { Height = 700 });
         textarea.SetFocus();
         Settle();
@@ -1926,9 +1936,13 @@ public class AvonicTextareaTests
         Assert.True(field.Native.IsKeyboardFocusWithin);
         Assert.Equal(top, field.Page.Offset.Y, 0.5);
 
-        // Lost with the window, which comes back with the focus elsewhere: a focus() after that is as any.
+        // Lost with the window, which comes back with the focus elsewhere: a focus() after that is as any, the window active or not.
         TextFieldOwnScroll.WindowAwayAndBack(field.Scene.Window, () => field.Before.Focus());
         Assert.False(field.Native.IsKeyboardFocusWithin);
+        TextFieldOwnScroll.WindowAwayAndBack(field.Scene.Window, () => textarea.SetFocus());
+        field.AssertPageShowsCaret("setFocus(), the window inactive again");
+        field.Page.Offset = new Vector(0, top);
+        TextFieldOwnScroll.WindowAwayAndBack(field.Scene.Window, () => field.Before.Focus());
         textarea.SetFocus();
         Settle();
         field.AssertPageShowsCaret("setFocus(), the window active again");

@@ -32,7 +32,6 @@ internal sealed class KeptSelection
     private readonly TextBox _field;
     private TextPresenter? _presenter;
     private Interactive? _root;
-    private WindowBase? _inactiveWindow;
     private bool _lostToNothing;
     private bool _waitingForMenu;
 
@@ -86,30 +85,8 @@ internal sealed class KeptSelection
             _waitingForMenu = false;
             UpdateHighlight();
         });
-        var inactive = !_waitingForMenu && _lostToNothing ? FieldBlur.InactiveWindow(_field) : null;
-        WaitForWindow(inactive);
-        ShowHighlight(_waitingForMenu || inactive is not null);
-    }
-
-    private void WaitForWindow(WindowBase? window)
-    {
-        if (_inactiveWindow is { } old)
-        {
-            old.Activated -= OnWindowActivated;
-        }
-
-        _inactiveWindow = window;
-        if (window is not null)
-        {
-            window.Activated += OnWindowActivated;
-        }
-    }
-
-    /// <summary>The window gives the focus back after this, to the field unless it has moved on.</summary>
-    private void OnWindowActivated(object? sender, EventArgs e)
-    {
-        WaitForWindow(null);
-        Dispatcher.UIThread.Post(UpdateHighlight, DispatcherPriority.Loaded);
+        var windowIsInactive = !_waitingForMenu && _lostToNothing && FieldBlur.WaitForWindow(_field, UpdateHighlight);
+        ShowHighlight(_waitingForMenu || windowIsInactive);
     }
 
     private void ShowHighlight(bool show)
