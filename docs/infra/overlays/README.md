@@ -184,7 +184,8 @@ style, and with the default `fill: both` the last stays until `Destroy()` or `St
 For a gesture to drive one (#42, the sheet modal): `ProgressStart(forceLinearEasing, step)` holds it at a step, linear if asked;
 `ProgressStep(step)` moves the hold (clamped to 0..0.9999 of the duration, after the delay, as `setAnimationStep`);
 `ProgressEnd(playTo, step, duration)` plays from the step to the end (1) or back to the start (0, which finishes at step 0), with
-its easing back, over the duration given, and the coercions are gone before the `OnFinish` callbacks. `Keyframes` on an animation
+its easing back, over the duration given, and the coercions are gone before the `OnFinish` callbacks. An `OnFinish`,
+`AfterAddRead` or `AfterAddWrite` callback that throws is logged, and the play still completes (#387). `Keyframes` on an animation
 that has started replace them where it is (`setKeyframes`). `maxHeight` is a keyframe property too: px, or a percentage of the
 visual parent's height.
 
