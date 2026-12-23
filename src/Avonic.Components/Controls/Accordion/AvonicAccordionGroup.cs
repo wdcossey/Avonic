@@ -4,6 +4,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Logging;
@@ -39,10 +40,11 @@ public class AvonicAccordionGroup : ItemsControl
 
     /// <summary>
     /// Ionic <c>value</c>: the <see cref="AvonicAccordion.Value"/> of the open accordion, a list of them with
-    /// <see cref="Multiple"/>, or null for none. A <see cref="string"/>, or an <see cref="IEnumerable{T}"/> of them.
+    /// <see cref="Multiple"/>, or null for none. A <see cref="string"/>, or an <see cref="IEnumerable{T}"/> of them. Two-way by
+    /// default, as a tap changes it.
     /// </summary>
     public static readonly StyledProperty<object?> ValueProperty =
-        AvaloniaProperty.Register<AvonicAccordionGroup, object?>(nameof(Value));
+        AvaloniaProperty.Register<AvonicAccordionGroup, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
 
     /// <summary>Ionic <c>ionChange</c>: a tap or a key changed <see cref="Value"/>. Setting it doesn't raise this.</summary>
     public static readonly RoutedEvent<AccordionGroupChangeEventArgs> IonChangeEvent =

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -5,6 +6,7 @@ using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -280,6 +282,105 @@ public class AvonicAccordionTests
 
         Assert.Equal(["a"], Assert.IsAssignableFrom<IEnumerable<string>>(group.Value));
         Assert.Single(changes);
+    }
+
+    /// <summary>An app's view model, as the README's <c>Value="{Binding Open}"</c> binds.</summary>
+    private sealed class Model : INotifyPropertyChanged
+    {
+        private object? _open;
+
+        public object? Open
+        {
+            get => _open;
+            set
+            {
+                _open = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Open)));
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    /// <summary>
+    /// <c>value</c> is <c>mutable</c>, and <c>setValue</c> assigns it on a tap, so a tap reaches a binding with no mode, and the
+    /// binding stays: the model's next change still opens what it names (#378).
+    /// </summary>
+    [AvaloniaFact]
+    public void B2_A_Tap_Writes_Back_Through_A_Binding_And_Keeps_It()
+    {
+        AvonicAccordion a = Accordion("a"), b = Accordion("b");
+        var model = new Model { Open = "a" };
+        var group = Group(null, a, b);
+        group.Bind(AvonicAccordionGroup.ValueProperty, new Binding(nameof(Model.Open)) { Source = model });
+        var changes = Changes(group);
+        using var scene = Show(group);
+        using var clock = new TestClock();
+
+        Tap(scene, b);
+        clock.At(1000);
+        Assert.Equal("b", model.Open);
+        Assert.Equal(["b"], changes);
+
+        Tap(scene, b);
+        clock.At(2000);
+        Assert.Null(model.Open);
+
+        model.Open = "a";
+        clock.At(3000);
+        Assert.Equal("a", group.Value);
+        Assert.Equal(ContentHeight, Shown(scene, a));
+        Assert.Equal(0, Shown(scene, b));
+        Assert.Equal(["b", null], changes);
+    }
+
+    [AvaloniaFact]
+    public void B4_With_Multiple_A_Tap_Writes_The_New_List_Back_Through_A_Binding()
+    {
+        AvonicAccordion a = Accordion("a"), b = Accordion("b");
+        var model = new Model { Open = new[] { "a" } };
+        var group = Group(null, a, b);
+        group.Multiple = true;
+        group.Bind(AvonicAccordionGroup.ValueProperty, new Binding(nameof(Model.Open)) { Source = model });
+        using var scene = Show(group);
+        using var clock = new TestClock();
+
+        Tap(scene, b);
+        clock.At(1000);
+        Assert.Equal(["a", "b"], Assert.IsAssignableFrom<IEnumerable<string>>(model.Open));
+
+        Tap(scene, a);
+        clock.At(2000);
+        Assert.Equal(["b"], Assert.IsAssignableFrom<IEnumerable<string>>(model.Open));
+        Assert.Equal(0, Shown(scene, a));
+        Assert.Equal(ContentHeight, Shown(scene, b));
+    }
+
+    /// <summary>
+    /// The default is two-way, not forced: an app's explicit one-way binding isn't written back, and it still drives the group
+    /// after a tap. (A local <c>SetValue</c> would keep the binding too, in Avalonia 12.1.4, so this doesn't tell it from
+    /// <c>SetCurrentValue</c>.)
+    /// </summary>
+    [AvaloniaFact]
+    public void B2_A_Tap_Keeps_A_One_Way_Binding()
+    {
+        AvonicAccordion a = Accordion("a"), b = Accordion("b");
+        var model = new Model { Open = "a" };
+        var group = Group(null, a, b);
+        group.Bind(AvonicAccordionGroup.ValueProperty, new Binding(nameof(Model.Open)) { Source = model, Mode = BindingMode.OneWay });
+        using var scene = Show(group);
+        using var clock = new TestClock();
+
+        Tap(scene, b);
+        clock.At(1000);
+        Assert.Equal("b", group.Value);
+        Assert.Equal("a", model.Open);
+
+        model.Open = null;
+        model.Open = "a";
+        clock.At(2000);
+        Assert.Equal("a", group.Value);
+        Assert.Equal(ContentHeight, Shown(scene, a));
     }
 
     [AvaloniaFact]
