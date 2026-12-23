@@ -50,6 +50,8 @@ dotnet build samples/Avonic.Starter.Android -c Release
 - **Tasks:** the root of an `ion-nav`. An `ion-searchbar` and an `ion-segment` (All, Active, Done) in the header, both bound to
   the view model. An `ion-list` from an `ItemsSource`, each task an `ion-item-sliding` with an `ion-checkbox` and an `ion-badge`.
   Its panel is a `VirtualizingStackPanel`, so only the rows near the screen are made, and a list of hundreds opens as one of a dozen.
+  What that costs: once a list longer than about two screens has been scrolled back up, Tab goes through the rows in the order the
+  panel made them, not the list's. If your list stays short, leave the panel out.
   A tap on a task pushes its page; a swipe to the left deletes it, after an `ion-alert` if the setting asks for one, with an
   `ion-toast` whose Undo puts it back. Pull the list down for the `ion-refresher`. The `ion-fab` opens the new task form in an
   `ion-modal`.

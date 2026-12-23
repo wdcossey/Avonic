@@ -214,7 +214,8 @@ public class StarterLongListTests
         Assert.Contains(page.RowOf(task)!.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Renamed");
     });
 
-    /// <summary>Tab goes from row to row, each one and its checkbox, on past the rows that were there at first.</summary>
+    /// <summary>Tab goes from row to row, each one and its checkbox, on past the rows that were there at first. (Not once the list
+    /// has been scrolled up: the panel then has its rows in the order it made them.)</summary>
     [AvaloniaFact]
     public void Tab_Goes_On_Down_The_List() => Run(page =>
     {
