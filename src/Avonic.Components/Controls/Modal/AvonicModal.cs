@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using Avalonia.Metadata;
+using Avalonia.Styling;
 using Avonic.Components.Animation;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Overlays;
@@ -102,7 +103,11 @@ public partial class AvonicModal : AvonicOverlay
 
     private static readonly string[] SafeAreaKeys = ["Avonic.SafeAreaTop", "Avonic.SafeAreaBottom", "Avonic.SafeAreaLeft", "Avonic.SafeAreaRight"];
 
-    /// <summary>The safe-area overrides, merged into <see cref="StyledElement.Resources"/>, so an app's own key there wins.</summary>
+    /// <summary>
+    /// The safe-area overrides and a sheet's <see cref="OffsetTopKey"/>, in the modal's own <see cref="StyledElement.Styles"/>, as
+    /// the card's and the popover's: a lookup reads them after its <see cref="StyledElement.Resources"/>, so an app's own key there
+    /// wins, and an app can't replace them, as it can <c>Resources</c>.
+    /// </summary>
     private readonly ResourceDictionary _safeArea = new();
 
     private AvonicBackdrop? _backdrop;
@@ -123,7 +128,7 @@ public partial class AvonicModal : AvonicOverlay
     /// <summary>Initializes a new instance of the <see cref="AvonicModal"/> class.</summary>
     public AvonicModal()
     {
-        Resources.MergedDictionaries.Add(_safeArea);
+        Styles.Add(new Styles { Resources = _safeArea });
         InitSheet();
     }
 

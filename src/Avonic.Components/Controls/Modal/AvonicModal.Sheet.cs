@@ -76,7 +76,7 @@ public partial class AvonicModal
 
     /// <summary>
     /// Ionic's <c>--ion-modal-offset-top</c>: the root's <c>Avonic.SafeAreaTop</c>, which a sheet's height leaves out, as the modal's
-    /// own is 0. Set by the modal in its resources.
+    /// own is 0. Set by the modal, beside its safe areas.
     /// </summary>
     internal const string OffsetTopKey = "Avonic.ModalOffsetTop";
 
