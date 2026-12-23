@@ -49,6 +49,7 @@ dotnet build samples/Avonic.Starter.Android -c Release
   list of items under an `ion-list-header`.
 - **Tasks:** the root of an `ion-nav`. An `ion-searchbar` and an `ion-segment` (All, Active, Done) in the header, both bound to
   the view model. An `ion-list` from an `ItemsSource`, each task an `ion-item-sliding` with an `ion-checkbox` and an `ion-badge`.
+  Its panel is a `VirtualizingStackPanel`, so only the rows near the screen are made, and a list of hundreds opens as one of a dozen.
   A tap on a task pushes its page; a swipe to the left deletes it, after an `ion-alert` if the setting asks for one, with an
   `ion-toast` whose Undo puts it back. Pull the list down for the `ion-refresher`. The `ion-fab` opens the new task form in an
   `ion-modal`.
@@ -70,7 +71,8 @@ Avonic.Starter/            the app, shared by its heads
   Styles.axaml             the app's own styles: restyle Avonic's controls here
   MainWindow.axaml         the desktop's window
   Models/                  AppSettings and TodoItem, as they're saved
-  Services/                JsonStore (saving), ThemeService (theme and colour), AccentPalette (the colours)
+  Services/                JsonStore (saving), ThemeService (theme and colour), ThemeColors (the app's
+                           colour keys), AccentPalette (the primary colours)
   ViewModels/              one per page, and a small ObservableObject and RelayCommand
   Views/                   MainView (the tabs) and one page per screen; TaskActions, the overlays made in code
 Avonic.Starter.Desktop/    Program.cs, with WithRoboto(): md's font, from Avonic.Fonts.Roboto
@@ -98,17 +100,18 @@ Avonic.Starter.Android/    MainActivity and the Application class
 `Services/ThemeService.cs` puts the settings on the application:
 
 - **Light, dark or system.** The theme sets Avalonia's `RequestedThemeVariant`, `Default` for the system's. Whenever the actual
-  variant is dark, Ionic's dark palette, `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml`, is merged into the application's
+  variant is dark, Ionic's dark palette, `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml`, is on in the application's
   resources ([colour system](../../docs/infra/color-system/README.md#dark-palette)). So the app turns dark with the system while it
   runs, too.
 - **The primary colour.** `Services/AccentPalette.cs` sets `Avonic.Color.Primary`, `PrimaryContrast`, `PrimaryShade` and
-  `PrimaryTint` in a dictionary that `ThemeService` merges into the application's resources after the dark palette, so its keys
-  win, and swaps whole: one change of resources, not one for each key. They're worked out as Ionic's color generator works them
+  `PrimaryTint`, which win over the dark palette's own. They're worked out as Ionic's color generator works them
   out: the shade is 12% towards black, the tint 10% towards white, the contrast black or white, whichever reads better (the tests
   check this against Ionic's own palettes). Each colour has a base for light and a lighter one for dark, as Ionic's primary has.
   Every control that is primary by default follows: the selected tab, the segment, the checkboxes, toggles, badges and the fab.
-  The settings page asks for the swap only when the theme or the colour changes: a change of resources goes through the whole
-  UI, so the other settings leave it alone (#331).
+- **One change for a switch.** Each change of the application's resources goes through the whole UI, and a dictionary makes one
+  for every key set and every dictionary merged or taken out. So the palette and the primary colour are in one resource provider,
+  `Services/ThemeColors.cs`, merged once when the app starts, which tells the app once a switch, and not at all for the settings
+  that have nothing to do with colour.
 - **A fixed brand colour** needs none of this. Set the key in `App.axaml`:
 
   ```xml
@@ -138,13 +141,13 @@ Avonic.Starter.Android/    MainActivity and the Application class
 
    The starter's other packages, `Avalonia`, `Avalonia.Themes.Simple`, `Avalonia.Desktop` and `Avalonia.Android`, come from the
    repository's `Directory.Packages.props`: give them a version (12.1.4) or a props file of your own.
-3. Update the `avares://Avonic.Starter/` paths in `App.axaml` and `Services/ThemeService.cs` to your assembly's name, and `JsonStore.AppFolderName`, the folder the settings and tasks are saved in.
+3. Update the `avares://Avonic.Starter/` paths in `App.axaml` and `Services/ThemeColors.cs` to your assembly's name, and `JsonStore.AppFolderName`, the folder the settings and tasks are saved in.
 4. In the Android head, give it your own `ApplicationId` and `ApplicationTitle`, the activity's `Label`, `android:label` in
    `Properties/AndroidManifest.xml`, and the style's name in `Resources/values/styles.xml` (and in the activity's `Theme`).
 5. Replace the tasks with what your app does: a model, a view model, and a page in `Views/`.
 
 ## Tests
 
-`tests/Avonic.Components.Tests/Starter/` checks the colours against Ionic's palettes, the theme service, saving and reading back,
-when the tasks are saved (once after typing, not once a key; at once when asked; never two saves at once), the task list's filter, search, delete and Undo, and the pages as a user meets them: a task pushed and edited, a tap on its
+`tests/Avonic.Components.Tests/Starter/` checks the colours against Ionic's palettes, the theme service (and that a switch changes the resources once), saving and reading back,
+when the tasks are saved (once after typing, not once a key; at once when asked; never two saves at once), the task list's filter, search, delete and Undo, the list with 500 tasks (which rows are made, and that they still work once scrolled to), and the pages as a user meets them: a task pushed and edited, a tap on its
 checkbox, the fab's form, a delete's alert and toast, a swatch and the theme's segment.

@@ -41,11 +41,13 @@
 
             <StackPanel>
                 <c:AvonicList Name="List" ItemsSource="{Binding Visible}">
-                    <!-- Makes the rows near the screen only, as they scroll into view. Without it every task has its row from the
-                         start, however long the list. -->
+                    <!-- Makes the rows near the screen only, as they scroll into view; without it every task has its row from the
+                         start, however long the list. CacheLength is how far past the screen it makes them, half a screen each
+                         way, so that Tab always has a next row to go to. Shift+Tab can leave the list before its first row: the panel
+                         keeps its rows in the order it made them, not the list's. -->
                     <c:AvonicList.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <VirtualizingStackPanel />
+                            <VirtualizingStackPanel CacheLength="0.5" />
                         </ItemsPanelTemplate>
                     </c:AvonicList.ItemsPanel>
                     <c:AvonicList.ItemTemplate>

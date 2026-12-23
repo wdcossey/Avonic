@@ -20,7 +20,7 @@ public class StarterLongListTests
 {
     private const int Count = 500;
 
-    /// <summary>A phone shows a dozen rows. The panel also makes some beyond the screen's edges.</summary>
+    /// <summary>The screen shows eleven rows, and the panel makes half a screen more each way.</summary>
     private const int Few = 40;
 
     [AvaloniaFact]
@@ -212,6 +212,22 @@ public class StarterLongListTests
 
         Assert.Equal(offset, page.Scroller.Offset);
         Assert.Contains(page.RowOf(task)!.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Renamed");
+    });
+
+    /// <summary>Tab goes from row to row, each one and its checkbox, on past the rows that were there at first.</summary>
+    [AvaloniaFact]
+    public void Tab_Goes_On_Down_The_List() => Run(page =>
+    {
+        page.Rows()[0].GetVisualDescendants().OfType<AvonicCheckbox>().Single().Focus(NavigationMethod.Tab);
+        var focused = new List<object?>();
+        for (var i = 0; i < 2 * Few; i++)
+        {
+            page.Scene.Window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Advance(page.Clock, 30);
+            focused.Add((page.Scene.Window.FocusManager!.GetFocusedElement() as Control)?.DataContext);
+        }
+
+        Assert.Equal(page.Tasks.All.Skip(1).Take(Few).SelectMany(t => new object?[] { t, t }), focused);
     });
 
     private static void Run(Action<TasksOnScreen> test) => StarterUiTests.Run(
