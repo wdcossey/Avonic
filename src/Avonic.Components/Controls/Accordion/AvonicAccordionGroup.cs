@@ -48,6 +48,7 @@ public class AvonicAccordionGroup : ItemsControl
     public static readonly RoutedEvent<AccordionGroupChangeEventArgs> IonChangeEvent =
         RoutedEvent.Register<AvonicAccordionGroup, AccordionGroupChangeEventArgs>(nameof(IonChange), RoutingStrategies.Bubble);
 
+    private readonly ListLike _values = new();
     private bool _didLoad;
     private bool _notifyPosted;
 
@@ -210,6 +211,7 @@ public class AvonicAccordionGroup : ItemsControl
 
         if (change.Property == ValueProperty)
         {
+            _values.OnValueChanged(change.NewValue);
             OnValueChanged();
         }
         else if (change.Property == ExpandProperty)
@@ -267,11 +269,11 @@ public class AvonicAccordionGroup : ItemsControl
     /// <summary>
     /// <c>setValue</c>: only for a user's action. <see cref="AvaloniaObject.SetCurrentValue"/>, so a binding stays. A handler's
     /// exception is logged, as <c>emit()</c> reports it, and the tap goes on: the accordion's render, and the click around (#360).
-    /// A list is written in the current one's type, for a view model's typed property (#380); the event has a <c>string[]</c>.
+    /// A list is written in the type the app gave, for a view model's typed property (#380); the event has a <c>string[]</c>.
     /// </summary>
     private void SetValueFromUser(object? value)
     {
-        SetCurrentValue(ValueProperty, value is string[] values ? ListLike.From(Value, values) : value);
+        SetCurrentValue(ValueProperty, value is string[] values ? _values.From(values) : value);
         ReportException.Raise(this, new AccordionGroupChangeEventArgs(IonChangeEvent, value));
     }
 

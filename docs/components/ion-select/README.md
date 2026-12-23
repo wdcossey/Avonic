@@ -44,14 +44,14 @@ isn't equal to what it was. An option with no `Value` has its text as its value.
 the controls in it, white space collapsed.
 
 **With `Multiple`, `Value` can be bound to a view model's own list** (#380). The user's choice is written as a new list of the type
-the current one has, as Avalonia's binding doesn't convert one kind of list to another:
+the app gave, as Avalonia's binding doesn't convert one kind of list to another:
 
 | The property | Written |
 |---|---|
 | An array, `T[]`, of any type | A new `T[]` |
 | `List<T>` or `ObservableCollection<T>` of `string`, `int` or `object` | A new one of the same |
 | `IList<T>`, `IReadOnlyList<T>`, `IEnumerable<T>` of `string` or `int`; `IList`; `object` | A new one of the list it holds, if that's in the rows above; otherwise a `T[]` |
-| Null so far | A `string[]` if every value is a string, else an `object?[]` |
+| Null | A `string[]` if every value is a string (an `object?[]` property takes that too, but then only strings can be stored in it), else an `object?[]` |
 
 So start a `List<string>` or an `ObservableCollection<string>` property empty, not null, and give it a setter: the list is replaced,
 not changed in place. For any other list (an `ImmutableList<T>`, a `List<MyModel>`), use an array, or a converter on the binding.

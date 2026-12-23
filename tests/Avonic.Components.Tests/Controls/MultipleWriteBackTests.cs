@@ -294,6 +294,40 @@ public class MultipleWriteBackTests
         }
     }
 
+    /// <summary>
+    /// A choice the model can't take leaves the select showing it, but not writing the wrong list from then on: the type is the
+    /// model's last, not that of what the user chose.
+    /// </summary>
+    [AvaloniaFact]
+    public void Select_Writes_Again_After_A_Choice_The_Model_Could_Not_Take()
+    {
+        var model = new Model<int[]>([1]);
+        var select = new AvonicSelect { Multiple = true };
+        select.Bind(AvonicSelect.ValueProperty, model.Binding(true));
+
+        select.SetValueFromUser(new object?[] { 1, "None" });
+        Assert.Equal([1], model.Values);
+        select.SetValueFromUser(new object?[] { 1, 2 });
+        Assert.Equal([1, 2], model.Values);
+    }
+
+    /// <summary>The model's list is what the app last gave, so another view model's own type is written after a change of model.</summary>
+    [AvaloniaFact]
+    public void Select_Follows_The_Type_The_App_Gives_Next()
+    {
+        var select = new AvonicSelect { Multiple = true, Value = new List<string> { "a" } };
+        select.SetValueFromUser(new object?[] { "a", "b" });
+        Assert.IsType<List<string>>(select.Value);
+
+        select.Value = new ObservableCollection<string> { "a" };
+        select.SetValueFromUser(new object?[] { "a", "b" });
+        Assert.IsType<ObservableCollection<string>>(select.Value);
+
+        select.Value = null;
+        select.SetValueFromUser(new object?[] { "a", "b" });
+        Assert.IsType<string[]>(select.Value);
+    }
+
     [AvaloniaFact]
     public void Select_Without_Multiple_Has_The_Options_Own_Value_Even_An_Array()
     {
@@ -347,6 +381,18 @@ public class MultipleWriteBackTests
         Assert.Equal(expected, Text(Assert.IsType<string[]>(Assert.Single(changes))));
     }
 
+    [AvaloniaFact]
+    public void Accordion_Group_Writes_The_Type_The_App_Gave_After_A_Null()
+    {
+        var group = new AvonicAccordionGroup { Multiple = true, Value = new List<string> { "a" } };
+        group.RequestAccordionToggle("b", true);
+        Assert.Equal(["a", "b"], Assert.IsType<List<string>>(group.Value));
+
+        group.Value = null;
+        group.RequestAccordionToggle("b", true);
+        Assert.Equal(["b"], Assert.IsType<string[]>(group.Value));
+    }
+
     // ── ion-datetime ────────────────────────────────────────────────────────────────────────
 
     [AvaloniaTheory]
@@ -390,6 +436,32 @@ public class MultipleWriteBackTests
             Assert.Equal(value?.ToString(), datetime.Value?.ToString());
             return model.Values;
         }
+    }
+
+    /// <summary>
+    /// Avalonia writes a converted value back whenever the target changes, by the app's own change of the model too, unless it's the
+    /// same instance: the app's list is kept, not replaced by a copy with none of its <c>CollectionChanged</c> handlers.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Datetime_Leaves_A_List_The_App_Sets(bool compiled)
+    {
+        var model = new Model<ObservableCollection<string>>(["2023-06-05"]);
+        var datetime = new AvonicDatetime { Multiple = true };
+        datetime.Bind(AvonicDatetime.ValueProperty, model.Binding(compiled));
+
+        var loaded = new ObservableCollection<string> { "2023-06-05", "2023-06-09" };
+        model.Values = loaded;
+        Assert.Equal("2023-06-05,2023-06-09", datetime.Value.ToString());
+        Assert.Same(loaded, model.Values);
+        Assert.Equal(1, model.Sets);
+
+        // The user's choice is still a new list.
+        datetime.SetCurrentValue(AvonicDatetime.ValueProperty, new[] { "2023-06-12" });
+        Assert.Equal(["2023-06-12"], model.Values);
+        Assert.Equal(2, loaded.Count);
+        Assert.Equal(2, model.Sets);
     }
 
     [Fact]

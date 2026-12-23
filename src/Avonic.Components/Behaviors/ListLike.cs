@@ -6,19 +6,37 @@ using System.Diagnostics.CodeAnalysis;
 namespace Avonic.Components.Behaviors;
 
 /// <summary>
-/// The values a user chose, as a new list of the current value's own type, so that a two-way binding can write them to a view
-/// model's typed property: Avalonia's binding assigns a list only to a property whose type it is, and converts none (#380). A type
-/// is copied only if it's named here, or is an array, so that a trimmed app needs nothing kept.
+/// The values a user chose, as a new list of the type the app gave the control's value, so that a two-way binding can write them to
+/// a view model's typed property: Avalonia's binding assigns a list only to a property whose type it is, and converts none (#380).
+/// A type is copied only if it's named here, or is an array, so that a trimmed app needs nothing kept.
 /// </summary>
-internal static class ListLike
+internal sealed class ListLike
 {
+    private object? _given;
+    private object? _written;
+
+    /// <summary>
+    /// The control's value changed. One that <see cref="From(object?[])"/> didn't make is the app's, or its binding's: the type the
+    /// next choice is written in, also after a choice the model couldn't take, which only the control has.
+    /// </summary>
+    public void OnValueChanged(object? value)
+    {
+        if (!ReferenceEquals(value, _written))
+        {
+            _given = value;
+        }
+    }
+
+    /// <summary>The values as a list for the control's value, of the type the app gave last.</summary>
+    public object From(object?[] values) => _written = From(_given, values);
+
     /// <summary>
     /// <paramref name="values"/> in a new array, <see cref="List{T}"/> or <see cref="ObservableCollection{T}"/>, as
     /// <paramref name="current"/> is: an array of any type, or a list of strings, integers or objects. Another list of one of those
     /// is an array of them, which a property typed as an interface takes. With no list to go by, strings are a <c>string[]</c>;
     /// otherwise, and where a value isn't of the list's type, it's <paramref name="values"/> as they are.
     /// </summary>
-    public static object From(object? current, object?[] values) =>
+    private static object From(object? current, object?[] values) =>
         OfArray(current, values)
         ?? Of<string>(current, values)
         ?? Of<int>(current, values)

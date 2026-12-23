@@ -37,7 +37,7 @@ interface, and dumps every box, colour and transform, light and shadow DOM, with
 | [x] | `label` | `Label` | `string?` | | Beats `LabelContent` |
 | [x] | `labelPlacement` | `LabelPlacement` | `SelectLabelPlacement` | `Start` | `Start`, `End`, `Fixed`, `Floating`, `Stacked` |
 | [ ] | `mode` | none | | | Not exposed (ADR 0001) |
-| [x] | `multiple` | `Multiple` | `bool` | `false` | The value is then a list: `object?[]` from the interfaces, written in the current list's type (#380); any `IList` that isn't a string is read as one, as `Array.isArray` |
+| [x] | `multiple` | `Multiple` | `bool` | `false` | The value is then a list: `object?[]` from the interfaces, written in the type of list the app gave (#380); any `IList` that isn't a string is read as one, as `Array.isArray` |
 | [ ] | `name` | none | | | Not applicable: `renderHiddenInput`'s form field; Avalonia has no HTML form. `StyledElement.Name` is the control's name |
 | [x] | `okText` | `OkText` | `string` | `"OK"` | The alert's OK button |
 | [x] | `placeholder` | `Placeholder` | `string?` | | Shown when the text is `""`; `:has-placeholder` |

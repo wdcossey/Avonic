@@ -84,8 +84,8 @@ its own height and clips it, so the content slides rather than squeezes.
 - A tap anywhere in an accordion's header, or Enter or Space on its item, asks the group to toggle it. The group sets `Value`
   and raises `IonChange`. Setting `Value` in code raises nothing. A handler that throws is logged (Avalonia's `Logger`, `Error`),
   and the toggle goes on, as `dispatchEvent` reports a listener's exception and returns (#360).
-- With `Multiple`, a tap writes a new list of the type the current one has, for a view model's own property (#380): an array, a
-  `List<string>` or an `ObservableCollection<string>` (or of `object`). Any other list, or null so far, becomes a `string[]`, which
+- With `Multiple`, a tap writes a new list of the type the app gave, for a view model's own property (#380): an array, a
+  `List<string>` or an `ObservableCollection<string>` (or of `object`). Any other list, or null, becomes a `string[]`, which
   an `IList<string>`, `IReadOnlyList<string>` or `IEnumerable<string>` property takes too; so start a `List<string>` property empty,
   not null, and give it a setter. What the property can't take (a `HashSet<string>`) isn't written. `IonChange` always has a
   `string[]`.

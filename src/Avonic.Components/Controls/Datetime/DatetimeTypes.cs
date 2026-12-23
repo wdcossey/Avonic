@@ -83,6 +83,9 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
     private readonly string? _single;
     private readonly string[]? _list;
 
+    /// <summary>The view model's list the binding read this from, for the binding to write back as it is.</summary>
+    private readonly IEnumerable<string>? _source;
+
     /// <summary>One string. A null one is no value, as Ionic's <c>undefined</c>.</summary>
     public DatetimeValue(string? value)
     {
@@ -94,6 +97,26 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
     {
         _list = [.. values ?? throw new ArgumentNullException(nameof(values))];
     }
+
+    private DatetimeValue(IEnumerable<string> values, IEnumerable<string> source)
+        : this(values)
+    {
+        _source = source;
+    }
+
+    /// <summary>A list from a binding, which <see cref="ToList"/> gives back.</summary>
+    internal static DatetimeValue FromSource(IEnumerable<string> source) => new(source, source);
+
+    /// <summary>
+    /// The list for a property of the type, one of <see cref="DatetimeValueTypeConverter"/>'s. The one this was read from, if it was
+    /// read from one: Avalonia writes a changed value back even when the model's own change made it, unless it's the same instance,
+    /// and a copy would replace the app's list (#380).
+    /// </summary>
+    internal object ToList(Type type) =>
+        type.IsInstanceOfType(_source) ? _source!
+        : type == typeof(List<string>) ? Values.ToList()
+        : type == typeof(ObservableCollection<string>) ? new ObservableCollection<string>(Values)
+        : Values.ToArray();
 
     /// <summary><c>Array.isArray(value)</c>.</summary>
     public bool IsList => _list is not null;
@@ -167,7 +190,7 @@ public sealed class DatetimeValueTypeConverter : TypeConverter
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => value switch
     {
         string text => new DatetimeValue(text),
-        IEnumerable<string> list => new DatetimeValue(list),
+        IEnumerable<string> list => DatetimeValue.FromSource(list),
         _ => base.ConvertFrom(context, culture, value),
     };
 
@@ -179,9 +202,7 @@ public sealed class DatetimeValueTypeConverter : TypeConverter
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType) =>
         value is not DatetimeValue v ? base.ConvertTo(context, culture, value, destinationType)
         : destinationType == typeof(string) ? v.ToString()
-        : destinationType == typeof(List<string>) ? v.Values.ToList()
-        : destinationType == typeof(ObservableCollection<string>) ? new ObservableCollection<string>(v.Values)
-        : IsList(destinationType) ? v.Values.ToArray()
+        : IsList(destinationType) ? v.ToList(destinationType)
         : base.ConvertTo(context, culture, value, destinationType);
 
     /// <summary>The lists a value converts to. The types are named, so a trimmed app needs nothing kept.</summary>

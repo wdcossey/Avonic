@@ -210,6 +210,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     private readonly AvaloniaList<AvonicSelectOption> _items = [];
     private readonly StyleValue<bool> _required = new();
+    private readonly ListLike _values = new();
     private ContentPresenter? _start;
     private ContentPresenter? _end;
     private ContentPresenter? _labelContent;
@@ -584,6 +585,11 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
         {
             UpdateText();
             UpdateClasses();
+            if (change.Property == ValueProperty)
+            {
+                _values.OnValueChanged(change.NewValue);
+            }
+
             if (change.Property == ValueProperty || change.Property == PlaceholderProperty)
             {
                 // The watchers' styleChanged.
@@ -766,7 +772,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>
     /// <c>setValue</c>: the new value and <c>ionChange</c>, unless it's equal to the current one. With <see cref="Multiple"/>, the
-    /// value is a list of the current one's type, for a view model's typed property (#380); the event has the interface's array.
+    /// value is a list of the type the app gave, for a view model's typed property (#380); the event has the interface's array.
     /// </summary>
     internal void SetValueFromUser(object? value)
     {
@@ -775,7 +781,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
             return;
         }
 
-        SetCurrentValue(ValueProperty, Multiple && value is object?[] values ? ListLike.From(Value, values) : value);
+        SetCurrentValue(ValueProperty, Multiple && value is object?[] values ? _values.From(values) : value);
         ReportException.Raise(this, new SelectChangeEventArgs(IonChangeEvent, value));
     }
 
