@@ -244,7 +244,7 @@ public partial class AvonicList
         if (ItemsPanelRoot is not VirtualizingPanel panel
             || panel is VirtualizingStackPanel { Orientation: Orientation.Horizontal }
             || this.FindAncestorOfType<ScrollViewer>() is not { } scrollViewer
-            || scrollViewer.TranslatePoint(new Point(0, scrollViewer.Padding.Top), this) is not { } scrollport
+            || scrollViewer.TranslatePoint(new Point(0, ContentUtils.GetScrollportTop(scrollViewer)), this) is not { } scrollport
             || IsInAnInsetList(scrollViewer))
         {
             HideStuckDivider();

@@ -305,6 +305,9 @@ public class AvonicContent : TemplatedControl
         return _scroll;
     }
 
+    /// <summary><c>.inner-scroll</c>'s <c>padding-top</c>, which is on the part inside the scroller here.</summary>
+    internal double InnerScrollPaddingTop => _container?.Padding.Top ?? 0;
+
     /// <summary>Ionic <c>scrollToTop</c>.</summary>
     /// <param name="duration">In milliseconds.</param>
     /// <returns>A task that's finished when the scroll is, and already finished for a jump.</returns>

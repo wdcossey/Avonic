@@ -262,4 +262,37 @@ public class AvonicListCaptureTests
             styles.Remove(baseTheme);
         }
     }
+
+    /// <summary>The same groups in a fullscreen content, under a header that shows what's behind it.</summary>
+    [AvaloniaTheory]
+    [InlineData(100)]
+    [InlineData(300)]
+    public void Sticky_Fullscreen_Frame(int offset) => InstalledTheme.Run(_ =>
+    {
+        var toolbar = new AvonicToolbar { Content = new AvonicTitle { Content = "Title" } };
+        toolbar.Resources["Avonic.Toolbar.Background"] = new SolidColorBrush(Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF));
+        var content = new AvonicContent
+        {
+            Fullscreen = true,
+            Content = new AvonicList
+            {
+                Items = { StickyGroup("Group one", "primary", "One"), StickyGroup("Group two", "danger", "Two") },
+            },
+        };
+        Grid.SetRow(content, 1);
+        var page = new Grid
+        {
+            Classes = { "ion-page" },
+            RowDefinitions = new RowDefinitions("Auto,*"),
+            Children = { new AvonicHeader { Items = { toolbar } }, content },
+        };
+
+        using var scene = Show(page, 300);
+        var scroller = content.GetScrollElement()!;
+        scroller.Offset = new Vector(0, offset);
+        Dispatcher.UIThread.RunJobs();
+        Save(scene, $"list-sticky-fullscreen-{offset}");
+
+        Assert.Equal(offset, scroller.Offset.Y);
+    });
 }

@@ -33,6 +33,20 @@ Sticky, scrolled 300: the second group's divider pushes it out, 4 above the top.
 |---|---|
 | ![](compare/ionic-sticky-300.png) | ![](compare/avonic-sticky-300.png) |
 
+The same groups in a fullscreen `ion-content`, 300 high, under an `ion-header` of 56 whose toolbar is 70% white: stuck at 56, the
+header's bottom, with the rows scrolling on behind it ([#377](https://github.com/wdcossey/Avonic/issues/377); `Sticky_Fullscreen_Frame`,
+headless). The bar at the right is `AvonicContent`'s scroll indicator, an extension. Scrolled 100:
+
+| Ionic | Avonic |
+|---|---|
+| ![](compare/ionic-sticky-fullscreen-100.png) | ![](compare/avonic-sticky-fullscreen-100.png) |
+
+Scrolled 300, where the second group pushes the first out, 4 of it under the header:
+
+| Ionic | Avonic |
+|---|---|
+| ![](compare/ionic-sticky-fullscreen-300.png) | ![](compare/avonic-sticky-fullscreen-300.png) |
+
 In a flat `AvonicList` with a `VirtualizingStackPanel`, 1,000 rows, scrolled 15,000: the panel has recycled the divider's row,
 and the list draws it, stuck (`D18_In_A_Flat_Virtualising_Panel_It_Stays_Stuck_While_Its_Section_Scrolls`, headless, 390 by
 200). Ionic has no virtualising panel; in CSS it stays stuck to the end of the list, as in the frames above.
@@ -57,8 +71,8 @@ and a line of 14 px text is 16.4, which Chromium rounds to 16, so such a row is 
 | 9 | Long text | Match |
 | 10 | Clips | Match |
 | 11 | RTL | Match: 350 and 16 |
-| 12 | Sticks, and a later one covers it | Match: every offset measured on `s-flat` |
-| 13 | Stays in its parent | Match: every offset measured on `s-group`, including −4 at 300 and −104 at 400 |
+| 12 | Sticks, and a later one covers it | Match: every offset measured on `s-flat`, and in an `ion-content` (Ionic 9.0.11): 30 with `--padding-top: 30px`, 56 fullscreen under a header of 56, 72 with 16 more, and the same with a footer, `--padding-bottom` and `--keyboard-offset` |
+| 13 | Stays in its parent | Match: every offset measured on `s-group`, including −4 at 300 and −104 at 400; 56 down in a fullscreen content: 52 at 300, −48 at 400. With `--keyboard-offset: 280px`, it leaves with the end of its list, −19 at the end |
 | 14 | Not in an inset list | Match: −26 at 50 |
 | 15 | Off by default, and live | Match |
 | 16 | Nothing scrolling | Match |
