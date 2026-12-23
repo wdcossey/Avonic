@@ -65,6 +65,7 @@ whole option in both.
 | S19 | Content's `scrollY` off during a drag | `disableContentScrollY` | `S19` ×2 | match |
 | S20 | Children found again | `MutationObserver`, `onStart` | `S20` | match |
 | S21 | In a scroller | Chromium scrolls a vertical drag and the gesture takes a sideways one | `S21` | match |
+| S22 | A row of a virtualised list | each row is its own element, so another row never shows its open state | `S22` ×5: a recycled row is closed, whether the one before was open, opening, closing or dragged; an open row still shown stays open | match, but a row scrolled away and back is closed ([README](README.md)) |
 | O1 | Packed to their side | as above | `O01` | match |
 | O2 | Expandable grows over 600 ms | `padding-left` 118 px, then 390; 0 at once on release | `O02` ×2 | match |
 | O3 | Lines in a list | `.list-md-lines-full .item-options-md` | `O03` | match |

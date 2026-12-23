@@ -124,5 +124,11 @@ The options' line uses `Avonic.ItemBorderColorBrush`, as the item's does.
 - **In an inset list,** the item in the last sliding item loses its line and an item last inside a sliding item that isn't the
   last keeps it, as in Ionic. "Last" is the last child, as everywhere in the list ([ion-list](../ion-list/README.md)), where
   Ionic's is the last of its type: a sliding item followed by a plain item or a note keeps its line here.
+- **In a virtualised list,** an open row that is scrolled out of what's realised is closed when it comes back, where in Ionic every
+  row is in the DOM and it would still be open. No other row takes its open state: the panel clears a container before it gives it
+  another item, which takes the sliding item out of the tree, and the template makes a new one (measured on Avalonia 12.1.4 with
+  `AvonicList`, `ListBox` and `ItemsControl`, #385). A list whose items are sliding items themselves, with no template, only
+  hides them, and an open one stays open, as in Ionic. A sliding item an app keeps and gives another `DataContext` stays open too,
+  as Ionic's element does when a framework reuses it: call `Close()`.
 - **`AvonicList.CloseSlidingItems()`** is Ionic's `closeSlidingItems()`, which calls `CloseOpened()` on the list's first sliding item.
 - Tried in a real window with touch and the mouse by `tools/real-window`, which found that no mouse could open one (fixed in the gesture); not on a device.

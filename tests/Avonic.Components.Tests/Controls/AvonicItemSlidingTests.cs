@@ -1,10 +1,14 @@
+using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Markup.Xaml.Templates;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -939,6 +943,144 @@ public class AvonicItemSlidingTests
         page.Children.Remove(sliding);
         Dispatcher.UIThread.RunJobs();
         return new WeakReference(sliding);
+    }
+
+    // ── S22: in a virtualised list (#385) ────────────────────────────────────────────────────
+
+    /// <summary>
+    /// A virtualised list in a content, its rows' template the kind XAML's <c>DataTemplate</c> compiles to, which gives a
+    /// presenter back the control it has. <paramref name="built"/> is every row's sliding item, in the order they were made.
+    /// </summary>
+    private static (AvonicList List, AvonicContent Content) Virtualised(IEnumerable<string> rows, List<AvonicItemSliding> built)
+    {
+        var list = new AvonicList
+        {
+            ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel()),
+            ItemsSource = rows,
+            ItemTemplate = new DataTemplate
+            {
+                Content = (Func<IServiceProvider?, object?>)(_ =>
+                {
+                    var sliding = new AvonicItemSliding
+                    {
+                        Items =
+                        {
+                            new AvonicItem { MinHeight = 48, [!ContentControl.ContentProperty] = new Binding(".") },
+                            new AvonicItemOptions { Items = { Option(70, "Favorite"), Option(80, "Delete") } },
+                        },
+                    };
+                    built.Add(sliding);
+                    return new TemplateResult<Control>(sliding, new NameScope());
+                }),
+            },
+        };
+        return (list, new AvonicContent { Content = list });
+    }
+
+    private static AvonicItemSliding SlidingAt(ItemsControl list, int index) =>
+        list.ContainerFromIndex(index)!.GetVisualDescendants().OfType<AvonicItemSliding>().Single();
+
+    /// <summary>
+    /// In the DOM a row is its own element, so an open state never moves to another item. Here the panel gives row 3's container to
+    /// a later row, but clears it first, which takes the sliding item out of the tree: the row gets a new one (measured, Avalonia
+    /// 12.1.4). This holds that, as nothing in the control would close a sliding item that was handed on.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData("open")]
+    [InlineData("opening")]
+    [InlineData("closing")]
+    [InlineData("dragged")]
+    public void S22_A_Recycled_Row_Of_A_Virtualised_List_Is_Closed(string state)
+    {
+        using var clock = new TestClock();
+        var built = new List<AvonicItemSliding>();
+        var (list, content) = Virtualised(Enumerable.Range(0, 200).Select(i => $"Row {i}").ToList(), built);
+        using var scene = new Scene(content, 390, 400);
+        GestureTests.Render();
+        var container = list.ContainerFromIndex(3)!;
+        var sliding = SlidingAt(list, 3);
+        var item = sliding.Items.OfType<AvonicItem>().Single();
+        var y = sliding.TranslatePoint(new Point(0, Y), scene.Window)!.Value.Y;
+        GestureTests.Finger? finger = null;
+        if (state == "dragged")
+        {
+            finger = new GestureTests.Finger(scene, clock).Down(300, y, 0).Move(290, y, 16).Move(200, y, 32);
+            clock.At(48);
+            Assert.False(content.ScrollY);
+        }
+        else
+        {
+            sliding.Open();
+            clock.At(state == "opening" ? 116 : 1000);
+            if (state == "closing")
+            {
+                sliding.Close();
+                clock.At(1100);
+            }
+        }
+
+        Assert.NotNull(item.RenderTransform);
+        var drags = 0;
+        list.AddHandler(AvonicItemSliding.IonDragEvent, (_, _) => drags++);
+        var scroller = content.GetVisualDescendants().OfType<ScrollViewer>().First();
+        scroller.Offset = new Vector(0, 60 * 48);
+        GestureTests.Render();
+
+        // The container is a later row's now, or this shows nothing.
+        Assert.True(list.IndexFromContainer(container) > 40);
+        AssertClosed();
+        Assert.True(content.ScrollY);
+
+        // None is the open one, and what the old row had running changes nothing.
+        Assert.False(SlidingAt(list, list.IndexFromContainer(container)).CloseOpened());
+        finger?.Move(100, y, 1200).Up(100, y, 1216);
+        clock.At(3000);
+        GestureTests.Render();
+        AssertClosed();
+        Assert.Equal(0, drags);
+
+        scroller.Offset = default;
+        GestureTests.Render();
+        Assert.Equal("Row 3", SlidingAt(list, 3).DataContext);
+        AssertClosed();
+
+        void AssertClosed()
+        {
+            var shown = list.GetRealizedContainers().Select(c => SlidingAt(list, list.IndexFromContainer(c))).ToList();
+            Assert.NotEmpty(shown);
+            Assert.All(shown, row =>
+            {
+                Assert.Equal(0, row.GetOpenAmount());
+                Assert.False(((IPseudoClasses)row.Classes).Contains(":active-slide"));
+                Assert.Null(row.Items.OfType<AvonicItem>().Single().RenderTransform);
+            });
+        }
+    }
+
+    [AvaloniaFact]
+    public void S22_An_Open_Row_Stays_Open_While_Its_Item_Is_Shown_And_Its_Replacement_Is_Closed()
+    {
+        using var clock = new TestClock();
+        var rows = new ObservableCollection<string>(Enumerable.Range(0, 200).Select(i => $"Row {i}"));
+        var (list, content) = Virtualised(rows, []);
+        using var scene = new Scene(content, 390, 400);
+        GestureTests.Render();
+        var sliding = SlidingAt(list, 3);
+        sliding.Open();
+        clock.At(1000);
+
+        // Scrolled a little, and moved down by a new row.
+        content.GetVisualDescendants().OfType<ScrollViewer>().First().Offset = new Vector(0, 60);
+        GestureTests.Render();
+        rows.Insert(2, "New");
+        GestureTests.Render();
+        Assert.Same(sliding, SlidingAt(list, 4));
+        Assert.Equal(EndWidth, sliding.GetOpenAmount(), 3);
+
+        rows[4] = "Another";
+        GestureTests.Render();
+        Assert.Equal("Another", SlidingAt(list, 4).DataContext);
+        Assert.Equal(0, SlidingAt(list, 4).GetOpenAmount());
     }
 
     [AvaloniaFact]
