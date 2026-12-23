@@ -132,7 +132,7 @@
         </Style>
 
         <!-- .action-sheet-title: padding 20px 16px 17px; min-height: 60px; color: var(color); font-size: 1rem; text-align: start;
-             line-height: normal, 19 at 16 px -->
+             line-height: normal, 19 at 16 px Roboto, and the font's own in another (#418) -->
         <Style Selector="^ /template/ Border#PART_Title">
             <Setter Property="Padding" Value="16,20,16,17" />
             <Setter Property="MinHeight" Value="60" />
@@ -140,12 +140,24 @@
         </Style>
         <Style Selector="^ /template/ TextBlock#PART_TitleText">
             <Setter Property="FontSize" Value="16" />
-            <Setter Property="LineHeight" Value="19" />
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static b:Css.NormalLineHeight}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
         </Style>
-        <!-- .action-sheet-sub-title: padding-top: 16px; font-size: 0.875rem; line-height: normal, 16 at 14 px -->
+        <!-- .action-sheet-sub-title: padding-top: 16px; font-size: 0.875rem; line-height: normal, 16 at 14 px Roboto -->
         <Style Selector="^ /template/ TextBlock#PART_SubTitle">
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="LineHeight" Value="16" />
+            <Setter Property="LineHeight">
+                <MultiBinding Converter="{x:Static b:Css.NormalLineHeight}">
+                    <Binding Path="FontFamily" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontWeight" RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="FontSize" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
             <Setter Property="Margin" Value="0,16,0,0" />
         </Style>
     </ControlTheme>

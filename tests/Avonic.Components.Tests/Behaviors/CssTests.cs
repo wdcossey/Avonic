@@ -188,6 +188,29 @@ public class CssTests
         Assert.NotEqual(ascent + descent, layout.TextLines[0].Height);
     }
 
+    // For a theme: the same, from a TextBlock's font. Chromium's 16, 19 and 24 in Roboto, and 25, 29 and 36 in a taller font.
+    [AvaloniaTheory]
+    [InlineData(14, 16, 25)]
+    [InlineData(16, 19, 29)]
+    [InlineData(20, 24, 36)]
+    public void NormalLineHeight_Is_The_Fonts_Own_Line(double size, double roboto, double taller)
+    {
+        Assert.Equal(roboto, Convert(Css.NormalLineHeight, null, new FontFamily("Roboto"), FontWeight.Medium, size));
+        Assert.Equal(taller, Convert(Css.NormalLineHeight, null, TallRoboto.Family, FontWeight.Medium, size));
+        Assert.Same(AvaloniaProperty.UnsetValue, Convert(Css.NormalLineHeight, null, AvaloniaProperty.UnsetValue, FontWeight.Medium, size));
+    }
+
+    // A 14 px line of the taller font is 25.29 high: over a fixed 20 its text goes up by half of what's over. Avalonia centres the
+    // text of a line with room for it, as Roboto's 16.41 has in 20.
+    [AvaloniaFact]
+    public void HalfLeading_Centres_The_Text_Of_A_Line_Too_Low_For_It_Only()
+    {
+        var up = Assert.IsType<Thickness>(Convert(Css.HalfLeading, null, TallRoboto.Family, FontWeight.Normal, 14d, 20d));
+        Assert.Equal(-2.65, up.Top, 0.01);
+        Assert.Equal(2.65, up.Bottom, 0.01);
+        Assert.Equal(default(Thickness), Convert(Css.HalfLeading, null, new FontFamily("Roboto"), FontWeight.Normal, 14d, 20d));
+    }
+
     // The embedded Roboto, not a fallback, as the theory above measures it, and its gap is 0.
     [AvaloniaFact]
     public void NormalLine_Reads_The_Embedded_Roboto_Whose_Gap_Is_0()

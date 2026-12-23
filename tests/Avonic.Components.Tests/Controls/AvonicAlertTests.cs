@@ -1208,4 +1208,64 @@ public class AvonicAlertTests
         Assert.Same(alert.ButtonControls[0], stage.Focused);
         Assert.Equal((Color)alert.FindResource("Avonic.BackgroundColorStep100")!, ((ISolidColorBrush)alert.ButtonControls[0].Background!).Color);
     }
+
+    // ── A finger scrolls the message and the groups: overflow-y: auto (#235) ────────────────
+
+    [AvaloniaTheory]
+    [InlineData("PART_InputScroller")]
+    [InlineData("PART_Message")]
+    public void B15_The_Message_And_The_Input_Group_Scroll_With_The_Wheel_And_A_Touch_Drag(string part)
+    {
+        using var stage = new Stage();
+        var alert = Shown(stage, part == "PART_Message"
+            ? new AvonicAlert { Message = string.Join(" ", Enumerable.Repeat("A long message that scrolls.", 60)), Buttons = ["OK"] }
+            : new AvonicAlert { Buttons = ["OK"], Inputs = Radios([.. Enumerable.Range(1, 30).Select(i => $"Option {i}")]) });
+        var scroller = alert.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == part);
+        var at = Centre(scroller, stage);
+        Assert.Equal(0, scroller.Offset.Y);
+
+        stage.Window.MouseWheel(at, new Vector(0, -1));
+        Stage.Settle();
+        Assert.True(scroller.Offset.Y > 0, $"wheel: {scroller.Offset.Y}");
+
+        var before = scroller.Offset.Y;
+        stage.Render();
+        var finger = stage.Window.TouchBegin(at, RawInputModifiers.None);
+        for (var i = 1; i <= 10; i++)
+        {
+            stage.Window.TouchMove(finger, at - new Point(0, i * 10), RawInputModifiers.None);
+            Stage.Settle();
+        }
+
+        stage.Window.TouchEnd(finger, at - new Point(0, 100), RawInputModifiers.None);
+        Stage.Settle();
+        Assert.True(scroller.Offset.Y > before + 60, $"touch: {before} to {scroller.Offset.Y}");
+
+        // The drag was a scroll, not a tap on the option it began on.
+        Assert.DoesNotContain(alert.InputControls.OfType<AlertRadioButton>(), radio => radio.Classes.Contains(":checked"));
+    }
+
+    // Chromium lets a finger move 15 px in a tap (NativeButton), and there's nothing to scroll in a list that fits.
+    [AvaloniaTheory]
+    [InlineData(8)]
+    [InlineData(-8)]
+    public void B8_A_Tap_That_Drifts_In_A_List_That_Fits_Still_Picks_The_Option(int drift)
+    {
+        using var stage = new Stage();
+        var alert = Shown(stage, new AvonicAlert { Buttons = ["OK"], Inputs = Radios("One", "Two", "Three") });
+        var option = alert.InputControls.OfType<AlertRadioButton>().ElementAt(1);
+        var at = Centre(option, stage);
+
+        var finger = stage.Window.TouchBegin(at, RawInputModifiers.None);
+        for (var i = 1; i <= 4; i++)
+        {
+            stage.Window.TouchMove(finger, at + new Point(0, i * drift / 4.0), RawInputModifiers.None);
+            Stage.Settle();
+        }
+
+        stage.Window.TouchEnd(finger, at + new Point(0, drift), RawInputModifiers.None);
+        Stage.Settle();
+
+        Assert.Contains(":checked", option.Classes);
+    }
 }

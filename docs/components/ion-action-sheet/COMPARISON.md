@@ -36,7 +36,7 @@ Boxes are x, y, width, height in the window, asserted by the capture tests and `
 | | Ionic | Avonic | |
 |---|---|---|---|
 | Basic: wrapper, group, title, buttons, cancel | 0, 628, 390 x 216; group 164; title 60; buttons 52 at 688 and 740; cancel at 792 | the same | Match (asserted) |
-| Title text | at 16, 648 (its glyphs 19 high, `line-height: normal`) | the same | Match (asserted) |
+| Title text | at 16, 648 (its glyphs 19 high, `line-height: normal`) | the same; in a font with taller lines the title's and the sub title's grow with it, 29 and 25 (#418, `OverlayLineHeightTests`) | Match (asserted) |
 | Icons: wrapper, title with a sub title | 0, 496, 390 x 348; title 88; sub title at 551, 16 high | the same | Match (asserted) |
 | Icons: icon, label | 24 x 24 at 16, button top + 14; label at 72 | the same | Match (asserted) |
 | A button's line | `line-height: 1`, 16 high, centred in the 52 (Chromium centres a `<button>`'s content): its line box 18 down | the same, the line box 18 down within layout rounding | Match (asserted) |

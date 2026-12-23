@@ -19,6 +19,7 @@ public class TestApp : Application
         AppBuilder.Configure<TestApp>()
             .UseSkia()
             .WithRoboto()
+            .ConfigureFonts(fonts => fonts.AddFontCollection(new TallRoboto()))
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .AfterSetup(_ =>
             {

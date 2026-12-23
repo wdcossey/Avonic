@@ -46,7 +46,8 @@ Boxes are x, y, width, height in the window, with the render transform (`getBoun
 | Basic: wrapper, message | 8, 788, 374 x 48; 24, 802, 342 x 20 | the same | Match (asserted) |
 | Colours, radius, shadow | `#333333`, `#f2f2f2`, 4, md's three shadows | the same keys; the shadow through `{b:CssShadow}` | Match (asserted; the shadow by eye) |
 | Header, icon, two buttons | wrapper 70 high; icon 19.59 at 24, 791.2; content from 43.59, 168.53 wide; buttons 71.25 and 90.63 x 36 at 212.13 | icon 20 wide, content from 44, 167.5 wide; buttons within 1 px | Match within 1.1 px (asserted): Avalonia rounds each box up to the device pixel, 0.5 px at 2x |
-| Button text | 14 px, 500, 0.84 px apart, uppercase; Undo `#0054e9`, Dismiss `#e6e6e6`; text 16 high (`line-height: normal`) | the same; `LineHeight` 16 where Avalonia's own would be 16.41 | Match |
+| Button text | 14 px, 500, 0.84 px apart, uppercase; Undo `#0054e9`, Dismiss `#e6e6e6`; text 16 high (`line-height: normal`) | the same; `LineHeight` 16 where Avalonia's own would be 16.41, and the font's own in another: 25 in one with taller lines (#418) | Match (asserted, `OverlayLineHeightTests`) |
+| Header, message in a font with taller lines (#418) | the lines stay 20 (`1.25rem`), the text centred over them, not cut | the same | Match (asserted, `OverlayLineHeightTests`) |
 | Stacked | wrapper 134 high; content 90 the whole row; the end group a line of its own, its buttons at its end, 8 below | the same | Match (asserted) |
 | Top; middle | 8, 8; 8, 398 | the same | Match (asserted) |
 | Icon-only cancel | 36 x 36 at 338, 794, round; the content 330 wide | the same | Match (asserted) |
