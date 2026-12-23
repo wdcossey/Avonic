@@ -71,10 +71,12 @@ to a temporary folder outside the repository, with `global.json` and a `nuget.co
 `artifacts/packages/` and the rest from nuget.org, and an empty package cache of its own, so neither the repository's props nor
 a package of the same version from an earlier run can stand in. It runs the app once for each framework the packages target, each
 run headed by its framework, passing it as `SmokeFramework`, so each lib folder is installed in an app of its framework. The app
-sets up the theme and Roboto as `PACKAGE.md` says, shows its example and an icon in a headless Skia window, and checks:
+sets up the theme and Roboto as `PACKAGE.md` says, shows its page, in an `AvonicApp`, and an icon in a headless Skia
+window, and checks:
 
 - each library is its build for the app's framework, as NuGet would give an app the nearest older lib folder if its own were
   missing, and that still runs,
+- the view's `AvonicApp` has started for its window, and gives its text the md theme's 16,
 - the item's template is applied and it has a size (the theme loaded), and the toggle's is md's, with its `PART_Focus`, which
   Avonic.Components' functional template doesn't have (the theme's templates are in the package),
 - `Avonic.Color.Primary` resolves (its keys are), and `Avonic.Color.PrimaryBrush` in the dark variant is the dark palette's,
@@ -98,7 +100,8 @@ The run restores Avalonia and Skia into its own cache, about 1.5 GB in the tempo
 folder a killed run left is deleted by the next run once it's a day old. Where that folder is
 a small RAM disk, point it at a disk: `TMPDIR=~/.cache/avonic-smoke dotnet run tools/packaging/pack.cs`.
 
-Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight checks it had then failed (checked 2026-12-01); without `WithRoboto()`, the four Roboto checks fail
+Without `AvonicTheme` in the app and with an icon name that doesn't exist, six of the eight checks it had then failed (checked 2026-12-01);
+without `AvonicTheme` alone, 18 fail, and without the `AvonicApp`, its two (checked 2026-12-23); without `WithRoboto()`, the four Roboto checks fail
 (checked 2026-12-05). With `Avonic.Components`' `lib/net9.0` and its net9.0 dependency group taken out of the package, the run on
 net9.0 gets the net8.0 build, and only the check of its framework fails (checked 2026-12-05). CI runs
 `pack.cs` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the

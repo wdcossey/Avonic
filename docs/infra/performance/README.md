@@ -453,7 +453,18 @@ are worked out one at a time (`docs/components/ion-spinner/README.md`); the nati
 way. Headless, what a frame allocates of a spinner's own, beside a twin that draws the same with nothing of its own
 (`AvonicSpinnerAllocationTests`): `circular` 1,443 bytes before, 155 now; the pulling circle's redraw 884, 155; the other names
 215 to 920, none now. The rest of a frame's allocation is Avalonia's: recording the drawing again and composing it, about 900
-bytes a spinner headless. Not yet measured on a device.
+bytes a spinner headless.
+
+On the Pixel 8 afterwards (Release, 2026-12-15, the same case, on `perf/pixel-2026-12-after`, with #374 and #376 in the build too;
+KB/s on the UI thread):
+
+| 10 s | Before | After |
+|---|---:|---:|
+| No spinner | 40 | 40 |
+| `circular` ×1 | 475 | 305 |
+| `circular` ×4 | 1,285 | 609 |
+| `circular` ×16 | 4,491; 13 gen0 collections, 11 frames over 16.7 ms | 1,814; 6 gen0 collections, 4 frames over 16.7 ms |
+| `crescent` ×16 | 2,616 | 2,073 |
 
 ### Keeping a run
 
