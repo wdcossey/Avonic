@@ -627,7 +627,7 @@ public class AvonicImgTests
         Assert.Equal(358, img.Bounds.Height);
 
         // The old picture is freed, and the new one is drawn
-        Assert.Throws<ObjectDisposedException>(() => ((WriteableBitmap)first!).Lock().Dispose());
+        Assert.Throws<ObjectDisposedException>(() => ((WriteableBitmap)first!.Bitmap).Lock().Dispose());
         var frame = scene.Window.CaptureRenderedFrame()!;
         Assert.Equal(TestPicture.Red, Frames.PixelAt(frame, 16 + 50, 16 + 50));
         Assert.Equal(TestPicture.Yellow, Frames.PixelAt(frame, 16 + 300, 16 + 300));
@@ -831,7 +831,7 @@ public class AvonicImgTests
         // as Task.Wait can run a task that hasn't started inline, here, which would run the continuation at once
         // Taken here, as an exception on that thread would end the test run, not fail the test
         var completion = Assert.Single(loader.Requests).Completion;
-        var finisher = new Thread(() => completion.TrySetResult(late));
+        var finisher = new Thread(() => completion.TrySetResult(new ImgPicture(late)));
         finisher.Start();
         finisher.Join();
         img.Src = "b.png";
@@ -1094,16 +1094,16 @@ public class AvonicImgTests
     {
         var previous = ImgLoader.Decode;
         var thread = -1;
-        ImgLoader.Decode = bytes =>
+        ImgLoader.Decode = (bytes, size) =>
         {
             thread = Environment.CurrentManagedThreadId;
-            return previous(bytes);
+            return previous(bytes, size);
         };
         try
         {
             var src = "data:image/png;base64," + Convert.ToBase64String(TestPicture.Png(30, 20));
-            var bitmap = ImgLoader.LoadAsync(src, CancellationToken.None).GetAwaiter().GetResult();
-            Assert.Equal(new PixelSize(30, 20), bitmap.PixelSize);
+            var picture = ImgLoader.LoadAsync(src, ImgDecodeSize.Whole, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.Equal(new PixelSize(30, 20), picture.Bitmap.PixelSize);
             Assert.NotEqual(-1, thread);
             Assert.NotEqual(Environment.CurrentManagedThreadId, thread);
         }
@@ -1120,23 +1120,26 @@ public class AvonicImgTests
 /// </summary>
 internal sealed class FakeLoader : IDisposable
 {
-    private readonly Func<string, CancellationToken, Task<Bitmap>> _previous = AvonicImg.Loader;
+    private readonly Func<string, ImgDecodeSize, CancellationToken, Task<ImgPicture>> _previous = AvonicImg.Loader;
 
-    public sealed class Request(string src, CancellationToken token)
+    public sealed class Request(string src, ImgDecodeSize size, CancellationToken token)
     {
         public string Src { get; } = src;
+
+        /// <summary>The box the control asked for the picture to be decoded at.</summary>
+        public ImgDecodeSize Size { get; } = size;
         public CancellationToken Token { get; } = token;
-        public TaskCompletionSource<Bitmap> Completion { get; } = new();
-        public Bitmap? Picture { get; set; }
+        public TaskCompletionSource<ImgPicture> Completion { get; } = new();
+        public ImgPicture? Picture { get; set; }
     }
 
     public List<Request> Requests { get; } = [];
 
     public FakeLoader()
     {
-        AvonicImg.Loader = (src, token) =>
+        AvonicImg.Loader = (src, size, token) =>
         {
-            var request = new Request(src, token);
+            var request = new Request(src, size, token);
             Requests.Add(request);
 
             // As a real fetch does: cancelled, its task ends at once, inside Cancel
@@ -1145,11 +1148,17 @@ internal sealed class FakeLoader : IDisposable
         };
     }
 
-    public void Finish(int index, int width = 300, int height = 200)
+    public void Finish(int index, int width = 300, int height = 200) => Finish(index, new ImgPicture(TestPicture.Create(width, height)));
+
+    /// <summary>Finishes a request with a picture of <paramref name="intrinsic"/> pixels decoded at <paramref name="decoded"/>.</summary>
+    public void Finish(int index, PixelSize intrinsic, PixelSize decoded) =>
+        Finish(index, new ImgPicture(TestPicture.Create(decoded.Width, decoded.Height), intrinsic));
+
+    private void Finish(int index, ImgPicture picture)
     {
         var request = Requests[index];
-        request.Picture = TestPicture.Create(width, height);
-        request.Completion.TrySetResult(request.Picture);
+        request.Picture = picture;
+        request.Completion.TrySetResult(picture);
         Dispatcher.UIThread.RunJobs();
     }
 
