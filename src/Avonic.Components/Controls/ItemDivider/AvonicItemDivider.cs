@@ -251,7 +251,7 @@ public class AvonicItemDivider : TemplatedControl, IItemHost
                 // Measured: the border box reaches the top of the scroller's padding, whatever its own margin, but the
                 // bottom margin stays in the parent.
                 var toParentEnd = parent.Bounds.Height - top - Bounds.Height - Margin.Bottom;
-                offset = Math.Min(scrollViewer.Padding.Top - natural.Y, toParentEnd);
+                offset = Math.Min(ContentUtils.GetScrollportTop(scrollViewer) - natural.Y, toParentEnd);
                 offset = Math.Max(offset, 0);
             }
         }

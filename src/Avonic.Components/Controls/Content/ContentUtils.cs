@@ -69,6 +69,15 @@ internal static class ContentUtils
     };
 
     /// <summary>
+    /// How far below the top of what scrolls <c>position: sticky; top: 0</c> sticks: a scroll container's own
+    /// <c>padding-top</c>. That's the <see cref="ScrollViewer"/>'s padding, and in an <see cref="AvonicContent"/>, whose scroller
+    /// has it on the part inside, <c>.inner-scroll</c>'s: <c>--padding-top</c> and, when it's fullscreen, <c>--offset-top</c>. What's
+    /// at the bottom (<c>--keyboard-offset</c>, a footer) doesn't change it, as measured.
+    /// </summary>
+    public static double GetScrollportTop(ScrollViewer scroller) =>
+        scroller.Padding.Top + ((scroller.TemplatedParent as AvonicContent)?.InnerScrollPaddingTop ?? 0);
+
+    /// <summary>
     /// <c>findClosestIonContent</c>: <c>el.closest('ion-content, .ion-content-scroll-host')</c>, which starts at the element itself
     /// and stops at the first <see cref="AvonicContent"/>, or control with <see cref="AvonicContent.ScrollHostClass"/>.
     /// </summary>

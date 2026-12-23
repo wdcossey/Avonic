@@ -55,7 +55,7 @@ Each becomes a test.
 | 9 | Long text wraps and grows the row | measured `d-long`: 49 |
 | 10 | It clips what overflows it, and the default slot is clipped before the end slot | `overflow: hidden` on the host, inner and wrapper |
 | 11 | RTL mirrors the padding and slots: the start icon at 350, the end one at 16 | measured `d-rtl` |
-| 12 | `Sticky`: stays at the top of the nearest scroller, inside its padding. In a flat list, a later one reaches the top and covers it | `position: sticky; top: 0`; measured `s-flat`, and 30 with a padding of 30 |
+| 12 | `Sticky`: stays at the top of the nearest scroller, inside its padding, which in an `ion-content` is `--padding-top` and, when it's fullscreen, `--offset-top`. In a flat list, a later one reaches the top and covers it | `position: sticky; top: 0`; measured `s-flat`, and 30 with a padding of 30; in an `ion-content`, 30 with `--padding-top: 30px`, 56 when it's fullscreen under a header of 56, and 72 with both that and 16 |
 | 13 | It stays in its parent: at the end of a group it's pushed out by the next, with its bottom margin kept. It's never above where it would be | measured `s-group`: −4 at 300, −104 at 400; margins of 8 and 6: −6 at 310 |
 | 14 | In an inset list it doesn't stick, because `overflow: hidden` makes the list its scrollport | measured `s-inset`: −26 at 50 |
 | 15 | Off by default, changes live, and leaves nothing behind | measured `s-non` |
@@ -82,6 +82,10 @@ Measured with margins of 8 and 6, the border box reaches the top, whatever its t
 testing goes through a render transform, as it does in CSS. It updates on `LayoutUpdated`, because a scroll is a change of
 arrangement, and so is a change of content, of `Inset`, or of size. Only a sticky divider pays for this, it finds its scroller once
 per attach, and the transform doesn't invalidate layout, so there's no loop.
+
+**In an `AvonicContent`, the scroller's top padding is on `PART_Container`,** inside `PART_Scroll`, whose own `Padding` is 0, so
+`ContentUtils.GetScrollportTop` adds the two, for the divider and for the list's copy of a recycled one. Only the top counts: a footer,
+`--padding-bottom` and `--keyboard-offset` leave a stuck divider where it is, as measured, until its list ends.
 
 **The scrollport is the nearest `ScrollViewer`, unless an inset list comes first.** `overflow: hidden` makes an element a
 scrollport even though it never scrolls, so measured, a sticky divider in an inset list just moves with the page. Other

@@ -756,6 +756,155 @@ public class AvonicItemDividerTests
         Assert.Equal(30, ScrollTo(scroller, 300, divider));
     });
 
+    // ── In an ion-content ────────────────────────────────────────────────────────────────────
+
+    /// <summary>A page 300 high with a header of 56 over a content, and a footer of 56 if asked for.</summary>
+    private static Grid PageOf(AvonicContent content, bool footer = false)
+    {
+        var page = new Grid { Classes = { "ion-page" }, RowDefinitions = new RowDefinitions("56,*,Auto") };
+        page.Children.Add(new AvonicHeader { Items = { new AvonicToolbar() } });
+        page.Children.Add(content);
+        Grid.SetRow(content, 1);
+        if (footer)
+        {
+            var foot = new Border { Height = 56 };
+            Grid.SetRow(foot, 2);
+            page.Children.Add(foot);
+        }
+
+        return page;
+    }
+
+    private static ScrollViewer ScrollOf(AvonicContent content) => content.GetScrollElement()!;
+
+    /// <summary>The measured scene's list: six rows after the first divider, and twenty after the second.</summary>
+    private static AvonicList LongFlat(AvonicItemDivider first, AvonicItemDivider second)
+    {
+        var list = Flat(first, second);
+        foreach (var item in RowItems(14))
+        {
+            list.Items.Add(item);
+        }
+
+        return list;
+    }
+
+    [AvaloniaFact]
+    public void D12_In_A_Content_It_Sticks_Below_Its_Padding() => Scrolling(() =>
+    {
+        // Measured: --padding-top: 30px on ion-content. .inner-scroll scrolls, and has the padding.
+        var first = new AvonicItemDivider { Sticky = true, Content = "1" };
+        var second = new AvonicItemDivider { Sticky = true, Content = "2" };
+        var content = new AvonicContent { Padding = new Thickness(0, 30, 0, 0), Content = LongFlat(first, second) };
+        using var scene = new Scene(content, 390, 300);
+        var scroller = ScrollOf(content);
+
+        Assert.Equal((38, 357), (Top(first, scroller), Top(second, scroller)));
+        Assert.Equal((33, 352), (ScrollTo(scroller, 5, first), Top(second, scroller)));
+        Assert.Equal((30, 307), (ScrollTo(scroller, 50, first), Top(second, scroller)));
+        Assert.Equal((30, 37), (ScrollTo(scroller, 320, first), Top(second, scroller)));
+        Assert.Equal((30, 30), (ScrollTo(scroller, 330, first), Top(second, scroller)));
+
+        // A new padding is followed without a scroll.
+        content.Padding = new Thickness(0, 10, 0, 0);
+        Run();
+        Assert.Equal((10, 10), (Top(first, scroller), Top(second, scroller)));
+    });
+
+    [AvaloniaTheory]
+    [InlineData(0, 56)]
+    [InlineData(16, 72)]
+    public void D12_In_A_Fullscreen_Content_It_Sticks_Below_The_Header(double padding, double stuck) => Scrolling(() =>
+    {
+        // Measured: a fullscreen ion-content under an ion-header of 56. .inner-scroll is the page's, 0 to 300, padded by --offset-top
+        // and --padding-top. Rows scroll on, under the header.
+        var first = new AvonicItemDivider { Sticky = true, Content = "1" };
+        var second = new AvonicItemDivider { Sticky = true, Content = "2" };
+        var content = new AvonicContent { Fullscreen = true, Padding = new Thickness(0, padding, 0, 0), Content = LongFlat(first, second) };
+        using var scene = new Scene(PageOf(content), 390, 300);
+        var scroller = ScrollOf(content);
+        Assert.Equal(0, Top(scroller, scroller) + scroller.TranslatePoint(default, scene.Window)!.Value.Y);
+
+        Assert.Equal((stuck + 8, stuck + 327), (Top(first, scroller), Top(second, scroller)));
+        Assert.Equal((stuck, stuck + 277), (ScrollTo(scroller, 50, first), Top(second, scroller)));
+        Assert.Equal((stuck, stuck + 27), (ScrollTo(scroller, 300, first), Top(second, scroller)));
+        Assert.Equal((stuck, stuck), (ScrollTo(scroller, 330, first), Top(second, scroller)));
+        Assert.Same(second, DividerAt(scene, new Point(100, stuck + 5)));
+
+        // Off, the content starts at the header's bottom, so it's the same place on the page.
+        content.Fullscreen = false;
+        Run();
+        Assert.Equal(56, scroller.TranslatePoint(default, scene.Window)!.Value.Y);
+        Assert.Equal(stuck, second.TranslatePoint(default, scene.Window)!.Value.Y);
+    });
+
+    [AvaloniaFact]
+    public void D13_In_A_Fullscreen_Content_The_Next_Group_Pushes_It_Under_The_Header() => Scrolling(() =>
+    {
+        // Measured: the groups' offsets, each 56 down.
+        var first = new AvonicItemDivider { Sticky = true };
+        var second = new AvonicItemDivider { Sticky = true };
+        var content = new AvonicContent
+        {
+            Fullscreen = true,
+            Content = new AvonicList { Items = { Group(first), Group(second) } },
+        };
+        using var scene = new Scene(PageOf(content), 390, 300);
+        var scroller = ScrollOf(content);
+
+        Assert.Equal((56, 283), (ScrollTo(scroller, 100, first), Top(second, scroller)));
+        Assert.Equal((52, 83), (ScrollTo(scroller, 300, first), Top(second, scroller)));
+        Assert.Equal((22, 56), (ScrollTo(scroller, 330, first), Top(second, scroller)));
+        Assert.Equal((-48, 56), (ScrollTo(scroller, 400, first), Top(second, scroller)));
+    });
+
+    [AvaloniaFact]
+    public void D12_What_Is_Below_A_Content_Does_Not_Move_It() => Scrolling(() =>
+    {
+        // Measured: a footer, --padding-bottom and --keyboard-offset pad the end only, so it's still 56.
+        var first = new AvonicItemDivider { Sticky = true };
+        var second = new AvonicItemDivider { Sticky = true };
+        var content = new AvonicContent
+        {
+            Fullscreen = true,
+            Padding = new Thickness(0, 0, 0, 20),
+            KeyboardOffset = 120,
+            Content = LongFlat(first, second),
+        };
+        using var scene = new Scene(PageOf(content, footer: true), 390, 300);
+        var scroller = ScrollOf(content);
+
+        Assert.Equal((56, 333), (ScrollTo(scroller, 50, first), Top(second, scroller)));
+        Assert.Equal((56, 56), (ScrollTo(scroller, 400, first), Top(second, scroller)));
+    });
+
+    [AvaloniaFact]
+    public void D13_A_Keyboard_Offset_Leaves_It_In_Its_List() => Scrolling(() =>
+    {
+        // Measured: --keyboard-offset: 280px, scrolled to the end. The list ends 20 below the top, 8 of that its padding, so -19.
+        var first = new AvonicItemDivider { Sticky = true };
+        var second = new AvonicItemDivider { Sticky = true };
+        var content = new AvonicContent { KeyboardOffset = 280, Content = LongFlat(first, second) };
+        using var scene = new Scene(content, 390, 300);
+        var scroller = ScrollOf(content);
+
+        Assert.Equal((0, 0), (ScrollTo(scroller, 400, first), Top(second, scroller)));
+        Assert.Equal((-19, -19), (ScrollTo(scroller, 100000, first), Top(second, scroller)));
+    });
+
+    [AvaloniaFact]
+    public void D12_A_Scroller_Inside_A_Content_Has_Its_Own_Top() => Scrolling(() =>
+    {
+        // Measured: a scroll host in a fullscreen content is below the header already, and a divider sticks at its own top.
+        var first = new AvonicItemDivider { Sticky = true };
+        var scroller = new ScrollViewer { Height = 244, Content = LongFlat(first, new AvonicItemDivider { Sticky = true }) };
+        var content = new AvonicContent { Fullscreen = true, ScrollY = false, Content = scroller };
+        using var scene = new Scene(PageOf(content), 390, 300);
+
+        Assert.Equal(56, scroller.TranslatePoint(default, scene.Window)!.Value.Y);
+        Assert.Equal(0, ScrollTo(scroller, 100, first));
+    });
+
     [AvaloniaFact]
     public void D13_It_Never_Goes_Above_Where_It_Would_Be() => Scrolling(() =>
     {
@@ -1452,6 +1601,54 @@ public class AvonicItemDividerTests
 
         Assert.Equal("d1", pressed);
     });
+
+    [AvaloniaTheory]
+    [InlineData(false, 30, 30)]
+    [InlineData(true, 0, 56)]
+    [InlineData(true, 16, 72)]
+    public void D18_In_A_Contents_Flat_Virtualising_Panel_It_Stays_Stuck_Below_The_Inset(bool fullscreen, double padding, double stuck) =>
+        Scrolling(() =>
+        {
+            // The same places as in a list that isn't virtualised, whether the row or the list's copy of it is drawn.
+            var (list, unused, _) = Virtualised();
+            unused.Content = null;
+            var content = new AvonicContent { Fullscreen = fullscreen, Padding = new Thickness(0, padding, 0, 0), Content = list };
+            using var scene = new Scene(fullscreen ? PageOf(content) : content, 390, 300);
+            var scroller = ScrollOf(content);
+            var copies = 0;
+
+            for (var offset = 8.0; offset < 1500; offset += 23)
+            {
+                scroller.Offset = new Vector(0, offset);
+                Run();
+                var divider = DividerAt(scene, new Point(100, stuck + 5));
+                Assert.True(divider is { Content: "d1" }, $"at {offset}: {divider?.Content}");
+                Assert.Equal(stuck, Top(divider!, scroller), 3);
+                Assert.Null(DividerAt(scene, new Point(100, stuck - 5)));
+                copies += divider!.GetVisualAncestors().Any(ancestor => ancestor is VirtualizingStackPanel) ? 0 : 1;
+            }
+
+            Assert.InRange(copies, 1, 64);
+
+            // To the second divider: it comes up over the copy, and is then the one stuck.
+            for (var offset = 1500.0; offset < 23900; offset += 150)
+            {
+                scroller.Offset = new Vector(0, offset);
+                Run();
+            }
+
+            var second = list.GetVisualDescendants().OfType<AvonicItemDivider>().Single(d => d.Content is "d2");
+            scroller.Offset = new Vector(0, scroller.Offset.Y + Top(second, scroller) - stuck - 10);
+            Run();
+            Assert.Equal(stuck + 10, Top(second, scroller), 3);
+            Assert.Equal("d1", DividerAt(scene, new Point(100, stuck + 5))?.Content);
+            Assert.Equal("d2", DividerAt(scene, new Point(100, stuck + 15))?.Content);
+
+            scroller.Offset = new Vector(0, scroller.Offset.Y + 20);
+            Run();
+            Assert.Equal(stuck, Top(second, scroller), 3);
+            Assert.Equal("d2", DividerAt(scene, new Point(100, stuck + 5))?.Content);
+        });
 
     [AvaloniaFact]
     public void D18_A_ScrollViewers_Own_Presenter_Is_Left_Alone() => Scrolling(() =>
