@@ -230,7 +230,7 @@ public class StarterUiTests
         Assert.False(StarterStage.DarkPaletteOn);
     });
 
-    internal static void Run(Action<MainView, MainViewModel, Scene, TestClock> test, int? tasks = null) => StarterStage.Run(theme =>
+    internal static void Run(Action<MainView, MainViewModel, Scene, TestClock> test, int? tasks = null, double width = 390, double height = 844) => StarterStage.Run(theme =>
     {
         using var data = new StarterTestData();
         if (tasks is { } count)
@@ -241,7 +241,7 @@ public class StarterUiTests
         using var clock = new TestClock();
         var model = data.Main(theme);
         var view = new MainView { DataContext = model };
-        using var scene = new Scene(view, 390, 844);
+        using var scene = new Scene(view, width, height);
         Dispatcher.UIThread.RunJobs();
         Advance(clock, 100);
         test(view, model, scene, clock);

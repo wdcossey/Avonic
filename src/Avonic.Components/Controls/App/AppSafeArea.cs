@@ -49,6 +49,9 @@ internal static class AppSafeArea
                 _insets.SafeAreaChanged += OnSafeAreaChanged;
             }
 
+            // Android gives the insets before the surface is made, while the scaling is still 1, so they're physical pixels, and
+            // raises no change once the scaling is known. TopLevel's own padding reads them again then too.
+            topLevel.ScalingChanged += OnScalingChanged;
             _content = topLevel.GetPropertyChangedObservable(ContentControl.ContentProperty)
                 .Subscribe(new AnonymousObserver<AvaloniaPropertyChangedEventArgs>(_ => WatchRoot()));
             WatchRoot();
@@ -62,6 +65,7 @@ internal static class AppSafeArea
                 _insets = null;
             }
 
+            topLevel.ScalingChanged -= OnScalingChanged;
             _content?.Dispose();
             _content = null;
             _padding?.Dispose();
@@ -78,6 +82,8 @@ internal static class AppSafeArea
         }
 
         private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) => Update();
+
+        private void OnScalingChanged(object? sender, EventArgs e) => Update();
 
         private void Update()
         {

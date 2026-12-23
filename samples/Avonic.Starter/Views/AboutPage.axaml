@@ -20,17 +20,22 @@
 
         <c:AvonicContent Grid.Row="1">
             <StackPanel>
-                <c:AvonicCard>
-                    <StackPanel>
-                        <c:AvonicCardHeader>
-                            <StackPanel>
-                                <c:AvonicCardSubtitle Content="{Binding Version, StringFormat='Version {0}'}" />
-                                <c:AvonicCardTitle Content="Avonic Starter" />
-                            </StackPanel>
-                        </c:AvonicCardHeader>
-                        <c:AvonicCardContent Content="A starting point for an app made with Avonic. Replace this page with your own." />
-                    </StackPanel>
-                </c:AvonicCard>
+                <!-- The card kept clear of a phone's camera and its bar in landscape, as on the home page. -->
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="{DynamicResource Avonic.SafeAreaLeft}" />
+                    <Border DockPanel.Dock="Right" Width="{DynamicResource Avonic.SafeAreaRight}" />
+                    <c:AvonicCard>
+                        <StackPanel>
+                            <c:AvonicCardHeader>
+                                <StackPanel>
+                                    <c:AvonicCardSubtitle Content="{Binding Version, StringFormat='Version {0}'}" />
+                                    <c:AvonicCardTitle Content="Avonic Starter" />
+                                </StackPanel>
+                            </c:AvonicCardHeader>
+                            <c:AvonicCardContent Content="A starting point for an app made with Avonic. Replace this page with your own." />
+                        </StackPanel>
+                    </c:AvonicCard>
+                </DockPanel>
 
                 <c:AvonicList>
                     <c:AvonicListHeader>

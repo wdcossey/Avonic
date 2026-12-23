@@ -322,3 +322,11 @@ holds each brush the template makes, and through it whatever draws with it. A `S
 pixel for pixel (#258; `AvonicDatetimeSingleGridTests.A_Datetime_That_Drew_Its_Calendar_Is_Collected_Once_Left` and
 `PageCostTests.A_Timed_Page_Is_Collected_Once_Left_And_Leaves_No_Frame_Or_Timer` fail with the old form). CLAUDE.md's mapping already asks for
 `StaticResource`s of top-level brushes in a nested dictionary, for a different reason.
+
+## `SafeAreaChanged` isn't raised when the scaling changes what `SafeAreaPadding` reads
+
+**Measured on Android 15, and read in Avalonia's source** (#417). `AndroidInsetsManager.SafeAreaPadding` divides the insets by the
+view's scaling, which is 1 until its surface is made. At every start the one `SafeAreaChanged` comes before that, with 0, 132, 0, 63,
+physical pixels. 20 ms later the scaling becomes 2.625, and `SafeAreaPadding` reads 0, 50.3, 0, 24, with no second event. `TopLevel`
+reads it again itself in `HandleScalingChanged`, so its own padding is right; an app that follows `SafeAreaChanged` alone keeps the
+pixels until the phone is turned. `AppSafeArea` follows `TopLevel.ScalingChanged` too.

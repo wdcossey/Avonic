@@ -83,6 +83,13 @@ Avonic.Starter.Android/    MainActivity and the Application class
 
 - **Pages** are an `AvonicHeader` and an `AvonicContent` in a `Grid`, as an Ionic page is a header and a content. A tab that pushes
   pages holds an `AvonicNav`, whose `Root` is the first page.
+- **Edge to edge.** `MainView.axaml` sets `TopLevel.AutoSafeAreaPadding="False"`. Avalonia would otherwise pad the whole view by a
+  phone's status and navigation bars, and the bands behind them would show the window's background, a different grey in dark. With
+  it off, the toolbar and the tab bar fill the bands, as in an Ionic app, and `AvonicApp` fills the `Avonic.SafeArea*` keys, by which
+  toolbars, items, the fab and the overlays keep clear ([ion-app](../../docs/components/ion-app/README.md#the-safe-area)). A card
+  doesn't, so the pages with cards leave the two sides free themselves. Android 15 and later draw every app edge to edge; on an
+  earlier one the system still keeps the app between its bars, unless you also set `InsetsManager.DisplayEdgeToEdgePreference`. On the
+  desktop there are no bars and nothing changes.
 - **View models** are plain `INotifyPropertyChanged`, with compiled bindings. Avonic's controls take two-way bindings by default
   where the user changes a value (`Checked`, `Value`). For a bigger app, use CommunityToolkit.Mvvm or ReactiveUI.
 - **Overlays** (the modal, the alerts, the toasts) are made in code and presented, as Ionic's controllers make them, and their
@@ -151,5 +158,5 @@ Avonic.Starter.Android/    MainActivity and the Application class
 ## Tests
 
 `tests/Avonic.Components.Tests/Starter/` checks the colours against Ionic's palettes, the theme service (and that a switch changes the resources once), saving and reading back,
-when the tasks are saved (once after typing, not once a key; at once when asked; never two saves at once), the task list's filter, search, delete and Undo, the list with 500 tasks (which rows are made, and that they still work once scrolled to), and the pages as a user meets them: a task pushed and edited, a tap on its
+when the tasks are saved (once after typing, not once a key; at once when asked; never two saves at once), the task list's filter, search, delete and Undo, the list with 500 tasks (which rows are made, and that they still work once scrolled to), the pages edge to edge between a phone's bars, and the pages as a user meets them: a task pushed and edited, a tap on its
 checkbox, the fab's form, a delete's alert and toast, a swatch and the theme's segment.
