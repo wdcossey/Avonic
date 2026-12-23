@@ -4,7 +4,7 @@
         x:Class="Avonic.Sample.MainWindow"
         Title="Avonic"
         Width="390" Height="844" CanResize="False"
-        Background="White">
+        Background="{DynamicResource Avonic.BackgroundColorBrush}">
 
     <!-- Phone-sized, on desktop. The sample itself is SampleShell, which a phone shows on its own. -->
     <local:SampleShell Name="Shell" />
