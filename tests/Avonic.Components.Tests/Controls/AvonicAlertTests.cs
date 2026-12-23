@@ -1244,4 +1244,28 @@ public class AvonicAlertTests
         // The drag was a scroll, not a tap on the option it began on.
         Assert.DoesNotContain(alert.InputControls.OfType<AlertRadioButton>(), radio => radio.Classes.Contains(":checked"));
     }
+
+    // Chromium lets a finger move 15 px in a tap (NativeButton), and there's nothing to scroll in a list that fits.
+    [AvaloniaTheory]
+    [InlineData(8)]
+    [InlineData(-8)]
+    public void B8_A_Tap_That_Drifts_In_A_List_That_Fits_Still_Picks_The_Option(int drift)
+    {
+        using var stage = new Stage();
+        var alert = Shown(stage, new AvonicAlert { Buttons = ["OK"], Inputs = Radios("One", "Two", "Three") });
+        var option = alert.InputControls.OfType<AlertRadioButton>().ElementAt(1);
+        var at = Centre(option, stage);
+
+        var finger = stage.Window.TouchBegin(at, RawInputModifiers.None);
+        for (var i = 1; i <= 4; i++)
+        {
+            stage.Window.TouchMove(finger, at + new Point(0, i * drift / 4.0), RawInputModifiers.None);
+            Stage.Settle();
+        }
+
+        stage.Window.TouchEnd(finger, at + new Point(0, drift), RawInputModifiers.None);
+        Stage.Settle();
+
+        Assert.Contains(":checked", option.Classes);
+    }
 }

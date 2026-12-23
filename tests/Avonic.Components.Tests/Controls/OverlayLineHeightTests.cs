@@ -209,6 +209,9 @@ public class OverlayLineHeightTests
         {
             using var stage = new Stage();
             var text = Text(Shown(stage, name, font), part, 0);
+
+            // overflow: visible, as Chromium computes it: a glyph past the line's edge is drawn.
+            Assert.Equal(font is null, text.ClipToBounds);
             return Ink(stage, text).Top / 2.0 - Box(text, stage).Y;
         }
 
