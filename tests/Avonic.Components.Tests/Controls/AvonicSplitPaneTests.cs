@@ -253,6 +253,29 @@ public class AvonicSplitPaneTests
         }
     }
 
+    // A handler after the menu's on the window: the menu has heard it, so it isn't told again, and nor are its buttons.
+    [AvaloniaFact]
+    public void B2_A_Menu_That_Heard_The_Pane_Before_A_Throwing_Handler_Changes_Once()
+    {
+        using var log = new Behaviors.ErrorLog();
+        using var stage = new Stage(500, 600, s => s.Pane.When = "md");
+        stage.Window.AddHandler(AvonicSplitPane.IonSplitPaneVisibleEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+        var changes = 0;
+        EventHandler changed = (sender, _) => changes += ReferenceEquals(sender, stage.Menu) ? 1 : 0;
+        MenuController.MenuChanged += changed;
+        try
+        {
+            stage.Resize(800);
+            Assert.True(stage.Menu.IsPaneShown);
+            Assert.Equal(1, log.HandlerThrew);
+            Assert.Equal(1, changes);
+        }
+        finally
+        {
+            MenuController.MenuChanged -= changed;
+        }
+    }
+
     // ── B3: shortcuts ────────────────────────────────────────────────────────────────────────
 
     [AvaloniaTheory]

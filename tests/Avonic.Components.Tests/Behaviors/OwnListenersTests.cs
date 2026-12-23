@@ -108,13 +108,15 @@ public class OwnListenersTests
             {
                 raised = true;
                 Raise();
-                throw new InvalidOperationException("an app's handler");
             }
         });
+        _own.Add(_target, Hears("between"));
+        AppThrows();
         _own.Add(_target, Hears("after"));
 
         Raise();
 
-        Assert.Equal(["before", "before", "after", "after"], _heard);
+        // The raise inside, whole, then the rest of the one outside, which has "between" from its route and "after" past the throw.
+        Assert.Equal(["before", "before", "between", "after", "between", "after"], _heard);
     }
 }

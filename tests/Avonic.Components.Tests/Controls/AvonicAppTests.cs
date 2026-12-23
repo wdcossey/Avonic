@@ -942,6 +942,38 @@ public class AvonicAppTests
         Assert.Equal(78, stage.Offset);
     }
 
+    // The scroll that waits for the keyboard hears it past an app's handler that throws, so it doesn't wait out its second (#387).
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void I7_A_Throwing_App_Handler_Does_Not_Keep_The_Scroll_Waiting(bool password)
+    {
+        using var log = new Behaviors.ErrorLog();
+        var pane = new FakePane();
+        using var stage = new ShimStage(after: 0, pane: pane);
+        stage.Scene.Window.AddHandler(KeyboardAssist.IonKeyboardDidShowEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+        stage.Input.Type = password ? InputType.Password : InputType.Text;
+        stage.Native.Focus();
+        Dispatcher.UIThread.RunJobs();
+        stage.At(200);
+        Assert.Equal(0, stage.Offset);
+
+        pane.Set(InputPaneState.Open, 290, 0);
+        stage.At(210);
+        if (password)
+        {
+            // Its second show: the passwords bar.
+            stage.At(400);
+            Assert.Equal(0, stage.Offset);
+            pane.Set(InputPaneState.Open, 290, 0);
+            stage.At(410);
+        }
+
+        stage.At(900);
+        Assert.NotEqual(0, stage.Offset);
+        Assert.Equal(password ? 2 : 1, log.HandlerThrew);
+    }
+
     [AvaloniaFact]
     public void I3_A_Field_Already_Clear_Of_The_Keyboard_Neither_Pads_Nor_Scrolls()
     {
