@@ -12,7 +12,7 @@ on:
         options: [alpha, beta, rc, release]
         required: true
 
-# Read-only, whatever the repository's default token permissions become. Only the publish job, behind the approval, gets more.
+# Read-only, whatever the repository's default token permissions become. Only the publish job, behind the approval, may write.
 permissions:
   contents: read
 
@@ -34,12 +34,15 @@ env:
   AVALONIA_TELEMETRY_OPTOUT: 1
 
 jobs:
-  # pack.cs: the four packages, their contents checked, and the smoke run, as on every pull request, at the version asked for.
-  # Then a check that neither the version nor its tag exists yet, so the approval below is asked only for one that can go out.
+  # First, that CI passed on this commit, as pack.cs runs no tests. Then pack.cs: the four packages, their contents checked, and
+  # the smoke run, as on every pull request, at the version asked for. Then a check that neither the version nor its tag exists yet, so the approval below is asked only for one that can go out.
   pack:
     runs-on: ubuntu-latest
     # CI's packages job, the same pack and smoke run, takes about 2 minutes (December 2026).
     timeout-minutes: 30
+    permissions:
+      contents: read # the checkout
+      actions: read # CI's run on this commit, and its jobs
     outputs:
       version: ${{ steps.pack.outputs.version }}
     steps:
@@ -48,6 +51,50 @@ jobs:
         run: |
           echo "::error::Run the release from main, not $GITHUB_REF."
           exit 1
+
+      # CI's three jobs, by their names in ci.yml, each a success on this commit, in the run its push to main started. A pull
+      # request's run on the same commit doesn't count: it built and tested GitHub's merge of the branch into main, not this
+      # commit. Asked of ci.yml's runs, not of the commit's check runs, which don't say which workflow or event they are from.
+      # Anything but a clear success stops here: no run, one going, failed or cancelled, a job skipped, renamed or missing, or no
+      # answer. A job run again counts by its newest attempt; one that wasn't run again, by the attempt that has it.
+      - name: CI passed on this commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stop() { echo "::error::$1"; exit 1; }
+          api="repos/$GITHUB_REPOSITORY/actions"
+          again="then Re-run all jobs on this release's run."
+          run=$(gh api --paginate "$api/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main&per_page=100" \
+            --jq '.workflow_runs[]' | jq -s --arg sha "$GITHUB_SHA" \
+            'map(select(.head_sha == $sha and .event == "push" and .head_branch == "main")) | max_by(.run_number) // empty') ||
+            stop "Couldn't ask GitHub for CI's runs on $GITHUB_SHA. Try again: Re-run all jobs."
+          if [ -z "$run" ]; then
+            stop "CI has no run for the push of $GITHUB_SHA to main. If it was pushed just now, wait for CI to pass, $again Otherwise (a [skip ci] commit, say) release a later commit of main, which CI has passed."
+          fi
+          id=$(jq -r .id <<< "$run")
+          url=$(jq -r .html_url <<< "$run")
+          status=$(jq -r .status <<< "$run")
+          conclusion=$(jq -r .conclusion <<< "$run")
+          if [ "$status" != completed ]; then
+            stop "CI hasn't finished on $GITHUB_SHA ($status): $url. Wait for it to pass, $again"
+          fi
+          jobs=$(gh api --paginate "$api/runs/$id/jobs?filter=all&per_page=100" --jq '.jobs[]' | jq -s .) ||
+            stop "Couldn't ask GitHub for the jobs of CI's run $url. Try again: Re-run all jobs."
+          bad=""
+          for job in build-test packages android; do
+            result=$(jq -r --arg job "$job" 'map(select(.name == $job)) | max_by(.run_attempt)
+              | if . == null then "missing" else .conclusion // .status end' <<< "$jobs")
+            echo "$job: $result"
+            if [ "$result" != success ]; then bad+="$job $result, "; fi
+          done
+          if [ "$conclusion" != success ]; then
+            stop "CI didn't pass on $GITHUB_SHA ($conclusion): $url. If it was cancelled, or failed by chance, re-run CI until it passes, $again Otherwise fix main, and release the commit with the fix."
+          fi
+          if [ -n "$bad" ]; then
+            stop "CI's run on $GITHUB_SHA passed, but not every job a release needs: ${bad%, }. See $url. If ci.yml renamed or skips a job, correct it there or in release.yml's list, and release that commit."
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       # Full history, for pack.cs's check that the commit is pushed.
       - uses: actions/checkout@v7
@@ -85,6 +132,7 @@ jobs:
       - name: The version is new
         env:
           VERSION: ${{ steps.pack.outputs.version }}
+          CI_URL: ${{ steps.ci.outputs.url }}
         run: |
           if [ -z "$VERSION" ]; then echo "::error::pack.cs gave no version."; exit 1; fi
           status=0
@@ -140,7 +188,8 @@ jobs:
             fi
           done
           echo "### Ready to publish $VERSION" >> "$GITHUB_STEP_SUMMARY"
-          echo "Packed and smoke-tested from \`$GITHUB_SHA\`. Approve the \`nuget\` environment to push it." >> "$GITHUB_STEP_SUMMARY"
+          echo "CI passed on \`$GITHUB_SHA\`: build-test, packages and android succeeded in [its run on main]($CI_URL)." >> "$GITHUB_STEP_SUMMARY"
+          echo "Packed and smoke-tested from the same commit. Approve the \`nuget\` environment to push it." >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$notes" ]; then printf '\n%s' "$notes" >> "$GITHUB_STEP_SUMMARY"; fi
 
       - uses: actions/upload-artifact@v7
