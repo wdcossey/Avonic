@@ -17,17 +17,22 @@ implementation; the look is Ionic's Material Design (`md`) mode, with every Ioni
 
 Targets .NET 8, 9, 10 and 11, and Avalonia 12. .NET 8 and 9 are out of support, and offered for a limited time.
 
-```sh
-dotnet add package Avonic --prerelease
-```
-
 ## Getting started
 
-Add the theme after a base theme for Avalonia's own controls, which Avonic doesn't style:
+In an Avalonia app, add Avonic, and a base theme for Avalonia's own controls, which Avonic doesn't style. `Avalonia.Themes.Simple`
+is the one Avonic is developed with; give it the version of the app's other Avalonia packages:
+
+```sh
+dotnet add package Avonic --prerelease
+dotnet add package Avalonia.Themes.Simple --version <version>
+```
+
+In `App.axaml`, the base theme, in place of the `<FluentTheme />` Avalonia's template puts there, then Avonic's:
 
 ```xml
 <Application xmlns="https://github.com/avaloniaui"
-             xmlns:themes="using:Avonic.Themes" ...>
+             xmlns:themes="using:Avonic.Themes"
+             RequestedThemeVariant="Light" ...>
     <Application.Styles>
         <SimpleTheme />
         <themes:AvonicTheme />
@@ -35,25 +40,50 @@ Add the theme after a base theme for Avalonia's own controls, which Avonic doesn
 </Application>
 ```
 
-The controls are in `Avonic.Components.Controls`:
+The controls are in `Avonic.Components.Controls`. An `AvonicApp`, Ionic's `ion-app`, goes around the whole view, once in each
+window:
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:c="using:Avonic.Components.Controls" ...>
-    <c:AvonicList>
-        <c:AvonicItem>
-            <c:AvonicLabel Content="Notifications" />
-            <c:AvonicItem.EndContent>
-                <c:AvonicToggle Checked="True" />
-            </c:AvonicItem.EndContent>
-        </c:AvonicItem>
-    </c:AvonicList>
+    <c:AvonicApp>
+        <DockPanel>
+            <c:AvonicHeader DockPanel.Dock="Top">
+                <c:AvonicToolbar>
+                    <c:AvonicTitle Content="Settings" />
+                </c:AvonicToolbar>
+            </c:AvonicHeader>
+            <c:AvonicContent>
+                <c:AvonicList>
+                    <c:AvonicItem>
+                        <c:AvonicLabel Content="Notifications" />
+                        <c:AvonicItem.EndContent>
+                            <c:AvonicToggle Checked="True" />
+                        </c:AvonicItem.EndContent>
+                    </c:AvonicItem>
+                </c:AvonicList>
+            </c:AvonicContent>
+        </DockPanel>
+    </c:AvonicApp>
 </UserControl>
 ```
 
-- **Dark:** merge Ionic's dark palette, `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml`, into the app's `Resources`.
+- **Without an [`AvonicApp`](https://github.com/wdcossey/Avonic/blob/main/docs/components/ion-app/README.md)** the controls work,
+  but a phone's keyboard can cover the focused field, and plain text, in a page or an overlay, has the base theme's size, not 16.
+- **Android's Back** closes an overlay or a menu, or goes back a page in an `AvonicNav`. With nothing to close it does nothing, as
+  in Ionic. For it to leave the app then, set `AvonicConfig.HandleUnclaimedBack = false` (in `Avonic.Components`) as the app starts.
+- **Dark:** merge Ionic's dark palette, `avares://Avonic.Themes/Tokens/Palettes/Dark.axaml`, into the app's `Resources`, and set
+  `RequestedThemeVariant` to `Dark` for Avalonia's own controls. The palette doesn't follow the variant by itself.
+- **Roboto,** md's font, is a package of its own, except on Android, which has it: see [Roboto](#roboto) below.
 - **Typography:** Ionic's `typography.css` is opt-in, as in Ionic: `avares://Avonic.Themes/Css/Typography.axaml`, in the app's
   `Resources`.
+- **`FluentTheme`** as the base theme isn't tested by the project. Tried once, headless: a page of common controls, an alert, a
+  modal, a toast and a select drew the same as with `SimpleTheme`.
+- **`Avonic.Components` alone,** with a theme of your own: add `<AvonicComponentsStyles />` (in `Avonic.Components`) to the app's
+  styles before it, for the controls' plain templates. `AvonicTheme` adds it itself.
+
+The [starter app](https://github.com/wdcossey/Avonic/tree/main/samples/Avonic.Starter) is a whole app to copy, for desktop and
+Android: tabs, pages, saving, and light, dark or the system's theme.
 
 **Trimming:** the packages are trimmable. Where an app hands Avonic a type it reads by reflection, an app that trims fully
 (`TrimMode=full`, NativeAOT) keeps what's read, as the trimmer can't see it:

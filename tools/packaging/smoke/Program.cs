@@ -61,6 +61,12 @@ public static class Program
         var toggle = view.FindControl<AvonicToggle>("Toggle")!;
         var icon = view.FindControl<AvonicIcon>("Icon")!;
 
+        // The app the readme describes is in an AvonicApp, which starts Android's Back, the keyboard's events and the rest for its
+        // window. Its 16 px text is the md theme's: Avonic.Components' own template for it sets none.
+        var app = view.GetVisualDescendants().OfType<AvonicApp>().FirstOrDefault();
+        Check("the view is in an AvonicApp, which has started for its window", app is not null && HardwareBackButton.IsStarted(window));
+        Check("the AvonicApp gives a page's text its size, 16 (Avonic.Themes)", app?.FontSize == 16);
+
         // AvonicTheme merges Avonic.Components' functional templates too, which have the item's parts: the item's check is
         // that the theme loaded. PART_Focus is only in the md toggle's template, in Avonic.Themes.
         Check("the item's template is applied",

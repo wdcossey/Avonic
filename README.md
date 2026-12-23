@@ -140,9 +140,18 @@ each name links to that component's docs, and its known gaps are in the [open is
 Targets .NET 8, 9, 10 and 11 (8 and 9 are out of support, and offered for a limited time), Avalonia 12. The first, 0.0.1-alpha, was pushed by hand on 2026-12-05
 and has net8.0 only; the next adds net9.0 to net11.0, through the release workflow ([packaging](docs/infra/packaging/README.md)).
 
+## Getting started
+
+In an Avalonia app, add Avonic, and a base theme for Avalonia's own controls, in the version of the app's other Avalonia packages:
+
 ```sh
 dotnet add package Avonic --prerelease
+dotnet add package Avalonia.Themes.Simple --version <version>
 ```
+
+Then put `<SimpleTheme />`, in place of the `<FluentTheme />` Avalonia's template has, and `<themes:AvonicTheme />` in the app's
+styles, and its view in an `AvonicApp`: [Getting started](docs/infra/packaging/PACKAGE.md#getting-started), the page nuget.org
+shows, has the code, with Android's Back, the dark palette and Roboto. For a whole app to copy, take the [starter](samples/Avonic.Starter/README.md).
 
 ## Building
 

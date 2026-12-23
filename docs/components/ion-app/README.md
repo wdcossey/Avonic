@@ -15,7 +15,8 @@ hardware back button, the keyboard's events, the input shims and the safe area, 
 </c:AvonicApp>
 ```
 
-**No control needs it.** Every control works without it, and an overlay still dismisses on back. What only it gives is below.
+**No control needs it.** Every control works without it, and back still dismisses an overlay, closes a menu and pops a nav. What
+only it gives is below.
 
 ## Checklist
 
@@ -59,7 +60,9 @@ topLevel.AddHandler(HardwareBackButton.IonBackButtonEvent, (_, e) =>
   Android, which leaves the app.
 - `AvonicConfig.HardwareBackButton` (Ionic's `hardwareBackButton`, default true) off: Avonic leaves back alone. Nothing is raised,
   and overlays don't dismiss on it.
-- **Without an `AvonicApp`**, nothing is raised, as `ionBackButton` needs `ion-app`, but an overlay still dismisses on back.
+- **Without an `AvonicApp`**, nothing is raised, as `ionBackButton` needs `ion-app`, but back still dismisses the top overlay, if
+  its backdrop can, else closes an open menu, else pops an `AvonicNav` with a page to go back to, unless it's behind an overlay.
+  A request none of them takes goes to the platform, whatever `AvonicConfig.HandleUnclaimedBack` says.
 
 ## The keyboard
 
