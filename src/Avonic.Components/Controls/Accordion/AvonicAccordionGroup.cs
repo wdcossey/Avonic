@@ -267,10 +267,11 @@ public class AvonicAccordionGroup : ItemsControl
     /// <summary>
     /// <c>setValue</c>: only for a user's action. <see cref="AvaloniaObject.SetCurrentValue"/>, so a binding stays. A handler's
     /// exception is logged, as <c>emit()</c> reports it, and the tap goes on: the accordion's render, and the click around (#360).
+    /// A list is written in the current one's type, for a view model's typed property (#380); the event has a <c>string[]</c>.
     /// </summary>
     private void SetValueFromUser(object? value)
     {
-        SetCurrentValue(ValueProperty, value);
+        SetCurrentValue(ValueProperty, value is string[] values ? ListLike.From(Value, values) : value);
         ReportException.Raise(this, new AccordionGroupChangeEventArgs(IonChangeEvent, value));
     }
 

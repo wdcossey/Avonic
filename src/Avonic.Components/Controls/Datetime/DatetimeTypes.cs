@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using Avalonia.Interactivity;
@@ -151,7 +152,11 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
     public override string ToString() => _list is null ? _single ?? string.Empty : string.Join(',', _list);
 }
 
-/// <summary>Reads a <see cref="DatetimeValue"/> from XAML and bindings: a string is one value, a list of strings a list.</summary>
+/// <summary>
+/// Reads a <see cref="DatetimeValue"/> from XAML and bindings: a string is one value, a list of strings a list. A two-way binding
+/// writes it back through this too: to a <c>string[]</c>, a <see cref="List{T}"/> or an <see cref="ObservableCollection{T}"/> of
+/// strings, or an interface a <c>string[]</c> has, one value as a list of one; and to a string, a list joined with commas.
+/// </summary>
 public sealed class DatetimeValueTypeConverter : TypeConverter
 {
     /// <inheritdoc/>
@@ -168,11 +173,21 @@ public sealed class DatetimeValueTypeConverter : TypeConverter
 
     /// <inheritdoc/>
     public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) =>
-        destinationType == typeof(string) || base.CanConvertTo(context, destinationType);
+        destinationType == typeof(string) || IsList(destinationType) || base.CanConvertTo(context, destinationType);
 
     /// <inheritdoc/>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType) =>
-        destinationType == typeof(string) && value is DatetimeValue v ? v.ToString() : base.ConvertTo(context, culture, value, destinationType);
+        value is not DatetimeValue v ? base.ConvertTo(context, culture, value, destinationType)
+        : destinationType == typeof(string) ? v.ToString()
+        : destinationType == typeof(List<string>) ? v.Values.ToList()
+        : destinationType == typeof(ObservableCollection<string>) ? new ObservableCollection<string>(v.Values)
+        : IsList(destinationType) ? v.Values.ToArray()
+        : base.ConvertTo(context, culture, value, destinationType);
+
+    /// <summary>The lists a value converts to. The types are named, so a trimmed app needs nothing kept.</summary>
+    private static bool IsList(Type? type) =>
+        type == typeof(List<string>) || type == typeof(ObservableCollection<string>)
+        || (typeof(IEnumerable).IsAssignableFrom(type) && type.IsAssignableFrom(typeof(string[])));
 }
 
 /// <summary>

@@ -764,7 +764,10 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
         return CompareOptions(current, now);
     }
 
-    /// <summary><c>setValue</c>: the new value and <c>ionChange</c>, unless it's equal to the current one.</summary>
+    /// <summary>
+    /// <c>setValue</c>: the new value and <c>ionChange</c>, unless it's equal to the current one. With <see cref="Multiple"/>, the
+    /// value is a list of the current one's type, for a view model's typed property (#380); the event has the interface's array.
+    /// </summary>
     internal void SetValueFromUser(object? value)
     {
         if (IsValueEqual(Value, value))
@@ -772,7 +775,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
             return;
         }
 
-        SetCurrentValue(ValueProperty, value);
+        SetCurrentValue(ValueProperty, Multiple && value is object?[] values ? ListLike.From(Value, values) : value);
         ReportException.Raise(this, new SelectChangeEventArgs(IonChangeEvent, value));
     }
 

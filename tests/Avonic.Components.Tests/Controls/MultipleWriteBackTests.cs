@@ -1,0 +1,404 @@
+using System.Collections;
+using System.Collections.Immutable;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Data;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Avonic.Components.Controls;
+using Avonic.Components.Overlays;
+using static Avonic.Components.Tests.Controls.AvonicLoadingCaptureTests;
+using static Avonic.Components.Tests.Controls.AvonicDatetimeCaptureTests;
+using Stage = Avonic.Components.Tests.Controls.AvonicPopoverTests.Stage;
+
+namespace Avonic.Components.Tests.Controls;
+
+/// <summary>
+/// A <c>value</c> with <c>multiple</c>, bound two-way to a view model's typed list, for the three components that have one (#380):
+/// <c>select.js</c>' and <c>accordion-group.js</c>' <c>setValue</c> and <c>datetime.js</c>' <c>confirm</c> assign the new array to
+/// <c>value</c>, which a framework's two-way binding hands to the app's own property, as the array type it is. Each through a
+/// reflection binding and a compiled one, which convert differently.
+/// </summary>
+public class MultipleWriteBackTests
+{
+    private const double Settled = 600;
+
+    /// <summary>A view model's list, whatever its declared type.</summary>
+    private interface IModel
+    {
+        object? Current { get; }
+
+        /// <summary>How many times it was set, by the binding or by the app.</summary>
+        int Sets { get; }
+
+        BindingBase Binding(bool compiled);
+    }
+
+    private sealed class Model<T>(T start) : IModel, INotifyPropertyChanged
+    {
+        private T _values = start;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public T Values
+        {
+            get => _values;
+            set
+            {
+                Sets++;
+                _values = Copy is null ? value : Copy(value);
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Values)));
+            }
+        }
+
+        public Func<T, T>? Copy { get; init; }
+
+        public object? Current => _values;
+
+        public int Sets { get; private set; }
+
+        public BindingBase Binding(bool compiled) => compiled
+            ? CompiledBinding.Create<Model<T>, T>(m => m.Values, source: this, mode: BindingMode.TwoWay)
+            : new Binding(nameof(Values)) { Source = this, Mode = BindingMode.TwoWay };
+    }
+
+    /// <summary>The declared types, each with one value to start from.</summary>
+    private static IModel ModelOf(string type, string first) => type switch
+    {
+        "object" => new Model<object?>(new object?[] { first }),
+        "object[]" => new Model<object?[]>([first]),
+        "string[]" => new Model<string[]>([first]),
+        "List<string>" => new Model<List<string>>([first]),
+        "List<object>" => new Model<List<object?>>([first]),
+        "ObservableCollection<string>" => new Model<ObservableCollection<string>>([first]),
+        "ObservableCollection<object>" => new Model<ObservableCollection<object?>>([first]),
+        "IList<string>" => new Model<IList<string>>([first]),
+        "IReadOnlyList<string>" => new Model<IReadOnlyList<string>>([first]),
+        "IEnumerable<string>" => new Model<IEnumerable<string>>([first]),
+        "IList" => new Model<IList>(new List<string> { first }),
+        "null object" => new Model<object?>(null),
+        "null string[]" => new Model<string[]?>(null),
+        "null List<string>" => new Model<List<string>?>(null),
+        "null ObservableCollection<string>" => new Model<ObservableCollection<string>?>(null),
+        "null IReadOnlyList<string>" => new Model<IReadOnlyList<string>?>(null),
+        "empty string[]" => new Model<string[]>([]),
+        "empty List<string>" => new Model<List<string>>([]),
+        "empty ObservableCollection<string>" => new Model<ObservableCollection<string>>([]),
+        "ImmutableList<string>" => new Model<ImmutableList<string>>([first]),
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
+    };
+
+    /// <summary>What every one of the three writes back to.</summary>
+    private static readonly string[] s_strings =
+    [
+        "string[]", "List<string>", "ObservableCollection<string>", "IList<string>", "IReadOnlyList<string>", "IEnumerable<string>", "IList",
+        "null string[]", "null IReadOnlyList<string>", "empty string[]", "empty List<string>", "empty ObservableCollection<string>",
+    ];
+
+    /// <summary>The select and the accordion group, whose <c>Value</c> is an <c>object</c>, copy the list they have.</summary>
+    public static TheoryData<string, bool> CopiedTypes() =>
+        Both([.. s_strings, "object", "object[]", "List<object>", "ObservableCollection<object>", "null object"]);
+
+    /// <summary>The datetime's is a <see cref="DatetimeValue"/>, which converts to the property's type, so a null one is no matter.</summary>
+    public static TheoryData<string, bool> ConvertedTypes() =>
+        Both([.. s_strings, "null object", "null List<string>", "null ObservableCollection<string>"]);
+
+    /// <summary>Each type, through a reflection binding and a compiled one.</summary>
+    private static TheoryData<string, bool> Both(string[] types)
+    {
+        var data = new TheoryData<string, bool>();
+        foreach (var type in types)
+        {
+            data.Add(type, false);
+            data.Add(type, true);
+        }
+
+        return data;
+    }
+
+    private static string Text(object? values) =>
+        values is IEnumerable many and not string ? "[" + string.Join(",", many.Cast<object?>()) + "]" : values?.ToString() ?? "null";
+
+    private static string With(string type, string first, string added) =>
+        type.StartsWith("null ", StringComparison.Ordinal) || type.StartsWith("empty ", StringComparison.Ordinal) ? $"[{added}]" : $"[{first},{added}]";
+
+    // ── ion-select ──────────────────────────────────────────────────────────────────────────
+
+    private static AvonicSelect Select(Stage stage, IModel model, bool compiled, SelectInterface kind, List<object?> changes)
+    {
+        var select = AvonicSelectCaptureTests.Select("s", s => { s.Label = "Fruit"; s.Multiple = true; s.Interface = kind; });
+        select.Bind(AvonicSelect.ValueProperty, model.Binding(compiled));
+        select.IonChange += (_, e) => changes.Add(e.Value);
+        stage.Page.Children.Add(new StackPanel { Width = 390, Children = { new AvonicList { Items = { new AvonicItem { Content = select } } } } });
+        Stage.Settle();
+        stage.Render();
+        return select;
+    }
+
+    private static void Tap(Stage stage, Visual visual)
+    {
+        stage.Render();
+        stage.Click(visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), stage.Window)!.Value);
+    }
+
+    /// <summary>Opens the select, taps the option at the index, and confirms where the interface asks for it.</summary>
+    private static void Choose(Stage stage, AvonicSelect select, int option)
+    {
+        Tap(stage, select);
+        stage.After(Settled);
+        stage.Render();
+        if (select.Overlay is AvonicAlert alert)
+        {
+            Tap(stage, alert.InputControls[option]);
+            Tap(stage, alert.ButtonControls[1]);
+        }
+        else
+        {
+            var rows = ((AvonicOverlay)select.Overlay!).GetVisualDescendants().OfType<AvonicItem>()
+                .Where(item => item.Classes.Contains(AvonicSelect.OptionClass)).ToList();
+            Tap(stage, rows[option]);
+        }
+
+        stage.After(Settled);
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(CopiedTypes))]
+    public void Select_Writes_Back_The_Models_Type(string type, bool compiled)
+    {
+        using var stage = new Stage();
+        var model = ModelOf(type, "apple");
+        var changes = new List<object?>();
+        var select = Select(stage, model, compiled, SelectInterface.Alert, changes);
+
+        Choose(stage, select, 3);
+
+        var expected = With(type, "apple", "grape");
+        Assert.Equal(expected, Text(model.Current));
+        Assert.Equal(expected, Text(select.Value));
+        Assert.Equal(1, model.Sets);
+        Assert.Equal(expected, Text(Assert.IsType<object?[]>(Assert.Single(changes))));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(SelectInterface.Alert)]
+    [InlineData(SelectInterface.Popover)]
+    [InlineData(SelectInterface.Modal)]
+    public void Select_Writes_Back_From_Each_Interface_And_Again(SelectInterface kind)
+    {
+        using var stage = new Stage();
+        var start = new List<string> { "apple" };
+        var model = new Model<List<string>>(start);
+        var changes = new List<object?>();
+        var select = Select(stage, model, true, kind, changes);
+
+        Choose(stage, select, 3);
+        Assert.Equal(["apple", "grape"], model.Values);
+
+        // A new list, as Ionic's is a new array: the app's own isn't touched.
+        Assert.Equal(["apple"], start);
+
+        // The binding is still there, both ways.
+        model.Values = ["banana"];
+        Assert.Equal("Banana", select.DisplayText);
+        Assert.Single(changes);
+    }
+
+    [AvaloniaFact]
+    public void Select_Writes_An_Empty_List_When_The_Last_Is_Unchecked()
+    {
+        using var stage = new Stage();
+        var model = new Model<List<string>>(["apple"]);
+        var changes = new List<object?>();
+        Choose(stage, Select(stage, model, true, SelectInterface.Alert, changes), 0);
+        Assert.Empty(model.Values);
+        Assert.Equal(1, model.Sets);
+        Assert.Single(changes);
+    }
+
+    [AvaloniaFact]
+    public void Select_With_A_Model_That_Copies_Writes_Once_And_Raises_Once()
+    {
+        using var stage = new Stage();
+        var model = new Model<List<string>>(["apple"]) { Copy = list => [.. list] };
+        var changes = new List<object?>();
+        var select = Select(stage, model, true, SelectInterface.Alert, changes);
+        Choose(stage, select, 3);
+        Assert.Equal(["apple", "grape"], model.Values);
+        Assert.Equal(1, model.Sets);
+        Assert.Single(changes);
+    }
+
+    /// <summary>
+    /// A known gap, in the README: nothing says what list a null property takes, and a list type that isn't one of those copied
+    /// isn't made. The model keeps what it had, and nothing throws.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData("null List<string>")]
+    [InlineData("null ObservableCollection<string>")]
+    [InlineData("ImmutableList<string>")]
+    public void Select_Leaves_A_Model_It_Has_No_List_For(string type)
+    {
+        using var stage = new Stage();
+        var model = ModelOf(type, "apple");
+        var before = model.Current;
+        var changes = new List<object?>();
+        var select = Select(stage, model, true, SelectInterface.Alert, changes);
+        Choose(stage, select, 3);
+        Assert.Same(before, model.Current);
+        Assert.Equal(With(type, "apple", "grape"), Text(select.Value));
+        Assert.Single(changes);
+    }
+
+    private sealed record Topping(int Id);
+
+    private enum Size
+    {
+        Small,
+        Large,
+    }
+
+    /// <summary>The options' own values, which needn't be strings.</summary>
+    [AvaloniaFact]
+    public void Select_Writes_Back_Values_Of_Any_Type_In_An_Array_And_Numbers_In_A_List()
+    {
+        Topping one = new(1), two = new(2);
+        Assert.Equal([one, two], Written<Topping[]>([one], one, two));
+        Assert.Equal([Size.Small, Size.Large], Written<Size[]>([Size.Small], Size.Small, Size.Large));
+        Assert.Equal([1, 2], Written<int[]>([1], 1, 2));
+        Assert.Equal([1, null], Written<int?[]>([1], 1, null));
+        Assert.Equal([1, 2], Written<List<int>>([1], 1, 2));
+        Assert.Equal([1, 2], Written<ObservableCollection<int>>([1], 1, 2));
+        Assert.Equal([1, 2], Written<IReadOnlyList<int>>([1], 1, 2));
+        Assert.Equal([one, "two"], Written<List<object?>>([one], one, "two"));
+
+        // A value the list can't hold: the array as it is, which the model doesn't take.
+        Assert.Equal([1], Written<int[]>([1], 1, null));
+        Assert.Equal([1], Written<List<int>>([1], 1, null));
+        Assert.Equal(["a"], Written<List<string>>(["a"], "a", 2));
+
+        static T Written<T>(T start, params object?[] values)
+        {
+            var model = new Model<T>(start);
+            var select = new AvonicSelect { Multiple = true };
+            select.Bind(AvonicSelect.ValueProperty, model.Binding(true));
+            select.SetValueFromUser(values);
+            Assert.Equal(values, ((IEnumerable)select.Value!).Cast<object?>());
+            return model.Values;
+        }
+    }
+
+    [AvaloniaFact]
+    public void Select_Without_Multiple_Has_The_Options_Own_Value_Even_An_Array()
+    {
+        var value = new object?[] { "a", "b" };
+        var select = new AvonicSelect { Value = new List<string> { "c" } };
+        select.SetValueFromUser(value);
+        Assert.Same(value, select.Value);
+    }
+
+    // ── ion-accordion-group ─────────────────────────────────────────────────────────────────
+
+    private static AvonicAccordion Accordion(string value) => new()
+    {
+        Value = value,
+        HeaderContent = new AvonicItem { Content = new AvonicLabel { Content = value } },
+        ContentContent = new Border { Height = 51 },
+    };
+
+    private static void Tap(Scene scene, AvonicAccordion accordion)
+    {
+        scene.Window.UpdateLayout();
+        scene.Window.CaptureRenderedFrame();
+        var header = accordion.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_Header");
+        var point = header.TranslatePoint(new Point(header.Bounds.Width / 2, header.Bounds.Height / 2), scene.Window)!.Value;
+        scene.Window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+        scene.Window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(CopiedTypes))]
+    public void Accordion_Group_Writes_Back_The_Models_Type(string type, bool compiled)
+    {
+        AvonicAccordion a = Accordion("a"), b = Accordion("b");
+        var model = ModelOf(type, "a");
+        var group = new AvonicAccordionGroup { Multiple = true, Items = { a, b } };
+        group.Bind(AvonicAccordionGroup.ValueProperty, model.Binding(compiled));
+        var changes = new List<object?>();
+        group.IonChange += (_, e) => changes.Add(e.Value);
+        using var scene = new Scene(new StackPanel { Children = { group } });
+        Dispatcher.UIThread.RunJobs();
+        using var clock = new TestClock();
+
+        Tap(scene, b);
+        clock.At(1000);
+
+        var expected = With(type, "a", "b");
+        Assert.Equal(expected, Text(model.Current));
+        Assert.Equal(expected, Text(group.Value));
+        Assert.Equal(1, model.Sets);
+        Assert.Equal(expected, Text(Assert.IsType<string[]>(Assert.Single(changes))));
+    }
+
+    // ── ion-datetime ────────────────────────────────────────────────────────────────────────
+
+    [AvaloniaTheory]
+    [MemberData(nameof(ConvertedTypes))]
+    public void Datetime_Writes_Back_The_Models_Type(string type, bool compiled) => Run((scene, clock) =>
+    {
+        var model = ModelOf(type, "2023-06-05");
+        var datetime = new AvonicDatetime { Presentation = DatetimePresentation.Date, Multiple = true };
+        datetime.Bind(AvonicDatetime.ValueProperty, model.Binding(compiled));
+        var changes = new List<string>();
+        datetime.IonChange += (_, e) => changes.Add(e.Value.ToString()!);
+        Show(scene, clock, datetime);
+
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+        var day = datetime.CalendarMonths!.Months[1].Days.First(d => d.IsVisible && !d.IsPadding && !d.IsAdjacent && d.Parts.Day == 9);
+        AvonicPickerColumnTests.Click(scene, Box(day, scene.Window).Center);
+
+        var expected = With(type, "2023-06-05", "2023-06-09");
+        Assert.Equal(expected, model.Current is DatetimeValue value ? $"[{value}]" : Text(model.Current));
+        Assert.Equal(expected, $"[{datetime.Value}]");
+        Assert.Equal(1, model.Sets);
+        Assert.Equal([expected.Trim('[', ']')], changes);
+    });
+
+    [AvaloniaFact]
+    public void Datetime_Writes_One_Value_To_A_List_And_A_List_To_A_String()
+    {
+        // One value, with no multiple: a list of it. A string can't hold a list, but keeps Ionic's formatValue.
+        Assert.Equal(["2023-06-05"], Written(new Model<List<string>>([]), "2023-06-05"));
+        Assert.Equal(["2023-06-05"], Written(new Model<string[]>([]), "2023-06-05"));
+        Assert.Equal("2023-06-05", Written(new Model<string>(""), "2023-06-05"));
+        Assert.Equal("2023-06-05,2023-06-09", Written(new Model<string>(""), new[] { "2023-06-05", "2023-06-09" }));
+        Assert.Null(Written(new Model<string[]?>(["2023-06-05"]), null));
+
+        static T Written<T>(Model<T> model, DatetimeValue? value)
+        {
+            var datetime = new AvonicDatetime();
+            datetime.Bind(AvonicDatetime.ValueProperty, model.Binding(true));
+            datetime.SetCurrentValue(AvonicDatetime.ValueProperty, value);
+            Assert.Equal(value?.ToString(), datetime.Value?.ToString());
+            return model.Values;
+        }
+    }
+
+    [Fact]
+    public void Datetime_Converts_To_No_Other_Type()
+    {
+        var converter = TypeDescriptor.GetConverter(typeof(DatetimeValue));
+        Assert.False(converter.CanConvertTo(typeof(object)));
+        Assert.False(converter.CanConvertTo(typeof(ICloneable)));
+        Assert.False(converter.CanConvertTo(typeof(List<int>)));
+        Assert.False(converter.CanConvertTo(typeof(ImmutableList<string>)));
+    }
+}
