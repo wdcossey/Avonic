@@ -112,9 +112,13 @@ Each row lines up, to the tests' tolerances.
 ## Deliberate differences and gaps
 
 - **Where focus scrolls the page.** Chromium centres the caret's line; Avalonia's least scroll brings it just into view, as it
-  brings the text box (`ion-input`'s [comparison](../ion-input/COMPARISON.md#deliberate-differences-and-gaps)). With a selection
+  brings the text box (`ion-input`'s [comparison](../ion-input/COMPARISON.md#deliberate-differences-and-gaps)). `compare/side-tall-focus.png` has
+  both, after `setFocus()` on a textarea of 30 rows in a 300 px page, Ionic's on the left. With a selection
   rather than a caret, Chromium's `focus()` doesn't scroll the page at all, even to a textarea wholly above it (measured on 9.0.11,
   the page at 1500 stays); here the page's scroller brings the text box into view, as any control given focus.
+- **A selection in an inactive window**, and **a right press on an unfocused textarea**, are as `ion-input`'s (the same
+  comparison). A selection kept on blur matches: measured, all of thirteen lines selected and blurred, still selected, none of its
+  colour in the field; Tab or `setFocus()` has it back, painted, and doesn't scroll the lines to it (`scrollTop` 0 stays).
 - **`cols` on other platforms.** The width is `ceil(cols × c) + 4`, where `c` is the `x` glyph's advance, or that rounded when
   it rounds up, which is what Chromium on Windows does in a phone viewport (it takes `x` when the font reports no average width,
   and keeps 4 px for a mobile overlay scroll bar; 15 in a desktop context). The rounding is fitted, not read from Chromium's

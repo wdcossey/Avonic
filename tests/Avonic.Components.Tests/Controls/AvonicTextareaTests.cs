@@ -1743,6 +1743,8 @@ public class AvonicTextareaTests
         Settle();
         field.AssertPageShowsCaret("setFocus()");
         Assert.Equal(field.Page.Viewport.Height, field.CaretInPage().Bottom, 0.5);
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Frames.Save(field.Scene.Window.CaptureRenderedFrame()!, "avonic-textarea-tall.png");
 
         field.Blur();
         field.Page.Offset = default;
@@ -1843,6 +1845,16 @@ public class AvonicTextareaTests
         Assert.True(field.Native.IsKeyboardFocusWithin);
         Assert.Equal(top, field.Page.Offset.Y, 0.5);
 
+        // Focus from code while the window isn't active is a focus() as any.
+        field.Blur();
+        field.Page.Offset = default;
+        Settle();
+        TextFieldOwnScroll.WindowAwayAndBack(field.Scene.Window, () => textarea.SetFocus());
+        Assert.True(field.Native.IsKeyboardFocusWithin);
+        field.AssertPageShowsCaret("setFocus(), the window inactive");
+        field.Page.Offset = new Vector(0, top);
+        Settle();
+
         // Focus lost to nothing in an active window, and given back from code, is a focus() as any.
         TopLevel.GetTopLevel(textarea)!.FocusManager!.Focus(null);
         Settle();
@@ -1858,6 +1870,8 @@ public class AvonicTextareaTests
         var textarea = new AvonicTextarea { Label = "Name", LabelPlacement = TextareaLabelPlacement.Stacked, Rows = 30 };
         TextFieldOwnScroll.Run(textarea, field =>
         {
+            // The page's 16 px, as in Chromium's frame.
+            field.Scene.Window.FontSize = 16;
             textarea.Value = string.Join("\n", Enumerable.Range(0, lines).Select(i => $"line {i}"));
             Settle();
             Assert.Equal(textarea.Value.Length, field.Native.CaretIndex);

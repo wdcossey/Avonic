@@ -85,6 +85,10 @@ in the frame are asserted in `B21`.
 
 ## Gaps
 
+- **A selection in an inactive window** keeps the box's colour, and **a right press on an unfocused box** doesn't focus it, as
+  `ion-input`'s ([its comparison](../ion-input/COMPARISON.md#deliberate-differences-and-gaps)). A box keeps its selection on blur,
+  not painted, as Chromium's does ([#340](https://github.com/wdcossey/Avonic/pull/340)): measured, box 1's `1` selected, blurred, 0 to 1
+  still, none of its colour in the box.
 - **The `requestAnimationFrame` clear** after an autofill with nothing valid isn't reproduced: there's no browser autofill to undo.
 - **`autocomplete="one-time-code"`**: Avalonia 12's `TextInputOptions` has no such content type, so a phone's keyboard won't
   offer the code from a message on its own. It types it if the user picks it, which is the autofill path.

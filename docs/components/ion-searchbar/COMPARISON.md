@@ -72,8 +72,8 @@ anti-aliasing at the text and the shadow's edge.
 
 ## Deliberate differences and gaps
 
-- **Where focus scrolls the page**, blur clearing the selection, and the caret at the end of a left-to-right value in a
-  right-to-left field: as `ion-input`'s ([its comparison](../ion-input/COMPARISON.md#deliberate-differences-and-gaps)).
+- **Where focus scrolls the page**, the colour of a selection in an inactive window, a right press on an unfocused field, and the
+  caret at the end of a left-to-right value in a right-to-left field: as `ion-input`'s ([its comparison](../ion-input/COMPARISON.md#deliberate-differences-and-gaps)).
 - **`dir` on the searchbar itself** mirrors everything here; Ionic moves it to the native input, so only the text turns
   (measured in the first render, before the RTL row was wrapped). `lang` has no counterpart.
 - **The cancel button's default icon** is `config.get('backButtonIcon', arrowBackSharp)`, read when the searchbar is made: now

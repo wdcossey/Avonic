@@ -692,7 +692,9 @@ public class AvonicInputOtp : ContentControl
             {
                 box.Text = text;
                 box.CaretIndex = text.Length;
-                box.ClearSelection();
+
+                // The caret can have been there already, with a selection, which a box keeps when it loses focus.
+                box.SelectionStart = box.SelectionEnd = text.Length;
             }
         }
         finally

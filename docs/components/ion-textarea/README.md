@@ -112,7 +112,8 @@ Each has a test in `AvonicTextareaTests`, named after its number in [PLAN.md](PL
   field's own lines to its caret, focused or not; typing does ([#332](https://github.com/wdcossey/Avonic/issues/332)). Focus by
   Tab or from code brings the caret into the field's lines, and into the page's view if the field is taller than the page
   ([#340](https://github.com/wdcossey/Avonic/pull/340)); a click puts the caret where it's clicked; blur keeps the lines where
-  they are ([#337](https://github.com/wdcossey/Avonic/issues/337)).
+  they are ([#337](https://github.com/wdcossey/Avonic/issues/337)), and the selection, which isn't painted until the textarea has
+  focus again ([#340](https://github.com/wdcossey/Avonic/pull/340)).
 - `Debounce` raises one `IonInput`, with the last value, after the wait.
 - `ClearOnEdit` clears on the first key that edits, Enter included, once per focus.
 - A click on the label focuses the field; in an item, so does a tap on the item's padding.

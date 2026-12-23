@@ -116,6 +116,7 @@ internal sealed class NativeTextField
 
         native.AddHandler(InputElement.TextInputEvent, OnTextInput, RoutingStrategies.Tunnel, handledEventsToo: true);
         native.PastingFromClipboard += OnPasting;
+        KeptSelection.Keep(native);
         if (StaysOutOfView)
         {
             CaretStaysOutOfView.Follow(native, oneLine: true);
@@ -161,6 +162,9 @@ internal sealed class NativeTextField
         {
             native.Text = text;
             native.CaretIndex = caret;
+
+            // The caret can have been there already, with a selection: a new value has none, focused or not, as Chromium's.
+            native.SelectionStart = native.SelectionEnd = native.CaretIndex;
         }
         finally
         {
