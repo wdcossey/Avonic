@@ -57,32 +57,24 @@ public class StarterViewModelTests
     });
 
     /// <summary>
-    /// Only the theme and the primary colour reload the application's resources: the other settings leave its dictionaries as they
-    /// are, so a toggle's slide isn't restarted by them (#331).
+    /// Only the theme and the primary colour change the application's resources: the other settings leave them alone, so a toggle's
+    /// slide isn't restarted by them (#331).
     /// </summary>
     [AvaloniaFact]
-    public void Only_The_Theme_And_The_Colour_Reload_The_Resources() => StarterStage.Run(theme =>
+    public void Only_The_Theme_And_The_Colour_Change_The_Resources() => StarterStage.Run(theme =>
     {
         using var data = new StarterTestData();
         var settings = new SettingsViewModel(data.Store, theme);
-        var merged = Application.Current!.Resources.MergedDictionaries;
 
-        // The same dictionaries, not equal ones: xunit would compare two dictionaries by their entries.
-        bool Kept(List<IResourceProvider> before) => before.SequenceEqual(merged, ReferenceEqualityComparer.Instance);
-
-        var before = merged.ToList();
-        settings.Animated = false;
-        settings.RippleEffect = false;
-        settings.ConfirmDelete = false;
-        settings.Reset(); // Every setting back, the theme and the colour as they were.
-        Assert.True(Kept(before));
-
-        settings.PrimaryColor = "green";
-        Assert.False(Kept(before));
-
-        var green = merged.ToList();
-        settings.Theme = "dark";
-        Assert.False(Kept(green));
+        Assert.Equal(0, StarterStage.ResourceChanges(() =>
+        {
+            settings.Animated = false;
+            settings.RippleEffect = false;
+            settings.ConfirmDelete = false;
+            settings.Reset(); // Every setting back, the theme and the colour as they were.
+        }));
+        Assert.Equal(1, StarterStage.ResourceChanges(() => settings.PrimaryColor = "green"));
+        Assert.Equal(1, StarterStage.ResourceChanges(() => settings.Theme = "dark"));
     });
 
     /// <summary>A swatch's command selects it: the primary changes, and only it is ticked.</summary>
@@ -164,6 +156,65 @@ public class StarterViewModelTests
         tasks.Search = "";
         Assert.Equal(tasks.Total, tasks.Visible.Count);
         Assert.Equal(tasks.All, tasks.Visible);
+    }
+
+    /// <summary>
+    /// Whatever changes, the list shows the tasks the filter and the search leave, in the tasks' order, and a task it still shows
+    /// is never taken out and put back, so its row stays the same one.
+    /// </summary>
+    [AvaloniaFact]
+    public void The_List_Changes_Only_By_The_Tasks_That_Come_And_Go()
+    {
+        using var data = new StarterTestData();
+        data.Store.SaveTasks(StarterTestData.ManyTasks(60));
+        var tasks = data.Tasks();
+        var random = new Random(399);
+        var changed = new List<TodoViewModel>();
+        tasks.Visible.CollectionChanged += (_, e) =>
+        {
+            changed.AddRange((e.NewItems ?? Array.Empty<object>()).Cast<TodoViewModel>());
+            changed.AddRange((e.OldItems ?? Array.Empty<object>()).Cast<TodoViewModel>());
+        };
+        var deleted = new Stack<TasksViewModel.DeletedTask>();
+
+        for (var step = 0; step < 400; step++)
+        {
+            var before = tasks.Visible.ToList();
+            changed.Clear();
+            switch (random.Next(6))
+            {
+                case 0:
+                    tasks.Filter = random.Next(3) switch { 0 => "all", 1 => "active", _ => "done" };
+                    break;
+                case 1:
+                    tasks.Search = random.Next(3) switch { 0 => "", 1 => "notes", _ => $"{random.Next(10)}" };
+                    break;
+                case 2:
+                    tasks.Add($"Added {step}", "", TodoPriority.Normal);
+                    break;
+                case 3:
+                    deleted.Push(tasks.Delete(tasks.All[random.Next(tasks.Total)])!);
+                    break;
+                case 4 when deleted.Count > 0:
+                    tasks.Restore(deleted.Pop());
+                    break;
+                default:
+                    var task = tasks.All[random.Next(tasks.Total)];
+                    task.Done = !task.Done;
+                    break;
+            }
+
+            var expected = tasks.All
+                .Where(t => tasks.Filter == "all" || t.Done == (tasks.Filter == "done"))
+                .Where(t => t.Title.Contains(tasks.Search, StringComparison.CurrentCultureIgnoreCase)
+                            || t.Notes.Contains(tasks.Search, StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
+            Assert.Equal(expected, tasks.Visible);
+            Assert.Equal(before.Except(expected).Concat(expected.Except(before)).ToHashSet(), changed.ToHashSet());
+            Assert.Equal(changed.Count, changed.Distinct().Count());
+            Assert.Equal(tasks.All.Count(t => t.Done), tasks.DoneCount);
+            Assert.Equal(tasks.Total - tasks.DoneCount, tasks.Remaining);
+        }
     }
 
     [AvaloniaFact]

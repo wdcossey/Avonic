@@ -1,5 +1,7 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avonic.Starter.Services;
@@ -56,9 +58,25 @@ internal static class StarterStage
         }
     }
 
-    public static bool DarkPaletteMerged =>
-        Application.Current!.Resources.MergedDictionaries.OfType<ResourceInclude>()
-            .Any(r => r.Source?.ToString() == "avares://Avonic.Themes/Tokens/Palettes/Dark.axaml");
+    /// <summary>Whether the starter has Ionic's dark palette on: its step 50, which only that palette sets to this.</summary>
+    public static bool DarkPaletteOn => Application.Current!.FindResource("Avonic.BackgroundColorStep50") is Color { R: 0x1E };
+
+    /// <summary>How many times <paramref name="act"/> changes the application's resources: each goes through the whole UI.</summary>
+    public static int ResourceChanges(Action act)
+    {
+        var changes = 0;
+        void Count(object? sender, ResourcesChangedEventArgs e) => changes++;
+        Application.Current!.ResourcesChanged += Count;
+        try
+        {
+            act();
+            return changes;
+        }
+        finally
+        {
+            Application.Current.ResourcesChanged -= Count;
+        }
+    }
 
     public static ThemeVariant Requested => Application.Current!.RequestedThemeVariant ?? ThemeVariant.Default;
 }

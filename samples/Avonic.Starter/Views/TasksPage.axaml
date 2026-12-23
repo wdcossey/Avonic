@@ -41,6 +41,13 @@
 
             <StackPanel>
                 <c:AvonicList Name="List" ItemsSource="{Binding Visible}">
+                    <!-- Makes the rows near the screen only, as they scroll into view. Without it every task has its row from the
+                         start, however long the list. -->
+                    <c:AvonicList.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </c:AvonicList.ItemsPanel>
                     <c:AvonicList.ItemTemplate>
                         <DataTemplate x:DataType="vm:TodoViewModel">
                             <c:AvonicItemSliding>
