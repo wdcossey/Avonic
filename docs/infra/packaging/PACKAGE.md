@@ -27,7 +27,7 @@ dotnet add package Avonic --prerelease
 dotnet add package Avalonia.Themes.Simple --version <version>
 ```
 
-In `App.axaml`, the base theme, then Avonic's:
+In `App.axaml`, the base theme, in place of the `<FluentTheme />` Avalonia's template puts there, then Avonic's:
 
 ```xml
 <Application xmlns="https://github.com/avaloniaui"

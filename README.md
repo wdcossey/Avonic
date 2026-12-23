@@ -149,9 +149,9 @@ dotnet add package Avonic --prerelease
 dotnet add package Avalonia.Themes.Simple --version <version>
 ```
 
-Then add `<SimpleTheme />` and `<themes:AvonicTheme />` to the app's styles, and put its view in an `AvonicApp`:
-[Getting started](docs/infra/packaging/PACKAGE.md#getting-started), the page nuget.org shows, has the code, with Android's Back,
-the dark palette and Roboto. For a whole app to copy, take the [starter](samples/Avonic.Starter/README.md).
+Then put `<SimpleTheme />`, in place of the `<FluentTheme />` Avalonia's template has, and `<themes:AvonicTheme />` in the app's
+styles, and its view in an `AvonicApp`: [Getting started](docs/infra/packaging/PACKAGE.md#getting-started), the page nuget.org
+shows, has the code, with Android's Back, the dark palette and Roboto. For a whole app to copy, take the [starter](samples/Avonic.Starter/README.md).
 
 ## Building
 
