@@ -969,8 +969,9 @@ public class AvonicAppTests
             stage.At(410);
         }
 
+        // To the end of the page, as in I7 above.
         stage.At(900);
-        Assert.NotEqual(0, stage.Offset);
+        Assert.Equal(78, stage.Offset);
         Assert.Equal(password ? 2 : 1, log.HandlerThrew);
     }
 
