@@ -7,7 +7,9 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Animation;
@@ -977,6 +979,98 @@ public class AvonicModalTests
         modal.Resources["Avonic.Modal.Height"] = "100%";
         stage.Render();
         Assert.Equal(24d, content.FindResource("Avonic.SafeAreaTop"));
+    }
+
+    // Ionic's zeros are an inline style on the host, which nothing an app declares takes away. XAML's
+    // <AvonicModal.Resources><ResourceDictionary>, or code, replaces the modal's whole dictionary (#428).
+    [AvaloniaTheory]
+    [InlineData(390, 844, 24, false)]
+    [InlineData(390, 844, 24, true)]
+    [InlineData(1024, 768, 0, false)]
+    [InlineData(1024, 768, 0, true)]
+    public void B15_A_Replaced_Resource_Dictionary_Keeps_The_Safe_Areas_Inside(double width, double height, double expected, bool whilePresented)
+    {
+        using var stage = new Stage(width, height);
+        SafeAreas(stage);
+        var content = new TextBlock();
+        var modal = new AvonicModal { Content = content };
+        if (!whilePresented)
+        {
+            modal.Resources = new ResourceDictionary { ["Other"] = 1d };
+        }
+
+        modal.Present(stage.Window);
+        stage.At(Entered);
+        stage.Render();
+        if (whilePresented)
+        {
+            modal.Resources = new ResourceDictionary { ["Other"] = 1d };
+        }
+
+        Assert.Equal([expected, expected, expected, expected], SafeAreaKeys.Select(key => content.FindResource(key)));
+    }
+
+    // A bound value inside follows at once when the wrapper stops reaching the edges, and when it reaches them again.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B15_What_Is_Inside_Follows_A_Change_Of_The_Safe_Area(bool replaced)
+    {
+        using var stage = new Stage();
+        SafeAreas(stage);
+        var content = new Border { [!Layoutable.MinHeightProperty] = new DynamicResourceExtension("Avonic.SafeAreaTop") };
+        var modal = new AvonicModal { Content = content };
+        modal.Present(stage.Window);
+        stage.At(Entered);
+        stage.Render();
+        if (replaced)
+        {
+            modal.Resources = new ResourceDictionary { ["Other"] = 1d };
+        }
+
+        Assert.Equal(24d, content.MinHeight);
+        modal.Resources["Avonic.Modal.Height"] = "50%";
+        stage.Render();
+        Assert.Equal(0d, content.MinHeight);
+        modal.Resources["Avonic.Modal.Height"] = "100%";
+        stage.Render();
+        Assert.Equal(24d, content.MinHeight);
+    }
+
+    // As an app's own rule on what's inside would in CSS: its value beats the modal's 0, and the others stay.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B15_An_Apps_Own_Safe_Area_On_The_Modal_Wins(bool replaced)
+    {
+        using var stage = new Stage(1024, 768);
+        SafeAreas(stage);
+        var content = new TextBlock();
+        var modal = new AvonicModal { Content = content };
+        if (replaced)
+        {
+            modal.Resources = new ResourceDictionary { ["Avonic.SafeAreaTop"] = 5d };
+        }
+        else
+        {
+            modal.Resources["Avonic.SafeAreaTop"] = 5d;
+        }
+
+        modal.Present(stage.Window);
+        stage.At(Entered);
+        stage.Render();
+        Assert.Equal([5d, 0d, 0d, 0d], SafeAreaKeys.Select(key => content.FindResource(key)));
+    }
+
+    private static readonly string[] SafeAreaKeys = ["Avonic.SafeAreaTop", "Avonic.SafeAreaBottom", "Avonic.SafeAreaLeft", "Avonic.SafeAreaRight"];
+
+    /// <summary>The app's safe areas, 24 on every edge.</summary>
+    private static void SafeAreas(Stage stage)
+    {
+        foreach (var key in SafeAreaKeys)
+        {
+            stage.Window.Resources[key] = 24d;
+        }
     }
 
     // ── B16, B17: automation and look ───────────────────────────────────────────────────────
