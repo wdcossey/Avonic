@@ -330,3 +330,23 @@ view's scaling, which is 1 until its surface is made. At every start the one `Sa
 physical pixels. 20 ms later the scaling becomes 2.625, and `SafeAreaPadding` reads 0, 50.3, 0, 24, with no second event. `TopLevel`
 reads it again itself in `HandleScalingChanged`, so its own padding is right; an app that follows `SafeAreaChanged` alone keeps the
 pixels until the phone is turned. `AppSafeArea` follows `TopLevel.ScalingChanged` too.
+
+## On Android 15, a dark app has a light navigation bar with three buttons
+
+**Measured on Android 15, and read in Avalonia's source and Android's own code** (#429). `TopLevelImpl.SetTransparencyLevelHint` sets
+the window's background to a white `ColorDrawable`. When an app is drawn edge to edge, which Android 15 forces, and hasn't named a
+navigation bar colour, `DecorView.setWindowBackground` takes a plain background colour for the bar, and turns
+`APPEARANCE_FORCE_LIGHT_NAVIGATION_BARS` on if it's light. So the bar is white at 80%, 210, 210, 210 over a tab bar of 31, 31, 31, with
+the dark buttons of a light bar, and `IInsetsManager.SystemBarTheme`, which Avalonia sets from the theme variant, can't turn them
+light. Gesture navigation draws no such bar.
+
+`SystemBarColor = Colors.Transparent` takes only the 80% white away: dark buttons on the dark tab bar are left, 2.9:1. What puts it
+right is a navigation bar colour of the app's own, in the activity's theme (`android:navigationBarColor`, transparent) or by
+`Window.SetNavigationBarColor`, which Android 15 deprecates. The starter has it in `Resources/values-v35/styles.xml`; the sample's
+Android head hasn't. Android then tints the bar slightly, 28, 29, 33 over 31, 31, 31, until `SystemBarColor` is transparent too. From
+Avalonia's source, it does without the tint from Android 16.
+
+**A fault of Android's own shows in the same place.** Once an app is opened from the home screen, the launcher of the Android 15
+image colours the three buttons by the system's theme, not by the window's appearance
+(`mOnTaskbarBackgroundNavButtonColorOverride=1.0` in its dump). Android's own camera has dark buttons on its black bar there too,
+while the system is light. An app can't change it.

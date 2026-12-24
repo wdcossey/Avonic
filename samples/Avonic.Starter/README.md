@@ -90,6 +90,11 @@ Avonic.Starter.Android/    MainActivity and the Application class; the font is A
   doesn't, so the pages with cards leave the two sides free themselves. Android 15 and later draw every app edge to edge; on an
   earlier one the system still keeps the app between its bars, unless you also set `InsetsManager.DisplayEdgeToEdgePreference`. On the
   desktop there are no bars and nothing changes.
+- **Android's three navigation buttons,** for those who don't use gestures. `Resources/values-v35/styles.xml` in the Android head is
+  the activity's theme once more, for Android 15 and later, with a transparent `android:navigationBarColor`. The tab bar then shows
+  behind the buttons, and they're light or dark with the app's theme. Without it, Android takes the bar's colour from the window's
+  background, which Avalonia makes white, so a dark app has a light grey bar with dark buttons. On Android 15 the launcher can
+  colour the buttons by the system's theme instead, in any app, so they're hard to see while the app's theme isn't the system's.
 - **View models** are plain `INotifyPropertyChanged`, with compiled bindings. Avonic's controls take two-way bindings by default
   where the user changes a value (`Checked`, `Value`). For a bigger app, use CommunityToolkit.Mvvm or ReactiveUI.
 - **Overlays** (the modal, the alerts, the toasts) are made in code and presented, as Ionic's controllers make them, and their
@@ -155,7 +160,8 @@ Avonic.Starter.Android/    MainActivity and the Application class; the font is A
    repository's `Directory.Packages.props`: give them a version (12.1.4) or a props file of your own.
 3. Update the `avares://Avonic.Starter/` paths in `App.axaml` and `Services/ThemeColors.cs` to your assembly's name, and `JsonStore.AppFolderName`, the folder the settings and tasks are saved in.
 4. In the Android head, give it your own `ApplicationId` and `ApplicationTitle`, the activity's `Label`, `android:label` in
-   `Properties/AndroidManifest.xml`, and the style's name in `Resources/values/styles.xml` (and in the activity's `Theme`).
+   `Properties/AndroidManifest.xml`, and the style's name in `Resources/values/styles.xml` and `Resources/values-v35/styles.xml`
+   (and in the activity's `Theme`).
 5. Replace the tasks with what your app does: a model, a view model, and a page in `Views/`.
 
 ## Tests
