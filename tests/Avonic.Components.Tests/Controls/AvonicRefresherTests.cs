@@ -585,6 +585,27 @@ public class AvonicRefresherTests
         Assert.False(((IPseudoClasses)page.Refresher.Classes).Contains(":active"));
     }
 
+    // On the real timer, not the test clock: Avalonia keeps what a timer's tick throws in a task nobody reads, so an app's exception
+    // was lost without a trace, neither logged nor unhandled. ionPullEnd.emit reports it (#420).
+    [AvaloniaFact]
+    public async Task B19_A_Throwing_IonPullEnd_When_Not_Native_Is_Logged()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var refresher = new AvonicRefresher();
+        var raised = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        refresher.IonPullEnd += (_, _) =>
+        {
+            raised.SetResult();
+            throw new InvalidOperationException("an app's handler");
+        };
+
+        refresher.Complete();
+        await raised.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, errors.HandlerThrew);
+        Assert.False(((IPseudoClasses)refresher.Classes).Contains(":completing"));
+    }
+
     [AvaloniaFact]
     public void B20_The_Refreshing_Circle_Starts_655ms_Into_Its_Animation_When_It_Shows_And_Stops_When_It_Hides() => InstalledTheme.Run(_ =>
     {
