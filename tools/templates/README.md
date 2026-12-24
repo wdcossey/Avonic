@@ -134,7 +134,8 @@ the head's `smoke.cs`, not the merge commit's. The apps aren't installed or star
 Every check above was seen to fail: 48 breakages, one at a time in a copy of the repository, each stopped by the check it's for: 19 stops of
 `generate.cs`, 24 of the smoke run, 2 of its Android half, and 3 of `pack.cs` (a file not packed, not a `Template` package, a generator that stops).
 
-Time added to `pack.cs`: 30 s (2026-12-24, with Avalonia's packages in the cache already), of which 20 s is making the apps, 4 s building them and 5 s starting them.
+Time added on CI (2026-12-24): 29 s to the `packages` job, of which 16 s is building the desktop heads and 6 s starting them; 157 s to the
+`android` job, for its two APKs, and that job now waits for `packages`, about 3 minutes.
 
 ## Not covered
 
