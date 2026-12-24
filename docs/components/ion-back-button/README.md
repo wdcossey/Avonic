@@ -117,7 +117,8 @@ Also `PART_Clip`, `PART_Overlay` (`.button-native::after`), `PART_Ripple`, `PART
 
 - **`DefaultHrefRequested`** (`BackButtonDefaultHrefEventArgs`: `DefaultHref`, `RouterAnimation`), bubbling: Ionic's
   `router.push(defaultHref, 'back', routerAnimation)`, for the app's own navigation, raised only when `openURL` would hand the URL
-  to a router.
+  to a router. A handler that throws is logged, and the click goes on, as `dispatchEvent` reports a listener's exception and
+  returns (#420).
 - **`DefaultPage`** (`object?`, any of `AvonicNav`'s page forms: a `Control`, a `Type`, a `Func<Control>`, a view model): with
   nothing to pop and a nav around, `nav.SetRoot(page, null, { Direction: Back, AnimationBuilder: RouterAnimation, SkipIfBusy: true })`,
   and no event. It shows the button. The nav doesn't animate a root that replaces its only page, as Ionic's `setRoot` doesn't

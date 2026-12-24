@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
 using static Avonic.Components.Tests.Controls.AvonicToolbarCaptureTests;
 
@@ -99,6 +100,23 @@ public class AvonicToolbarTitleTests
         Assert.Equal(Text(plain).FontWeight, Text(large).FontWeight);
         Assert.Equal(Text(plain).TextWrapping, Text(large).TextWrapping);
     });
+
+    // emitStyle reports a listener's exception and returns (#420): what's attached after the title still is.
+    [AvaloniaFact]
+    public void Ti3_A_Throwing_IonStyle_Handler_Is_Logged_And_The_Rest_Of_The_Page_Is_Still_Attached()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var title = new AvonicTitle { Content = "Title" };
+        title.AddHandler(IonStyle.IonStyleEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+        var next = new AvonicToolbar { Content = new AvonicTitle { Content = "Next" } };
+        using var scene = new Scene(new ContentControl());
+
+        ((ContentControl)scene.Window.Content!).Content = new StackPanel { Children = { new AvonicToolbar { Content = title }, next } };
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains(":toolbar-title-default", next.Classes);
+        Assert.Equal(1, errors.HandlerThrew);
+    }
 
     [AvaloniaFact]
     public void Ti3_Large_Has_Ionics_Host_Class_For_An_App_To_Style() => InstalledTheme.Run(_ =>
