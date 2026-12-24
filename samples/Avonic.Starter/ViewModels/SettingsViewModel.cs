@@ -103,6 +103,7 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    //#if (app)
     public bool ConfirmDelete
     {
         get => _settings.ConfirmDelete;
@@ -116,6 +117,7 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    //#endif
     /// <summary>The app's version, from its assembly.</summary>
     public string Version { get; } =
         typeof(SettingsViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
@@ -126,10 +128,12 @@ public sealed class SettingsViewModel : ObservableObject
     {
         _settings = new AppSettings();
         Changed();
-        foreach (var name in new[] { nameof(Theme), nameof(Animated), nameof(RippleEffect), nameof(ConfirmDelete) })
-        {
-            OnPropertyChanged(name);
-        }
+        OnPropertyChanged(nameof(Theme));
+        OnPropertyChanged(nameof(Animated));
+        OnPropertyChanged(nameof(RippleEffect));
+        //#if (app)
+        OnPropertyChanged(nameof(ConfirmDelete));
+        //#endif
     }
 
     private void Changed([System.Runtime.CompilerServices.CallerMemberName] string? name = null)

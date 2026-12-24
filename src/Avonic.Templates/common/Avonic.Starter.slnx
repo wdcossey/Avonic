@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Avonic.Starter/Avonic.Starter.csproj" />
+  <Project Path="Avonic.Starter.Desktop/Avonic.Starter.Desktop.csproj" />
+  <!--#if (android) -->
+  <Project Path="Avonic.Starter.Android/Avonic.Starter.Android.csproj" />
+  <!--#endif -->
+</Solution>

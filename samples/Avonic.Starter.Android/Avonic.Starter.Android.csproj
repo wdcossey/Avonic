@@ -1,17 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!--#if (repo) -->
   <!--
     The starter's Android head: MainActivity, the Application class, and the app itself from Avonic.Starter. Like the sample's
     head, it's in Avonic.slnx and not in Avonic.NoAndroid.slnf, which builds without the android workload; CI's
     android job builds it.
   -->
+  <!--#endif -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <!-- Avalonia 12 supports net10.0 alone on Android. -->
     <TargetFramework>net10.0-android</TargetFramework>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
     <IsPackable>false</IsPackable>
+    <!--#if (repo) -->
     <!-- The repository's Directory.Build.props sets these too; here so that a copy outside it builds the same. -->
+    <!--#endif -->
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationId>io.github.wdcossey.avonic.starter</ApplicationId>

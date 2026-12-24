@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "William Cossey",
+  "classifications": ["Avalonia", "Avonic", "Mobile", "Desktop"],
+  "identity": "",
+  "groupIdentity": "",
+  "name": "",
+  "shortName": "",
+  "description": "",
+  "tags": { "language": "C#", "type": "solution" },
+  "defaultName": "AvonicApp",
+  "preferNameDirectory": true,
+  "symbols": {
+    "android": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Adds the Android head, which needs the android workload to build."
+    },
+    "roboto": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Adds the package Avonic.Fonts.Roboto to the desktop head, for Material Design's font. Android has it already."
+    },
+    "appId": {
+      "type": "parameter",
+      "datatype": "string",
+      "defaultValue": "",
+      "defaultIfOptionWithoutValue": "",
+      "description": "The Android ApplicationId, such as com.contoso.myapp. Left out, com.example and the name."
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Skips the restore of the desktop head and the shared project once they're made. avonic-page needs them restored."
+    },
+    "projectName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "projectName",
+      "replaces": "AVONIC_APP_PROJECT",
+      "fileRename": "AVONIC_APP_PROJECT"
+    },
+    "rootNamespace": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "namespace",
+      "replaces": "AVONIC_APP_NAMESPACE"
+    },
+    "title": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "title",
+      "replaces": "AVONIC_APP_TITLE"
+    },
+    "defaultAppId": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "appId"
+    },
+    "applicationId": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": { "sourceVariableName": "appId", "fallbackVariableName": "defaultAppId" },
+      "replaces": "AVONIC_APP_ID"
+    }
+  },
+  "forms": {
+    "projectCharacters": { "identifier": "replace", "pattern": "[^\\p{L}\\p{N}._-]+", "replacement": "_" },
+    "projectDots": { "identifier": "replace", "pattern": "\\.{2,}", "replacement": "." },
+    "projectEnds": { "identifier": "replace", "pattern": "^[.-]+(?=.)|(?<=.)[.-]+$", "replacement": "" },
+    "projectNothing": { "identifier": "replace", "pattern": "^[_.-]*$", "replacement": "App" },
+    "projectName": { "identifier": "chain", "steps": ["projectCharacters", "projectDots", "projectEnds", "projectNothing"] },
+    "safeNamespace": { "identifier": "safe_namespace" },
+    "namespaceKeywords": {
+      "identifier": "replace",
+      "pattern": "(?<=^|\\.)(abstract|as|base|bool|break|byte|case|catch|char|checked|class|const|continue|decimal|default|delegate|do|double|else|enum|event|explicit|extern|false|finally|fixed|float|for|foreach|goto|if|implicit|in|int|interface|internal|is|lock|long|namespace|new|null|object|operator|out|override|params|private|protected|public|readonly|ref|return|sbyte|sealed|short|sizeof|stackalloc|static|string|struct|switch|this|throw|true|try|typeof|uint|ulong|unchecked|unsafe|ushort|using|virtual|void|volatile|while)(?=\\.|$)",
+      "replacement": "_$1"
+    },
+    "namespace": { "identifier": "chain", "steps": ["projectName", "safeNamespace", "namespaceKeywords"] },
+    "title": { "identifier": "replace", "pattern": "[^\\p{L}\\p{N} ._'()!,+-]+", "replacement": " " },
+    "appIdLower": { "identifier": "lowerCaseInvariant" },
+    "appIdCharacters": { "identifier": "replace", "pattern": "[^a-z0-9.]+", "replacement": "" },
+    "appIdDots": { "identifier": "replace", "pattern": "\\.{2,}", "replacement": "." },
+    "appIdEnds": { "identifier": "replace", "pattern": "^\\.|\\.$", "replacement": "" },
+    "appIdParts": {
+      "identifier": "replace",
+      "pattern": "(?<=^|\\.)(?=[0-9]|$|(abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|false|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|null|package|private|protected|public|return|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|true|try|void|volatile|while)(\\.|$))",
+      "replacement": "app"
+    },
+    "appIdCompany": { "identifier": "replace", "pattern": "^", "replacement": "com.example." },
+    "appId": { "identifier": "chain", "steps": ["appIdLower", "appIdCharacters", "appIdDots", "appIdEnds", "appIdParts", "appIdCompany"] }
+  },
+  "sources": [
+    { "modifiers": [{ "condition": "(!android)", "exclude": ["AVONIC_APP_PROJECT.Android/**"] }] }
+  ],
+  "primaryOutputs": [
+    { "path": "AVONIC_APP_PROJECT.Desktop/AVONIC_APP_PROJECT.Desktop.csproj" }
+  ],
+  "postActions": [
+    {
+      "id": "restore",
+      "condition": "(!skipRestore)",
+      "description": "Restores the packages of the desktop head and the shared project (the Android head's need the android workload).",
+      "manualInstructions": [{ "text": "Run 'dotnet restore' in the desktop head's folder." }],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true
+    }
+  ]
+}
