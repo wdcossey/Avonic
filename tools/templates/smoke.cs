@@ -158,6 +158,10 @@ void Make(App app)
     {
         Check(app, "its ApplicationId", [Regex.Match(Read(app, $"{app.Project}.Android/{app.Project}.Android.csproj"), "<ApplicationId>(.*)</ApplicationId>").Groups[1].Value], [app.AppId!]);
         Check(app, "its Android label", [Regex.Match(Read(app, $"{app.Project}.Android/Properties/AndroidManifest.xml"), "android:label=\"(.*?)\"").Groups[1].Value], [app.Name]);
+        // The activity's style, in each values folder: Android takes the one for its version, and one of another name would go unnoticed.
+        foreach (var styles in files.Where(f => Regex.IsMatch(f, @"/Resources/values[^/]*/styles\.xml$")))
+            Check(app, $"the style in {styles}", Regex.Matches(Read(app, styles), "<style name=\"([^\"]+)\"").Select(m => m.Groups[1].Value), [$"{app.Namespace}.Theme"]);
+        Check(app, "its activity's style", [Regex.Match(Read(app, $"{app.Project}.Android/MainActivity.cs"), "Theme = \"@style/([^\"]+)\"").Groups[1].Value], [$"{app.Namespace}.Theme"]);
     }
 
     if (app.Page is not { } page) return;

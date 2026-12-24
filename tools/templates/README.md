@@ -62,7 +62,7 @@ Built and started by hand (2026-12-24), beside the smoke run's four: `class`, `C
 | `blank/` | The blank app's `MainView` and `HomePage`, which replace the starter's |
 | `page/` | `avonic-page`, whole |
 
-The two app templates are the starter's three projects, with those files over them, after four steps:
+The two app templates are the starter's three projects, whatever files they hold, with those files over them, after four steps:
 
 1. **Conditions.** `//#if (x)` … `//#endif` in C# and `<!--#if (x) -->` … `<!--#endif -->` elsewhere, each on a line of its own, `!x` too. They're
    comments to a compiler, and the template engine's own syntax:
@@ -119,7 +119,7 @@ What it can't see, a blank app that no longer compiles or a page whose binding l
 | `avonic-blank` | `3d Smoke` | `--app-id org.contoso.smoke3d` | `Profile` |
 | `avonic-blank` | `smokeblank` | `--android false --roboto false` | |
 
-It checks the projects made and the solution's list of them, the namespaces, the ids and the label, that Roboto and Android are where they should be and nowhere
+It checks the projects made and the solution's list of them, the namespaces, the ids, the label and the Android style's name in each `values*/` folder, that Roboto and Android are where they should be and nowhere
 else, that no placeholder, condition or mention of the starter is left, and that `avonic-page` outside a project makes nothing. It builds the
 desktop heads with warnings as errors, and [`host/`](host/Program.cs) starts each through its own `BuildAvaloniaApp()`, headless, and goes through it: the
 title, the home page, the tasks, the settings and About, dark, the folder it saves in, Roboto's files or none, the page added, and nothing
