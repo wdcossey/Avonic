@@ -126,7 +126,13 @@ title, the home page, the tasks, the settings and About, dark, the folder it sav
 logged as a warning by Avalonia. `--frames <folder>` keeps the pictures.
 
 With `--android` it makes the two templates with the head, one with a name no id can have and one with an id given, builds the heads, and looks for
-the APK of that id. CI's `android` job runs it on the packages its `packages` job made. The apps aren't installed or started on Android.
+the APK of that id. CI's `android` job runs it on the packages its `packages` job made. Those are of a pull request's head, so it runs
+the head's `smoke.cs`, not the merge commit's. The apps aren't installed or started on Android.
+
+`--android false` and `--roboto false`, together here, were made and built each alone by hand, for both apps (2026-12-24).
+
+Every check above was seen to fail: 48 breakages, one at a time in a copy of the repository, each stopped by the check it's for: 19 stops of
+`generate.cs`, 24 of the smoke run, 2 of its Android half, and 3 of `pack.cs` (a file not packed, not a `Template` package, a generator that stops).
 
 Time added to `pack.cs`: 30 s (2026-12-24, with Avalonia's packages in the cache already), of which 20 s is making the apps, 4 s building them and 5 s starting them.
 

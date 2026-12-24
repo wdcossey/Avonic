@@ -189,11 +189,25 @@ jobs:
       - name: Build the page-cost APK's code
         run: dotnet build samples/Avonic.Sample.Android --configuration Debug -p:AvonicPerf=true -p:AndroidSdkDirectory="$ANDROID_HOME"
 
-      # What the packages job packed, not packed again: the apps reference those packages by version.
+      # What the packages job packed, not packed again: the apps reference those packages by version. Checked by the smoke run of the
+      # commit it packed, a pull request's head, in a folder of its own: this job's checkout is GitHub's merge commit, whose
+      # templates and checks may be newer.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: packed
+
       - uses: actions/download-artifact@v8
         with:
           name: packages
-          path: artifacts/packages
+          path: packed/artifacts/packages
 
+      # A branch cut before the templates (#287) packs none. On a later one pack.cs has failed already if they're missing.
       - name: Build the templates' Android heads
-        run: dotnet run tools/templates/smoke.cs -- --android
+        working-directory: packed
+        run: |
+          if ! compgen -G "artifacts/packages/Avonic.Templates.*.nupkg" > /dev/null; then
+            echo "::notice::This branch is from before Avonic.Templates: merge main to check the templates' Android heads."
+            exit 0
+          fi
+          dotnet run tools/templates/smoke.cs -- --android

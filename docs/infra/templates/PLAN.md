@@ -4,6 +4,10 @@
 rather than with a copy of `samples/Avonic.Starter` and its README's "Making it your own". Written before the code; what was built,
 and how to change it, is in [tools/templates](../../../tools/templates/README.md).
 
+![Five screens: avonic-app's home and tasks, avonic-blank's home and dark settings, and a page made by avonic-page](frames/made-apps.png)
+
+What the templates make, drawn headless by the smoke run (`--frames`).
+
 ## Decided already
 
 On the issue, by the maintainer (2026-12-02):
