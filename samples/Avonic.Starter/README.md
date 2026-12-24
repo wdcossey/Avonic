@@ -93,8 +93,10 @@ Avonic.Starter.Android/    MainActivity and the Application class; the font is A
 - **Android's three navigation buttons,** for those who don't use gestures. `Resources/values-v35/styles.xml` in the Android head is
   the activity's theme once more, for Android 15 and later, with a transparent `android:navigationBarColor`. The tab bar then shows
   behind the buttons, and they're light or dark with the app's theme. Without it, Android takes the bar's colour from the window's
-  background, which Avalonia makes white, so a dark app has a light grey bar with dark buttons. On Android 15 the launcher can
-  colour the buttons by the system's theme instead, in any app, so they're hard to see while the app's theme isn't the system's.
+  background, which Avalonia makes white, so a dark app has a light grey bar with dark buttons. Android 15 still draws a faint tint
+  over the bar, which would show more on a coloured tab bar; `InsetsManager.SystemBarColor = Colors.Transparent`, set on Android 15
+  alone, takes it off. Its launcher can also colour the buttons by the system's theme, in any app, so they're hard to see while the
+  app's theme isn't the system's.
 - **View models** are plain `INotifyPropertyChanged`, with compiled bindings. Avonic's controls take two-way bindings by default
   where the user changes a value (`Checked`, `Value`). For a bigger app, use CommunityToolkit.Mvvm or ReactiveUI.
 - **Overlays** (the modal, the alerts, the toasts) are made in code and presented, as Ionic's controllers make them, and their
