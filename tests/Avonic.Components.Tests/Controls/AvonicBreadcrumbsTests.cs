@@ -940,6 +940,45 @@ public class AvonicBreadcrumbsTests
         Assert.Equal(["focus A", "blur A"], log);
     }
 
+    // ionFocus.emit and ionBlur.emit report a listener's exception and return (#420): the focus gets to the next breadcrumb, and
+    // shows there.
+    [AvaloniaFact]
+    public void B17_A_Throwing_IonFocus_Or_IonBlur_Is_Logged_And_The_Focus_Still_Moves_And_Shows()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var a = Crumb("A", "#a");
+        var b = Crumb("B", "#b");
+        a.IonBlur += (_, _) => throw new InvalidOperationException("an app's handler");
+        b.IonFocus += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = Show(Trail(a, b, Crumb("C")));
+
+        a.Focus(NavigationMethod.Tab);
+        PressKey(scene, PhysicalKey.Tab);
+
+        Assert.True(b.IsFocused);
+        Assert.DoesNotContain(":ion-focused", a.Classes);
+        Assert.Contains(":ion-focused", b.Classes);
+        Assert.Equal(2, errors.HandlerThrew);
+    }
+
+    // A breadcrumb that collapses while it has the focus loses it, in the middle of maxItems' watcher, which goes on (#420).
+    [AvaloniaFact]
+    public void B17_A_Throwing_IonBlur_Does_Not_Stop_The_Breadcrumbs_After_It_From_Collapsing()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var b = Crumb("B", "#b");
+        b.IonBlur += (_, _) => throw new InvalidOperationException("an app's handler");
+        var trail = Trail(Crumb("A", "#a"), b, Crumb("C", "#c"), Crumb("D"));
+        using var scene = Show(trail);
+        b.Focus(NavigationMethod.Tab);
+
+        trail.MaxItems = 2;
+
+        Assert.False(b.IsFocused);
+        Assert.Equal([false, true, true, false], Crumbs(trail).Select(crumb => crumb.Collapsed));
+        Assert.Equal(1, errors.HandlerThrew);
+    }
+
     // ── 18: disabled ─────────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]
@@ -1100,6 +1139,35 @@ public class AvonicBreadcrumbsTests
         PressKey(scene, PhysicalKey.Enter);
 
         Assert.Equal(["ionCollapsedClick", "click", "ionCollapsedClick", "click"], log);
+    }
+
+    // ionCollapsedClick.emit reports a listener's exception and returns, and the DOM click goes on to the host (#420).
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void E1_A_Throwing_IonCollapsedClick_Is_Logged_And_The_Breadcrumb_Still_Clicks(bool key)
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var trail = Trail("A", "B", "C", "D");
+        trail.MaxItems = 2;
+        using var scene = Show(trail);
+        var b = Crumbs(trail)[1];
+        var clicks = 0;
+        trail.IonCollapsedClick += (_, _) => throw new InvalidOperationException("an app's handler");
+        b.Click += (_, _) => clicks++;
+
+        if (key)
+        {
+            Indicator(b).Focus(NavigationMethod.Tab);
+            PressKey(scene, PhysicalKey.Enter);
+        }
+        else
+        {
+            Click(scene, Bounds(Indicator(b), scene.Window).Center);
+        }
+
+        Assert.Equal(1, clicks);
+        Assert.Equal(1, errors.HandlerThrew);
     }
 
     // A <button> of the app's in a breadcrumb, clicked from a key: its DOM click bubbles to the host, which clicks. Only the indicator's

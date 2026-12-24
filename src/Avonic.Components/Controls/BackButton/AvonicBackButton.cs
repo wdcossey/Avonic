@@ -243,7 +243,7 @@ public partial class AvonicBackButton : TemplatedControl
 
         if (DefaultHref is { } url && (url.Length == 0 || url[0] != '#') && !Scheme().IsMatch(url))
         {
-            RaiseEvent(new BackButtonDefaultHrefEventArgs(DefaultHrefRequestedEvent, this, url, RouterAnimation));
+            ReportException.Raise(this, new BackButtonDefaultHrefEventArgs(DefaultHrefRequestedEvent, this, url, RouterAnimation));
         }
     }
 

@@ -338,6 +338,31 @@ public class AvonicBackButtonTests
         Assert.Equal(["", "Http:x", "home", "/a#b"], requests.Select(r => r.DefaultHref));
     }
 
+    // The app's routing throws: a listener's exception is reported, and the click it's in goes on (#420). A key's is still handled, so
+    // that nothing around the button acts on it too, and a press's still reaches what's around.
+    [AvaloniaFact]
+    public void K7_A_Throwing_DefaultHrefRequested_Is_Logged_And_The_Key_Is_Still_Handled_And_The_Click_Goes_On()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var button = new AvonicBackButton { DefaultHref = "/home" };
+        var around = new AvonicChip { Items = { button } };
+        using var stage = NoNav(new StackPanel { Children = { around } });
+        button.DefaultHrefRequested += (_, _) => throw new InvalidOperationException("an app's handler");
+        var handled = new List<bool>();
+        stage.Window.AddHandler(InputElement.KeyDownEvent, (_, e) => handled.Add(e.Handled), handledEventsToo: true);
+        var clicks = 0;
+        around.Click += (_, _) => clicks++;
+
+        Click(stage, button);
+        Assert.Equal(1, clicks);
+
+        button.Focus(NavigationMethod.Tab);
+        stage.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal([true], handled);
+        Assert.Equal(2, errors.HandlerThrew);
+    }
+
     // ── K8: showGoBack ───────────────────────────────────────────────────────────────────────
 
     [AvaloniaFact]

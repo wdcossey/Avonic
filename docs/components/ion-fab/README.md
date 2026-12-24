@@ -70,7 +70,7 @@ top start in `FixedContent`. Pseudoclasses: `:horizontal-start`, `:horizontal-ce
 | [ ] | `translucent` | — | Not applicable: only ios draws it |
 | [ ] | `type`, `form` | — | Not applicable: HTML form (`form` since 8.8.17) |
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
-| [x] | `ionFocus`, `ionBlur` | `IonFocus`, `IonBlur` | |
+| [x] | `ionFocus`, `ionBlur` | `IonFocus`, `IonBlur` | A handler that throws is logged, and the focus still moves and shows (#420) |
 | [x] | default slot | `Content` | A `ContentControl`, so the content is the button's logical child |
 | [x] | part `native` | `PART_Native` | `Border`: background, radius, shadow, the content's colour |
 | [x] | part `close-icon` | `PART_CloseIcon` | `AvonicIcon` |

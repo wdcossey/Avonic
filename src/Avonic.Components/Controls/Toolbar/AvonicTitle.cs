@@ -75,6 +75,6 @@ public class AvonicTitle : ContentControl
     private void EmitStyle()
     {
         var size = Size is { } value ? value.ToString().ToLowerInvariant() : "default";
-        RaiseEvent(new IonStyleEventArgs(new Dictionary<string, bool> { ["title-" + size] = true }));
+        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["title-" + size] = true }));
     }
 }

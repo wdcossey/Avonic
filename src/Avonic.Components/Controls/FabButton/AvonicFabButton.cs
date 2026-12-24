@@ -290,7 +290,7 @@ public class AvonicFabButton : ContentControl
         // onFocus is on the native element, so focus inside the slot isn't this.
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
         }
     }
 
@@ -301,7 +301,7 @@ public class AvonicFabButton : ContentControl
 
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
         }
     }
 

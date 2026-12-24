@@ -358,6 +358,23 @@ public class AvonicLabelTests
         Assert.True(Has(item, ":item-label"));
     }
 
+    // emitStyle reports a listener's exception and returns (#420): what's attached after the label still is.
+    [AvaloniaFact]
+    public void B5_A_Throwing_IonStyle_Handler_Is_Logged_And_The_Rest_Of_The_Page_Is_Still_Attached()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var label = new AvonicLabel { Content = "x" };
+        label.AddHandler(IonStyle.IonStyleEvent, (_, _) => throw new InvalidOperationException("an app's handler"));
+        var next = new AvonicItem { Content = new AvonicLabel { Content = "y" } };
+        using var scene = new Scene(new ContentControl());
+
+        ((ContentControl)scene.Window.Content!).Content = new StackPanel { Children = { new AvonicItem { Content = label }, next } };
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(Has(next, ":item-label"));
+        Assert.Equal(1, errors.HandlerThrew);
+    }
+
     [AvaloniaFact]
     public void B5_Setting_Position_Before_Attaching_Raises_Nothing()
     {

@@ -34,6 +34,8 @@ No methods, slots, parts or CSS variables of its own.
   with a finger.
 - Not in the automation tree as a control or content, as `aria-hidden="true"`.
 - It fills its parent, as `inset: 0` does.
+- A handler of `IonBackdropTap` that throws is logged, and the click goes on to what's around, as `dispatchEvent` reports a
+  listener's exception and returns (#420).
 
 ## Resource keys
 

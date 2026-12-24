@@ -91,6 +91,9 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
 - **Colours** follow Ionic's order: its own colour, a coloured breadcrumbs' base, a coloured toolbar's contrast at 0.8, and the
   contrast when active there.
 - **In a toolbar** the row has 8 px padding at the sides.
+- **A handler that throws,** of `IonCollapsedClick`, `IonFocus` or `IonBlur`, is logged, as `dispatchEvent` reports a listener's
+  exception and returns (#420): the breadcrumb still clicks, the focus still moves, and the breadcrumbs after it still
+  collapse.
 
 ## Extensions
 
