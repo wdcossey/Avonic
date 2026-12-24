@@ -133,9 +133,12 @@ stretched Avalonia control with a `MaxWidth` is exactly that. `100%` is `Infinit
 
 **`ion-no-padding` on a grid sets the column variables, as resources.** In Ionic the grid's `:host(.ion-no-padding)` sets the
 six `--ion-grid-column-padding*` variables to 0, and they inherit. Here the grid watches its `Classes` and puts a dictionary
-with the six keys at 0 in its own `Resources.MergedDictionaries`. Columns read them through `DynamicResource` as they would
-any ancestor's, a nested grid's columns too, and an app's own key on the same grid still wins, as an app's style beats a
-`:host` rule. The grid's own padding is `padding.css`, which `ionic.bundle.css` loads: a `^.ion-no-padding` rule last in the
+with the six keys at 0 in the resources of a `Styles` it adds to its own `Styles`, as the card's safe area (#434). Columns read
+them through `DynamicResource` as they would any ancestor's, a nested grid's columns too. A lookup reads those after the grid's
+`Resources`, so an app's own key there still wins, as an app's style beats a `:host` rule, and an app that replaces its
+`Resources` doesn't lose them.
+
+The grid's own padding is `padding.css`, which `ionic.bundle.css` loads: a `^.ion-no-padding` rule last in the
 grid's theme, and the same rule is in the column's.
 
 **`flex: 1` on the grid** is `FlexRow.Flex = 1` in its theme, so an item's slot grows it (mapping rule). `RowPanel` also reads

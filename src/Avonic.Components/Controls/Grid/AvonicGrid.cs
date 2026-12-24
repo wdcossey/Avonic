@@ -4,7 +4,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Input;
-using Avalonia.LogicalTree;
+using Avalonia.Styling;
 
 namespace Avonic.Components.Controls;
 
@@ -32,6 +32,13 @@ public class AvonicGrid : ItemsControl
         "Avonic.GridColumnPaddingMd", "Avonic.GridColumnPaddingLg", "Avonic.GridColumnPaddingXl",
     ];
 
+    /// <summary>
+    /// What the grid's own CSS sets for what's inside it, in the grid's own <see cref="StyledElement.Styles"/>, as the card's: a
+    /// lookup reads it after its <see cref="StyledElement.Resources"/>, so an app's own key there wins, as an app's style beats a
+    /// <c>:host</c> rule, and an app can't replace it, as it can <c>Resources</c>.
+    /// </summary>
+    private readonly ResourceDictionary _hostRules = new();
+
     private GridViewport? _viewport;
     private ResourceDictionary? _noPadding;
 
@@ -44,6 +51,7 @@ public class AvonicGrid : ItemsControl
     /// <summary>Initializes a new instance of the <see cref="AvonicGrid"/> class.</summary>
     public AvonicGrid()
     {
+        Styles.Add(new Styles { Resources = _hostRules });
         Classes.CollectionChanged += OnClassesChanged;
     }
 
@@ -106,8 +114,8 @@ public class AvonicGrid : ItemsControl
 
     /// <summary>
     /// <c>:host(.ion-no-padding)</c> sets the column padding variables to 0, and they inherit to every column inside, a nested
-    /// grid's too. Resources do the same here. They're merged, so an app's own key on this grid still wins, as an app's style
-    /// beats a <c>:host</c> rule. The grid's own padding is <c>padding.css</c>'s, in the theme.
+    /// grid's too. Resources do the same here: see <see cref="_hostRules"/>. The grid's own padding is <c>padding.css</c>'s, in the
+    /// theme.
     /// </summary>
     private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -122,13 +130,6 @@ public class AvonicGrid : ItemsControl
         UpdateNoPadding();
     }
 
-    /// <summary>Also on attach, as XAML can set <c>Resources</c> after <c>Classes</c>, which drops what was merged.</summary>
-    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToLogicalTree(e);
-        UpdateNoPadding();
-    }
-
     private void UpdateNoPadding()
     {
         if (Classes.Contains(NoPaddingClass))
@@ -140,16 +141,14 @@ public class AvonicGrid : ItemsControl
                 {
                     _noPadding[key] = 0d;
                 }
-            }
 
-            if (!Resources.MergedDictionaries.Contains(_noPadding))
-            {
-                Resources.MergedDictionaries.Add(_noPadding);
+                // Merged in one go, so that the columns read their padding again once, not once for each key.
+                _hostRules.MergedDictionaries.Add(_noPadding);
             }
         }
         else if (_noPadding is not null)
         {
-            Resources.MergedDictionaries.Remove(_noPadding);
+            _hostRules.MergedDictionaries.Remove(_noPadding);
             _noPadding = null;
         }
     }

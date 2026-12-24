@@ -48,7 +48,7 @@ The numbers are from [PLAN.md](PLAN.md#behaviours). Each has tests in `AvonicGri
 | 14 | Column padding | 2 and `-xs` 7: 7; `-md` 9 at 768, 5 at 390 and 1200; `-5px` 0 | match; a value that isn't a length is 0 too |
 | 15 | Grid padding | 12; `-md` 20 at 800 | match |
 | 16 | Fixed | 540 at x = 18, 720, 960, 1140; 300; 200; 150 in a 150 box | match |
-| 17 | `ion-no-padding` | 0 on the grid and its columns; a nested grid keeps 5, its columns 0; an inline `-xs: 3px` wins at 390 and not at 768; on a column, 0 | match |
+| 17 | `ion-no-padding` | 0 on the grid and its columns; a nested grid keeps 5, its columns 0; an inline `-xs: 3px` wins at 390 and not at 768; on a column, 0 | match, also when an app replaces the grid's `Resources` (#434) |
 | 18 | Stretch, and `align-self` | 67 and 67; a `div` inside 19 at the top; start and center | match. `align-self` is the column's `VerticalAlignment` |
 | 19 | The longest word; a clipping part; a grid inside | 244.11 and three of 45.3; a button's column 215.67; 126.67 with the inner columns stacked at 106.67 | match |
 | 20 | Not a column | 58.94, the column the rest | match |

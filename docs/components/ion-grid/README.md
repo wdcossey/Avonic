@@ -43,7 +43,7 @@ An `ItemsControl` of rows, in a vertical `StackPanel`.
 |---|---|---|---|
 | [x] | `fixed` | `Fixed` (`bool`) | `:fixed` |
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
-| [x] | `class="ion-no-padding"` | `Classes="ion-no-padding"` | No padding on the grid, nor on any column inside it, a nested grid's too |
+| [x] | `class="ion-no-padding"` | `Classes="ion-no-padding"` | No padding on the grid, nor on any column inside it, a nested grid's too. An app's own `Avonic.GridColumnPadding*` key in the grid's `Resources` still wins |
 
 ### `AvonicRow`
 
