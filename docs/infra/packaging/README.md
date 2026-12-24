@@ -1,10 +1,11 @@
 # Packaging
 
 Status: packed and checked by `tools/packaging/pack.cs`. The first version, 0.0.1-alpha, was pushed by hand on 2026-12-05, which
-claimed the four IDs; it has net8.0 only, and the next adds net9.0 to net11.0. Every later version goes through the
-[release workflow](#releasing).
+claimed the IDs of the four libraries; it has net8.0 only, and the next adds net9.0 to net11.0. Every later version goes through the
+[release workflow](#releasing). The fifth package, `Avonic.Templates`, isn't on nuget.org yet: its first version is
+[pushed by hand](#the-first-push-of-avonictemplates).
 
-Four packages, one version for all four, from `Directory.Build.props`:
+Five packages, one version for all five, from `Directory.Build.props`:
 
 | Package | Contents | Depends on |
 |---|---|---|
@@ -12,8 +13,9 @@ Four packages, one version for all four, from `Directory.Build.props`:
 | `Avonic.Components` | The controls, their XML docs, and ionicons' artwork (embedded, its MIT notice at `licenses/ionicons/LICENSE`) | `Avalonia` |
 | `Avonic.Themes` | The md theme, its XML docs, its resource keys, the dark palette and `Css/Typography.axaml` | `Avonic.Components`, `Avalonia` |
 | `Avonic.Fonts.Roboto` | Opt-in: Roboto at 400, 500 and 700 (embedded, its OFL at `licenses/roboto/OFL.txt`), `WithRoboto()` and its XML docs ([below](#roboto)) | `Avalonia` |
+| `Avonic.Templates` | The `dotnet new` templates `avonic-app`, `avonic-blank` and `avonic-page`, generated from the starter as it's packed ([tools/templates](../../../tools/templates/README.md)). No assembly, no symbols | Nothing: the apps they make install the others, at the same version |
 
-Each targets `net8.0`, `net9.0`, `net10.0` and `net11.0`, a lib folder for each (`AvonicLibraryTargetFrameworks` in
+Each library targets `net8.0`, `net9.0`, `net10.0` and `net11.0`, a lib folder for each (`AvonicLibraryTargetFrameworks` in
 `Directory.Build.props`), with a `.snupkg` of its symbols beside it. net8.0 and net9.0 are out of support, and offered for a limited
 time (the maintainer's decision, 2026-12-05). Avalonia 12.1 ships net8.0 and net10.0, so an app on net9.0 gets Avalonia's net8.0
 build, and one on net11.0 its net10.0 build. The libraries turn off the SDK's warning about a framework out of support
@@ -26,7 +28,7 @@ notice ships in both at `licenses/ionic-framework/LICENSE`, ionicons' at `licens
 description says Avonic isn't affiliated with or endorsed by Ionic, Inc. Every package shows the same readme on
 nuget.org: [`PACKAGE.md`](PACKAGE.md), which `Directory.Build.targets` packs as `README.md` into whatever is packable, and the
 same icon, [`assets/icon/avonic.png`](../../../assets/icon/avonic.png) (512 by 512, `PackageIcon`), packed at the root. Only the
-four projects under `src/` are packable: `Directory.Build.props` sets `IsPackable` false for the rest.
+five projects under `src/` are packable: `Directory.Build.props` sets `IsPackable` false for the rest.
 
 The icon is an A, its right leg's foot a dot, on a rounded purple tile. The maintainer designed it (2026-12-04), and chose the letter at 1.5 times its drawn size, about half the tile's height, for 32 and 16 px. Its source is [`assets/icon/avonic.svg`](../../../assets/icon/avonic.svg). The PNG is that SVG drawn at 512 by 512 by
 headless Chromium, transparent outside the tile: larger than nuget.org's suggested 128, which a high-density screen shows blurred,
@@ -35,9 +37,9 @@ and which nuget.org and Visual Studio scale down. Draw it again from the SVG if 
 The libraries' XML doc files give an app IntelliSense: Ionic's own docs on Ionic's members, and a comment on every other
 public member, as a missing one fails the build. [`tools/xmldocs`](../../../tools/xmldocs/README.md) fills them.
 
-`pack.cs` fails unless each package has exactly those four lib folders, each library's assembly and XML doc file in each (the
-umbrella `Avonic`'s assembly is empty, with no docs), each library's package holds its licences, and each of the four holds
-`avonic.png` and names it as its icon.
+`pack.cs` fails unless each library's package has exactly those four lib folders, its assembly and XML doc file in each (the
+umbrella `Avonic`'s assembly is empty, with no docs) and its licences; `Avonic.Templates` holds every file generated for it and says it's a
+`Template` package; and each of the five holds `avonic.png` and names it as its icon.
 
 ## Versions
 
@@ -65,8 +67,8 @@ the .NET 8, 9 and 10 runtimes for the smoke run; on Linux and macOS
 
 It refuses a working tree with changes, untracked files included (a new file under `src/` would be compiled in), as the packages name the commit and Source Link sends a debugger to
 it on GitHub (`--allow-dirty` packs anyway, for packages that won't be pushed), and warns when the commit isn't on a branch on
-`origin`, asked of GitHub (`--release`, which the release workflow passes, makes that an error). It empties `artifacts/packages/` (ignored by git), packs the four projects in Release into it, and fails unless it finds exactly the
-four `.nupkg` and four `.snupkg` of that version. Then the **smoke run**: it copies [`tools/packaging/smoke`](../../../tools/packaging/smoke)
+`origin`, asked of GitHub (`--release`, which the release workflow passes, makes that an error). It empties `artifacts/packages/` (ignored by git), generates the templates, packs the five projects in Release into it, and fails unless it
+finds exactly the five `.nupkg` and four `.snupkg` of that version. Then the **smoke run**: it copies [`tools/packaging/smoke`](../../../tools/packaging/smoke)
 to a temporary folder outside the repository, with `global.json` and a `nuget.config` that takes `Avonic*` only from
 `artifacts/packages/` and the rest from nuget.org, and an empty package cache of its own, so neither the repository's props nor
 a package of the same version from an earlier run can stand in. It runs the app once for each framework the packages target, each
@@ -95,6 +97,9 @@ window, and checks:
 Then it publishes the same app **trimmed**, `TrimMode=full`, self-contained for the machine's runtime, on net10.0, and runs it
 with the same checks: see [Trimming and AOT](#trimming-and-aot) below. The app's warnings are errors, so a trim warning from the
 packages fails the publish too.
+
+Last, the **templates' smoke run**, [`tools/templates/smoke.cs`](../../../tools/templates/README.md#the-smoke-run): an app from each
+template, with each option, made, built against these packages and started.
 
 The run restores Avalonia and Skia into its own cache, about 1.5 GB in the temporary folder, deleted after, on a Ctrl-C too; a
 folder a killed run left is deleted by the next run once it's a day old. Where that folder is
@@ -142,8 +147,8 @@ value type no code instantiates).
 
 ## Pushing, by hand
 
-The first version only, 0.0.1-alpha, which claims the four IDs: nuget.org's docs don't say whether trusted publishing (below)
-can push the first version of an ID that doesn't exist yet. Only the owner pushes, with their own key.
+The first version of an ID only: 0.0.1-alpha, which claimed the four libraries', and [`Avonic.Templates`'](#the-first-push-of-avonictemplates).
+Only the owner pushes, with their own key. How the four went:
 
 1. On nuget.org, **API keys**: a key with *Push new packages and package versions*, the glob pattern `Avonic*`, and a short
    expiry.
@@ -160,6 +165,32 @@ can push the first version of an ID that doesn't exist yet. Only the owner pushe
 4. Tag the commit packed (`v0.0.1-alpha`), and add the version to the README's packages section.
 
 nuget.org validates and indexes a push for some minutes before it can be installed.
+
+### The first push of `Avonic.Templates`
+
+It comes with the first release after 0.0.1-alpha, not before: its apps reference the four libraries at its own version, so those have to be on
+nuget.org first, and it can't be 0.0.1-alpha, whose libraries were packed from another commit. The release workflow does the four, sees that nuget.org has no
+`Avonic.Templates`, leaves it out with a warning, and finishes. Then the owner:
+
+1. Runs a release as [below](#releasing), and approves it. Its summary ends with "Avonic.Templates `<version>` is still to push, by hand".
+2. Downloads the run's `packages` artifact, from the run's page, and unzips it. Not a pack of their own: the artifact is what was checked, and it names
+   the commit the release tagged.
+3. On nuget.org, **API keys**: a key with *Push new packages and package versions*, the glob pattern `Avonic.Templates`, and a short expiry.
+4. Pushes it, once `Avonic` of that version is listed (some minutes after the run):
+
+   ```sh
+   dotnet nuget push Avonic.Templates.<version>.nupkg --api-key <key> --source https://api.nuget.org/v3/index.json
+   ```
+
+5. When it's listed, tries it: `dotnet new install Avonic.Templates@<version>`, `dotnet new avonic-app -n Try`, `dotnet run --project Try/Try.Desktop`,
+   and `dotnet new uninstall Avonic.Templates`.
+6. Deletes the key, and corrects the sentences that say it isn't there yet: in the README (Getting started and the packages table), `PACKAGE.md`
+   (the same two), the starter's README, and at the top of this page.
+
+From the next release on, the workflow pushes it with the others, last. That needs the trusted publishing policy to cover it: nuget.org's
+[policy scopes](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing#select-scopes) can hold a glob pattern, so check that it's `Avonic*` and
+not a list of the four. The same scopes can now allow new packages too (read 2026-12-24; the docs didn't say so in December's first push), so a policy that
+does could push a new ID with no hand push; the workflow doesn't rely on it.
 
 To try packages before a push, add `artifacts/packages/` to an app as a feed. Every pack of the same commit has the same
 version, and NuGet's global cache keeps the first copy it saw, so pack a suffix of its own (`--suffix alpha.local.3`) or clear
@@ -189,7 +220,8 @@ approves (the maintainer's choices, 2026-12-04):
    It keeps the packages as the run's artifact.
 3. The **publish** job waits on the `nuget` environment, which only the owner approves and which takes only `main`; the run's
    summary names the version, and says that CI passed on the commit, with a link to its run. Approved, it pushes the
-   artifact's packages (not packed again), dependencies first, each `.snupkg` with its `.nupkg`, then tags the commit `v<version>`. nuget.org is the record of what's been pushed: a version it
+   artifact's packages (not packed again), dependencies first, each `.snupkg` with its `.nupkg`, then `Avonic.Templates`, unless nuget.org has
+   [no version of it yet](#the-first-push-of-avonictemplates), then tags the commit `v<version>`. nuget.org is the record of what's been pushed: a version it
    already serves is skipped if its contents are the package's (the signature nuget.org adds aside), and fails the job
    otherwise. So a run that stops part way is finished by **Re-run failed jobs**, which pushes the rest of the same packages
    (a package nuget.org took and hasn't listed yet, some minutes, refuses the push with a conflict: run it again later), and

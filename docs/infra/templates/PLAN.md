@@ -26,6 +26,7 @@ On the issue, by the maintainer (2026-12-02):
 | `--android` | `true` | `false` leaves out the Android head, its line in the solution and its part of the README |
 | `--roboto` | `true` | `false` leaves out `Avonic.Fonts.Roboto`, `WithRoboto()` and Roboto's credit in About |
 | `--app-id` | `com.example.<name>` | The Android `ApplicationId` |
+| `--no-restore` | `false` | Skips the restore after the app is made. Added while building: the engine gives `avonic-page` the namespace of a restored project only, so an app is restored when it's made |
 
 The issue's `--sample-content` isn't there: an app with no sample content is `avonic-blank`.
 

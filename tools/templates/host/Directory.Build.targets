@@ -1,0 +1,3 @@
+<Project>
+  <!-- As Directory.Build.props here: the repository's targets (its package readme, its XAML manifest) aren't for this app. -->
+</Project>

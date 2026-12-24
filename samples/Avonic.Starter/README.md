@@ -133,8 +133,12 @@ Avonic.Starter.Android/    MainActivity and the Application class; the font is A
 
 ## Making it your own
 
+`dotnet new avonic-app` does all of this but the last step, once the package `Avonic.Templates` is on nuget.org, from the next release on
+([the templates](../../tools/templates/README.md), which are made from this folder). By hand:
+
 1. Copy `Avonic.Starter`, `Avonic.Starter.Desktop` and `Avonic.Starter.Android` out of the repository, and rename the projects
    and the `Avonic.Starter` namespace.
+   Delete the comments `#if (…)` and `#endif`: they tell the templates what to leave out, and do nothing here.
    The projects set `Nullable` and `ImplicitUsings` themselves, as the repository's `Directory.Build.props` does, so a copy
    builds the same outside it.
 2. Replace the project references to `src/Avonic/Avonic.csproj` and `src/Avonic.Fonts.Roboto/Avonic.Fonts.Roboto.csproj` with the

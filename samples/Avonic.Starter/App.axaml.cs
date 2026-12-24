@@ -34,6 +34,7 @@ public partial class App : Application
             singleView.MainView = new MainView { DataContext = model };
         }
 
+        //#if (app)
         // The tasks are saved a moment after the last change: what's waiting is saved at once when the app goes to the background
         // (Android: its activity stops) or closes (the desktop). Waited for, both: once the activity has stopped, the system may
         // end the process without telling it, and on the desktop the process ends once Exit returns.
@@ -53,6 +54,7 @@ public partial class App : Application
             controlled.Exit += (_, _) => model.Tasks.SaveNow().Wait();
         }
 
+        //#endif
         base.OnFrameworkInitializationCompleted();
     }
 }

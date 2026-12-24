@@ -11,7 +11,7 @@
          navigation bars, and AvonicApp gives every part the room it needs, through the Avonic.SafeArea* keys. Left on, Avalonia
          pads this whole view, and the bands show the window's own background. It has to be on the root, which is this view. -->
 
-    <!-- The app: ion-app around three tabs, as Ionic's tabs starter has them. The tasks and the settings each have a nav, for the
+    <!-- The app: ion-app around three tabs, as Ionic's own tabs app has them. The tasks and the settings each have a nav, for the
          pages they push (a task, About) with a back button; the home page has none. -->
     <c:AvonicApp>
         <c:AvonicTabs Name="Tabs">

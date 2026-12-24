@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The `dotnet new` templates: avonic-app, avonic-blank and avonic-page (tools/templates/README.md). No code: the package is what
+    tools/templates/generate.cs writes to artifacts/templates, from samples/Avonic.Starter and the files beside this one. Pack it with
+    tools/packaging/pack.cs, which generates first. Not in the solution, as there's nothing to build.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>Avonic.Templates</PackageId>
+    <PackageType>Template</PackageType>
+    <IsPackable>true</IsPackable>
+    <Description>Templates for dotnet new: avonic-app, an Avalonia app made with Avonic, Ionic's components for AvaloniaUI, for desktop and Android; avonic-blank, the same with one page; and avonic-page, a page and its view model. Not affiliated with or endorsed by Ionic, Inc.</Description>
+    <PackageTags>avalonia;ionic;mobile;template;dotnet-new</PackageTags>
+
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- .template.config and the like go in. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <!-- NU5128: there's no lib folder, as there's no assembly. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+
+    <TemplatesFolder>$(MSBuildThisFileDirectory)../../artifacts/templates/</TemplatesFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(TemplatesFolder)**" Pack="true" PackagePath="content" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="RequireGeneratedTemplates" BeforeTargets="GenerateNuspec">
+    <Error Condition="!Exists('$(TemplatesFolder)avonic-app/.template.config/template.json')"
+           Text="No generated templates in artifacts/templates: pack with `dotnet run tools/packaging/pack.cs`, or generate them first with `dotnet run tools/templates/generate.cs`." />
+  </Target>
+
+</Project>

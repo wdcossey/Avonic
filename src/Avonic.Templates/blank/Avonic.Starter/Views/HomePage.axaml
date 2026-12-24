@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:vm="using:Avonic.Starter.ViewModels"
+             x:Class="Avonic.Starter.Views.HomePage"
+             x:DataType="vm:MainViewModel">
+
+    <!-- The app's one page: a header and a content, as an Ionic page is. Put your own content here. -->
+    <Grid RowDefinitions="Auto,*">
+        <c:AvonicHeader>
+            <c:AvonicToolbar>
+                <c:AvonicTitle Content="Avonic Starter" />
+                <c:AvonicToolbar.EndContent>
+                    <c:AvonicButtons>
+                        <c:AvonicButton Name="SettingsButton" Click="OnSettings" AutomationProperties.Name="Settings">
+                            <c:AvonicButton.IconOnlyContent>
+                                <c:AvonicIcon IconName="settings-outline" />
+                            </c:AvonicButton.IconOnlyContent>
+                        </c:AvonicButton>
+                    </c:AvonicButtons>
+                </c:AvonicToolbar.EndContent>
+            </c:AvonicToolbar>
+        </c:AvonicHeader>
+
+        <c:AvonicContent Grid.Row="1">
+            <!-- A list's items keep clear of a phone's camera and its bar in landscape by themselves. -->
+            <c:AvonicList Lines="None">
+                <c:AvonicItem>
+                    <c:AvonicLabel Classes="ion-text-wrap">
+                        <StackPanel>
+                            <TextBlock Classes="h1" Text="Ready to create an app?" />
+                            <TextBlock Classes="p" Text="This page is Views/HomePage.axaml. Avonic has Ionic's components: buttons, lists, cards, inputs, modals and more." />
+                        </StackPanel>
+                    </c:AvonicLabel>
+                </c:AvonicItem>
+            </c:AvonicList>
+        </c:AvonicContent>
+    </Grid>
+
+</UserControl>

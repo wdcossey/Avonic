@@ -57,19 +57,21 @@
                             </StackPanel>
                         </c:AvonicLabel>
                     </c:AvonicItem>
+                    <!--#if (roboto) -->
                     <c:AvonicItem>
-                        <c:AvonicLabel Classes="ion-text-wrap">
-                            <StackPanel>
-                                <TextBlock Classes="h3" Text="Avalonia" />
-                                <TextBlock Classes="p" Text="MIT. The UI framework underneath." />
-                            </StackPanel>
-                        </c:AvonicLabel>
-                    </c:AvonicItem>
-                    <c:AvonicItem Lines="None">
                         <c:AvonicLabel Classes="ion-text-wrap">
                             <StackPanel>
                                 <TextBlock Classes="h3" Text="Roboto" />
                                 <TextBlock Classes="p" Text="SIL Open Font License 1.1. The font." />
+                            </StackPanel>
+                        </c:AvonicLabel>
+                    </c:AvonicItem>
+                    <!--#endif -->
+                    <c:AvonicItem Lines="None">
+                        <c:AvonicLabel Classes="ion-text-wrap">
+                            <StackPanel>
+                                <TextBlock Classes="h3" Text="Avalonia" />
+                                <TextBlock Classes="p" Text="MIT. The UI framework underneath." />
                             </StackPanel>
                         </c:AvonicLabel>
                     </c:AvonicItem>

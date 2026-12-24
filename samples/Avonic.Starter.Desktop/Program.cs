@@ -1,5 +1,7 @@
 using Avalonia;
+//#if (roboto)
 using Avonic.Fonts;
+//#endif
 
 namespace Avonic.Starter.Desktop;
 
@@ -12,6 +14,8 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            //#if (roboto)
             .WithRoboto()
+            //#endif
             .LogToTrace();
 }
