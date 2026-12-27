@@ -450,7 +450,7 @@ public class AvonicButton : TemplatedControl, IItemControl
         // onFocus is on the native element, so focus inside a slot isn't this.
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
         }
     }
 
@@ -461,7 +461,7 @@ public class AvonicButton : TemplatedControl, IItemControl
 
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
         }
     }
 

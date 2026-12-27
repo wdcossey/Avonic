@@ -192,7 +192,9 @@ public class AvonicRefresher : ContentControl
         {
             State = RefresherState.Inactive;
             _progress = 0;
-            RaiseEvent(new RefresherPullEndEventArgs(
+
+            // A handler's exception is logged: Avalonia keeps a timer's in a task nobody reads (#420)
+            ReportException.Raise(this, new RefresherPullEndEventArgs(
                 IonPullEndEvent,
                 state == RefresherState.Completing ? RefresherPullEndReason.Complete : RefresherPullEndReason.Cancel));
         }, CloseFallback);

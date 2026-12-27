@@ -165,6 +165,29 @@ public class AvonicBackdropTests
         Assert.Equal((2, 1), (taps, clicks));
     }
 
+    // ionBackdropTap.emit reports a listener's exception and returns, and the click it's emitted in goes on to what's around (#420).
+    [AvaloniaFact]
+    public void B4_A_Throwing_IonBackdropTap_Is_Logged_And_A_Button_Around_It_Still_Clicks()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var backdrop = new AvonicBackdrop { Width = 100, Height = 40, StopPropagation = false };
+        var button = new AvonicButton { Content = backdrop, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+        var clicks = 0;
+        button.Click += (_, _) => clicks++;
+        backdrop.IonBackdropTap += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(button);
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        var centre = backdrop.TranslatePoint(new Point(50, 20), scene.Window)!.Value;
+
+        scene.Window.MouseDown(centre, MouseButton.Left);
+        scene.Window.MouseUp(centre, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(1, clicks);
+        Assert.Equal(1, errors.HandlerThrew);
+    }
+
     [AvaloniaFact]
     public void B5_IonBackdropTap_Bubbles()
     {

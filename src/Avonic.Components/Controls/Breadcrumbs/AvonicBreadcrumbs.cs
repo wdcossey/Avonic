@@ -282,7 +282,7 @@ public class AvonicBreadcrumbs : ItemsControl
         }
 
         var collapsed = GetBreadcrumbs().Where(breadcrumb => breadcrumb.Collapsed).ToList();
-        RaiseEvent(new BreadcrumbCollapsedClickEventArgs(IonCollapsedClickEvent, collapsed, source.CollapsedIndicator));
+        ReportException.Raise(this, new BreadcrumbCollapsedClickEventArgs(IonCollapsedClickEvent, collapsed, source.CollapsedIndicator));
     }
 
     /// <inheritdoc/>

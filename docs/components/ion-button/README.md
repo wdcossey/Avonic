@@ -141,6 +141,8 @@ The full list is in [PLAN.md](PLAN.md#behaviours). The ones that might surprise 
 - **In an item divider** it's small too, as Ionic's `inItem` looks for either, but with the plain small values, 13 and 27.3, as
   a divider has no rule for a small button. In a start or end slot of either, it keeps its own 2 and 4 on the sides the slot
   doesn't set, and an app's plain `Margin` style beats that, as in CSS, except beside a stacked or floating label.
+- **A handler of `IonFocus` or `IonBlur` that throws** is logged, and the focus still moves and shows, as `dispatchEvent`
+  reports a listener's exception and returns (#420).
 
 ## Extensions
 

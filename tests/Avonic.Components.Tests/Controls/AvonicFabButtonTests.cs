@@ -334,6 +334,28 @@ public class AvonicFabButtonTests
         Assert.Equal(["focus", "blur", "focus"], events);
     }
 
+    // ionFocus.emit and ionBlur.emit report a listener's exception and return (#420): the focus gets to the next button, and shows there.
+    [AvaloniaFact]
+    public void B6_A_Throwing_IonFocus_Or_IonBlur_Is_Logged_And_The_Focus_Still_Moves_And_Shows()
+    {
+        using var errors = new Behaviors.ErrorLog();
+        var a = new AvonicFabButton { Width = 56, Height = 56 };
+        var b = new AvonicFabButton { Width = 56, Height = 56 };
+        a.IonBlur += (_, _) => throw new InvalidOperationException("an app's handler");
+        b.IonFocus += (_, _) => throw new InvalidOperationException("an app's handler");
+        using var scene = new Scene(new StackPanel { Children = { a, b } });
+
+        a.Focus(NavigationMethod.Tab);
+        scene.Window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        scene.Window.KeyReleaseQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(b.IsFocused);
+        Assert.DoesNotContain(":ion-focused", a.Classes);
+        Assert.Contains(":ion-focused", b.Classes);
+        Assert.Equal(2, errors.HandlerThrew);
+    }
+
     // ── B7, B8, B9: focus, hover, press ──────────────────────────────────────────────────────
 
     [AvaloniaFact]

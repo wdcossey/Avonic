@@ -479,7 +479,7 @@ public class AvonicBreadcrumb : TemplatedControl
         // onFocus is on the native element, so the indicator's focus isn't this.
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonFocusEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonFocusEvent, this));
         }
     }
 
@@ -489,7 +489,7 @@ public class AvonicBreadcrumb : TemplatedControl
         base.OnLostFocus(e);
         if (ReferenceEquals(e.Source, this))
         {
-            RaiseEvent(new RoutedEventArgs(IonBlurEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonBlurEvent, this));
         }
     }
 

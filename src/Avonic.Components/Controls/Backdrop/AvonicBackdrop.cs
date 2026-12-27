@@ -105,7 +105,7 @@ public class AvonicBackdrop : TemplatedControl
         _native.Click(ClickEvent);
         if (Tappable)
         {
-            RaiseEvent(new RoutedEventArgs(IonBackdropTapEvent, this));
+            ReportException.Raise(this, new RoutedEventArgs(IonBackdropTapEvent, this));
         }
     }
 
