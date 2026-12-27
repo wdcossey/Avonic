@@ -5,9 +5,11 @@
 // A file-based app is set up for native AOT by default, which brings the ILCompiler package in: this one runs with dotnet run only.
 #:property PublishAot=false
 
-// Packs Avonic, Avonic.Components, Avonic.Themes and Avonic.Fonts.Roboto into artifacts/packages, then installs them into a fresh app outside the
-// repository and runs it (tools/packaging/smoke), once for each framework the packages target, so that what goes to nuget.org is what was checked. A C# file-based app, so
-// that it needs only the .NET SDK the packing needs anyway. See docs/infra/packaging/README.md.
+// Packs Avonic, Avonic.Components, Avonic.Themes and Avonic.Fonts.Roboto into artifacts/packages, and Avonic.Templates, which
+// tools/templates/generate.cs writes first. Then installs the four into a fresh app outside the repository and runs it
+// (tools/packaging/smoke), once for each framework the packages target, and makes, builds and starts an app from each template
+// (tools/templates/smoke.cs), so that what goes to nuget.org is what was checked. A C# file-based app, so that it needs only the .NET
+// SDK the packing needs anyway. See docs/infra/packaging/README.md.
 //
 //   dotnet run tools/packaging/pack.cs                            pack the version Directory.Build.props sets, then the smoke run
 //   dotnet run tools/packaging/pack.cs -- --suffix alpha.2        another prerelease suffix
@@ -31,6 +33,8 @@ var repo = FindRoot();
 Directory.CreateDirectory(Path.GetTempPath());
 var output = Path.Combine(repo, "artifacts", "packages");
 string[] ids = ["Avonic", "Avonic.Components", "Avonic.Themes", "Avonic.Fonts.Roboto"];
+// The `dotnet new` templates (tools/templates/README.md): no assembly, so no lib folder and no symbols.
+const string Templates = "Avonic.Templates";
 
 bool Flag(string name) => args.Contains(name);
 string? suffix = null;
@@ -116,8 +120,16 @@ var frameworks = PropsValue("Directory.Build.props", "AvonicLibraryTargetFramewo
 if (Directory.Exists(output)) Directory.Delete(output, recursive: true);
 Directory.CreateDirectory(output);
 
+// The templates' content, from the starter as it is in this commit, for this version of the packages.
+var generated = Run("dotnet", ["run", Path.Combine(repo, "tools", "templates", "generate.cs"), "--", "--version", version], repo);
+if (generated != 0)
+{
+    Console.Error.WriteLine($"The templates couldn't be generated: generate.cs exited with {generated}.");
+    return generated;
+}
+
 // Each library on its own, so that the tests and the sample, which the solution would build too, aren't.
-foreach (var id in ids)
+foreach (var id in ids.Append(Templates))
 {
     // ContinuousIntegrationBuild: deterministic, with the paths in the symbols relative to the repository, here as on CI.
     List<string> packArgs = ["pack", Path.Combine(repo, "src", id, $"{id}.csproj"), "--configuration", "Release",
@@ -131,7 +143,7 @@ foreach (var id in ids)
     }
 }
 
-var expected = ids.SelectMany(id => new[] { $"{id}.{version}.nupkg", $"{id}.{version}.snupkg" }).ToList();
+var expected = ids.SelectMany(id => new[] { $"{id}.{version}.nupkg", $"{id}.{version}.snupkg" }).Append($"{Templates}.{version}.nupkg").ToList();
 var found = Directory.GetFileSystemEntries(output).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal).ToList();
 var missing = expected.Except(found).ToList();
 var extra = found.Except(expected).ToList();
@@ -147,7 +159,8 @@ Console.WriteLine($"\nPacked {version}:\n{string.Join('\n', found.Select(f => $"
 // What each package must hold: for each framework, its assembly and, for an app's IntelliSense, its XML doc file (the umbrella
 // Avonic's assembly is empty, with no docs); the licences of what it carries from Ionic Framework and ionicons, which their MIT
 // licences ask to go with it, and Roboto's, which the OFL asks to go with the fonts (embedded in the DLL, so not listed), and the
-// icon, which its nuspec names.
+// icon, which its nuspec names. The templates' package holds every file generate.cs wrote, .template.config included.
+var templateFiles = Path.Combine(repo, "artifacts", "templates");
 string[] Lib(string id, bool docs) =>
     frameworks.SelectMany(f => docs ? new[] { $"lib/{f}/{id}.dll", $"lib/{f}/{id}.xml" } : [$"lib/{f}/{id}.dll"]).ToArray();
 var required = new Dictionary<string, string[]>
@@ -156,6 +169,8 @@ var required = new Dictionary<string, string[]>
     ["Avonic.Themes"] = [.. Lib("Avonic.Themes", docs: true), "licenses/ionic-framework/LICENSE", "avonic.png"],
     ["Avonic"] = [.. Lib("Avonic", docs: false), "avonic.png"],
     ["Avonic.Fonts.Roboto"] = [.. Lib("Avonic.Fonts.Roboto", docs: true), "licenses/roboto/OFL.txt", "avonic.png"],
+    [Templates] = [.. Directory.EnumerateFiles(templateFiles, "*", SearchOption.AllDirectories)
+        .Select(f => "content/" + Path.GetRelativePath(templateFiles, f).Replace('\\', '/')), "avonic.png"],
 };
 var isShort = false;
 foreach (var (id, entries) in required)
@@ -170,10 +185,10 @@ foreach (var (id, entries) in required)
     // Exactly the frameworks the libraries target: a lib folder left over or missing would install another build, or none.
     var libFolders = names.Where(n => n.StartsWith("lib/", StringComparison.Ordinal) && n.Count(c => c == '/') >= 2)
         .Select(n => n.Split('/')[1]).ToHashSet(StringComparer.Ordinal);
-    if (!libFolders.SetEquals(frameworks))
+    if (!libFolders.SetEquals(id == Templates ? [] : frameworks))
     {
         Console.Error.WriteLine($"{id}.{version}.nupkg has the lib folders {string.Join(", ", libFolders.Order(StringComparer.Ordinal))}, " +
-            $"not {string.Join(", ", frameworks)}.");
+            $"not {(id == Templates ? "none" : string.Join(", ", frameworks))}.");
         isShort = true;
     }
     var nuspec = zip.GetEntry($"{id}.nuspec");
@@ -183,6 +198,11 @@ foreach (var (id, entries) in required)
         using var reader = new StreamReader(nuspec.Open());
         nuspecText = reader.ReadToEnd();
     }
+    if (id == Templates && !nuspecText.Contains("<packageType name=\"Template\" />", StringComparison.Ordinal))
+    {
+        Console.Error.WriteLine($"{id}.{version}.nupkg's nuspec doesn't say it's a Template package, so dotnet new search wouldn't find it.");
+        isShort = true;
+    }
     if (!nuspecText.Contains("<icon>avonic.png</icon>", StringComparison.Ordinal))
     {
         Console.Error.WriteLine($"{id}.{version}.nupkg's nuspec doesn't name avonic.png as its icon.");
@@ -190,7 +210,7 @@ foreach (var (id, entries) in required)
     }
 }
 if (isShort) return 1;
-Console.WriteLine($"Each package holds a lib folder for each of {string.Join(", ", frameworks)}, with its XML docs, and its licences and its icon.");
+Console.WriteLine($"Each library's package holds a lib folder for each of {string.Join(", ", frameworks)}, with its XML docs, and its licences and its icon; {Templates} holds its {required[Templates].Length - 1} files.");
 
 if (Flag("--no-smoke"))
 {
@@ -312,6 +332,18 @@ try
         Console.WriteLine($"=== {label}: {(status == 0 ? "passed" : $"failed (exit {status})")} ===");
         if (status != 0) smokeFailed.Add(label);
     }
+
+    // An app from each template, made, built against the packages above and started. In this run's folder, which is deleted with it,
+    // and with its package cache, which has Avalonia already.
+    if (!interrupted)
+    {
+        Console.WriteLine("\n=== Smoke run of the templates ===");
+        var clock = Stopwatch.StartNew();
+        var status = Run("dotnet", ["run", Path.Combine(repo, "tools", "templates", "smoke.cs"), "--",
+            "--packages", output, "--work", Path.Combine(temp, "templates"), "--cache", Path.Combine(temp, "packages")], repo);
+        Console.WriteLine($"=== the templates: {(status == 0 ? "passed" : $"failed (exit {status})")}, in {clock.Elapsed.TotalSeconds:0} s ===");
+        if (status != 0) smokeFailed.Add("the templates");
+    }
 }
 finally
 {
@@ -338,7 +370,7 @@ if (smokeFailed.Count > 0)
     Console.Error.WriteLine($"The smoke run failed on {string.Join(", ", smokeFailed)}: don't push these packages.");
     return 1;
 }
-Console.WriteLine($"\nThe smoke run passed on {string.Join(", ", frameworks)}{(trimmedRan ? $", and on {TrimmedFramework} trimmed" : ", the trimmed run skipped")}.");
+Console.WriteLine($"\nThe smoke run passed on {string.Join(", ", frameworks)}{(trimmedRan ? $", and on {TrimmedFramework} trimmed" : ", the trimmed run skipped")}, and of the templates.");
 WriteVersionOutput();
 return 0;
 

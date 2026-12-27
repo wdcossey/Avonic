@@ -6,7 +6,7 @@ namespace Avonic.Starter.ViewModels;
 
 /// <summary>
 /// The least a view model needs for bindings to follow it. A bigger app would take CommunityToolkit.Mvvm or ReactiveUI instead;
-/// the starter keeps to what .NET has.
+/// this app keeps to what .NET has.
 /// </summary>
 public abstract class ObservableObject : INotifyPropertyChanged
 {

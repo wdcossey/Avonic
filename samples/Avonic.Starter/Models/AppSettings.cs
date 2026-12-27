@@ -21,7 +21,9 @@ public sealed class AppSettings
 
     /// <summary><c>AvonicConfig.RippleEffect</c>: the ripple on a press.</summary>
     public bool RippleEffect { get; set; } = true;
+    //#if (app)
 
     /// <summary>Whether deleting a task asks first, in an alert.</summary>
     public bool ConfirmDelete { get; set; } = true;
+    //#endif
 }

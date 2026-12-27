@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "William Cossey",
+  "classifications": ["Avalonia", "Avonic", "Mobile"],
+  "identity": "Avonic.Templates.Page.CSharp",
+  "groupIdentity": "Avonic.Templates.Page",
+  "name": "Avonic Page",
+  "shortName": "avonic-page",
+  "description": "A page and its view model for an Avonic app: Views/<name>Page.axaml and ViewModels/<name>ViewModel.cs. Run it in the app's shared project.",
+  "tags": { "language": "C#", "type": "item" },
+  "defaultName": "New",
+  "preferNameDirectory": false,
+  "constraints": {
+    "in-a-project": { "type": "project-capability", "args": "CSharp" }
+  },
+  "symbols": {
+    "rootNamespace": {
+      "type": "bind",
+      "binding": "msbuild:RootNamespace",
+      "replaces": "AVONIC_PAGE_NAMESPACE"
+    },
+    "pageName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "pageName",
+      "replaces": "AVONIC_PAGE_CLASS",
+      "fileRename": "AVONIC_PAGE_CLASS"
+    },
+    "pageTitle": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "pageTitle",
+      "replaces": "AVONIC_PAGE_TITLE"
+    }
+  },
+  "forms": {
+    "withoutPage": { "identifier": "replace", "pattern": "(?<=.)(Page|page)$", "replacement": "" },
+    "safeName": { "identifier": "safe_name" },
+    "firstUpper": { "identifier": "firstUpperCaseInvariant" },
+    "pageName": { "identifier": "chain", "steps": ["withoutPage", "safeName", "firstUpper"] },
+    "titleCharacters": { "identifier": "replace", "pattern": "[^\\p{L}\\p{N} ._'()!,+-]+", "replacement": " " },
+    "pageTitle": { "identifier": "chain", "steps": ["withoutPage", "titleCharacters"] }
+  }
+}

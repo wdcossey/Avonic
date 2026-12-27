@@ -14,10 +14,25 @@ implementation; the look is Ionic's Material Design (`md`) mode, with every Ioni
 | `Avonic` | Everything: the one most apps want |
 | `Avonic.Components` | Controls only, no visual opinion: bring your own theme |
 | `Avonic.Themes` | The md-mode theme and its resource keys |
+| `Avonic.Fonts.Roboto` | Opt-in: [Roboto](#roboto), md's font |
+| `Avonic.Templates` | `dotnet new` templates (from the first release after 0.0.1-alpha) |
 
 Targets .NET 8, 9, 10 and 11, and Avalonia 12. .NET 8 and 9 are out of support, and offered for a limited time.
 
 ## Getting started
+
+**A new app,** once `Avonic.Templates` is listed on [nuget.org](https://www.nuget.org/packages/Avonic.Templates):
+
+```sh
+dotnet new install "Avonic.Templates@*-*"   # the newest, prereleases too
+dotnet new avonic-app -n MyApp             # tabs, a task list and settings, for desktop and Android
+dotnet run --project MyApp/MyApp.Desktop
+```
+
+`avonic-blank` has one page and the settings. `--android false` leaves out the Android head, `--roboto false` the font, and `--app-id`
+sets the Android id. In the app's shared project, `dotnet new avonic-page -n Profile` adds a page and its view model.
+
+**An app you have:**
 
 In an Avalonia app, add Avonic, and a base theme for Avalonia's own controls, which Avonic doesn't style. `Avalonia.Themes.Simple`
 is the one Avonic is developed with; give it the version of the app's other Avalonia packages:

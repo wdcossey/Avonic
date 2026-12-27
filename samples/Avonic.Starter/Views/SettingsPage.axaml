@@ -7,7 +7,7 @@
 
     <!-- The settings, the root of the settings tab's nav: lists under headers, each setting bound both ways to the view model,
          which applies and saves it at once. The theme is a segment; the primary colour a row of swatches, each a round button in
-         a colour of its own; animations, the ripple and the delete's alert are toggles; Reset and About at the bottom. -->
+         a colour of its own; the behaviour's settings are toggles; Reset and About at the bottom. -->
     <Grid RowDefinitions="Auto,*">
         <c:AvonicHeader>
             <c:AvonicToolbar>
@@ -83,12 +83,14 @@
                         </c:AvonicItem.StartContent>
                         <c:AvonicToggle Content="Ripple on press" Checked="{Binding RippleEffect}" IsEnabled="{Binding Animated}" />
                     </c:AvonicItem>
+                    <!--#if (app) -->
                     <c:AvonicItem>
                         <c:AvonicItem.StartContent>
                             <c:AvonicIcon IconName="trash-outline" />
                         </c:AvonicItem.StartContent>
                         <c:AvonicToggle Content="Ask before deleting" Checked="{Binding ConfirmDelete}" />
                     </c:AvonicItem>
+                    <!--#endif -->
                 </c:AvonicList>
 
                 <c:AvonicList>
@@ -104,12 +106,14 @@
                             <c:AvonicNote Content="{Binding Version}" />
                         </c:AvonicItem.EndContent>
                     </c:AvonicItem>
+                    <!--#if (app) -->
                     <c:AvonicItem Button="True" Click="OnResetTasks">
                         <c:AvonicItem.StartContent>
                             <c:AvonicIcon IconName="refresh-outline" />
                         </c:AvonicItem.StartContent>
                         <c:AvonicLabel Content="Start the tasks again" />
                     </c:AvonicItem>
+                    <!--#endif -->
                     <c:AvonicItem Button="True" Lines="None" Click="OnResetSettings">
                         <c:AvonicItem.StartContent>
                             <c:AvonicIcon IconName="arrow-undo-outline" Color="danger" />

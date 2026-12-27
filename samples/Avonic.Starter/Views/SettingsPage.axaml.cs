@@ -12,7 +12,7 @@ public partial class SettingsPage : UserControl
 
     private SettingsViewModel? Model => DataContext as SettingsViewModel;
 
-    private void OnAbout(object? sender, RoutedEventArgs e) => _ = this.FindAncestorOfType<AvonicNav>()?.Push(typeof(AboutPage));
+    private void OnAbout(object? sender, RoutedEventArgs e) => _ = this.FindAncestorOfType<AvonicNav>()?.Push(new AboutPage { DataContext = Model });
 
     private async void OnResetSettings(object? sender, RoutedEventArgs e)
     {
@@ -22,6 +22,7 @@ public partial class SettingsPage : UserControl
         }
     }
 
+    //#if (app)
     private async void OnResetTasks(object? sender, RoutedEventArgs e)
     {
         // The tasks' view model is the main view's, beside this one.
@@ -32,6 +33,7 @@ public partial class SettingsPage : UserControl
         }
     }
 
+    //#endif
     /// <summary>An alert with Cancel and a destructive button: true if that was tapped.</summary>
     private async Task<bool> Confirm(string header, string message, string action)
     {

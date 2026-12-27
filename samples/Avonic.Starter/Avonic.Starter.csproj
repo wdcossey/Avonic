@@ -1,19 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!--#if (repo) -->
   <!--
     The starter app: a small app to copy and make your own, shared by its heads, Avonic.Starter.Desktop and Avonic.Starter.Android.
     See README.md. In the repository it references the libraries' projects; an app of your own references the package instead:
 
         <PackageReference Include="Avonic" Version="0.0.1-alpha" />
   -->
+  <!--#endif -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
+    <!--#if (repo) -->
     <!-- The repository's Directory.Build.props sets these too; here so that a copy outside it builds the same. -->
+    <!--#endif -->
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <!-- The app's own version, which About shows: not the libraries'. -->
+    <!-- The app's own version, which About shows. -->
     <Version>1.0.0</Version>
   </PropertyGroup>
 

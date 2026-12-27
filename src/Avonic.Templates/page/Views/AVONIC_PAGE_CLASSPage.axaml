@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:vm="using:AVONIC_PAGE_NAMESPACE.ViewModels"
+             x:Class="AVONIC_PAGE_NAMESPACE.Views.AVONIC_PAGE_CLASSPage"
+             x:DataType="vm:AVONIC_PAGE_CLASSViewModel">
+
+    <Grid RowDefinitions="Auto,*">
+        <c:AvonicHeader>
+            <c:AvonicToolbar>
+                <c:AvonicToolbar.StartContent>
+                    <c:AvonicButtons>
+                        <!-- Shown once the page is pushed on an AvonicNav. -->
+                        <c:AvonicBackButton />
+                    </c:AvonicButtons>
+                </c:AvonicToolbar.StartContent>
+                <c:AvonicTitle Content="{Binding Title}" />
+            </c:AvonicToolbar>
+        </c:AvonicHeader>
+
+        <c:AvonicContent Grid.Row="1">
+            <c:AvonicList>
+                <c:AvonicItem Lines="None">
+                    <c:AvonicLabel Content="{Binding Title}" />
+                </c:AvonicItem>
+            </c:AvonicList>
+        </c:AvonicContent>
+    </Grid>
+
+</UserControl>

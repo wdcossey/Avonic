@@ -1,0 +1,4 @@
+<Project>
+  <!-- Stops the repository's Directory.Build.props from reaching this app, which installs Avonic from packages only.
+       tools/templates/smoke.cs builds a copy of it outside the repository. -->
+</Project>

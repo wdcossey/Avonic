@@ -7,8 +7,8 @@ using Avonic.Starter.Models;
 namespace Avonic.Starter.Services;
 
 /// <summary>
-/// Saves the settings and the tasks as JSON files in a folder of the app's own: on a desktop under the user's local application
-/// data, on Android in the app's private files. The serialiser is generated at build (<see cref="StarterJsonContext"/>), so trimming
+/// Saves what the app keeps, as JSON files in a folder of its own: on a desktop under the user's local application
+/// data, on Android in the app's private files. The serialiser is generated at build (<see cref="AppJsonContext"/>), so trimming
 /// on Android keeps what it needs.
 /// </summary>
 public sealed class JsonStore(string folder)
@@ -22,14 +22,16 @@ public sealed class JsonStore(string folder)
 
     public string Folder { get; } = folder;
 
-    public AppSettings LoadSettings() => Load("settings.json", StarterJsonContext.Default.AppSettings) ?? new AppSettings();
+    public AppSettings LoadSettings() => Load("settings.json", AppJsonContext.Default.AppSettings) ?? new AppSettings();
 
-    public void SaveSettings(AppSettings settings) => Save("settings.json", settings, StarterJsonContext.Default.AppSettings);
+    public void SaveSettings(AppSettings settings) => Save("settings.json", settings, AppJsonContext.Default.AppSettings);
+    //#if (app)
 
     /// <summary>The saved tasks, or null when none were ever saved (or the file can't be read), for the app's first tasks.</summary>
-    public List<TodoItem>? LoadTasks() => Load("tasks.json", StarterJsonContext.Default.ListTodoItem);
+    public List<TodoItem>? LoadTasks() => Load("tasks.json", AppJsonContext.Default.ListTodoItem);
 
-    public void SaveTasks(IEnumerable<TodoItem> tasks) => Save("tasks.json", tasks.ToList(), StarterJsonContext.Default.ListTodoItem);
+    public void SaveTasks(IEnumerable<TodoItem> tasks) => Save("tasks.json", tasks.ToList(), AppJsonContext.Default.ListTodoItem);
+    //#endif
 
     private T? Load<T>(string name, JsonTypeInfo<T> type)
         where T : class
@@ -48,7 +50,7 @@ public sealed class JsonStore(string folder)
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
             // A file that can't be read is as good as none: the app starts from its defaults, and saves over it.
-            Trace.TraceWarning($"Avonic.Starter: {path} not read: {e.Message}");
+            Trace.TraceWarning($"{AppFolderName}: {path} not read: {e.Message}");
             return null;
         }
     }
@@ -70,12 +72,14 @@ public sealed class JsonStore(string folder)
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Trace.TraceWarning($"Avonic.Starter: {path} not saved: {e.Message}");
+            Trace.TraceWarning($"{AppFolderName}: {path} not saved: {e.Message}");
         }
     }
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]
 [JsonSerializable(typeof(AppSettings))]
+//#if (app)
 [JsonSerializable(typeof(List<TodoItem>))]
-internal sealed partial class StarterJsonContext : JsonSerializerContext;
+//#endif
+internal sealed partial class AppJsonContext : JsonSerializerContext;

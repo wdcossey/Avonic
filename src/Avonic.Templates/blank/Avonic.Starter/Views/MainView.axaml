@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:v="using:Avonic.Starter.Views"
+             xmlns:vm="using:Avonic.Starter.ViewModels"
+             x:Class="Avonic.Starter.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             TopLevel.AutoSafeAreaPadding="False">
+
+    <!-- AutoSafeAreaPadding off: as in an Ionic app, the toolbar fills the band behind a phone's status bar, and AvonicApp gives
+         every part the room it needs, through the Avonic.SafeArea* keys. It has to be on the root, which is this view. -->
+
+    <!-- The app: ion-app around one nav, whose root is the home page. A page is pushed on it, and popped by its back button,
+         Android's back or a swipe from the left edge. -->
+    <c:AvonicApp>
+        <c:AvonicNav Root="{x:Type v:HomePage}" />
+    </c:AvonicApp>
+
+</UserControl>

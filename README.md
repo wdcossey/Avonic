@@ -136,13 +136,23 @@ each name links to that component's docs, and its known gaps are in the [open is
 | `Avonic.Components` | [![Avonic.Components](https://img.shields.io/nuget/vpre/Avonic.Components?label=)](https://www.nuget.org/packages/Avonic.Components) | Controls only, no visual opinion — bring your own theme |
 | `Avonic.Themes` | [![Avonic.Themes](https://img.shields.io/nuget/vpre/Avonic.Themes?label=)](https://www.nuget.org/packages/Avonic.Themes) | The md-mode theme and resource keys |
 | `Avonic.Fonts.Roboto` | [![Avonic.Fonts.Roboto](https://img.shields.io/nuget/vpre/Avonic.Fonts.Roboto?label=)](https://www.nuget.org/packages/Avonic.Fonts.Roboto) | Opt-in: Roboto, md's font, and `WithRoboto()` to map it; `Avonic` doesn't bring it |
+| `Avonic.Templates` | Not yet | The `dotnet new` templates `avonic-app`, `avonic-blank` and `avonic-page`, from the next release on ([docs](tools/templates/README.md)) |
 
 Targets .NET 8, 9, 10 and 11 (8 and 9 are out of support, and offered for a limited time), Avalonia 12. The first, 0.0.1-alpha, was pushed by hand on 2026-12-05
 and has net8.0 only; the next adds net9.0 to net11.0, through the release workflow ([packaging](docs/infra/packaging/README.md)).
 
 ## Getting started
 
-In an Avalonia app, add Avonic, and a base theme for Avalonia's own controls, in the version of the app's other Avalonia packages:
+**A new app:** once `Avonic.Templates` is on nuget.org, from the next release on, `dotnet new` makes one, for desktop and Android:
+
+```sh
+dotnet new install "Avonic.Templates@*-*"
+dotnet new avonic-app -n MyApp             # or avonic-blank, one page and the settings
+```
+
+Until then, copy the [starter](samples/Avonic.Starter/README.md), which `avonic-app` is made from.
+
+**An app you have:** add Avonic, and a base theme for Avalonia's own controls, in the version of the app's other Avalonia packages:
 
 ```sh
 dotnet add package Avonic --prerelease
@@ -151,7 +161,7 @@ dotnet add package Avalonia.Themes.Simple --version <version>
 
 Then put `<SimpleTheme />`, in place of the `<FluentTheme />` Avalonia's template has, and `<themes:AvonicTheme />` in the app's
 styles, and its view in an `AvonicApp`: [Getting started](docs/infra/packaging/PACKAGE.md#getting-started), the page nuget.org
-shows, has the code, with Android's Back, the dark palette and Roboto. For a whole app to copy, take the [starter](samples/Avonic.Starter/README.md).
+shows, has the code, with Android's Back, the dark palette and Roboto.
 
 ## Building
 

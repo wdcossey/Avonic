@@ -83,13 +83,14 @@ jobs:
           name: test-results
           path: TestResults
 
-  # The four packages, packed and installed into an app outside the repository from that folder alone, once on each framework
-  # they target, which checks that the theme, the icons, Roboto and the files an app merges by URI work
-  # (docs/infra/packaging/README.md). Nothing is pushed. A pull request packs its head commit, not GitHub's merge commit, which
+  # The five packages, packed; the four libraries installed into an app outside the repository from that folder alone, once on each
+  # framework they target, which checks that the theme, the icons, Roboto and the files an app merges by URI work
+  # (docs/infra/packaging/README.md); and an app made from each `dotnet new` template, built and started
+  # (tools/templates/README.md). Nothing is pushed. A pull request packs its head commit, not GitHub's merge commit, which
   # is on no branch, so that the packages kept as an artifact name a commit that Source Link can reach. Its full history, for pack.cs's check that the commit is pushed.
   packages:
     runs-on: ubuntu-latest
-    # About 2 minutes (December 2026).
+    # About 3 minutes (December 2026).
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -132,10 +133,12 @@ jobs:
 
   # The sample's and the starter's Android heads (docs/infra/android/README.md). Avonic.slnx builds them, but the job above
   # builds Avonic.NoAndroid.slnf, which leaves them out, so that it doesn't need the android workload; this job builds their
-  # debug APKs beside it, so that neither head can break unnoticed. The runner has the Android SDK and a JDK.
+  # debug APKs beside it, so that neither head can break unnoticed. The runner has the Android SDK and a JDK. Then the Android head
+  # of an app from each template, against the packages the packages job packed, which it therefore waits for.
   android:
+    needs: packages
     runs-on: ubuntu-latest
-    # About 4 to 6 minutes (December 2026).
+    # About 6 to 8 minutes (December 2026).
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -185,3 +188,26 @@ jobs:
       # compiles the same code as the Release one the phone runs, without its AOT time. After the upload, as it builds over the APK.
       - name: Build the page-cost APK's code
         run: dotnet build samples/Avonic.Sample.Android --configuration Debug -p:AvonicPerf=true -p:AndroidSdkDirectory="$ANDROID_HOME"
+
+      # What the packages job packed, not packed again: the apps reference those packages by version. Checked by the smoke run of the
+      # commit it packed, a pull request's head, in a folder of its own: this job's checkout is GitHub's merge commit, whose
+      # templates and checks may be newer.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: packed
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packed/artifacts/packages
+
+      # A branch cut before the templates (#287) packs none. On a later one pack.cs has failed already if they're missing.
+      - name: Build the templates' Android heads
+        working-directory: packed
+        run: |
+          if ! compgen -G "artifacts/packages/Avonic.Templates.*.nupkg" > /dev/null; then
+            echo "::notice::This branch is from before Avonic.Templates: merge main to check the templates' Android heads."
+            exit 0
+          fi
+          dotnet run tools/templates/smoke.cs -- --android
