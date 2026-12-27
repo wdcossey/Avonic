@@ -668,6 +668,90 @@ public class AvonicGridTests
         Assert.Equal(new Thickness(0), col.Padding);
     });
 
+    // The rule sets all six variables, so that one an app sets on an ancestor, at any breakpoint, doesn't reach the columns.
+    [AvaloniaTheory]
+    [InlineData(390, "Xs")]
+    [InlineData(600, "Sm")]
+    [InlineData(800, "Md")]
+    [InlineData(1000, "Lg")]
+    [InlineData(1300, "Xl")]
+    [InlineData(1300, "")]
+    public void B17_No_Padding_Beats_A_Variable_On_An_Ancestor_At_Every_Breakpoint(double viewport, string breakpoint) => InstalledTheme.Run(_ =>
+    {
+        var col = Col();
+        var grid = Grid(Row(col));
+        using var scene = Show(grid, viewport);
+        scene.Window.Resources["Avonic.GridColumnPadding" + breakpoint] = 9d;
+        Run();
+        Assert.Equal(new Thickness(9), col.Padding);
+
+        grid.Classes.Add("ion-no-padding");
+        Run();
+        Assert.Equal(new Thickness(0), col.Padding);
+    });
+
+    // :host(.ion-no-padding) is the grid's own CSS, which nothing an app declares takes away. Code can replace the whole dictionary
+    // of a grid already shown, with the class on it or before it's put on; taking the class off takes the zeros away either way.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B17_No_Padding_Survives_Resources_Replaced_While_Shown(bool classFirst) => InstalledTheme.Run(_ =>
+    {
+        var col = Col();
+        var grid = Grid(Row(col));
+        using var scene = Show(grid);
+        if (classFirst)
+        {
+            grid.Classes.Add("ion-no-padding");
+        }
+
+        grid.Resources = new ResourceDictionary { ["Other"] = 1d };
+        if (!classFirst)
+        {
+            grid.Classes.Add("ion-no-padding");
+        }
+
+        Run();
+        Assert.Equal(new Thickness(0), col.Padding);
+
+        grid.Classes.Remove("ion-no-padding");
+        Run();
+        Assert.Equal(new Thickness(5), col.Padding);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(390, 3)]
+    [InlineData(768, 0)]
+    public void B17_An_Apps_Own_Variable_In_Replaced_Resources_Wins(double viewport, double padding) => InstalledTheme.Run(_ =>
+    {
+        var col = Col();
+        var grid = Grid(Row(col));
+        grid.Classes.Add("ion-no-padding");
+        using var scene = Show(grid, viewport);
+
+        grid.Resources = new ResourceDictionary { ["Avonic.GridColumnPaddingXs"] = 3d };
+        Run();
+
+        Assert.Equal(new Thickness(padding), col.Padding);
+    });
+
+    [AvaloniaFact]
+    public void B17_The_Dictionary_A_Grid_Had_Does_Not_Keep_Its_Zeros() => InstalledTheme.Run(_ =>
+    {
+        var grid = Grid(Row(Col()));
+        grid.Classes.Add("ion-no-padding");
+        var had = grid.Resources;
+        var col = Col();
+        var other = Grid(Row(col));
+        using var scene = Show(new StackPanel { Children = { grid, other } });
+
+        grid.Resources = new ResourceDictionary();
+        other.Resources = had;
+        Run();
+
+        Assert.Equal(new Thickness(5), col.Padding);
+    });
+
     [AvaloniaFact]
     public void B17_No_Padding_On_A_Column_Takes_Its_Own_Off() => InstalledTheme.Run(_ =>
     {
