@@ -871,6 +871,42 @@ public class AvonicModalSheetTests
         Assert.Equal((0d, 30d, 0d, 0d), ((double)top!, (double)bottom!, (double)left!, (double)right!));
     }
 
+    // As a centred modal's (B15): a dictionary the app replaces the sheet's with, before or while it's presented, takes away neither
+    // its safe areas nor --ion-modal-offset-top, which its height leaves out and which still follows the root's (#428).
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S14_A_Replaced_Resource_Dictionary_Keeps_A_Sheets_Safe_Areas_And_Offset(bool whilePresented)
+    {
+        using var stage = new Stage();
+        foreach (var (key, value) in new[] { ("Avonic.SafeAreaTop", 24d), ("Avonic.SafeAreaBottom", 30d), ("Avonic.SafeAreaLeft", 5d), ("Avonic.SafeAreaRight", 6d) })
+        {
+            stage.Window.Resources[key] = value;
+        }
+
+        var modal = Sheet();
+        if (!whilePresented)
+        {
+            modal.Resources = new ResourceDictionary { ["Other"] = 1d };
+        }
+
+        Presented(stage, modal);
+        if (whilePresented)
+        {
+            modal.Resources = new ResourceDictionary { ["Other"] = 1d };
+            stage.Window.UpdateLayout();
+        }
+
+        var inside = (Control)modal.Content!;
+        Assert.Equal(
+            [0d, 30d, 0d, 0d],
+            new[] { "Avonic.SafeAreaTop", "Avonic.SafeAreaBottom", "Avonic.SafeAreaLeft", "Avonic.SafeAreaRight" }.Select(key => inside.FindResource(key)));
+        Assert.Equal(new Rect(0, 34, 390, 810), modal.Wrapper!.Bounds);
+        stage.Window.Resources["Avonic.SafeAreaTop"] = 30d;
+        stage.Window.UpdateLayout();
+        Assert.Equal(new Rect(0, 40, 390, 804), modal.Wrapper!.Bounds);
+    }
+
     [AvaloniaFact]
     public void S15_Presented_Again_It_Starts_At_Its_Initial_Breakpoint_And_A_Missing_One_Warns()
     {

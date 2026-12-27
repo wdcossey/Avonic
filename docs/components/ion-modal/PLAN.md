@@ -214,9 +214,11 @@ popover (#45) will use the same way. Listed in the PR under "shared files":
   presenter shows `Content` from `OnPresenting` to `OnDismissed`, and nothing otherwise. With `KeepContentsMounted`, it shows it
   from when the modal is attached (its template applied then), and keeps it. Ionic's own vanilla build always has it mounted;
   an app that wants that sets `KeepContentsMounted`.
-- **Safe area**: after each layout of the wrapper, an edge it doesn't reach (5 px) gets `Avonic.SafeArea<Edge>` 0 in a
-  dictionary the modal merges into its `Resources`, so the content reads 0 there, as Ionic's host style does; one it reaches
-  inherits. Ionic predicts it before the animation and reads it after; the wrapper's layout box, untransformed, gives both.
+- **Safe area**: after each layout of the wrapper, an edge it doesn't reach (5 px) gets `Avonic.SafeArea<Edge>` 0 in the
+  resources of a `Styles` the modal adds to its own `Styles`, so the content reads 0 there, as Ionic's host style does; one it
+  reaches inherits. A lookup reads those after the modal's `Resources`, so an app's own key there wins, and an app can't replace
+  them, as the card's and the popover's (#428). Ionic predicts it before the animation and reads it after; the wrapper's layout
+  box, untransformed, gives both.
 - **Animations**: `md.enter.js` and `md.leave.js` on `AvonicAnimation`, the backdrop opacity read from the resource as the
   builder does `var(--backdrop-opacity)`.
 
@@ -371,7 +373,7 @@ On `AvonicModal`, with what the gesture needs in `Controls/Modal/`:
 - **Layout**: `ModalPanel.VerticalContentAlignment` (`Bottom` for `position: absolute; bottom: 0`), and `calc(a ± b)` in its sizes.
   `:sheet` sets the height from `Avonic.Modal.Height`, else `calc(100% - (offset + 10px))`, the offset being
   `Avonic.ModalOffsetTop`, which the modal keeps at the root's `Avonic.SafeAreaTop` (`--ion-modal-offset-top`), read from its
-  overlay host, as the modal's own key is 0.
+  overlay host, as the modal's own key is 0, and kept beside its safe areas.
 - **Backdrop by breakpoint**: `pointer-events: none` on the host and backdrop is the backdrop's `IsHitTestVisible` false (local, as
   an inline style): the host draws nothing and takes no input of its own, and the wrapper keeps taking it. The focus trap reads
   `FocusTrapEnabled`, false while the backdrop is off.

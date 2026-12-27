@@ -49,7 +49,7 @@ Ionic's on the left of each.
 | B12 | `focusTrap` | `ion-disable-focus-trap` turns the trap off | The overlay's trap, off with `FocusTrap` false | Match |
 | B13 | `keepContentsMounted` | A framework's inline modal mounts its content at present and unmounts it after, unless set | The content is in the visual tree only while presented, unless set, then from attach on | Match, by the mapping in the plan: XAML makes the content up front, so mounted is in the visual tree |
 | B14 | Sizes | M5 | The same at 390 x 844, 1024 x 768, 1024 x 700, 767 x 1000, 800 x 599; an app's key wins at every size; `%`, px, content sizes; max then min | Match |
-| B15 | Safe area | M5: `inherit` at every edge on a phone, `0px` at every edge in the tablet dialog | `Avonic.SafeArea*` the app's on a phone, 0 inside the tablet dialog | Match |
+| B15 | Safe area | M5: `inherit` at every edge on a phone, `0px` at every edge in the tablet dialog | `Avonic.SafeArea*` the app's on a phone, 0 inside the tablet dialog, also when an app replaces the modal's `Resources` (#428); an app's own key there wins | Match |
 | B16 | Accessibility | `role="dialog"`, `aria-modal`, `tabindex="-1"`, the host's `aria-label` | A `Window` peer named from the host; focusable, not a tab stop | Match, as near as Avalonia's control types go |
 | B17 | Look | white, black text, no border | The same; the keys change it | Match |
 
@@ -114,7 +114,7 @@ Chromium's sampled frames (their start time fitted), the wrapper is within 3 px 
 | S11 | A drag up on content that scrolls (fully open, at 1, or `expandToScroll` false) | The passive gesture captures it and does nothing to the sheet (or, with `expandToScroll` false and the content at its top, snaps from a stale offset), and the browser scrolls the content | The gesture lets go, and the content's `ScrollViewer` scrolls; no drag events | **Deliberate difference:** Avalonia gives a pointer to one owner, as the refresher found |
 | S12 | Backdrop tap during a move | Ignored | Ignored | Match |
 | S13 | Focus | The host `tabindex` 0 with a cycling handle; a focus on it from outside goes to the handle; a drag focuses the host | The same (`IsTabStop`) | Match |
-| S14 | Safe area | top, left, right `0px`, bottom `inherit` | The same | Match |
+| S14 | Safe area | top, left, right `0px`, bottom `inherit` | The same, and the offset of S1, also when an app replaces the sheet's `Resources` (#428) | Match |
 | S15 | Again | Starts at `initialBreakpoint`; a missing one warns at load | The same | Match |
 | S16 | `initialBreakpoint` alone | The sheet's enter, no handle or gesture, held at 50% | The same | Match |
 | S17 | Keyboard | `ionKeyboardDidShow` turns the gesture off for a frame | The same, from `KeyboardAssist` | Match |

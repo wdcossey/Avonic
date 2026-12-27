@@ -122,7 +122,8 @@ breakpoint, and the sheet move only by its header and handle; `HandleBehavior="N
 - **Size**: full screen, and from a window of 768 by 600 (`:inset-small`) 600 by 500 with a radius of 2 and md's shadow; from 768
   by 768 (`:inset-large`) 600 by 600. An app's `Avonic.Modal.Width` and the rest win at every size.
 - **Safe area**: inside the modal, `Avonic.SafeArea<Edge>` is 0 for an edge the wrapper doesn't reach, as Ionic's host style
-  does, so a centred dialog's header isn't padded for a notch.
+  does, so a centred dialog's header isn't padded for a notch. An app's own `Avonic.SafeArea<Edge>` in the modal's `Resources`
+  wins there.
 - Escape and back dismiss it with `backdrop`, as every overlay's do, through `CanDismiss`.
 
 The sheet (`:sheet`):
