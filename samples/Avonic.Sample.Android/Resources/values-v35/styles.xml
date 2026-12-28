@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- values/styles.xml's theme, for Android 15 and later, which draw every app edge to edge. -->
+<resources>
+  <style name="Avonic.Theme" parent="@style/Theme.AppCompat.Light.NoActionBar">
+    <!-- The app shows behind the three navigation buttons. Without a colour here, Android takes the window's background for it,
+         which Avalonia makes white: a light bar with dark buttons, in dark too. As the starter's; docs/infra/avalonia-issues.md. -->
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+  </style>
+</resources>
