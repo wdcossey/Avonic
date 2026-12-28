@@ -433,6 +433,20 @@ public class ValueControlValidationTests
         Assert.Equal("Mine", HelpTextOf(searchbar.GetInputElement()!));
     }
 
+    [AvaloniaFact]
+    public void X10_A_Style_The_App_Adds_While_Theres_An_Error_Wins()
+    {
+        var searchbar = new AvonicSearchbar();
+        using var scene = new Scene(searchbar);
+        DataValidationErrors.SetErrors(searchbar, ["Not that"]);
+        scene.Window.Styles.Add(new Style(x => x.OfType<AvonicSearchbar>().Template().OfType<TextBox>())
+        {
+            Setters = { new Setter(AutomationProperties.HelpTextProperty, "Mine") },
+        });
+        Settle();
+        Assert.Equal("Mine", HelpTextOf(searchbar.GetInputElement()!));
+    }
+
     /// <summary>Whichever comes first, the error or the app's style: the style wins while it applies, and then the error is said.</summary>
     [AvaloniaTheory]
     [InlineData(false)]
