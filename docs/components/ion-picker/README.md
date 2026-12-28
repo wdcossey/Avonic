@@ -134,3 +134,11 @@ All measured in Chromium, or read from the `.js` where they can't be seen; see [
 - **`AvonicPickerColumn.HorizontalContentAlignment`**: the column's `text-align`, which isn't an Ionic prop but CSS on the host.
   Centred; a picker's first column is at the start and its last at the end (`picker.md.css`). The options follow it, as
   `text-align: inherit`. `ion-datetime` sets it on its columns, as Ionic's comment on `.picker-opts` says.
+- **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). The column's `Value` takes part in
+  Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, a setter that throws, or a value that can't
+  be converted to the property's type. The column keeps the user's value when the model rejects it.
+  - Ionic gives it no invalid look and no error text, so neither does the theme: style Avalonia's `:error` pseudoclass, and put the text
+    beside it, from `DataValidationErrors.GetErrors(column)`, where an exception's `ToString()` has its stack: show its `Message`.
+  - A screen reader gets, on the column, the first error's text (an exception's `Message`) as its help text, unless the app gives it one.
+  - `DataValidationErrors.SetErrors(column, …)` sets errors with no binding, such as a server's. An error can stay when the model clears
+    it by itself: [Avalonia's](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).

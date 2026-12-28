@@ -74,7 +74,7 @@ public class AvonicPickerColumn : ItemsControl
 
     /// <summary>Ionic <c>value</c>: the selected option's value. Null is <c>undefined</c>.</summary>
     public static readonly StyledProperty<object?> ValueProperty =
-        AvaloniaProperty.Register<AvonicPickerColumn, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicPickerColumn, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>Ionic's <c>prefix</c> slot: left of the options.</summary>
     public static readonly StyledProperty<object?> PrefixContentProperty =
@@ -127,6 +127,9 @@ public class AvonicPickerColumn : ItemsControl
     private AvonicPickerColumnOption? _centeredOption;
     private double? _haltedAtScrollTop;
     private TopLevel? _outsidePressWatch;
+
+    /// <summary>The peer's help text: a validation error's, an extension (#379), as Ionic's has no error text.</summary>
+    private string? _hint;
 
     static AvonicPickerColumn()
     {
@@ -373,6 +376,11 @@ public class AvonicPickerColumn : ItemsControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (ValidationErrors.Changed(this, change.Property))
+        {
+            ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
+        }
+
         if (change.Property == IsEffectivelyEnabledProperty)
         {
             Panel?.UpdateSnapPoints();
@@ -1043,6 +1051,8 @@ public class AvonicPickerColumn : ItemsControl
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Slider;
 
         protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : "Select a value";
+
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(owner, base.GetHelpTextCore(), owner._hint);
 
         public bool IsReadOnly => true;
 

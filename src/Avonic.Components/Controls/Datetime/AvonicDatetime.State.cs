@@ -33,6 +33,7 @@ public partial class AvonicDatetime
     private TaskCompletionSource? _forceDateScrolling;
     private AvonicOverlayHook? _overlayHook;
     private DatetimePresentation? _prevPresentation;
+    private string? _hint;
 
     /// <summary>What's shown: the month, the wheels' positions.</summary>
     internal DatetimeParts WorkingParts => _working;
@@ -476,6 +477,11 @@ public partial class AvonicDatetime
         if (change.Property == IsKeyboardFocusWithinProperty)
         {
             OnKeyboardFocusWithinChanged(change.GetNewValue<bool>());
+        }
+
+        if (ValidationErrors.Changed(this, change.Property))
+        {
+            ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
         }
 
         if (change.Property == TitleContentProperty)

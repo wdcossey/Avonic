@@ -49,7 +49,7 @@ public class AvonicSegment : ItemsControl, IItemControl
 
     /// <summary>Ionic <c>value</c>. Null is <c>undefined</c>. Two-way by default, as the user changes it.</summary>
     public static readonly StyledProperty<object?> ValueProperty =
-        AvaloniaProperty.Register<AvonicSegment, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicSegment, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     // ── Events ───────────────────────────────────────────────────────────────────────────────
 
@@ -93,6 +93,9 @@ public class AvonicSegment : ItemsControl, IItemControl
     private object? _valueBeforeGesture;
     private int? _lastNextIndex;
     private bool? _triggerScrollOnValueChange;
+
+    /// <summary>The peer's help text: a validation error's, an extension (#379), as Ionic's has no error text.</summary>
+    private string? _hint;
 
     static AvonicSegment()
     {
@@ -779,12 +782,24 @@ public class AvonicSegment : ItemsControl, IItemControl
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
     /// <inheritdoc/>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (ValidationErrors.Changed(this, change.Property))
+        {
+            ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
+        }
+    }
+
+    /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new SegmentPeer(this);
 
     /// <summary><c>role="tablist"</c>.</summary>
     private sealed class SegmentPeer(AvonicSegment owner) : ControlAutomationPeer(owner), ISelectionProvider
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Tab;
+
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(owner, base.GetHelpTextCore(), owner._hint);
 
         protected override bool IsContentElementCore() => true;
 

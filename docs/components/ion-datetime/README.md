@@ -210,6 +210,15 @@ the header and the date column in some locales (`6月15日木` for Chromium's `6
   The theme's `PART_CalendarGrid`, a `DatetimeCalendarMonth`, is the grid; the `:calendar-single-grid` pseudoclass hides the scroller
   and shows it. A template without it draws the scrolled calendar.
 
+- **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). `Value` takes part in
+  Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, a setter that throws, or a value that can't
+  be converted to the property's type. The datetime keeps the user's value when the model rejects it.
+  - Ionic gives it no invalid look and no error text, so neither does the theme: style Avalonia's `:error` pseudoclass, and put the text
+    beside it, from `DataValidationErrors.GetErrors(datetime)`, where an exception's `ToString()` has its stack: show its `Message`.
+  - A screen reader gets, on the datetime and not on its days or wheels, the first error's text (an exception's `Message`) as its help text, unless the app gives it one.
+  - `DataValidationErrors.SetErrors(datetime, …)` sets errors with no binding, such as a server's. An error can stay when the model clears
+    it by itself: [Avalonia's](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
+
 ## Known gaps
 
 - **Some locales' short dates and eras differ from Chromium's** (COMPARISON.md's locale table), and "Today" is English outside the 21

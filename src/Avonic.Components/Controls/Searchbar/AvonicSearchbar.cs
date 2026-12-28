@@ -4,6 +4,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
@@ -39,7 +40,8 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
 
     /// <summary>Ionic <c>value</c>. Two-way by default, as the input sets it.</summary>
     public static readonly StyledProperty<string?> ValueProperty =
-        AvaloniaProperty.Register<AvonicSearchbar, string?>(nameof(Value), "", defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicSearchbar, string?>(nameof(Value), "", defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
 
     /// <summary>Ionic <c>animated</c>. md has no rule on what it changes; see <c>:animated</c>.</summary>
     public static readonly StyledProperty<bool> AnimatedProperty =
@@ -151,6 +153,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     private IDisposable? _clearTimeout;
     private IDisposable? _loadTimeout;
     private IDisposable? _positionFrame;
+    private IDisposable? _hint;
 
     static AvonicSearchbar()
     {
@@ -536,6 +539,11 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     {
         base.OnPropertyChanged(change);
 
+        if (ValidationErrors.Changed(this, change.Property))
+        {
+            UpdateHint();
+        }
+
         if (change.Property == ValueProperty)
         {
             // valueChanged: the native input shows the value, unless it's what it already shows.
@@ -606,6 +614,36 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         NativeTextField.Apply(native, Maxlength, Placeholder, NativeTextField.ContentType(Inputmode, Type), Enterkeyhint, Autocapitalize);
         TextInputOptions.SetIsSensitive(native, password);
         TextInputOptions.SetShowSuggestions(native, Autocorrect);
+        UpdateHint();
+    }
+
+    /// <summary>
+    /// A validation error's text, an extension (#379), as Ionic's searchbar has no error text: the native input's help text, as a
+    /// screen reader focuses that. An app's style for the input wins: one applied later by being later, at the same priority, and one
+    /// applied before by being left as it is. A password's failed conversion gives none, as its text quotes the password.
+    /// </summary>
+    private void UpdateHint()
+    {
+        if (_field.Native is not { } native)
+        {
+            return;
+        }
+
+        var old = AutomationProperties.GetHelpText(native);
+        _hint?.Dispose();
+        _hint = null;
+        if (string.IsNullOrEmpty(AutomationProperties.GetHelpText(native))
+            && ValidationErrors.ShownText(this, null, masked: Type == SearchbarType.Password) is { Length: > 0 } text)
+        {
+            _hint = native.SetValue(AutomationProperties.HelpTextProperty, text, BindingPriority.Style);
+        }
+
+        // Avalonia's peer doesn't raise it.
+        var now = AutomationProperties.GetHelpText(native);
+        if (now != old)
+        {
+            ControlAutomationPeer.FromElement(native)?.RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, old, now);
+        }
     }
 
     // ── The native input ─────────────────────────────────────────────────────────────────────
@@ -785,6 +823,9 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     private sealed class SearchbarAutomationPeer(AvonicSearchbar owner) : ControlAutomationPeer(owner)
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+
+        /// <summary>Without the validation errors, whose text the native input has: Avalonia's default is the raw ones.</summary>
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(owner, base.GetHelpTextCore(), hint: null);
 
         protected override bool IsContentElementCore() => true;
 

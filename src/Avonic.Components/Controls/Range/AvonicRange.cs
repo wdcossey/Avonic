@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
@@ -100,7 +101,8 @@ public class AvonicRange : TemplatedControl, IItemControl
 
     /// <summary>Ionic <c>value</c>. Two-way by default, as the range sets it itself.</summary>
     public static readonly StyledProperty<RangeValue> ValueProperty =
-        AvaloniaProperty.Register<AvonicRange, RangeValue>(nameof(Value), new RangeValue(0), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicRange, RangeValue>(nameof(Value), new RangeValue(0), defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
 
     // ── Slots ────────────────────────────────────────────────────────────────────────────────
 
@@ -494,6 +496,7 @@ public class AvonicRange : TemplatedControl, IItemControl
         _ticks = e.NameScope.Find<RangeTicks>("PART_Ticks");
         _handleA = e.NameScope.Find<RangeKnobHandle>("PART_KnobHandleA");
         _handleB = e.NameScope.Find<RangeKnobHandle>("PART_KnobHandleB");
+        UpdateHint();
 
         if (_slider is not null)
         {
@@ -578,6 +581,11 @@ public class AvonicRange : TemplatedControl, IItemControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+
+        if (ValidationErrors.Changed(this, change.Property))
+        {
+            UpdateHint();
+        }
 
         if (change.Property == IsEffectivelyEnabledProperty)
         {
@@ -1173,6 +1181,33 @@ public class AvonicRange : TemplatedControl, IItemControl
     }
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
+
+    /// <inheritdoc/>
+    protected override AutomationPeer OnCreateAutomationPeer() => new RangePeer(this);
+
+    /// <summary>
+    /// A validation error's text, an extension (#379), as Ionic's range has no error text: each knob's help text, as a screen reader
+    /// focuses those.
+    /// </summary>
+    private void UpdateHint()
+    {
+        var hint = ValidationErrors.ShownText(this, null);
+        if (_handleA is not null)
+        {
+            _handleA.Hint = hint;
+        }
+
+        if (_handleB is not null)
+        {
+            _handleB.Hint = hint;
+        }
+    }
+
+    /// <summary>Avalonia's default, but without the raw validation errors as its help text: the knobs have the text.</summary>
+    private sealed class RangePeer(AvonicRange owner) : NoneAutomationPeer(owner)
+    {
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(owner, base.GetHelpTextCore(), hint: null);
+    }
 
     /// <summary>
     /// A knob's name: <c>aria-label</c>, moved from the host to each knob, or else <c>aria-labelledby</c> the <c>&lt;label&gt;</c>
