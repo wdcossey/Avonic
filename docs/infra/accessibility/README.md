@@ -15,7 +15,8 @@ the control does (`IInvokeProvider`, `IToggleProvider`, `IValueProvider`, `IRang
 they're on as help text by themselves, but only where `AutomationProperties.HelpText` is empty, and each by its `ToString()`: tried
 on 12.1.4's `TextBox`, an exception a setter threw is read with its stack trace (#379). So a control with its own error text still
 gives it to its peer: `AvonicInput` and `AvonicTextarea` put the text they show in the native field's help text, as the native field
-is what takes focus, and an exception's is its message.
+is what takes focus, and an exception's is its message. The control the errors are on, around that field, needs a peer that leaves them
+out (`TextFieldHostPeer`), or it hands on the raw ones, with what was typed into a password.
 
 | Platform | API | Avalonia's docs say |
 |---|---|---|

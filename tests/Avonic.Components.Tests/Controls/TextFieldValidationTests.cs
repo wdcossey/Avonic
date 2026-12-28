@@ -132,6 +132,9 @@ public class TextFieldValidationTests
 
         public string? HelpText => ControlAutomationPeer.CreatePeerForElement(Native).GetHelpText();
 
+        /// <summary>What the control around the native field says, which some platforms hand on too.</summary>
+        public string? HostHelpText => ControlAutomationPeer.CreatePeerForElement(Host).GetHelpText();
+
         public Field Bind(string path, object? source = null)
         {
             Host.Bind(ValueProperty, source is null ? new Binding(path) : new Binding(path) { Source = source });
@@ -540,6 +543,29 @@ public class TextFieldValidationTests
 
         input.ErrorText = "Digits only";
         Assert.Equal("Digits only", field.OnScreen);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(Input)]
+    [InlineData(Textarea)]
+    public void V18_The_Peer_Around_The_Native_Field_Doesnt_Give_The_Raw_Errors(string tag)
+    {
+        var model = new Model();
+        var field = new Field(tag).Bind(nameof(Model.Age), model);
+        ToolTip.SetTip(field.Host, "Tip");
+        using var scene = new Scene(field.Host);
+        Assert.Equal("Tip", field.HostHelpText);
+
+        // Avalonia's own peer gives each error's ToString(): an exception's stack, and here what was typed, which can be a password.
+        field.Edit("12a");
+        Assert.True(DataValidationErrors.GetHasErrors(field.Host));
+        Assert.Equal("Tip", field.HostHelpText);
+
+        ToolTip.SetTip(field.Host, null);
+        Assert.True(string.IsNullOrEmpty(field.HostHelpText), field.HostHelpText);
+
+        AutomationProperties.SetHelpText(field.Host, "From the app");
+        Assert.Equal("From the app", field.HostHelpText);
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
@@ -675,6 +676,9 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     private bool HasLabel => Label is not null || LabelContent is not null;
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
+
+    /// <inheritdoc/>
+    protected override AutomationPeer OnCreateAutomationPeer() => new TextFieldHostPeer(this);
 
     /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

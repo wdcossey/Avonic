@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
@@ -710,6 +711,9 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     private bool ShouldClearOnEdit => ClearOnEdit ?? Type == InputType.Password;
 
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
+
+    /// <inheritdoc/>
+    protected override AutomationPeer OnCreateAutomationPeer() => new TextFieldHostPeer(this);
 
     /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

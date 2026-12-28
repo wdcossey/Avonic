@@ -244,6 +244,7 @@ can't be converted. The other form controls come after the maintainer has agreed
 | V15 | Each fill and placement looks as it does with the two classes, pixel for pixel |
 | V16 | While the input is a password, a failed conversion shows no text of its own, as Avalonia's quotes what was typed |
 | V17 | An error the model cleared by itself can stay, as on a `TextBox`: Avalonia's, [recorded](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared) |
+| V18 | The control's own peer, around the native field's, doesn't give the raw errors as help text, as Avalonia's default does |
 
 **How.** `ValueProperty` gets `enableDataValidation: true`. The themes' `.ion-touched.ion-invalid` rules also match `:error`,
 Avalonia's own pseudoclass: a pseudoclass of ours for "either" would have to change the class list from inside its own change, which
