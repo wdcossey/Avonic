@@ -174,8 +174,10 @@ The input shares its native field with the textarea and the searchbar (`Controls
     `PART_ErrorText` to it.
   - Avalonia's text for a failed conversion is a developer's: `Could not convert 'abc' (System.String) to System.Int32.` Give
     `ErrorText`, or reword it with Avalonia's own `DataValidationErrors.ErrorConverter`, which can also drop an error by returning null.
+    While `Type` is `Password` that text isn't shown, as it quotes what was typed: the field is red with no text, so give one.
   - `DataValidationErrors.SetErrors(input, …)` shows errors with no binding, such as a server's. The themes read Avalonia's `:error`
     pseudoclass, which an app's styles can too.
+  - The sample's page, light and dark: ![](compare/validation-light.png) ![](compare/validation-dark.png)
   - Data annotations on the model need `AppBuilder.WithDataAnnotationsValidation()`, or a model that gives them through
     `INotifyDataErrorInfo`.
 - **Selected text** (Avonic's, no Ionic member): Ionic leaves `::selection` to the browser, which draws the system's highlight,
@@ -190,4 +192,4 @@ See [COMPARISON.md](COMPARISON.md#deliberate-differences-and-gaps): a click on t
 Chromium blurs and refocuses; no date or time types and no number filtering; an icon-only button in a slot keeps its own look;
 an app's background and border keys win at rest with a fill, where Ionic's fill wins; outside an item's start or end slot, a
 container that sizes to its content gives the input its text's width, where Chromium gives it 20 characters; the notch has no
-`max-width`; focus scrolls the page only to bring the field just into view, where Chromium centres it; an inactive window's selection keeps its colour, where Chromium's turns grey; a right press on an unfocused input doesn't focus it; right to left, the caret at the end of a left-to-right value is at the text's end, where Chromium's is at the line's; the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller; a slotted label's text isn't followed live for the screen reader; `Required` is set for automation, but nothing in Avalonia 12.1.4 reads it. Not tried in a real window, with a soft keyboard, or on a device. A form reset from the view model can leave a validation error showing, as on Avalonia's `TextBox`: [the case](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
+`max-width`; focus scrolls the page only to bring the field just into view, where Chromium centres it; an inactive window's selection keeps its colour, where Chromium's turns grey; a right press on an unfocused input doesn't focus it; right to left, the caret at the end of a left-to-right value is at the text's end, where Chromium's is at the line's; the label's `max-width` changes at once, where Ionic 9 eases it; bottom text is 1 px taller; a slotted label's text isn't followed live for the screen reader; `Required` is set for automation, but nothing in Avalonia 12.1.4 reads it. Not tried in a real window, with a soft keyboard, or on a device. A form reset from the view model can leave a validation error showing, as on Avalonia's `TextBox`, until the app calls `DataValidationErrors.ClearErrors`: [the case](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).

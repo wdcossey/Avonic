@@ -115,6 +115,7 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
   `ion-touched` too. Avalonia's `TextBox` has `:error` as soon as it's shown, for a model with an error from the start, and with
   `FluentTheme` the error's text under it. The input does as the `TextBox` does, so a form whose model validates before anything
   is typed opens with its fields in red. The app's own classes still wait for both.
+  ![As the form opens, and waiting for touched](compare/validation-when.png)
 - **Where focus scrolls the page** is Avalonia's `ScrollViewer.BringIntoViewOnFocusChange`: the text box just into view, where
   Chromium centres it (an input 3,000 px down an 844 px `ion-content`: Tab 2588, `focus()` 2618). In a field taller than the
   page, which only a textarea is, focus brings the caret's line into the page's view too

@@ -610,6 +610,10 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// The error text the template shows while the input is invalid: <see cref="ErrorText"/>, or where that's null or empty, the first
     /// error's that <see cref="Value"/>'s binding, or the app, has given it (<see cref="DataValidationErrors"/>). An extension.
     /// </summary>
+    /// <remarks>
+    /// While <see cref="Type"/> is <see cref="InputType.Password"/>, a failed conversion (an <see cref="InvalidCastException"/>) has no
+    /// text of its own, as Avalonia's quotes what was typed.
+    /// </remarks>
     public string? ShownErrorText
     {
         get => _shownErrorText;
@@ -793,6 +797,10 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
             UpdateNative();
             UpdateCounter();
             UpdateClasses();
+            if (change.Property == TypeProperty)
+            {
+                UpdateErrorText();
+            }
         }
         else if (change.Property == CounterProperty || change.Property == CounterFormatterProperty)
         {
@@ -815,9 +823,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         }
         else if (change.Property == ErrorTextProperty || LabelledTextField.IsErrorsProperty(change.Property))
         {
-            ShownErrorText = _label.ShownErrorText(ErrorText);
-            UpdateClasses();
-            UpdateAutomation();
+            UpdateErrorText();
         }
         else if (change.Property == LabelPlacementProperty || change.Property == FillProperty || change.Property == ShapeProperty
                  || change.Property == IsEnabledProperty)
@@ -840,6 +846,14 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
         // renderBottomContent: only with hint text or a counter.
         PseudoClasses.Set(":has-bottom", !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(ShownErrorText) || CounterText is not null);
+    }
+
+    /// <summary>The error text and what follows it: the bottom row and the native input's hint.</summary>
+    private void UpdateErrorText()
+    {
+        ShownErrorText = _label.ShownErrorText(ErrorText, masked: Type == InputType.Password);
+        UpdateClasses();
+        UpdateAutomation();
     }
 
     /// <summary>What <c>render</c> puts on the native input.</summary>

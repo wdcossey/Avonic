@@ -511,6 +511,62 @@ public class TextFieldValidationTests
         Assert.Equal(height, field.Host.Bounds.Height);
     }
 
+    [AvaloniaFact]
+    public void V16_A_Failed_Conversion_Doesnt_Quote_A_Password()
+    {
+        var model = new Model();
+        var field = new Field(Input).Bind(nameof(Model.Age), model);
+        var input = (AvonicInput)field.Host;
+        input.Type = InputType.Password;
+        using var scene = new Scene(field.Host);
+        field.Edit("12a");
+        Assert.Contains(":error", input.Classes);
+        Assert.Null(input.ShownErrorText);
+        Assert.DoesNotContain("12a", field.HelpText ?? "");
+
+        // An error in the model's own words shows.
+        DataValidationErrors.SetErrors(input, [new InvalidCastException("'12a'"), "Digits only"]);
+        Assert.Equal("Digits only", field.OnScreen);
+
+        // The password toggle shows what was typed, and the error with it.
+        field.Edit("12b");
+        Assert.Null(input.ShownErrorText);
+        input.Type = InputType.Text;
+        Assert.Contains("'12b'", field.OnScreen);
+        Assert.Contains("'12b'", field.HelpText);
+        input.Type = InputType.Password;
+        Assert.Null(input.ShownErrorText);
+        Assert.DoesNotContain("12b", field.HelpText ?? "");
+
+        input.ErrorText = "Digits only";
+        Assert.Equal("Digits only", field.OnScreen);
+    }
+
+    /// <summary>
+    /// Avalonia 12.1.4's, which nothing here wants: when it fails for the <see cref="TextBox"/>, it's fixed, and the known gap in
+    /// both READMEs and the entry in docs/infra/avalonia-issues.md can go.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(Input)]
+    [InlineData(Textarea)]
+    public void V17_An_Error_The_Model_Cleared_By_Itself_Stays_As_On_A_TextBox_Until_The_App_Clears_It(string tag)
+    {
+        var model = new Model { Validate = name => name == "bad" ? ["Not that"] : [] };
+        var field = new Field(tag).Bind(nameof(Model.Name), model);
+        var box = new TextBox();
+        box.Bind(TextBox.TextProperty, new Binding(nameof(Model.Name)) { Source = model });
+        using var scene = new Scene(new StackPanel { Children = { field.Host, box } });
+
+        model.Name = "bad";
+        model.Name = "good";
+        Assert.False(model.HasErrors);
+        Assert.True(DataValidationErrors.GetHasErrors(box));
+        Assert.Equal("Not that", field.OnScreen);
+
+        DataValidationErrors.ClearErrors(field.Host);
+        field.AssertNoError();
+    }
+
     // ── The look ─────────────────────────────────────────────────────────────────────────────
 
     public static TheoryData<string, string, string> Looks()
@@ -551,10 +607,10 @@ public class TextFieldValidationTests
             return field;
         }
 
-        WriteableBitmap Frame(Action<TemplatedControl> mark)
+        WriteableBitmap Frame(Action<Field> mark)
         {
             var field = Make();
-            mark(field.Host);
+            mark(field);
             using var scene = new Scene(Page(field.Host), 390, 200);
             scene.Window.Background = Brushes.White;
             Settle();
@@ -562,8 +618,14 @@ public class TextFieldValidationTests
         }
 
         using var valid = Frame(_ => { });
-        using var classes = Frame(host => host.Classes.AddRange([AvonicInput.TouchedClass, AvonicInput.InvalidClass]));
-        using var errors = Frame(host => DataValidationErrors.SetErrors(host, ["Error"]));
+        using var classes = Frame(field => field.Host.Classes.AddRange([AvonicInput.TouchedClass, AvonicInput.InvalidClass]));
+
+        // The error's own text, where the classes' field has the app's.
+        using var errors = Frame(field =>
+        {
+            field.ErrorText = null;
+            DataValidationErrors.SetErrors(field.Host, ["Error text"]);
+        });
         Assert.True(Frames.DifferingRows(valid, classes) > 0);
         Frames.AssertSameFrame(classes, errors);
     });

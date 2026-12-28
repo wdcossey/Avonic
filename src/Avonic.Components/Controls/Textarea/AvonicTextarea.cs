@@ -773,7 +773,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         }
         else if (change.Property == ErrorTextProperty || LabelledTextField.IsErrorsProperty(change.Property))
         {
-            ShownErrorText = _label.ShownErrorText(ErrorText);
+            ShownErrorText = _label.ShownErrorText(ErrorText, masked: false);
             UpdateClasses();
             UpdateAutomation();
         }

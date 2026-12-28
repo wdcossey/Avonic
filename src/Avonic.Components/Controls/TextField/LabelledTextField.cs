@@ -67,7 +67,10 @@ internal sealed class LabelledTextField
     /// The error text to show while <see cref="IsInvalid"/>: the app's, or where it has none, the first validation error's that has
     /// one. An exception's is its message, as its <c>ToString()</c> has the stack.
     /// </summary>
-    public string? ShownErrorText(string? errorText)
+    /// <param name="errorText">The app's <c>errorText</c>.</param>
+    /// <param name="masked">The field hides what's typed: a failed conversion has no text of its own then, as Avalonia's quotes what
+    /// was typed.</param>
+    public string? ShownErrorText(string? errorText, bool masked)
     {
         if (!string.IsNullOrEmpty(errorText) || !DataValidationErrors.GetHasErrors(_host))
         {
@@ -75,6 +78,7 @@ internal sealed class LabelledTextField
         }
 
         return DataValidationErrors.GetErrors(_host)?
+            .Where(error => !masked || error is not InvalidCastException)
             .Select(error => error is Exception exception ? exception.Message : error.ToString())
             .FirstOrDefault(text => !string.IsNullOrEmpty(text));
     }
