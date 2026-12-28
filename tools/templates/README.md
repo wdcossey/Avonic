@@ -36,6 +36,12 @@ To try the templates by hand, install the packed one into a hive of its own, not
   derives from the app's `ObservableObject`, so in an app not made by these templates that class has to be there. `ProfilePage` is taken
   as `Profile`.
 
+### The licence of what they make
+
+An app or a page made from a template belongs to whoever made it, to license as they like, with no notice of Avonic's to keep (the
+maintainer's decision, 2026-12-28). The made app's README says so. The `Avonic.Templates` package itself is Apache-2.0, as are the
+starter and the rest of this repository, and the packages the app uses keep their own licences.
+
 ### Names
 
 Whatever `-n` is given, the app builds. Each use of the name gets a form of it
