@@ -350,3 +350,10 @@ Avalonia's source, it does without the tint from Android 16.
 image colours the three buttons by the system's theme, not by the window's appearance
 (`mOnTaskbarBackgroundNavButtonColorOverride=1.0` in its dump). Android's own camera has dark buttons on its black bar there too,
 while the system is light. An app can't change it.
+
+## An exception in a `DispatcherTimer`'s tick is lost
+
+**Run on the real timer, and the cause read in 12.1.4's source** (#420). An exception a `Tick` handler throws is neither logged nor given to
+`Dispatcher.UnhandledException`, as one from a posted callback is: it comes out only as `TaskScheduler.UnobservedTaskException`, after a
+garbage collection. The timer runs its tick through `InvokeAsync`, which keeps the exception in a task nobody reads. Avonic met it in the
+refresher's fallback close, whose `IonPullEnd` an app handles: it's raised through `ReportException.Raise` since #433, which logs it.

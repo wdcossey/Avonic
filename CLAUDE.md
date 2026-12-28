@@ -64,6 +64,8 @@ src/Avonic.Themes/       md-mode templates + resource keys (one per Ionic CSS va
 src/Avonic.Fonts.Roboto/ opt-in package: Roboto 400, 500, 700 (linked from tools/fonts/roboto/, OFL at licenses/roboto/) and
                          Avonic.Fonts.Roboto.WithRoboto(), which maps the family Roboto to it and makes it the default family
 src/Avonic/              umbrella NuGet package — references Components and Themes, not the font package; no code
+src/Avonic.Templates/    the dotnet new templates' package (not in the solution): what the starter doesn't have (common/, blank/, page/);
+                         the rest is generated (tools/templates/README.md)
 tests/Avonic.Components.Tests/   Avalonia.Headless (Skia) + xUnit v3 behaviour tests; frame capture for the compare step;
                                  TestClock drives AvonicConfig's clock (one at a time, never back, no negative delay);
                                  ManualRenderTimer composes a frame only on a forced tick, by reflection into Avalonia
@@ -91,7 +93,9 @@ tools/                   described in tools/README.md:
                          (tools/fonts/roboto/README.md)
   breakage/              breaks each behaviour in a copy of the repo, and checks that a test notices
   page-costs/            table.js: page-cost runs as a table; kept runs in docs/infra/performance/page-costs/
-  packaging/             pack.cs: the four packages, then smoke/ installs them (docs/infra/packaging/README.md)
+  packaging/             pack.cs: the five packages, then smoke/ and templates/smoke.cs install them (docs/infra/packaging/README.md)
+  templates/             generate.cs: avonic-app and avonic-blank from samples/Avonic.Starter, whose #if comments mark what each
+                         leaves out; smoke.cs, host/: makes, builds and starts them (tools/templates/README.md)
   xmldocs/               fill.cs: XML doc comments from Ionic's docs; every public member needs one (tools/xmldocs/README.md)
   kitchen-sink/          compare.js: the kitchen sink beside Ionic's markup (tools/kitchen-sink/README.md)
   real-window/           drives the real sample window; takes over the PC, so ask first; uia-findall/ (#254)
