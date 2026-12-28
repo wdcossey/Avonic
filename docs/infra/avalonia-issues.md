@@ -342,8 +342,8 @@ light. Gesture navigation draws no such bar.
 
 `SystemBarColor = Colors.Transparent` takes only the 80% white away: dark buttons on the dark tab bar are left, 2.9:1. What puts it
 right is a navigation bar colour of the app's own, in the activity's theme (`android:navigationBarColor`, transparent) or by
-`Window.SetNavigationBarColor`, which Android 15 deprecates. The starter has it in `Resources/values-v35/styles.xml`; the sample's
-Android head hasn't. Android then tints the bar slightly, 28, 29, 33 over 31, 31, 31, until `SystemBarColor` is transparent too. From
+`Window.SetNavigationBarColor`, which Android 15 deprecates. The starter and the sample have it in `Resources/values-v35/styles.xml`.
+Android then tints the bar slightly, 28, 29, 33 over 31, 31, 31, until `SystemBarColor` is transparent too. From
 Avalonia's source, it does without the tint from Android 16.
 
 **A fault of Android's own shows in the same place.** Once an app is opened from the home screen, the launcher of the Android 15
