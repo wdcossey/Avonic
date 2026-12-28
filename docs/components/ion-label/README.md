@@ -76,7 +76,7 @@ Ionic 8's own controls don't report `has-focus`, `has-value`, `has-placeholder`,
 for them work, and a custom control can raise them through `IonStyle`.
 
 An app's handler of the label's `ionStyle` that throws is logged, and the page goes on being attached, as `dispatchEvent`
-reports a listener's exception and returns (#420). The item, further up the route, then isn't told.
+reports a listener's exception and returns (#420). The item around the label is still told, once (#440).
 
 ## Extensions
 

@@ -129,7 +129,7 @@ public class AvonicSkeletonText : TemplatedControl
             // until animated changes: measured, moving it or changing the config later changes nothing. A handler's exception is
             // logged, as emit() reports it, and the render and the attach go on (#360).
             _rendered = true;
-            ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["skeleton-text"] = true }));
+            IonStyle.Emit(this, new Dictionary<string, bool> { ["skeleton-text"] = true });
             Render();
         }
 

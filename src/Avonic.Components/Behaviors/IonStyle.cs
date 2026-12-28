@@ -13,6 +13,39 @@ public static class IonStyle
     /// <summary>Defines the IonStyle routed event.</summary>
     public static readonly RoutedEvent<IonStyleEventArgs> IonStyleEvent =
         RoutedEvent.Register<IonStyleEventArgs>("IonStyle", RoutingStrategies.Bubble, typeof(IonStyle));
+
+    /// <summary>
+    /// <c>ionStyle.emit()</c>: raises the event on <paramref name="source"/>, for the nearest host around it. The DOM calls every
+    /// listener, so a host still hears it when an app's handler before it on the route threw, where Avalonia's route stops: then
+    /// the host is told here, unless a handler had already marked the event handled, as the host does (#440).
+    /// </summary>
+    internal static void Emit(Interactive source, IReadOnlyDictionary<string, bool> styles)
+    {
+        var e = new IonStyleEventArgs(styles);
+        if (ReportException.Raise(source, e) || e.Handled)
+        {
+            return;
+        }
+
+        // The route's own parents, which go from a popup to where it's declared. Only the nearest host, as it stops the event.
+        for (var on = source; on is not null; on = on.GetInteractiveParent())
+        {
+            if (on is IIonStyleHost host)
+            {
+                ReportException.Call(host, "A host told of an IonStyle threw: {Exception}", host.Hear, e);
+                return;
+            }
+        }
+    }
+}
+
+/// <summary>
+/// A control that listens for <see cref="IonStyle.IonStyleEvent"/> and handles it: <c>AvonicItem</c> and <c>AvonicToolbar</c>.
+/// </summary>
+internal interface IIonStyleHost
+{
+    /// <summary>What its handler does with the event, for <see cref="IonStyle.Emit"/> when the route didn't reach it.</summary>
+    void Hear(IonStyleEventArgs e);
 }
 
 /// <summary>The event's detail, such as <c>{ "label": true, "label-stacked": false }</c>.</summary>

@@ -33,7 +33,7 @@ namespace Avonic.Components.Controls;
 [PseudoClasses(
     ":lines-default", ":lines-full", ":lines-inset", ":lines-none", ":button", ":ion-activatable",
     ":item-multiple-inputs", ":item-control-needs-pointer-cursor", ":item-focus-indicator-room")]
-public class AvonicItem : TemplatedControl, IItemHost
+public class AvonicItem : TemplatedControl, IItemHost, IIonStyleHost
 {
     /// <summary><c>margin-inline-end: -6px</c> on <c>.item-detail-icon</c>. There's no variable for it.</summary>
     private const double DetailIconMarginEnd = -6;
@@ -581,6 +581,8 @@ public class AvonicItem : TemplatedControl, IItemHost
             UpdateInteractivity();
         }
     }
+
+    void IIonStyleHost.Hear(IonStyleEventArgs e) => OnIonStyle(this, e);
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 

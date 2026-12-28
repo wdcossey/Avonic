@@ -21,7 +21,7 @@ namespace Avonic.Components.Controls;
 [TemplatePart("PART_Primary", typeof(ContentPresenter))]
 [TemplatePart("PART_End", typeof(ContentPresenter))]
 [PseudoClasses(":toolbar-title-default", ":toolbar-title-small", ":toolbar-title-large")]
-public class AvonicToolbar : TemplatedControl
+public class AvonicToolbar : TemplatedControl, IIonStyleHost
 {
     /// <summary>What <see cref="OnIonStyle"/> has been told, per type of child.</summary>
     private readonly IonStyleClasses _childStyles = new(":toolbar-");
@@ -237,6 +237,8 @@ public class AvonicToolbar : TemplatedControl
     /// by tag name. A title gives <c>:toolbar-title-default</c>, <c>-small</c> or <c>-large</c>. md has no rules on them.
     /// </summary>
     private void OnIonStyle(object? sender, IonStyleEventArgs e) => _childStyles.Apply(PseudoClasses, e);
+
+    void IIonStyleHost.Hear(IonStyleEventArgs e) => OnIonStyle(this, e);
 
     /// <summary>
     /// What has <c>slot="…"</c>: what the slot presents, or what a panel there holds, as a panel stands for the slot. Before the

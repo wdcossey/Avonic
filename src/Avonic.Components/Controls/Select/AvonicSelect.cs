@@ -838,7 +838,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     /// <summary><c>emitStyle</c>: <c>interactive-disabled</c> to an item around it.</summary>
     private void EmitStyle() =>
-        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["interactive-disabled"] = !IsEnabled }));
+        IonStyle.Emit(this, new Dictionary<string, bool> { ["interactive-disabled"] = !IsEnabled });
 
     private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
