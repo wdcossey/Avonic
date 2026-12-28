@@ -42,14 +42,14 @@ public static class IonStyle
                     e.RoutedEvent?.Name, exception);
             }
 
-            if (e.Handled)
-            {
-                return;
-            }
-
-            if (e.Reached is IIonStyleHost host)
+            // On the host itself, its own handler, which handles the event.
+            if (!e.Handled && e.Reached is IIonStyleHost host)
             {
                 ReportException.Call(host, "A host told of an IonStyle threw: {Exception}", host.Hear, e);
+            }
+
+            if (e.Handled)
+            {
                 return;
             }
 

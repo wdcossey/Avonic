@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Themes.Simple;
+using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
 
@@ -82,6 +83,22 @@ public class IonStyleTests
 
         Assert.Equal(2, log.HandlerThrew);
         Assert.Contains(":item-label-stacked", item.Classes);
+    }
+
+    /// <summary>An app's class handler on the host's own type, which Avalonia calls before the item's or the toolbar's.</summary>
+    [AvaloniaFact]
+    public void An_Item_And_A_Toolbar_Hear_It_Past_A_Handler_On_Themselves_That_Threw()
+    {
+        using var log = new ErrorLog();
+        using var onItem = IonStyle.IonStyleEvent.AddClassHandler<AvonicItem>((_, _) => throw new InvalidOperationException("an app's handler"));
+        using var onToolbar = IonStyle.IonStyleEvent.AddClassHandler<AvonicToolbar>((_, _) => throw new InvalidOperationException("an app's handler"));
+        var item = new AvonicItem { Content = new AvonicLabel { Content = "x" } };
+        var toolbar = new AvonicToolbar { Content = new AvonicTitle { Content = "x" } };
+        using var scene = new Scene(new StackPanel { Children = { item, toolbar } });
+
+        Assert.Equal(2, log.HandlerThrew);
+        Assert.Contains(":item-label", item.Classes);
+        Assert.Contains(":toolbar-title-default", toolbar.Classes);
     }
 
     // ── How often, and which host: with hosts that count ─────────────────────────────────────
@@ -301,5 +318,10 @@ public class IonStyleTests
         Throws(source);
         IonStyle.Emit(source, s_styles);
         Assert.Equal(2, host.Heard.Count);
+
+        // From the popup's own root too, whose visual parent is the overlay layer.
+        Throws(source.GetVisualAncestors().OfType<OverlayPopupHost>().Single());
+        IonStyle.Emit(source, s_styles);
+        Assert.Equal(3, host.Heard.Count);
     }
 }
