@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using Avonic.Components.Controls;
 
 namespace Avonic.Components.Tests.Controls;
@@ -23,7 +24,9 @@ public class DatetimeUtilsTests
         Assert.Equal((year, month, day, hour, minute), (parts.Year, parts.Month, parts.Day, parts.Hour, parts.Minute));
     }
 
-    [Theory]
+    // Each logs a warning, and Avalonia has one log for the process. So it takes its turn on the UI thread with the tests that put
+    // their own log there: a plain test runs beside them, and its four warnings can land in one that counts what it logged (#441).
+    [AvaloniaTheory]
     [InlineData("")]
     [InlineData("June 15")]
     [InlineData("2023-6-15")]
