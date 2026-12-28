@@ -6,6 +6,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Overlays;
@@ -332,8 +333,9 @@ public class AvonicDatetimeButton : TemplatedControl
 
     /// <summary>
     /// <c>overlayEl.classList.add('ion-datetime-button-overlay')</c>, and core.css's rule for it: the overlay's size variables are
-    /// <c>fit-content</c>, the theme's dictionary of them, each resolved, merged into the overlay's resources, so an app's own key
-    /// there wins. Once per overlay, whatever the number of buttons.
+    /// <c>fit-content</c>, the theme's dictionary of them, each resolved, in the overlay's own <see cref="StyledElement.Styles"/>, as
+    /// its safe areas are: a lookup reads them after its <see cref="StyledElement.Resources"/>, so an app's own key there wins, and an
+    /// app can't replace them, as it can <c>Resources</c>. Once per overlay, whatever the number of buttons.
     /// </summary>
     private void AddOverlayClass(AvonicOverlay overlay)
     {
@@ -354,7 +356,7 @@ public class AvonicDatetimeButton : TemplatedControl
                 }
             }
 
-            overlay.Resources.MergedDictionaries.Add(copy);
+            overlay.Styles.Add(new Styles { Resources = copy });
         }
     }
 

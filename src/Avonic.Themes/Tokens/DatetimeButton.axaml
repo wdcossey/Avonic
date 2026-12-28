@@ -15,8 +15,8 @@
     <SolidColorBrush x:Key="Avonic.DatetimeButton.FocusRingBrush" Color="{DynamicResource Avonic.DatetimeButton.FocusRingColor}" />
 
     <!-- core.css: .ion-datetime-button-overlay { width: fit-content; height: fit-content }, the modal's and the popover's size
-         variables. AvonicDatetimeButton merges a copy into the overlay of its datetime, which gets the class, so an app's own key on
-         the overlay still wins. -->
+         variables. AvonicDatetimeButton puts a copy on the overlay of its datetime, which gets the class, where an app's own key in
+         the overlay's Resources still wins. -->
     <ResourceDictionary x:Key="Avonic.DatetimeButton.Overlay">
         <x:String x:Key="Avonic.Modal.Width">fit-content</x:String>
         <x:String x:Key="Avonic.Modal.Height">fit-content</x:String>
