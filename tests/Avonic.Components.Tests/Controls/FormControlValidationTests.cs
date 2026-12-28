@@ -165,6 +165,8 @@ public class FormControlValidationTests
         /// <summary>Binds the value to the model's property: the flag's or the choice's.</summary>
         public Field Bind(object source, string flag = nameof(Model.Flag), string choice = nameof(Model.Choice))
         {
+            // A binding holds its source weakly, so the control holds it.
+            Host.Tag = source;
             Host.Bind(ValueProperty, new Binding(IsFlag ? flag : choice) { Source = source });
             return this;
         }
@@ -381,7 +383,7 @@ public class FormControlValidationTests
         field.AssertNoError();
         Assert.True(model.Unanswered);
 
-        field.Host.Bind(field.ValueProperty, new Binding(nameof(Model.Unanswered)) { Source = new Model(), TargetNullValue = false });
+        field.Host.Bind(field.ValueProperty, new Binding(nameof(Model.Unanswered)) { Source = field.Host.Tag = new Model(), TargetNullValue = false });
         field.AssertNoError();
         field.AssertShows(false);
     }
@@ -573,6 +575,19 @@ public class FormControlValidationTests
         model.SetErrors("Second");
         model.SetErrors();
         Assert.Equal(["First", "Second", "Helper"], raised);
+    }
+
+    /// <summary>An empty list goes by way of a moment with no error left but <c>HasErrors</c> still true, which isn't told.</summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Tags))]
+    public void W10_The_Moment_Before_The_Last_Error_Goes_Isnt_Told(string tag)
+    {
+        var field = new Field(tag) { HelperText = "Helper" };
+        using var scene = new Scene(field.Host);
+        var raised = HelpTexts(field.Peer);
+        DataValidationErrors.SetErrors(field.Host, ["First"]);
+        DataValidationErrors.SetErrors(field.Host, new List<object>());
+        Assert.Equal(["First", "Helper"], raised);
     }
 
     /// <summary>The control's text is the same all along, so only the errors coming and going say that it shows.</summary>
@@ -813,7 +828,9 @@ public class FormControlValidationTests
     private static (AvonicInputOtp Otp, AutomationPeer Peer) Otp(string path, InputOtpType type = InputOtpType.Number)
     {
         var otp = new AvonicInputOtp { Type = type, Content = "Description" };
-        otp.Bind(AvonicInputOtp.ValueProperty, new Binding(path) { Source = new Login() });
+        // A binding holds its source weakly, so the control holds it.
+        otp.Tag = new Login();
+        otp.Bind(AvonicInputOtp.ValueProperty, new Binding(path) { Source = otp.Tag });
         return (otp, ControlAutomationPeer.CreatePeerForElement(otp));
     }
 
