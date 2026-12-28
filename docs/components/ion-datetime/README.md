@@ -215,7 +215,9 @@ the header and the date column in some locales (`6月15日木` for Chromium's `6
   be converted to the property's type. The datetime keeps the user's value when the model rejects it.
   - Ionic gives it no invalid look and no error text, so neither does the theme: style Avalonia's `:error` pseudoclass, and put the text
     beside it, from `DataValidationErrors.GetErrors(datetime)`, where an exception's `ToString()` has its stack: show its `Message`.
-  - A screen reader gets, on the datetime and not on its days or wheels, the first error's text (an exception's `Message`) as its help text, unless the app gives it one.
+  - The datetime's help text, for a screen reader, is the first error's text (an exception's `Message`), unless the app gives it one. Its
+    days and wheels, which take the focus, don't have it, so it depends on the screen reader reading the group around them. Not tried
+    with one.
   - `DataValidationErrors.SetErrors(datetime, …)` sets errors with no binding, such as a server's. An error can stay when the model clears
     it by itself: [Avalonia's](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
 

@@ -130,8 +130,10 @@ textarea (`Controls/TextField/`).
   be converted to the property's type. The searchbar keeps the user's value when the model rejects it.
   - Ionic gives it no invalid look and no error text, so neither does the theme: style Avalonia's `:error` pseudoclass, and put the text
     beside it, from `DataValidationErrors.GetErrors(searchbar)`, where an exception's `ToString()` has its stack: show its `Message`.
-  - A screen reader gets, on the native field, which is what it focuses, the first error's text (an exception's `Message`) as its help text, unless the app gives it one. A failed conversion of a
+  - A screen reader gets, on the native field, which is what it focuses, the first error's text (an exception's
+    `Message`) as its help text, unless the app gives it one. A failed conversion of a
     `type="password"` searchbar gives none, as its text quotes what was typed; the raw errors on the searchbar still have it.
+    An `ErrorConverter`'s text is taken as the app's own, so one that hands on the exception's `Message` hands on the password.
   - `DataValidationErrors.SetErrors(searchbar, …)` sets errors with no binding, such as a server's. An error can stay when the model clears
     it by itself: [Avalonia's](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
 

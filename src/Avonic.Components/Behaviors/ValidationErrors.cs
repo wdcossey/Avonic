@@ -66,20 +66,23 @@ internal static class ValidationErrors
     }
 
     /// <summary>
-    /// A peer's help text: the app's own, or else <paramref name="hint"/>. While there are errors and the app gives none, Avalonia's
-    /// default is the raw ones, each by its <c>ToString()</c>, an exception's stack included, so the hint takes their place.
+    /// A peer's help text: the app's own, or else <paramref name="hint"/>, or else Avalonia's default, a tip or a placeholder: as a
+    /// browser describes an element, by <c>aria-describedby</c> before <c>title</c>. While there are errors that default is the raw
+    /// ones, each by its <c>ToString()</c>, an exception's stack included, so then it's only the tip.
     /// </summary>
     /// <param name="host">The control the errors are on.</param>
     /// <param name="given">The base peer's <c>GetHelpTextCore()</c>.</param>
     /// <param name="hint">What the control says: the error text that shows, or its helper text.</param>
     public static string? HelpText(Control host, string? given, string? hint)
     {
-        if (DataValidationErrors.GetHasErrors(host) && string.IsNullOrWhiteSpace(AutomationProperties.GetHelpText(host)))
+        if (AutomationProperties.GetHelpText(host) is { } own && !string.IsNullOrWhiteSpace(own))
         {
-            return string.IsNullOrEmpty(hint) ? ToolTip.GetTip(host) as string : hint;
+            return own;
         }
 
-        return string.IsNullOrEmpty(given) ? hint : given;
+        return !string.IsNullOrEmpty(hint) ? hint
+            : DataValidationErrors.GetHasErrors(host) ? ToolTip.GetTip(host) as string
+            : given;
     }
 
     /// <summary>Keeps a control's hint, and tells assistive technology when it changes, if it has made a peer.</summary>
@@ -95,6 +98,11 @@ internal static class ValidationErrors
 
         var old = hint;
         hint = now;
-        ControlAutomationPeer.FromElement(host)?.RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, old, now);
+
+        // The app's own help text comes before the hint, so then nothing has changed; and a tip is said once there's no hint.
+        if (string.IsNullOrWhiteSpace(AutomationProperties.GetHelpText(host)) && ControlAutomationPeer.FromElement(host) is { } peer)
+        {
+            peer.RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, old, peer.GetHelpText());
+        }
     }
 }

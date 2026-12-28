@@ -144,6 +144,8 @@ public class ValueControlValidationTests
 
         public Field Bind(object source)
         {
+            // A binding holds its source weakly, so the control holds it.
+            Host.Tag = source;
             Host.Bind(ValueProperty, new Binding(Host is AvonicRange ? nameof(Model.Number) : nameof(Model.Text)) { Source = source });
             return this;
         }
@@ -219,7 +221,7 @@ public class ValueControlValidationTests
         model.SetErrors();
         Assert.DoesNotContain(":error", field.Host.Classes);
         field.AssertSaysNoError();
-        Assert.Equal(["Nor that", null], raised);
+        Assert.Equal(["Nor that", ""], raised.Select(text => text ?? ""));
     }
 
     /// <summary>Avalonia sets the raw errors, and then the converted ones: what the app rewords or drops isn't said in between.</summary>
@@ -234,7 +236,7 @@ public class ValueControlValidationTests
         DataValidationErrors.SetErrors(field.Host, ["one"]);
         DataValidationErrors.SetErrors(field.Host, ["two"]);
         DataValidationErrors.SetErrors(field.Host, [new TimeoutException("The server's address")]);
-        Assert.Equal(["Reworded one", "Reworded two", null], raised);
+        Assert.Equal(["Reworded one", "Reworded two", ""], raised.Select(text => text ?? ""));
     }
 
     [AvaloniaTheory]
@@ -278,7 +280,7 @@ public class ValueControlValidationTests
     public void X04_A_Value_That_Cant_Be_Converted_Gives_Avalonias_Text(string tag)
     {
         var field = new Field(tag);
-        field.Host.Bind(field.ValueProperty, new Binding(nameof(Model.Number)) { Source = new Model(), Mode = BindingMode.OneWayToSource });
+        field.Host.Bind(field.ValueProperty, new Binding(nameof(Model.Number)) { Source = field.Host.Tag = new Model(), Mode = BindingMode.OneWayToSource });
         using var scene = new Scene(field.Host);
         field.Choose(field.Bad);
         Assert.Contains(":error", field.Host.Classes);
@@ -367,13 +369,30 @@ public class ValueControlValidationTests
         Assert.Equal("Tip", field.HelpText);
     }
 
+    [AvaloniaTheory]
+    [InlineData(Range)]
+    [InlineData(Segment)]
+    [InlineData(Datetime)]
+    [InlineData(PickerColumn)]
+    public void X08_Nothing_Is_Told_While_The_Apps_Help_Text_Comes_First(string tag)
+    {
+        var field = new Field(tag);
+        using var scene = new Scene(field.Host);
+        AutomationProperties.SetHelpText(field.Read, "Mine");
+        var raised = HelpTexts(field.Read);
+        DataValidationErrors.SetErrors(field.Host, ["Not that"]);
+        DataValidationErrors.ClearErrors(field.Host);
+        Assert.Empty(raised);
+        Assert.Equal("Mine", field.HelpText);
+    }
+
     // ── The searchbar's native field ─────────────────────────────────────────────────────────
 
     [AvaloniaFact]
     public void X09_A_Password_Searchbars_Failed_Conversion_Isnt_Said_Or_Its_Type_Change_Missed()
     {
         var searchbar = new AvonicSearchbar { Type = SearchbarType.Password };
-        searchbar.Bind(AvonicSearchbar.ValueProperty, new Binding(nameof(Model.Number)) { Source = new Model() });
+        searchbar.Bind(AvonicSearchbar.ValueProperty, new Binding(nameof(Model.Number)) { Source = searchbar.Tag = new Model() });
         using var scene = new Scene(searchbar);
         searchbar.SetCurrentValue(AvonicSearchbar.ValueProperty, "hunter2");
         Settle();
@@ -414,8 +433,11 @@ public class ValueControlValidationTests
         Assert.Equal("Mine", HelpTextOf(searchbar.GetInputElement()!));
     }
 
-    [AvaloniaFact]
-    public void X10_When_An_Apps_Style_For_The_Native_Field_Goes_The_Error_Is_Said()
+    /// <summary>Whichever comes first, the error or the app's style: the style wins while it applies, and then the error is said.</summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X10_An_Apps_Passing_Style_For_The_Native_Field_Wins_While_It_Applies(bool errorFirst)
     {
         var searchbar = new AvonicSearchbar();
         var page = new Border { Child = searchbar };
@@ -423,12 +445,19 @@ public class ValueControlValidationTests
         {
             Setters = { new Setter(AutomationProperties.HelpTextProperty, "Mine") },
         });
-        using var scene = new Scene(new StackPanel { Children = { page, new Button() } });
+        var other = new Button();
+        using var scene = new Scene(new StackPanel { Children = { page, other } });
         var native = searchbar.GetInputElement()!;
+        if (errorFirst)
+        {
+            DataValidationErrors.SetErrors(searchbar, ["Not that"]);
+            Assert.Equal("Not that", HelpTextOf(native));
+        }
+
         native.Focus();
         DataValidationErrors.SetErrors(searchbar, ["Not that"]);
         Assert.Equal("Mine", HelpTextOf(native));
-        scene.Window.GetVisualDescendants().OfType<Button>().Last().Focus();
+        other.Focus();
         Settle();
         Assert.False(native.IsFocused);
         Assert.Equal("Not that", HelpTextOf(native));

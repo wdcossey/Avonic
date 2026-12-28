@@ -111,7 +111,8 @@ Each has a test, in `AvonicSegmentTests`, `AvonicSegmentFamilyTests` and `Avonic
   be converted to the property's type. The segment keeps the user's value when the model rejects it.
   - Ionic gives it no invalid look and no error text, so neither does the theme: style Avalonia's `:error` pseudoclass, and put the text
     beside it, from `DataValidationErrors.GetErrors(segment)`, where an exception's `ToString()` has its stack: show its `Message`.
-  - A screen reader gets, on the segment and not on its buttons, the first error's text (an exception's `Message`) as its help text, unless the app gives it one.
+  - The segment's help text, for a screen reader, is the first error's text (an exception's `Message`), unless the app gives it one. The
+    buttons, which take the focus, don't have it, so it depends on the screen reader reading the group. Not tried with one.
   - `DataValidationErrors.SetErrors(segment, …)` sets errors with no binding, such as a server's. An error can stay when the model clears
     it by itself: [Avalonia's](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
 
