@@ -1865,7 +1865,7 @@ public class NativeButtonTests
             Tap(scene, Centre);
             Assert.Equal(2, probe.Clicks);
             Assert.Equal(2, command.Executed);
-            Assert.Equal(2, sink.Messages.Count);
+            Assert.Collection(sink.Messages, HandlerThrew, HandlerThrew);
         }
         finally
         {
@@ -1896,13 +1896,16 @@ public class NativeButtonTests
             Assert.Equal(1, probe.Clicks);
             Enter(scene);
             Assert.Equal(2, probe.Clicks);
-            Assert.Equal(2, sink.Messages.Count);
+            Assert.Collection(sink.Messages, HandlerThrew, HandlerThrew);
         }
         finally
         {
             Avalonia.Logging.Logger.Sink = previous;
         }
     }
+
+    /// <summary>One message of the log. An <c>Assert.Collection</c> of them shows what they were when it fails (#441).</summary>
+    private static void HandlerThrew(string message) => Assert.StartsWith("A handler of {Event} threw", message);
 
     private static RoutedEvent<RoutedEventArgs> ClickEventOf(Control control) => control switch
     {
