@@ -201,6 +201,9 @@ works out which control is the first interactive one again, so raise this when a
 works it out as it renders, and a toggle, a checkbox or a radio raises nothing when it's enabled, so one enabled after the item
 rendered takes no tap on the padding until something else makes the item look again.
 
+Avonic's own controls tell the item even when an app's handler of `IonStyle` before it on the route throws, which is logged (#440).
+`RaiseEvent` in a control of yours stops at that handler, and its exception comes to you.
+
 ### Roles
 
 The item's peer is a list item in an `AvonicList`, but not in an `AvonicRadioGroup` (`inList` in `item.js`), and a group

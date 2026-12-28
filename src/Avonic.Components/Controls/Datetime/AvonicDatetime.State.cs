@@ -159,7 +159,7 @@ public partial class AvonicDatetime
 
     /// <summary><c>emitStyle</c>: what an item around reads, <c>item-interactive</c>, <c>item-datetime</c> and <c>item-interactive-disabled</c>.</summary>
     private void EmitStyle() =>
-        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["interactive"] = true, ["datetime"] = true, ["interactive-disabled"] = !IsEnabled }));
+        IonStyle.Emit(this, new Dictionary<string, bool> { ["interactive"] = true, ["datetime"] = true, ["interactive-disabled"] = !IsEnabled });
 
     /// <summary>Ionic's <c>setWorkingParts</c>.</summary>
     internal void SetWorkingParts(DatetimeParts parts)

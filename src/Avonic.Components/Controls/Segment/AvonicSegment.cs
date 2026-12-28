@@ -221,7 +221,7 @@ public class AvonicSegment : ItemsControl, IItemControl
         base.OnAttachedToVisualTree(e);
 
         // connectedCallback: emitStyle, getSegmentView. And the ionSegmentViewScroll listener on body.
-        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["segment"] = true }));
+        IonStyle.Emit(this, new Dictionary<string, bool> { ["segment"] = true });
         _segmentView = GetSegmentView();
         UpdateClasses();
         _topLevel = TopLevel.GetTopLevel(this);
@@ -319,7 +319,7 @@ public class AvonicSegment : ItemsControl, IItemControl
 
     private void EmitStyle()
     {
-        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["segment"] = true }));
+        IonStyle.Emit(this, new Dictionary<string, bool> { ["segment"] = true });
         StyleChanged?.Invoke();
     }
 

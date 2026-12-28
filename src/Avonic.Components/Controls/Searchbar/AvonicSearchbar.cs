@@ -494,7 +494,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         base.OnAttachedToVisualTree(e);
 
         // connectedCallback: emitStyle, which an item or a toolbar takes as a class.
-        ReportException.Raise(this, new IonStyleEventArgs(new Dictionary<string, bool> { ["searchbar"] = true }));
+        IonStyle.Emit(this, new Dictionary<string, bool> { ["searchbar"] = true });
         UpdateClasses();
     }
 

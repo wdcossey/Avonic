@@ -118,6 +118,6 @@ public class AvonicLabel : ContentControl
             styles["label-" + position.ToString().ToLowerInvariant()] = true;
         }
 
-        ReportException.Raise(this, new IonStyleEventArgs(styles));
+        IonStyle.Emit(this, styles);
     }
 }
