@@ -222,6 +222,21 @@ public class ValueControlValidationTests
         Assert.Equal(["Nor that", null], raised);
     }
 
+    /// <summary>Avalonia sets the raw errors, and then the converted ones: what the app rewords or drops isn't said in between.</summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Tags))]
+    public void X01_What_An_Error_Converter_Rewords_Or_Drops_Is_Never_Said(string tag)
+    {
+        var field = new Field(tag);
+        DataValidationErrors.SetErrorConverter(field.Host, error => error is TimeoutException ? null! : $"Reworded {error}");
+        using var scene = new Scene(field.Host);
+        var raised = HelpTexts(field.Read);
+        DataValidationErrors.SetErrors(field.Host, ["one"]);
+        DataValidationErrors.SetErrors(field.Host, ["two"]);
+        DataValidationErrors.SetErrors(field.Host, [new TimeoutException("The server's address")]);
+        Assert.Equal(["Reworded one", "Reworded two", null], raised);
+    }
+
     [AvaloniaTheory]
     [MemberData(nameof(Tags))]
     public void X02_A_Value_The_Model_Rejects_Stays_With_Its_Error_And_One_It_Takes_Clears_It(string tag)
@@ -397,6 +412,28 @@ public class ValueControlValidationTests
         using var scene = new Scene(page);
         DataValidationErrors.SetErrors(searchbar, ["Nor that"]);
         Assert.Equal("Mine", HelpTextOf(searchbar.GetInputElement()!));
+    }
+
+    [AvaloniaFact]
+    public void X10_When_An_Apps_Style_For_The_Native_Field_Goes_The_Error_Is_Said()
+    {
+        var searchbar = new AvonicSearchbar();
+        var page = new Border { Child = searchbar };
+        page.Styles.Add(new Style(x => x.OfType<AvonicSearchbar>().Template().OfType<TextBox>().Class(":focus"))
+        {
+            Setters = { new Setter(AutomationProperties.HelpTextProperty, "Mine") },
+        });
+        using var scene = new Scene(new StackPanel { Children = { page, new Button() } });
+        var native = searchbar.GetInputElement()!;
+        native.Focus();
+        DataValidationErrors.SetErrors(searchbar, ["Not that"]);
+        Assert.Equal("Mine", HelpTextOf(native));
+        scene.Window.GetVisualDescendants().OfType<Button>().Last().Focus();
+        Settle();
+        Assert.False(native.IsFocused);
+        Assert.Equal("Not that", HelpTextOf(native));
+        DataValidationErrors.ClearErrors(searchbar);
+        Assert.Equal("Search", HelpTextOf(native));
     }
 
     // ── No look of its own ───────────────────────────────────────────────────────────────────

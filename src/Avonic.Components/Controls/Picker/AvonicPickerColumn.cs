@@ -133,6 +133,8 @@ public class AvonicPickerColumn : ItemsControl
 
     static AvonicPickerColumn()
     {
+        ValidationErrors.Follow<AvonicPickerColumn>(column => column.UpdateHint());
+
         // tabindex="0" on .picker-opts, and none when disabled, which IsEnabled gives.
         FocusableProperty.OverrideDefaultValue<AvonicPickerColumn>(true);
         ValueProperty.Changed.AddClassHandler<AvonicPickerColumn>((column, _) => column.OnValueChanged());
@@ -376,11 +378,6 @@ public class AvonicPickerColumn : ItemsControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (ValidationErrors.Changed(this, change.Property))
-        {
-            ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
-        }
-
         if (change.Property == IsEffectivelyEnabledProperty)
         {
             Panel?.UpdateSnapPoints();
@@ -1017,6 +1014,9 @@ public class AvonicPickerColumn : ItemsControl
 
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new PickerColumnPeer(this);
+
+    /// <summary>A validation error's text.</summary>
+    private void UpdateHint() => ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
 
     /// <summary>The render's <c>aria-valuetext</c>, which a screen reader announces when it changes.</summary>
     private void UpdatePeerValue()

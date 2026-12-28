@@ -243,6 +243,8 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
 
     static AvonicDatetime()
     {
+        ValidationErrors.Follow<AvonicDatetime>(datetime => datetime.UpdateHint());
+
         FocusableProperty.OverrideDefaultValue<AvonicDatetime>(false);
     }
 
@@ -596,6 +598,9 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
 
     /// <summary>The peer's help text: a validation error's, an extension (#379), as Ionic's has no error text.</summary>
     internal string? Hint => _hint;
+
+    /// <summary>A validation error's text.</summary>
+    private void UpdateHint() => ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
 
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new DatetimeAutomationPeer(this);

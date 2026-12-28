@@ -479,11 +479,6 @@ public partial class AvonicDatetime
             OnKeyboardFocusWithinChanged(change.GetNewValue<bool>());
         }
 
-        if (ValidationErrors.Changed(this, change.Property))
-        {
-            ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
-        }
-
         if (change.Property == TitleContentProperty)
         {
             RaisePropertyChanged(ShownTitleProperty, change.GetOldValue<object?>() ?? "Select Date", ShownTitle);

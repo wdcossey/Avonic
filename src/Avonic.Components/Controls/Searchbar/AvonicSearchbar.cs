@@ -154,9 +154,12 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     private IDisposable? _loadTimeout;
     private IDisposable? _positionFrame;
     private IDisposable? _hint;
+    private bool _updatingHint;
 
     static AvonicSearchbar()
     {
+        ValidationErrors.Follow<AvonicSearchbar>(searchbar => searchbar.UpdateHint());
+
         // The host isn't a tab stop: the native input inside it is.
         FocusableProperty.OverrideDefaultValue<AvonicSearchbar>(false);
 
@@ -474,6 +477,11 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     {
         base.OnApplyTemplate(e);
 
+        if (_field.Native is { } last)
+        {
+            last.PropertyChanged -= OnNativePropertyChanged;
+        }
+
         _field.Attach(e.NameScope.Find<TextBox>("PART_NativeInput"));
         _clearButton = e.NameScope.Find<Control>("PART_ClearButton");
         _cancelButton = e.NameScope.Find<Control>("PART_CancelButton");
@@ -481,6 +489,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         if (_field.Native is not null)
         {
             UpdateNative();
+            _field.Native.PropertyChanged += OnNativePropertyChanged;
             _field.Sync();
         }
 
@@ -538,11 +547,6 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-
-        if (ValidationErrors.Changed(this, change.Property))
-        {
-            UpdateHint();
-        }
 
         if (change.Property == ValueProperty)
         {
@@ -619,8 +623,8 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
 
     /// <summary>
     /// A validation error's text, an extension (#379), as Ionic's searchbar has no error text: the native input's help text, as a
-    /// screen reader focuses that. An app's style for the input wins: one applied later by being later, at the same priority, and one
-    /// applied before by being left as it is. A password's failed conversion gives none, as its text quotes the password.
+    /// screen reader focuses that. An app's own, from a style say, is left as it is, and when that goes the error's takes its place.
+    /// A password's failed conversion gives none, as its text quotes the password.
     /// </summary>
     private void UpdateHint()
     {
@@ -630,6 +634,7 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
         }
 
         var old = AutomationProperties.GetHelpText(native);
+        _updatingHint = true;
         _hint?.Dispose();
         _hint = null;
         if (string.IsNullOrEmpty(AutomationProperties.GetHelpText(native))
@@ -638,11 +643,21 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
             _hint = native.SetValue(AutomationProperties.HelpTextProperty, text, BindingPriority.Style);
         }
 
+        _updatingHint = false;
+
         // Avalonia's peer doesn't raise it.
         var now = AutomationProperties.GetHelpText(native);
         if (now != old)
         {
             ControlAutomationPeer.FromElement(native)?.RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, old, now);
+        }
+    }
+
+    private void OnNativePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == AutomationProperties.HelpTextProperty && !_updatingHint && string.IsNullOrEmpty(e.GetNewValue<string?>()))
+        {
+            UpdateHint();
         }
     }
 

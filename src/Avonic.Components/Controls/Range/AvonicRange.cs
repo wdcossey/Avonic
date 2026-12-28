@@ -181,6 +181,8 @@ public class AvonicRange : TemplatedControl, IItemControl
 
     static AvonicRange()
     {
+        ValidationErrors.Follow<AvonicRange>(range => range.UpdateHint());
+
         // user-select: none, and the knob's halo hangs over the slider, which Ionic doesn't clip.
         ClipToBoundsProperty.OverrideDefaultValue<AvonicRange>(false);
     }
@@ -581,11 +583,6 @@ public class AvonicRange : TemplatedControl, IItemControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-
-        if (ValidationErrors.Changed(this, change.Property))
-        {
-            UpdateHint();
-        }
 
         if (change.Property == IsEffectivelyEnabledProperty)
         {

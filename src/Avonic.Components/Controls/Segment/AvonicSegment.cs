@@ -99,6 +99,8 @@ public class AvonicSegment : ItemsControl, IItemControl
 
     static AvonicSegment()
     {
+        ValidationErrors.Follow<AvonicSegment>(segment => segment.UpdateHint());
+
         // Every button is a tab stop, as each native <button> is.
         KeyboardNavigation.TabNavigationProperty.OverrideDefaultValue<AvonicSegment>(KeyboardNavigationMode.Continue);
 
@@ -781,15 +783,8 @@ public class AvonicSegment : ItemsControl, IItemControl
 
     // ── Automation ───────────────────────────────────────────────────────────────────────────
 
-    /// <inheritdoc/>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (ValidationErrors.Changed(this, change.Property))
-        {
-            ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
-        }
-    }
+    /// <summary>A validation error's text.</summary>
+    private void UpdateHint() => ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
 
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new SegmentPeer(this);
