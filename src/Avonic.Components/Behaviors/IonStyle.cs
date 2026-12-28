@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Logging;
 
 namespace Avonic.Components.Behaviors;
 
@@ -14,27 +15,45 @@ public static class IonStyle
     public static readonly RoutedEvent<IonStyleEventArgs> IonStyleEvent =
         RoutedEvent.Register<IonStyleEventArgs>("IonStyle", RoutingStrategies.Bubble, typeof(IonStyle));
 
+    // Called on each element of the route before its own handlers, and first of the class handlers.
+    static IonStyle() => IonStyleEvent.AddClassHandler<Interactive>(static (on, e) => e.Reach(on));
+
     /// <summary>
-    /// <c>ionStyle.emit()</c>: raises the event on <paramref name="source"/>, for the nearest host around it. The DOM calls every
-    /// listener, so a host still hears it when an app's handler before it on the route threw, where Avalonia's route stops: then
-    /// the host is told here, unless a handler had already marked the event handled, as the host does (#440).
+    /// <c>ionStyle.emit()</c>: raises the event on <paramref name="source"/>, for the nearest host around it. The DOM reports a
+    /// listener's exception and calls the rest, where Avalonia's route stops at the handler that threw: so it's logged, and the
+    /// event goes on from the element after that one, to what would have heard it, unless it was handled (#440). On the element
+    /// itself Avalonia doesn't expose the handlers left, so only a host's own is called.
     /// </summary>
     internal static void Emit(Interactive source, IReadOnlyDictionary<string, bool> styles)
     {
         var e = new IonStyleEventArgs(styles);
-        if (ReportException.Raise(source, e) || e.Handled)
+        for (var from = source; from is not null;)
         {
-            return;
-        }
+            e.Restart(source);
+            try
+            {
+                from.RaiseEvent(e);
+                return;
+            }
+            catch (Exception exception)
+            {
+                Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(
+                    e.Reached, "A handler of {Event} threw, and those after it on the same element weren't called: {Exception}",
+                    e.RoutedEvent?.Name, exception);
+            }
 
-        // The route's own parents, which go from a popup to where it's declared. Only the nearest host, as it stops the event.
-        for (var on = source; on is not null; on = on.GetInteractiveParent())
-        {
-            if (on is IIonStyleHost host)
+            if (e.Handled)
+            {
+                return;
+            }
+
+            if (e.Reached is IIonStyleHost host)
             {
                 ReportException.Call(host, "A host told of an IonStyle threw: {Exception}", host.Hear, e);
                 return;
             }
+
+            from = e.Reached?.GetInteractiveParent();
         }
     }
 }
@@ -44,7 +63,7 @@ public static class IonStyle
 /// </summary>
 internal interface IIonStyleHost
 {
-    /// <summary>What its handler does with the event, for <see cref="IonStyle.Emit"/> when the route didn't reach it.</summary>
+    /// <summary>What its handler does with the event, for <see cref="IonStyle.Emit"/> when one before it on the host threw.</summary>
     void Hear(IonStyleEventArgs e);
 }
 
@@ -53,6 +72,29 @@ public sealed class IonStyleEventArgs(IReadOnlyDictionary<string, bool> styles) 
 {
     /// <summary>Each key the child sends, and whether it is on.</summary>
     public IReadOnlyDictionary<string, bool> Styles { get; } = styles;
+
+    private Interactive? _emittedBy;
+
+    /// <summary>The last element the route got to, when <see cref="IonStyle.Emit"/> raised it.</summary>
+    internal Interactive? Reached { get; private set; }
+
+    /// <summary>Before each raise by <see cref="IonStyle.Emit"/>.</summary>
+    internal void Restart(Interactive emittedBy)
+    {
+        _emittedBy = emittedBy;
+        Reached = null;
+    }
+
+    /// <summary>The route is at <paramref name="on"/>. Avalonia makes the source where it's raised, so a raise further up puts it back.</summary>
+    internal void Reach(Interactive on)
+    {
+        if (_emittedBy is not null && Reached is null)
+        {
+            Source = _emittedBy;
+        }
+
+        Reached = on;
+    }
 }
 
 /// <summary>

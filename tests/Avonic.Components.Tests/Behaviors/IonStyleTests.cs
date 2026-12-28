@@ -137,6 +137,23 @@ public class IonStyleTests
         Assert.Equal(throws ? 1 : 0, log.HandlerThrew);
     }
 
+    /// <summary>A segment raises it again when its colour is set or taken away, with what its host already has.</summary>
+    [AvaloniaFact]
+    public void A_Segments_Colour_Set_Is_Heard_Past_A_Handler_That_Threw()
+    {
+        using var log = new ErrorLog();
+        var segment = new AvonicSegment();
+        Throws(segment);
+        var host = new Host(segment);
+        using var scene = new Scene(host);
+        Assert.Single(host.Heard);
+
+        segment.Color = "danger";
+
+        Assert.Equal(2, host.Heard.Count);
+        Assert.Equal(2, log.HandlerThrew);
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -162,6 +179,37 @@ public class IonStyleTests
 
         Assert.Equal(1, log.HandlerThrew);
         Assert.Empty(host.Heard);
+    }
+
+    /// <summary>
+    /// The listeners between the one that threw and the host are called too, as the DOM calls them: one that handles the event keeps
+    /// it from the host, another that throws is logged, and each reads the control that raised it as the source.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_Handlers_After_The_Element_That_Threw_Are_Called_And_One_May_Handle_It(bool handles)
+    {
+        using var log = new ErrorLog();
+        var source = new Border();
+        var throwsToo = new Decorator { Child = source };
+        var between = new Decorator { Child = throwsToo };
+        var host = new Host(between);
+        using var scene = new Scene(host);
+        Throws(source);
+        Throws(throwsToo);
+        var heard = new List<object?>();
+        between.AddHandler(IonStyle.IonStyleEvent, (_, e) =>
+        {
+            heard.Add(e.Source);
+            e.Handled = handles;
+        });
+
+        IonStyle.Emit(source, s_styles);
+
+        Assert.Equal([source], heard);
+        Assert.Equal(handles ? [] : [source], host.Heard.Select(h => h.Source));
+        Assert.Equal(2, log.HandlerThrew);
     }
 
     /// <summary>An app's class handler on the host's type, which Avalonia calls before the host's own.</summary>
@@ -206,22 +254,21 @@ public class IonStyleTests
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_Host_That_Throws_Is_Told_Once_And_Logged(bool handlerThrows)
+    public void A_Host_That_Throws_Is_Told_Once_And_Logged(bool byEmit)
     {
         using var log = new ErrorLog();
         var source = new Border();
         var host = new Host(source, throws: true);
         using var scene = new Scene(host);
-        if (handlerThrows)
-        {
-            Throws(source);
-        }
+        using var throws = byEmit
+            ? IonStyle.IonStyleEvent.AddClassHandler<Host>((_, _) => throw new InvalidOperationException("an app's handler"))
+            : null;
 
         IonStyle.Emit(source, s_styles);
 
         Assert.Single(host.Heard);
         Assert.Equal(1, log.HandlerThrew);
-        Assert.Equal(handlerThrows ? 1 : 0, log.Logged("A host told of an IonStyle threw"));
+        Assert.Equal(byEmit ? 1 : 0, log.Logged("A host told of an IonStyle threw"));
     }
 
     [AvaloniaFact]
