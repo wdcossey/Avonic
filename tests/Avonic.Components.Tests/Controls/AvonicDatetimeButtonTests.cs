@@ -710,6 +710,26 @@ public class AvonicDatetimeButtonTests
         Assert.Equal(300, wrapper.Bounds.Width, 0.5);
     });
 
+    // As XAML's <AvonicModal.Resources> sets it: there before the button finds the overlay and gives it the class.
+    [AvaloniaFact]
+    public void B8_An_Apps_Own_Size_There_Before_The_Class_Wins() => Run((scene, clock) =>
+    {
+        var datetime = new AvonicDatetime { Value = June15, Locale = "en-US" };
+        var modal = new AvonicModal { KeepContentsMounted = true, Content = datetime, Resources = { ["Avonic.Modal.Width"] = "300" } };
+        var button = new AvonicDatetimeButton { Datetime = "dt" };
+        var scope = new NameScope();
+        scope.Register("dt", datetime);
+        var page = new StackPanel { Children = { button, modal } };
+        NameScope.SetNameScope(page, scope);
+        scene.Window.Content = page;
+        Settle(clock, 400);
+        Assert.Contains(AvonicDatetimeButton.OverlayClass, modal.Classes);
+
+        Tap(scene, clock, DateButton(button));
+        var wrapper = modal.GetVisualDescendants().OfType<Control>().First(c => c.Name == "PART_Content");
+        Assert.Equal(300, wrapper.Bounds.Width, 0.5);
+    });
+
     // The class's rule is core.css's, which nothing an app declares takes away. Code, or XAML's <AvonicModal.Resources>
     // <ResourceDictionary>, replaces the overlay's whole dictionary (#439).
     [AvaloniaTheory]
