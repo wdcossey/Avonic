@@ -83,7 +83,9 @@ All measured in Chromium or read from the `.js`; [COMPARISON.md](COMPARISON.md) 
 - **Active**: while the datetime shows (at least 1% of it, in view, not hidden), the last button tapped, or the presentation's
   (`time` for `Time` and `TimeDate`), is in the primary colour, or the `Color`'s, eased over 150 ms; both buttons are expanded to
   automation.
-- **The overlay** gets the style class `ion-datetime-button-overlay`, and is the datetime's size: a calendar 320 wide.
+- **The overlay** gets the style class `ion-datetime-button-overlay`, and is the datetime's size: a calendar 320 wide. An app's
+  own `Avonic.Modal.Width`, `Avonic.Modal.Height`, `Avonic.Popover.Width` or `Avonic.Popover.Height` in the overlay's `Resources`
+  wins.
 - **The buttons** are native buttons: a ripple, Tab from the date to the time, Enter and Space, Chromium's focus ring on a Tab.
 
 Deliberately not as Ionic ([ADR 0005](../../decisions/0005-dont-copy-an-ionic-bug.md), `docs/infra/ionic-issues.md`):

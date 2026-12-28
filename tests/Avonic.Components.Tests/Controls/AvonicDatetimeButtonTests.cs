@@ -710,6 +710,100 @@ public class AvonicDatetimeButtonTests
         Assert.Equal(300, wrapper.Bounds.Width, 0.5);
     });
 
+    // As XAML's <AvonicModal.Resources> sets it: there before the button finds the overlay and gives it the class.
+    [AvaloniaFact]
+    public void B8_An_Apps_Own_Size_There_Before_The_Class_Wins() => Run((scene, clock) =>
+    {
+        var datetime = new AvonicDatetime { Value = June15, Locale = "en-US" };
+        var modal = new AvonicModal { KeepContentsMounted = true, Content = datetime, Resources = { ["Avonic.Modal.Width"] = "300" } };
+        var button = new AvonicDatetimeButton { Datetime = "dt" };
+        var scope = new NameScope();
+        scope.Register("dt", datetime);
+        var page = new StackPanel { Children = { button, modal } };
+        NameScope.SetNameScope(page, scope);
+        scene.Window.Content = page;
+        Settle(clock, 400);
+        Assert.Contains(AvonicDatetimeButton.OverlayClass, modal.Classes);
+
+        Tap(scene, clock, DateButton(button));
+        var wrapper = modal.GetVisualDescendants().OfType<Control>().First(c => c.Name == "PART_Content");
+        Assert.Equal(300, wrapper.Bounds.Width, 0.5);
+    });
+
+    // The class's rule is core.css's, which nothing an app declares takes away. Code, or XAML's <AvonicModal.Resources>
+    // <ResourceDictionary>, replaces the overlay's whole dictionary (#439).
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B8_A_Modal_Keeps_Its_Size_When_An_App_Replaces_Its_Resources(bool whilePresented) => Run((scene, clock) =>
+    {
+        var (button, datetime) = Stage(scene, clock, new AvonicDatetime { Value = June15 });
+        var modal = (AvonicModal)datetime.Parent!;
+        if (!whilePresented)
+        {
+            modal.Resources = new ResourceDictionary { ["Other"] = 1d };
+        }
+
+        Tap(scene, clock, DateButton(button));
+        if (whilePresented)
+        {
+            modal.Resources = new ResourceDictionary { ["Other"] = 1d };
+            Settle(clock, 100);
+        }
+
+        var wrapper = modal.GetVisualDescendants().OfType<Control>().First(c => c.Name == "PART_Content");
+        Near([35, 250, 320, 344], Box(wrapper, scene.Window), 1);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B8_A_Popover_Keeps_Its_Size_When_An_App_Replaces_Its_Resources(bool whilePresented) => Run((scene, clock) =>
+    {
+        var (button, datetime) = Stage(scene, clock, new AvonicDatetime { Value = June15 }, Place.Popover);
+        var popover = (AvonicPopover)datetime.Parent!;
+        if (!whilePresented)
+        {
+            popover.Resources = new ResourceDictionary { ["Other"] = 1d };
+        }
+
+        Tap(scene, clock, DateButton(button));
+        if (whilePresented)
+        {
+            popover.Resources = new ResourceDictionary { ["Other"] = 1d };
+            Settle(clock, 100);
+        }
+
+        // popoverDate, as in B6: the popover's own default is 250 wide.
+        var content = popover.GetVisualDescendants().OfType<Control>().First(c => c.Name == "PART_Content");
+        Near([320, 344], [content.Bounds.Width, content.Bounds.Height], 1);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B8_An_Apps_Own_Size_In_Replaced_Resources_Wins(bool before) => Run((scene, clock) =>
+    {
+        var (button, datetime) = Stage(scene, clock, new AvonicDatetime { Value = June15 });
+        var modal = (AvonicModal)datetime.Parent!;
+        if (before)
+        {
+            modal.Resources = new ResourceDictionary { ["Avonic.Modal.Width"] = "300" };
+        }
+
+        Tap(scene, clock, DateButton(button));
+        if (!before)
+        {
+            modal.Resources = new ResourceDictionary { ["Avonic.Modal.Width"] = "300" };
+            Settle(clock, 100);
+        }
+
+        // The app's width, and still the rule's height.
+        var wrapper = modal.GetVisualDescendants().OfType<Control>().First(c => c.Name == "PART_Content");
+        Assert.Equal(300, wrapper.Bounds.Width, 0.5);
+        Assert.Equal(344, wrapper.Bounds.Height, 1.0);
+    });
+
     [AvaloniaFact]
     public void B8_Without_The_Class_A_Calendar_Is_Its_Own_Width() => Run((scene, clock) =>
     {

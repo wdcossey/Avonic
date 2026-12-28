@@ -179,9 +179,10 @@ host. The host has no role.
   datetime's own header and time button use them; `DatetimeUtils.ParseDates`.
 - **The overlay**: the nearest `AvonicModal` or `AvonicPopover` among the datetime's logical ancestors (the datetime's own
   `ParentOverlay`). It gets the style class `ion-datetime-button-overlay`, and a copy of the theme's
-  `Avonic.DatetimeButton.Overlay` dictionary in its `Resources.MergedDictionaries` (`Avonic.Modal.Width`, `Avonic.Modal.Height`,
-  `Avonic.Popover.Width`, `Avonic.Popover.Height` = `fit-content`), merged, so an app's own key on the overlay still wins, as the
-  mapping rule for a class that sets variables has it. The `ion-datetime.datetime-grid` rule is one style in
+  `Avonic.DatetimeButton.Overlay` dictionary in the resources of a `Styles` added to its own `Styles` (`Avonic.Modal.Width`,
+  `Avonic.Modal.Height`, `Avonic.Popover.Width`, `Avonic.Popover.Height` = `fit-content`), as its safe areas are: a lookup reads
+  them after the overlay's `Resources`, so an app's own key there still wins, and an app that replaces its `Resources` doesn't lose
+  them (#439). The `ion-datetime.datetime-grid` rule is one style in
   `Styles/DatetimeButton.axaml`: `.ion-datetime-button-overlay c|AvonicDatetime:grid { Width: 320; MinHeight: 320 }` (one
   alternative more in the style budget).
 - **The click**: the presentation by `SetCurrentValue`, as a container sets a child's prop, so a binding stays. The modal by
