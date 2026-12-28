@@ -59,7 +59,8 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>Ionic <c>value</c>. Two-way by default, as Ionic's is mutable and the textarea sets it.</summary>
     public static readonly StyledProperty<string?> ValueProperty =
-        AvaloniaProperty.Register<AvonicTextarea, string?>(nameof(Value), "", defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicTextarea, string?>(nameof(Value), "", defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
 
     /// <summary>Ionic <c>label</c>. Beats <see cref="LabelContent"/>.</summary>
     public static readonly StyledProperty<string?> LabelProperty =
@@ -188,6 +189,10 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     public static readonly DirectProperty<AvonicTextarea, string?> CounterTextProperty =
         AvaloniaProperty.RegisterDirect<AvonicTextarea, string?>(nameof(CounterText), textarea => textarea.CounterText);
 
+    /// <summary>Defines the <see cref="ShownErrorText"/> property. For the template.</summary>
+    public static readonly DirectProperty<AvonicTextarea, string?> ShownErrorTextProperty =
+        AvaloniaProperty.RegisterDirect<AvonicTextarea, string?>(nameof(ShownErrorText), textarea => textarea.ShownErrorText);
+
     // ── Events ───────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Ionic <c>ionInput</c>: each edit by the user, after <see cref="Debounce"/>. Not when <see cref="Value"/> is set in code.</summary>
@@ -213,6 +218,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     private bool _didTextareaClearOnEdit;
     private string? _focusedValue;
     private string? _counterText;
+    private string? _shownErrorText;
 
     static AvonicTextarea()
     {
@@ -412,6 +418,10 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>Text that is placed under the textarea and displayed when an error is detected.</summary>
+    /// <remarks>
+    /// An error is the style classes <c>ion-touched</c> and <c>ion-invalid</c> together or, an extension, a validation error of
+    /// <see cref="Value"/>'s binding, which shows its own text (<see cref="ShownErrorText"/>) where this is null or empty.
+    /// </remarks>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
@@ -574,6 +584,16 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     {
         get => _counterText;
         private set => SetAndRaise(CounterTextProperty, ref _counterText, value);
+    }
+
+    /// <summary>
+    /// The error text the template shows while the textarea is invalid: <see cref="ErrorText"/>, or where that's null or empty, the first
+    /// error's that <see cref="Value"/>'s binding, or the app, has given it (<see cref="DataValidationErrors"/>). An extension.
+    /// </summary>
+    public string? ShownErrorText
+    {
+        get => _shownErrorText;
+        private set => SetAndRaise(ShownErrorTextProperty, ref _shownErrorText, value);
     }
 
     /// <summary>
@@ -745,9 +765,15 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
             _field.ForgetDebounce();
         }
         else if (change.Property == LabelProperty || change.Property == LabelContentProperty || change.Property == HelperTextProperty
-                 || change.Property == ErrorTextProperty || change.Property == AutomationProperties.NameProperty
+                 || change.Property == AutomationProperties.NameProperty
                  || change.Property == RequiredProperty)
         {
+            UpdateClasses();
+            UpdateAutomation();
+        }
+        else if (change.Property == ErrorTextProperty || LabelledTextField.IsErrorsProperty(change.Property))
+        {
+            ShownErrorText = _label.ShownErrorText(ErrorText);
             UpdateClasses();
             UpdateAutomation();
         }
@@ -771,7 +797,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
         PseudoClasses.Set(":label-text-wrapper-hidden", !HasLabel);
 
         // renderBottomContent: only with hint text or a counter.
-        PseudoClasses.Set(":has-bottom", !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(ErrorText) || (Counter && Maxlength is not null));
+        PseudoClasses.Set(":has-bottom", !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(ShownErrorText) || (Counter && Maxlength is not null));
     }
 
     /// <summary>What <c>render</c> puts on the native textarea.</summary>
@@ -977,7 +1003,7 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
     {
         if (_field.Native is { } native)
         {
-            _label.UpdateAutomation(native, Label, LabelContent, HelperText, ErrorText, Required);
+            _label.UpdateAutomation(native, Label, LabelContent, HelperText, ShownErrorText, Required);
         }
     }
 }

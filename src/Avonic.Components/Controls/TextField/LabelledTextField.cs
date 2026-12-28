@@ -52,8 +52,32 @@ internal sealed class LabelledTextField
     /// <summary>Follows the app's classes: call it after the host's <see cref="NativeButton"/> for the label is made.</summary>
     public void FollowClasses() => _host.Classes.CollectionChanged += OnClassesChanged;
 
-    /// <summary><c>checkInvalidState</c>: the app has marked it both touched and invalid.</summary>
-    public bool IsInvalid => _host.Classes.Contains(TouchedClass) && _host.Classes.Contains(InvalidClass);
+    /// <summary>
+    /// <c>checkInvalidState</c>: the app has marked it both touched and invalid. Or, an extension, it has validation errors, which
+    /// the themes read as <c>:error</c>.
+    /// </summary>
+    public bool IsInvalid =>
+        (_host.Classes.Contains(TouchedClass) && _host.Classes.Contains(InvalidClass)) || DataValidationErrors.GetHasErrors(_host);
+
+    /// <summary>Whether a change of <paramref name="property"/> can change <see cref="IsInvalid"/> or <see cref="ShownErrorText"/>.</summary>
+    public static bool IsErrorsProperty(AvaloniaProperty property) =>
+        property == DataValidationErrors.ErrorsProperty || property == DataValidationErrors.HasErrorsProperty;
+
+    /// <summary>
+    /// The error text to show while <see cref="IsInvalid"/>: the app's, or where it has none, the first validation error's that has
+    /// one. An exception's is its message, as its <c>ToString()</c> has the stack.
+    /// </summary>
+    public string? ShownErrorText(string? errorText)
+    {
+        if (!string.IsNullOrEmpty(errorText) || !DataValidationErrors.GetHasErrors(_host))
+        {
+            return errorText;
+        }
+
+        return DataValidationErrors.GetErrors(_host)?
+            .Select(error => error is Exception exception ? exception.Message : error.ToString())
+            .FirstOrDefault(text => !string.IsNullOrEmpty(text));
+    }
 
     /// <summary>
     /// Follows the template's wrapper, the <c>&lt;label&gt;</c>, and the presenter of the <c>label</c> slot. Call it after the

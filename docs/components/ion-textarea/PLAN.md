@@ -183,6 +183,10 @@ Pseudoclasses, from Ionic's host classes and reflected attributes: `:has-value`,
 `:fill-solid`, `:fill-outline`, `:shape-round`, `:label-placement-*`, `:textarea-disabled`, `:readonly`, `:auto-grow`, `:cols`,
 and `:in-item`, `:label-text-wrapper-hidden`, `:has-bottom`, `:ion-hover` for the template.
 
+## Validation errors (#379)
+
+As `ion-input`'s, through what they share: see [its plan](../ion-input/PLAN.md#validation-errors-379).
+
 ## Dependencies
 
 `ion-input` (#24), `ion-item` (#6), `ion-button` (#10): merged.
