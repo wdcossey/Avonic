@@ -381,3 +381,11 @@ checkbox, the toggle, the radio group and the select (`FormControlValidationTest
 format.` Bound to a `DateTime` it's a validation error, as it should be. From the stack trace, `TypeUtilities.TryConvert` calls the
 type's `TypeConverter`, which throws, and nothing up to `SetValue` catches it. So an app whose radio or option has a value the enum doesn't
 have gets an exception at the tap, not an error on the control; the control has done nothing wrong by then, and doesn't catch it.
+
+## On Android, a control's help text may take the place of its name and its value
+
+**Read in 12.1.4's decompiled `Avalonia.Android`, not tried with TalkBack** (#379). Its accessibility node takes `Text` from the peer's
+value or name, and `ContentDescription` from the peer's help text. TalkBack is said to read a node's `ContentDescription` instead of its
+`Text`, where the node isn't editable. If so, a control with a hint is read as the hint alone: a checkbox by its helper text, and any
+control by its validation error, without its name or value. Android's own hint for a node is `HintText` or `Error`, which Avalonia
+doesn't set. To check on a phone before it's reported.

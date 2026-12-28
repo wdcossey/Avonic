@@ -222,6 +222,8 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
     static AvonicInput()
     {
+        ValidationErrors.Follow<AvonicInput>(input => input.UpdateErrorText());
+
         // The host isn't a tab stop: the native input inside it is.
         FocusableProperty.OverrideDefaultValue<AvonicInput>(false);
     }
@@ -825,7 +827,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         {
             UpdateAutomation();
         }
-        else if (change.Property == ErrorTextProperty || ValidationErrors.Changed(this, change.Property))
+        else if (change.Property == ErrorTextProperty)
         {
             UpdateErrorText();
         }

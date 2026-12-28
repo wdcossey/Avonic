@@ -286,13 +286,30 @@ the searchbar's native field and the range's knobs.
 | W07 | Errors with no binding (`DataValidationErrors.SetErrors`): the first with a text; `ErrorConverter` rewords or drops one |
 | W08 | Out of the page and back, it shows the error its data context gives then |
 | W09 | The error is on the control alone: not on a radio, an item inside the group or around the control, or any part |
-| W10 | A screen reader is told of each new help text once, and of the checkbox's and the toggle's name, which has the helper text only while it shows |
+| W10 | A screen reader is told of each new help text once, and of the checkbox's and the toggle's name, which has the helper text only while it shows. What an `ErrorConverter` rewords or drops is never said, though Avalonia sets the raw error first |
 | W11 | The peer never gives the raw errors, which have an exception's stack |
 | W12 | The error's room goes with it. A checkbox or a toggle with no label has no place for the text, as Ionic's is in the label |
 | W13 | A choice rejected while the select's popover is open: the error is on the select, and the popover stays open with the choice in it |
 | W14 | The OTP's error is its group's help text, with nothing for a failed conversion, whose text quotes the code; the boxes have the look and no error of their own |
 | W15 | Each arrangement the themes tell apart, in an item and not, looks as it does with the two classes, pixel for pixel |
 | W16 | An error the model cleared by itself can stay, as V17 |
+| W17 | The five on a page, for the picture |
+| W18 | A long error wraps, in the group too, whose text had no wrapping of its own |
+
+| # | Behaviour, of the five with no look (the second PR) |
+|---|---|
+| X01 | A model's error is on the control at once, `:error`, and its text is the help text, each change of it raised once, and never the raw error an `ErrorConverter` rewords or drops |
+| X02 | A value the model takes and calls wrong stays, with the error; one it accepts clears it |
+| X03 | A value the model's setter throws on stays, with the exception's `Message` and not its stack |
+| X04 | A value that can't be converted gives Avalonia's text; a range bound to a null number too, unless the binding has a `TargetNullValue` |
+| X05 | Errors with no binding; the first with a text is said |
+| X06 | The error is on the control alone, in an item too, and one element says it: no segment button, day or wheel, nor the group around the searchbar's native field |
+| X07 | Both of a range's knobs say it |
+| X08 | The app's help text comes first, a tip last |
+| X09 | A password searchbar's failed conversion isn't said, as its text quotes the password |
+| X10 | An app's style for the searchbar's native field wins while it applies, and the error is said when it goes |
+| X11 | The theme gives no look, pixel for pixel, and an app's `:error` style works |
+| X12 | A datetime's error isn't on its wheels |
 
 ## Dependencies
 

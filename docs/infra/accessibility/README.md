@@ -19,7 +19,8 @@ is what takes focus, and an exception's is its message. The control the errors a
 out (`TextFieldHostPeer`), or it hands on the raw ones, with what was typed into a password. A control that is itself what's read
 (`AvonicCheckbox`, `AvonicToggle`, `AvonicRadioGroup`, `AvonicSelect`, `AvonicInputOtp`'s group) gives the text from its own peer, through
 `Behaviors/ValidationErrors.HelpText`, which takes the raw errors out of the base peer's; the OTP's has none for a failed conversion, as
-that quotes the code.
+that quotes the code. On Android a help text may be read
+instead of the name and the value: `docs/infra/avalonia-issues.md`, not tried.
 
 | Platform | API | Avalonia's docs say |
 |---|---|---|

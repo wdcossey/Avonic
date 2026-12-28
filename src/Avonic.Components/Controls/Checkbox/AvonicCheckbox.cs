@@ -117,6 +117,8 @@ public class AvonicCheckbox : ContentControl, IItemControl
 
     static AvonicCheckbox()
     {
+        ValidationErrors.Follow<AvonicCheckbox>(checkbox => checkbox.UpdateHint());
+
         // tabindex: 0, unless disabled, which a disabled control already isn't.
         FocusableProperty.OverrideDefaultValue<AvonicCheckbox>(true);
 
@@ -346,7 +348,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         {
             UpdatePlacement();
         }
-        else if (change.Property == HelperTextProperty || change.Property == ErrorTextProperty || ValidationErrors.Changed(this, change.Property))
+        else if (change.Property == HelperTextProperty || change.Property == ErrorTextProperty)
         {
             UpdateHint();
         }

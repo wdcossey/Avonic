@@ -164,6 +164,8 @@ public class AvonicInputOtp : ContentControl
 
     static AvonicInputOtp()
     {
+        ValidationErrors.Follow<AvonicInputOtp>(otp => otp.OnErrorsChanged());
+
         // The host isn't a tab stop: a box inside it is.
         FocusableProperty.OverrideDefaultValue<AvonicInputOtp>(false);
     }
@@ -498,12 +500,15 @@ public class AvonicInputOtp : ContentControl
         {
             UpdateClasses();
         }
-        else if (ValidationErrors.Changed(this, change.Property))
-        {
-            // An OTP has no errorText, so only its peer says what the error is, and never the code, which a failed conversion quotes.
-            UpdateClasses();
-            ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null, masked: true));
-        }
+    }
+
+    /// <summary>
+    /// An OTP has no <c>errorText</c>, so only its peer says what the error is, and never the code, which a failed conversion quotes.
+    /// </summary>
+    private void OnErrorsChanged()
+    {
+        UpdateClasses();
+        ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null, masked: true));
     }
 
     /// <inheritdoc/>

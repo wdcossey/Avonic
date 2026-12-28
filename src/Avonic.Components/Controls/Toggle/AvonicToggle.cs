@@ -194,6 +194,8 @@ public class AvonicToggle : ContentControl, IItemControl
 
     static AvonicToggle()
     {
+        ValidationErrors.Follow<AvonicToggle>(toggle => toggle.UpdateErrorText());
+
         // tabindex="0", unless disabled, which Avalonia already leaves out.
         FocusableProperty.OverrideDefaultValue<AvonicToggle>(true);
 
@@ -480,11 +482,13 @@ public class AvonicToggle : ContentControl, IItemControl
         {
             UpdateClasses();
         }
-        else if (change.Property == ErrorTextProperty || ValidationErrors.Changed(this, change.Property))
+        else if (change.Property == ErrorTextProperty)
         {
-            ShownErrorText = ValidationErrors.ShownText(this, ErrorText);
+            UpdateErrorText();
         }
     }
+
+    private void UpdateErrorText() => ShownErrorText = ValidationErrors.ShownText(this, ErrorText);
 
     /// <summary><c>render</c>'s host classes.</summary>
     private void UpdateClasses()

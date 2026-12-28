@@ -25,14 +25,24 @@ internal static class ValidationErrors
         (host.Classes.Contains(TouchedClass) && host.Classes.Contains(InvalidClass)) || DataValidationErrors.GetHasErrors(host);
 
     /// <summary>
-    /// Whether a change of <paramref name="property"/> on <paramref name="host"/> can change what the others here give. When the
-    /// first error comes and when the last goes, <c>Errors</c> changes and then <c>HasErrors</c>: only the second counts, so that a
-    /// screen reader isn't told of the moment between them.
+    /// Calls <paramref name="changed"/> whenever what the others here give can have changed: from the control's static constructor.
+    /// A class handler, not <c>OnPropertyChanged</c>: with an <c>ErrorConverter</c>, Avalonia sets the raw errors, and then the
+    /// converted ones from its own class handler, which this comes after, so the raw ones are never seen. When the first error comes
+    /// and when the last goes, <c>Errors</c> changes and then <c>HasErrors</c>: only the second counts, so that a screen reader
+    /// isn't told of the moment between them.
     /// </summary>
-    public static bool Changed(Control host, AvaloniaProperty property) =>
-        property == DataValidationErrors.HasErrorsProperty
-        || (property == DataValidationErrors.ErrorsProperty && DataValidationErrors.GetHasErrors(host)
-            && DataValidationErrors.GetErrors(host)?.Any() == true);
+    public static void Follow<T>(Action<T> changed)
+        where T : Control
+    {
+        DataValidationErrors.HasErrorsProperty.Changed.AddClassHandler<T>((host, _) => changed(host));
+        DataValidationErrors.ErrorsProperty.Changed.AddClassHandler<T>((host, _) =>
+        {
+            if (DataValidationErrors.GetHasErrors(host) && DataValidationErrors.GetErrors(host)?.Any() == true)
+            {
+                changed(host);
+            }
+        });
+    }
 
     /// <summary>
     /// The error text to show while <see cref="IsInvalid"/>: the app's, or where it has none, the first validation error's that has

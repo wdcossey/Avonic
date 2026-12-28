@@ -106,6 +106,7 @@ public class AvonicRadioGroup : ItemsControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicRadioGroup>(false);
 
         ValueProperty.Changed.AddClassHandler<AvonicRadioGroup>((group, _) => group.OnValueChanged());
+        ValidationErrors.Follow<AvonicRadioGroup>(group => group.UpdateHint());
         HelperTextProperty.Changed.AddClassHandler<AvonicRadioGroup>((group, _) => group.UpdateHint());
         ErrorTextProperty.Changed.AddClassHandler<AvonicRadioGroup>((group, _) => group.UpdateHint());
     }
@@ -323,16 +324,6 @@ public class AvonicRadioGroup : ItemsControl
     }
 
     private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateHint();
-
-    /// <inheritdoc/>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (ValidationErrors.Changed(this, change.Property))
-        {
-            UpdateHint();
-        }
-    }
 
     /// <summary>
     /// <c>renderHintText</c>: the top only with helper or error text, the helper text's node empty when invalid, and the error

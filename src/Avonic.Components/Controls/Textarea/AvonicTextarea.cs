@@ -223,6 +223,8 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
 
     static AvonicTextarea()
     {
+        ValidationErrors.Follow<AvonicTextarea>(textarea => textarea.UpdateErrorText());
+
         // The host isn't a tab stop: the native textarea inside it is.
         FocusableProperty.OverrideDefaultValue<AvonicTextarea>(false);
 
@@ -775,17 +777,23 @@ public class AvonicTextarea : TemplatedControl, IItemControl, IInputHost
             UpdateClasses();
             UpdateAutomation();
         }
-        else if (change.Property == ErrorTextProperty || ValidationErrors.Changed(this, change.Property))
+        else if (change.Property == ErrorTextProperty)
         {
-            ShownErrorText = ValidationErrors.ShownText(this, ErrorText);
-            UpdateClasses();
-            UpdateAutomation();
+            UpdateErrorText();
         }
         else if (change.Property == LabelPlacementProperty || change.Property == FillProperty || change.Property == ShapeProperty
                  || change.Property == IsEnabledProperty)
         {
             UpdateClasses();
         }
+    }
+
+    /// <summary>The error text that shows: the app's, or a validation error's.</summary>
+    private void UpdateErrorText()
+    {
+        ShownErrorText = ValidationErrors.ShownText(this, ErrorText);
+        UpdateClasses();
+        UpdateAutomation();
     }
 
     /// <summary><c>render</c>'s host classes, and the reflected <c>cols</c> and <c>auto-grow</c> attributes.</summary>

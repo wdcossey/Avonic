@@ -232,6 +232,8 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     static AvonicSelect()
     {
+        ValidationErrors.Follow<AvonicSelect>(select => select.UpdateErrorText());
+
         // The hidden <button> is a tab stop.
         FocusableProperty.OverrideDefaultValue<AvonicSelect>(true);
         // overflow: visible, for the floating label over the outline. A TemplatedControl clips by default.
@@ -625,11 +627,9 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
             UpdateClasses();
             UpdateAutomation();
         }
-        else if (change.Property == ErrorTextProperty || ValidationErrors.Changed(this, change.Property))
+        else if (change.Property == ErrorTextProperty)
         {
-            ShownErrorText = ValidationErrors.ShownText(this, ErrorText);
-            UpdateClasses();
-            UpdateAutomation();
+            UpdateErrorText();
         }
         else if (change.Property == IsEnabledProperty)
         {
@@ -644,6 +644,14 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
         {
             UpdateAutomation();
         }
+    }
+
+    /// <summary>The error text that shows: the app's, or a validation error's.</summary>
+    private void UpdateErrorText()
+    {
+        ShownErrorText = ValidationErrors.ShownText(this, ErrorText);
+        UpdateClasses();
+        UpdateAutomation();
     }
 
     private void OnLabelContentChanged(object? sender, AvaloniaPropertyChangedEventArgs e)

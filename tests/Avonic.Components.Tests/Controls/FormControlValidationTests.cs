@@ -23,7 +23,7 @@ using Stage = Avonic.Components.Tests.Controls.AvonicPopoverTests.Stage;
 namespace Avonic.Components.Tests.Controls;
 
 /// <summary>
-/// A binding's validation errors on the form controls whose Ionic component has an invalid look (#379): W01 to W15 in "Validation
+/// A binding's validation errors on the form controls whose Ionic component has an invalid look (#379): W01 to W18 in "Validation
 /// errors: the other form controls" in docs/components/ion-input/PLAN.md. The input's and the textarea's are
 /// <see cref="TextFieldValidationTests"/>. An extension: Ionic has only the app's <c>ion-touched</c> and <c>ion-invalid</c>.
 /// </summary>
@@ -35,6 +35,7 @@ public class FormControlValidationTests
     private const string Toggle = "ion-toggle";
     private const string RadioGroup = "ion-radio-group";
     private const string Select = "ion-select";
+    private const string OneTimeCode = "ion-input-otp";
 
     private sealed class Model : INotifyDataErrorInfo, INotifyPropertyChanged
     {
@@ -564,6 +565,48 @@ public class FormControlValidationTests
         Assert.Equal(["First", "Second", "Helper"], raised);
     }
 
+    /// <summary>The control's text is the same all along, so only the errors coming and going say that it shows.</summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Tags))]
+    public void W10_A_Screen_Reader_Is_Told_Of_The_Apps_Own_Error_Text_Too(string tag)
+    {
+        var model = new Model();
+        var field = new Field(tag) { HelperText = "Helper", ErrorText = "Mine" }.Bind(model);
+        using var scene = new Scene(field.Host);
+        var raised = HelpTexts(field.Peer);
+        model.SetErrors("First");
+        model.SetErrors();
+        Assert.Equal(["Mine", "Helper"], raised);
+    }
+
+    /// <summary>
+    /// Avalonia sets the raw errors, and then the converted ones: what the app rewords or drops isn't said, nor shown, in between.
+    /// </summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Tags))]
+    [InlineData(OneTimeCode)]
+    public void W10_What_An_Error_Converter_Rewords_Or_Drops_Is_Never_Said(string tag)
+    {
+        var host = tag == OneTimeCode ? new AvonicInputOtp() : new Field(tag).Host;
+        DataValidationErrors.SetErrorConverter(host, error => error is TimeoutException ? null! : $"Reworded {error}");
+        using var scene = new Scene(host);
+        var raised = HelpTexts(ControlAutomationPeer.CreatePeerForElement(host));
+        var shown = new List<object?>();
+        host.PropertyChanged += (_, e) =>
+        {
+            if (e.Property.Name == "ShownErrorText")
+            {
+                shown.Add(e.NewValue);
+            }
+        };
+
+        DataValidationErrors.SetErrors(host, ["one"]);
+        DataValidationErrors.SetErrors(host, ["two"]);
+        DataValidationErrors.SetErrors(host, [new TimeoutException("The server's address")]);
+        Assert.Equal(["Reworded one", "Reworded two", ""], raised.Select(text => text ?? ""));
+        Assert.Equal(tag is OneTimeCode or Checkbox ? [] : ["Reworded one", "Reworded two", null], shown);
+    }
+
     [AvaloniaTheory]
     [InlineData(Checkbox)]
     [InlineData(Toggle)]
@@ -638,6 +681,20 @@ public class FormControlValidationTests
         Assert.Contains(":error", field.Host.Classes);
         Assert.Null(field.OnScreen);
         Assert.Equal("Not that", field.HelpText);
+    });
+
+    /// <summary>Avalonia's text for a failed conversion is long, and an app writes its own model's: a line of text wraps, as Ionic's.</summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(TagsAndThemes))]
+    public void W18_A_Long_Error_Wraps(string tag, bool themed) => InTheme(themed, () =>
+    {
+        var field = new Field(tag);
+        using var scene = new Scene(Page(field.Host), 200, 400);
+        DataValidationErrors.SetErrors(field.Host, ["Could not convert 'x' (System.String) to System.Int32."]);
+        Settle();
+        var text = field.Host.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Name == "PART_ErrorText");
+        Assert.True(text.TextLayout.TextLines.Count > 1, $"{text.TextLayout.TextLines.Count} line");
+        Assert.InRange(text.TextLayout.Width, 1, 200);
     });
 
     // ── The select's interface ───────────────────────────────────────────────────────────────
