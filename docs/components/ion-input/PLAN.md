@@ -286,7 +286,7 @@ the searchbar's native field and the range's knobs.
 | W07 | Errors with no binding (`DataValidationErrors.SetErrors`): the first with a text; `ErrorConverter` rewords or drops one |
 | W08 | Out of the page and back, it shows the error its data context gives then |
 | W09 | The error is on the control alone: not on a radio, an item inside the group or around the control, or any part |
-| W10 | A screen reader is told of each new help text once, and not while the app's own comes first, and of the checkbox's and the toggle's name, which has the helper text only while it shows. What an `ErrorConverter` rewords or drops is never said, though Avalonia sets the raw error first |
+| W10 | A screen reader is told of each new help text once, and not while the app's own comes first, which a tip doesn't, and of the checkbox's and the toggle's name, which has the helper text only while it shows. What an `ErrorConverter` rewords or drops is never said, though Avalonia sets the raw error first |
 | W11 | The peer never gives the raw errors, which have an exception's stack |
 | W12 | The error's room goes with it. A checkbox or a toggle with no label has no place for the text, as Ionic's is in the label |
 | W13 | A choice rejected while the select's popover is open: the error is on the select, and the popover stays open with the choice in it |

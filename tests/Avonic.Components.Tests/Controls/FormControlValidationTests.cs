@@ -642,6 +642,27 @@ public class FormControlValidationTests
         Assert.Equal("Mine", peer.GetHelpText());
     }
 
+    /// <summary>The hint comes before a tip with the app's classes too, as a browser takes aria-describedby before title.</summary>
+    [AvaloniaTheory]
+    [InlineData(Checkbox)]
+    [InlineData(Toggle)]
+    [InlineData(RadioGroup)]
+    public void W10_The_Hint_Comes_Before_A_Tip(string tag)
+    {
+        var field = new Field(tag) { HelperText = "Helper", ErrorText = "Required" };
+        ToolTip.SetTip(field.Host, "Tip");
+        using var scene = new Scene(field.Host);
+        var raised = HelpTexts(field.Peer);
+        Assert.Equal("Helper", field.HelpText);
+        field.Host.Classes.AddRange(["ion-touched", "ion-invalid"]);
+        Assert.Equal("Required", field.HelpText);
+        Assert.Equal(["Required"], raised);
+
+        field.Host.Classes.RemoveAll(["ion-touched", "ion-invalid"]);
+        (field.HelperText, field.ErrorText) = (null, null);
+        Assert.Equal("Tip", field.HelpText);
+    }
+
     [AvaloniaTheory]
     [InlineData(Checkbox)]
     [InlineData(Toggle)]
