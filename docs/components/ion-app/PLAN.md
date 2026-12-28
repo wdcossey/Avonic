@@ -110,7 +110,8 @@ Each becomes a test in `AvonicAppTests`, named after its number.
 
 - A1 While the root isn't padded by Avalonia (`TopLevel.AutoSafeAreaPadding` off, Avalonia's `viewport-fit=cover`), the four
   `Avonic.SafeArea*` keys are the insets, in the `TopLevel`'s resources, so that the overlay layer has them too, and they follow
-  `SafeAreaChanged`.
+  `SafeAreaChanged`. They stay when an app replaces the `TopLevel`'s `Resources` or changes its `Styles` (#448): they're in
+  `topLevel.Styles.Resources`, read after `Resources`, so an app's own key there still wins.
 - A2 While Avalonia pads the root, they're left to the theme's 0, and they follow the property turning off and on.
 - A3 An app taken out takes them away.
 

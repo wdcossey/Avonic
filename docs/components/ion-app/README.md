@@ -123,7 +123,10 @@ The sample's `ion-app` page has a line with what the pane reports, for a real Wi
 
 While the root isn't padded by Avalonia, the four `Avonic.SafeArea*` keys are the insets, in the `TopLevel`'s resources, so that
 overlays have them too: as an Ionic page with `viewport-fit=cover` gets `env(safe-area-inset-*)`. While Avalonia pads it, which
-is its default, they're the theme's 0. To run edge to edge:
+is its default, they're the theme's 0. An app's own key in the `TopLevel`'s `Resources` wins over them, and one in the
+application's doesn't. They're kept in the resources of the `TopLevel`'s `Styles` collection (`topLevel.Styles.Resources`), so an app
+that replaces the `TopLevel`'s `Resources`, or clears or adds to its `Styles`, keeps them (#448); one that replaces
+`Styles.Resources` itself loses them. To run edge to edge:
 
 ```csharp
 TopLevel.SetAutoSafeAreaPadding(root, false);     // root: the TopLevel's Content
