@@ -207,7 +207,7 @@ clear button is that button's, which `NativeButton` already arranges. The clear 
 An extension, for the input and the textarea, through what they share (`Controls/TextField/LabelledTextField`). Ionic has no
 counterpart: its field is invalid when the app puts `ion-touched` and `ion-invalid` on it. An Avalonia app expects a binding's
 errors to show by themselves, as on Avalonia's `TextBox`: a model's `INotifyDataErrorInfo`, a setter that throws, a value that
-can't be converted. The other form controls come after the maintainer has agreed to the mapping.
+can't be converted. The other form controls come after, [below](#validation-errors-the-other-form-controls-379).
 
 **What Avalonia 12.1.4 does,** read in its decompiled source and tried in a headless app:
 
@@ -250,6 +250,49 @@ can't be converted. The other form controls come after the maintainer has agreed
 Avalonia's own pseudoclass: a pseudoclass of ours for "either" would have to change the class list from inside its own change, which
 breaks Avalonia's `Classes.Clear()`. The text is a new read-only `ShownErrorText`, for the template, as `CounterText` is:
 `ErrorText`, or the first error's text. `ErrorText` itself isn't set, so an app reads back only what it set. No reflection is used.
+
+## Validation errors: the other form controls (#379)
+
+The maintainer has agreed to the mapping (28 Dec 2026), and it holds for every control: an error shows at once, not only once the
+user has been in the control, and a failed conversion shows Avalonia's own text unless the app sets `ErrorText`. So the rest do as the
+input does, with what's common in `Behaviors/ValidationErrors`, moved there from `LabelledTextField` with no change to the two text fields.
+
+**With an invalid look in Ionic,** in one PR:
+
+| Control | Validated | The look and the text | Who tells a screen reader |
+|---|---|---|---|
+| `AvonicCheckbox` | `Checked` | the error text under the label; the control writes its parts itself, so it needs no `ShownErrorText` | its own peer |
+| `AvonicToggle` | `Checked` | the error text under the label | its own peer |
+| `AvonicRadioGroup` | `Value` | the error text at the top; the radios have none of it | the group's peer |
+| `AvonicSelect` | `Value` | the text, and the invalid colour on the border, the label and the icon | its own peer |
+| `AvonicInputOtp` | `Value` | every box's border. Ionic gives it no `errorText`, so it shows no text | the group's peer, never quoting the code |
+
+`Indeterminate` isn't validated, though it binds two-way: a control keeps one set of errors, so a second validated property would
+clear the first one's.
+
+**With none,** in a second PR: `AvonicSearchbar`, `AvonicRange`, `AvonicSegment`, `AvonicDatetime` and `AvonicPickerColumn`, all on
+`Value`. Neither `<name>.md.css` nor `<name>.js` reads `ion-invalid`, so no look and no text is made up. They take the errors, have
+Avalonia's `:error` for an app to style, and a screen reader gets the text: from the control's peer, or from what it focuses inside,
+the searchbar's native field and the range's knobs.
+
+| # | Behaviour, of the five with a look |
+|---|---|
+| W01 | A model's error shows as soon as the control does, once, in place of the helper text, and is the peer's help text; without it the helper text is back |
+| W02 | A choice the model takes and calls wrong shows the error and stays chosen; one it accepts clears it |
+| W03 | A choice the model's setter throws on: the exception's `Message`; the control keeps showing the user's choice, as a text field keeps what was typed, and the model its last good value |
+| W04 | A value that can't be converted: a radio's or an option's that isn't the model's type, and a `bool?` that is null, for which the binding's `TargetNullValue` says what it is |
+| W05 | The app's `ErrorText` beats the error's own; null or empty, the error's shows |
+| W06 | The app's classes work as they did; an error doesn't add or remove one |
+| W07 | Errors with no binding (`DataValidationErrors.SetErrors`): the first with a text; `ErrorConverter` rewords or drops one |
+| W08 | Out of the page and back, it shows the error its data context gives then |
+| W09 | The error is on the control alone: not on a radio, an item inside the group or around the control, or any part |
+| W10 | A screen reader is told of each new help text once, and of the checkbox's and the toggle's name, which has the helper text only while it shows |
+| W11 | The peer never gives the raw errors, which have an exception's stack |
+| W12 | The error's room goes with it. A checkbox or a toggle with no label has no place for the text, as Ionic's is in the label |
+| W13 | A choice rejected while the select's popover is open: the error is on the select, and the popover stays open with the choice in it |
+| W14 | The OTP's error is its group's help text, with nothing for a failed conversion, whose text quotes the code; the boxes have the look and no error of their own |
+| W15 | Each arrangement the themes tell apart, in an item and not, looks as it does with the two classes, pixel for pixel |
+| W16 | An error the model cleared by itself can stay, as V17 |
 
 ## Dependencies
 

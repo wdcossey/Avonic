@@ -109,6 +109,8 @@ rounding of a pixel: the track at 338, 16.5 in an item, the stacked label's box 
 
 ## Deliberate differences
 
+- **A binding's validation error shows at once** (#379, an extension), as the input's does, where Ionic waits for `ion-touched`:
+  [measured there](../ion-input/COMPARISON.md#deliberate-differences-and-gaps).
 - **A finger flips the toggle 16 px into a drag, where Chromium takes 27.** Ionic's gesture captures at 5 px and flips 10 px
   later, which a mouse shows: 16. Chromium holds a finger's `touchmove`s back until it's 15 px from the press, so Ionic first
   hears of the finger at 16 px, captures there, and flips at 27. That's Chromium's input pipeline, not Ionic, and Avalonia has

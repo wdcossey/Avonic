@@ -86,6 +86,8 @@ Boxes are x, y, width, height in the window, asserted within 0.6 px unless said.
 
 ## Deliberate differences
 
+- **A binding's validation error shows at once** (#379, an extension), as the input's does, where Ionic waits for `ion-touched`:
+  [measured there](../ion-input/COMPARISON.md#deliberate-differences-and-gaps).
 - **`interfaceOptions`** is a dictionary of the overlay's property names to values, not a JavaScript object spread into it. See
   the plan; a typed object per interface is for the maintainer to decide.
 - **The options are `Items`**, `AvonicSelectOption` controls, not data with a template: there's no `ItemsSource`. An app with a list

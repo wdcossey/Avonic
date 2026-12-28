@@ -62,7 +62,7 @@
                             <StackPanel.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                     <Binding Path="HelperText" RelativeSource="{RelativeSource TemplatedParent}" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
-                                    <Binding Path="ErrorText" RelativeSource="{RelativeSource TemplatedParent}" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+                                    <Binding Path="ShownErrorText" RelativeSource="{RelativeSource TemplatedParent}" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
                                 </MultiBinding>
                             </StackPanel.IsVisible>
                             <!-- .helper-text: var(ion-color-step-700, var(ion-text-color-step-300, #4d4d4d)) -->
@@ -76,7 +76,7 @@
                             <!-- .error-text: display: none until invalid. var(ion-color-danger, #c5000f) -->
                             <TextBlock Name="PART_ErrorText"
                                        Classes="supporting-text"
-                                       Text="{TemplateBinding ErrorText}"
+                                       Text="{TemplateBinding ShownErrorText}"
                                        TextWrapping="Wrap"
                                        TextTrimming="None"
                                        Foreground="{DynamicResource Avonic.Color.DangerBrush}"
@@ -221,12 +221,12 @@
             <Setter Property="TextElement.FontSize" Value="16" />
         </Style>
 
-        <!-- :host(.ion-touched.ion-invalid): the error text replaces the helper text. -->
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText">
+        <!-- :host(.ion-touched.ion-invalid), or a binding's validation error (#379): the error text replaces the helper text. -->
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText, ^:error /template/ TextBlock#PART_HelperText">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText">
-            <Setter Property="IsVisible" Value="{Binding ErrorText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText, ^:error /template/ TextBlock#PART_ErrorText">
+            <Setter Property="IsVisible" Value="{Binding $parent[c:AvonicToggle].ShownErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </Style>
 
         <!-- .toggle-icon: background: var(track-background); transition: background-color 160ms, CSS's default ease. -->

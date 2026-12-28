@@ -25,6 +25,8 @@ terms.Classes.Set("ion-touched", true);
 terms.Classes.Set("ion-invalid", !terms.Checked);
 ```
 
+The error of a binding on `Checked` shows by itself, with no classes: see [Extensions](#extensions).
+
 ## API
 
 ### Properties
@@ -114,11 +116,25 @@ first frame, for the transition. `PART_NativeWrapper` holds the box and `PART_Fo
 
 ## Extensions
 
-None.
+- **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). `Checked` takes part in
+  Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, or a setter that throws, makes the checkbox
+  look as `ion-touched ion-invalid` do, at once, whether or not the user has touched it. It clears with the error. No class is added or
+  removed. The checkbox keeps showing the user's choice when the model rejects it, as a text field keeps what was typed.
+  - The text shown, and the help text for a screen reader, is the app's `ErrorText`, or where that's null or empty, the first error's (an
+    exception's `Message`).
+  - A `bool?` that is null can't be converted to `Checked`, so the checkbox opens unchecked with Avalonia's text for it, `Could not convert
+    '(null)' (null) to 'System.Boolean'.` Say what it means in the binding: `{Binding Agreed, TargetNullValue=False}`.
+  - `DataValidationErrors.SetErrors(checkbox, …)` shows errors with no binding, such as a server's. An app's styles can read Avalonia's
+    `:error` pseudoclass, as the theme does. Data annotations need `AppBuilder.WithDataAnnotationsValidation()`, or a model that gives them
+    through `INotifyDataErrorInfo`.
+  - With no label the text has no place, as Ionic's: the checkbox looks as it did, and only a screen reader has it.
+  - The five controls with a look for it, light and dark, headless: ![](../ion-input/compare/validation-controls.png)
 
 ## Known gaps
 
 - `aria-invalid` has no Avalonia equivalent.
+- A value reset from the view model can leave a validation error showing, as on Avalonia's `TextBox`, until the user changes it or the
+  app calls `DataValidationErrors.ClearErrors`: [the case](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
 - The few pixels an `inline-block` line box adds around a standalone checkbox aren't there.
 - A standalone label longer than the page ends in an ellipsis, where Ionic's `inline-block` overflows the page with its box off screen.
 - A parent that arranges it narrower than it measured it clips the label without an ellipsis.

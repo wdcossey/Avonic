@@ -315,7 +315,7 @@
         <Style Selector="^:ion-color">
             <Setter Property="HighlightBrush" Value="{Binding (b:ColorPalette.Base), RelativeSource={RelativeSource Self}}" />
         </Style>
-        <!-- :host(.ion-valid), then :host(.ion-touched.ion-invalid), which beats it -->
+        <!-- :host(.ion-valid), then :host(.ion-touched.ion-invalid), which beats it, or a binding's validation error (#379) -->
         <Style Selector="^.ion-valid">
             <Setter Property="HighlightBrush">
                 <MultiBinding Converter="{x:Static b:Css.Var}">
@@ -324,7 +324,7 @@
                 </MultiBinding>
             </Setter>
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid">
+        <Style Selector="^.ion-touched.ion-invalid, ^:error">
             <Setter Property="HighlightBrush">
                 <MultiBinding Converter="{x:Static b:Css.Var}">
                     <DynamicResource ResourceKey="Avonic.InputOtp.HighlightColorInvalid" />

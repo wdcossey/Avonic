@@ -177,6 +177,10 @@ budget down by one.
 
 None.
 
+## Validation errors (#379)
+
+With the other form controls': see [the input's plan](../ion-input/PLAN.md#validation-errors-the-other-form-controls-379).
+
 ## Deliberate differences
 
 - `ionChange`'s detail has no `event`. Ionic passes the DOM event that caused it; a click here comes from `NativeButton`, which

@@ -1,6 +1,6 @@
-using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
 
@@ -11,8 +11,5 @@ namespace Avonic.Components.Controls;
 /// </summary>
 internal sealed class TextFieldHostPeer(Control owner) : NoneAutomationPeer(owner)
 {
-    protected override string? GetHelpTextCore() =>
-        DataValidationErrors.GetHasErrors(Owner) && string.IsNullOrWhiteSpace(AutomationProperties.GetHelpText(Owner))
-            ? ToolTip.GetTip(Owner) as string
-            : base.GetHelpTextCore();
+    protected override string? GetHelpTextCore() => ValidationErrors.HelpText(Owner, base.GetHelpTextCore(), hint: null);
 }

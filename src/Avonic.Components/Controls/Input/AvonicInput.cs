@@ -825,7 +825,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         {
             UpdateAutomation();
         }
-        else if (change.Property == ErrorTextProperty || LabelledTextField.IsErrorsProperty(change.Property))
+        else if (change.Property == ErrorTextProperty || ValidationErrors.Changed(this, change.Property))
         {
             UpdateErrorText();
         }
@@ -855,7 +855,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// <summary>The error text and what follows it: the bottom row and the native input's hint.</summary>
     private void UpdateErrorText()
     {
-        ShownErrorText = _label.ShownErrorText(ErrorText, masked: Type == InputType.Password);
+        ShownErrorText = ValidationErrors.ShownText(this, ErrorText, masked: Type == InputType.Password);
         UpdateClasses();
         UpdateAutomation();
     }

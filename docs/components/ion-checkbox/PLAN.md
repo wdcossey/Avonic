@@ -142,6 +142,10 @@ Each becomes a test. Ids are the checkboxes in the measurement scene.
 
 None.
 
+## Validation errors (#379)
+
+With the other form controls': see [the input's plan](../ion-input/PLAN.md#validation-errors-the-other-form-controls-379).
+
 ## Dependencies
 
 `ion-item` (#6) and `ion-label` (#7), both merged. The item's side (`IItemControl`, covers, first interactive) exists.

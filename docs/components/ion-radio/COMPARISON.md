@@ -172,6 +172,8 @@ Avonic's is `AvonicFocusIndicatorCaptureTests.Radio_Focus_Page`. Ionic left:
 
 ## Deliberate differences
 
+- **A binding's validation error shows at once** (#379, an extension), as the input's does, where Ionic waits for `ion-touched`:
+  [measured there](../ion-input/COMPARISON.md#deliberate-differences-and-gaps).
 - **`ionChange` has no `event`.** Ionic's detail carries the DOM event that caused the change. A click here comes through
   `NativeButton`, which has no single event to give, and the routed event's `Source` says where it came from.
 - **`name` isn't declared** on either control: it's for an HTML form.

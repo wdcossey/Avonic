@@ -181,6 +181,19 @@ the item's `Resources` while the class is on. Its entries are `StaticResource`s 
 - **A `CompareWith` property a value's type doesn't have is logged** as a warning, once per type and name, with the name that
   differs only in case if there is one (Ionic's examples write `'id'`, a C# type has `Id`), or else that a trimmed app can lose a
   property no code of its own reads. Ionic says nothing. The comparison is still Ionic's: nothing on both sides, equal (#349).
+- **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). `Value` takes part in
+  Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, or a setter that throws, makes the select
+  look as `ion-touched ion-invalid` do, at once, whether or not the user has touched it. It clears with the error. No class is added or
+  removed. The select keeps showing the user's choice when the model rejects it, as a text field keeps what was typed.
+  - The text shown, and the help text for a screen reader, is the app's `ErrorText`, or where that's null or empty, the first error's (an
+    exception's `Message`): `ShownErrorText`, read-only. A template of the app's own binds its `PART_ErrorText` to it.
+  - A value that can't be converted to the property's type, such as `"x"` into an `int`, shows Avalonia's text, `Could not convert 'x'
+    (System.String) to System.Int32.` Give `ErrorText`, or reword it with Avalonia's own `DataValidationErrors.ErrorConverter`.
+  - `DataValidationErrors.SetErrors(select, …)` shows errors with no binding, such as a server's. An app's styles can read Avalonia's
+    `:error` pseudoclass, as the theme does. Data annotations need `AppBuilder.WithDataAnnotationsValidation()`, or a model that gives them
+    through `INotifyDataErrorInfo`.
+  - The interface has none of it: an error that comes while it's open shows on the select, and the interface stays as it is.
+  - The five controls with a look for it, light and dark, headless: ![](../ion-input/compare/validation-controls.png)
 
 ## Known gaps
 
@@ -189,6 +202,8 @@ From [COMPARISON.md](COMPARISON.md#known-gaps):
 - The option's `Description`, `LabelPlacement` and `Justify` show in the popover and the modal, not the alert and the action sheet,
   whose `AlertInput` and `ActionSheetButton` have no such fields yet.
 - `aria-haspopup` and `aria-invalid` have no Avalonia counterpart.
+- A value reset from the view model can leave a validation error showing, as on Avalonia's `TextBox`, until the user changes it or the
+  app calls `DataValidationErrors.ClearErrors`: [the case](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
 - No `ItemsSource` for options: make one `AvonicSelectOption` per model.
 - A held Enter is told from a new press without a repeat flag; the rich popover's width doesn't follow the window while it's open.
 - Not tried in a real window yet: `tools/real-window/drive.ps1` has an `ion-select` section.

@@ -91,13 +91,26 @@ The group has no variables: its helper text is `Avonic.TextColorStep300Brush` an
   single-input item the item shows focus instead.
 - **The mark** scales in over 280 ms, `cubic-bezier(0.4, 0, 0.2, 1)`, and out again.
 - **The hint** is at the top, 16 at each side in a list. The error text shows instead of the helper text while the group has both
-  `ion-touched` and `ion-invalid`, which an app's validation sets.
+  `ion-touched` and `ion-invalid`, which an app's validation sets, or an error of the binding on its `Value` ([Extensions](#extensions)).
 - **Automation:** a radio is a radio button, named from its label, selected when checked. The group is a group, described by the hint it
   shows and labelled by the label in its list header, or else its divider. An item in a group isn't a list item, even in a list.
 
 ## Extensions
 
 - **A `CompareWith` property a value's type doesn't have is logged**, as `ion-select`'s is ([its Extensions](../ion-select/README.md#extensions)) (#349).
+- **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). The group's `Value` takes part in
+  Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, or a setter that throws, makes the group
+  look as `ion-touched ion-invalid` do, at once, whether or not the user has touched it. It clears with the error. No class is added or
+  removed. The group keeps showing the user's choice when the model rejects it, as a text field keeps what was typed.
+  - The text shown, and the help text for a screen reader, is the app's `ErrorText`, or where that's null or empty, the first error's (an
+    exception's `Message`): `ShownErrorText`, read-only. A template of the app's own binds its `PART_ErrorText` to it. The
+    radios have none of it.
+  - A value that can't be converted to the property's type, such as `"x"` into an `int`, shows Avalonia's text, `Could not convert 'x'
+    (System.String) to System.Int32.` Give `ErrorText`, or reword it with Avalonia's own `DataValidationErrors.ErrorConverter`.
+  - `DataValidationErrors.SetErrors(group, …)` shows errors with no binding, such as a server's. An app's styles can read Avalonia's
+    `:error` pseudoclass, as the theme does. Data annotations need `AppBuilder.WithDataAnnotationsValidation()`, or a model that gives them
+    through `INotifyDataErrorInfo`.
+  - The five controls with a look for it, light and dark, headless: ![](../ion-input/compare/validation-controls.png)
 
 ## Known gaps
 
@@ -105,4 +118,6 @@ The group has no variables: its helper text is `Avonic.TextColorStep300Brush` an
   `aria-invalid`; an arrow onto a radio in a disabled item checks it without focusing it. See
   [COMPARISON.md](COMPARISON.md#deliberate-differences).
 - `ion-select`'s interfaces, which keep the arrows from changing the value, don't exist yet.
+- A value reset from the view model can leave a validation error showing, as on Avalonia's `TextBox`, until the user changes it or the
+  app calls `DataValidationErrors.ClearErrors`: [the case](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
 - Not tried in a real window, nor on a device.

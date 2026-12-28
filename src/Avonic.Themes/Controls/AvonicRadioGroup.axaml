@@ -40,7 +40,7 @@
                                    Foreground="{DynamicResource Avonic.TextColorStep300Brush}" />
                         <!-- role="alert" -->
                         <TextBlock Name="PART_ErrorText"
-                                   Text="{TemplateBinding ErrorText}"
+                                   Text="{TemplateBinding ShownErrorText}"
                                    AutomationProperties.LiveSetting="Assertive"
                                    Foreground="{DynamicResource Avonic.Color.DangerBrush}" />
                     </StackPanel>

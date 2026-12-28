@@ -82,7 +82,7 @@
                     <Border Name="PART_Bottom" Grid.Row="1" IsVisible="False">
                         <Panel>
                             <TextBlock Name="PART_HelperText" Text="{TemplateBinding HelperText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                            <TextBlock Name="PART_ErrorText" Text="{TemplateBinding ErrorText}" TextWrapping="Wrap" IsVisible="False" AutomationProperties.LiveSetting="Assertive" />
+                            <TextBlock Name="PART_ErrorText" Text="{TemplateBinding ShownErrorText}" TextWrapping="Wrap" IsVisible="False" AutomationProperties.LiveSetting="Assertive" />
                         </Panel>
                     </Border>
                 </Grid>
@@ -112,10 +112,10 @@
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <!-- :host(.ion-touched.ion-invalid): the error text replaces the helper text -->
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText">
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText, ^:error /template/ TextBlock#PART_HelperText">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText">
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText, ^:error /template/ TextBlock#PART_ErrorText">
             <Setter Property="IsVisible" Value="True" />
         </Style>
     </ControlTheme>
