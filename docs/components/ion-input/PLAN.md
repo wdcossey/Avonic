@@ -280,13 +280,13 @@ the searchbar's native field and the range's knobs.
 | W01 | A model's error shows as soon as the control does, once, in place of the helper text, and is the peer's help text; without it the helper text is back |
 | W02 | A choice the model takes and calls wrong shows the error and stays chosen; one it accepts clears it |
 | W03 | A choice the model's setter throws on: the exception's `Message`; the control keeps showing the user's choice, as a text field keeps what was typed, and the model its last good value |
-| W04 | A value that can't be converted: a radio's or an option's that isn't the model's type, and a `bool?` that is null, for which the binding's `TargetNullValue` says what it is |
+| W04 | A value that can't be converted: a radio's or an option's that isn't the model's type, and a `bool?` that is null, for which the binding's `TargetNullValue` says what it is. A null on the way to the value is no error |
 | W05 | The app's `ErrorText` beats the error's own; null or empty, the error's shows |
 | W06 | The app's classes work as they did; an error doesn't add or remove one |
 | W07 | Errors with no binding (`DataValidationErrors.SetErrors`): the first with a text; `ErrorConverter` rewords or drops one |
 | W08 | Out of the page and back, it shows the error its data context gives then |
 | W09 | The error is on the control alone: not on a radio, an item inside the group or around the control, or any part |
-| W10 | A screen reader is told of each new help text once, and of the checkbox's and the toggle's name, which has the helper text only while it shows. What an `ErrorConverter` rewords or drops is never said, though Avalonia sets the raw error first |
+| W10 | A screen reader is told of each new help text once, and not while the app's own comes first, and of the checkbox's and the toggle's name, which has the helper text only while it shows. What an `ErrorConverter` rewords or drops is never said, though Avalonia sets the raw error first |
 | W11 | The peer never gives the raw errors, which have an exception's stack |
 | W12 | The error's room goes with it. A checkbox or a toggle with no label has no place for the text, as Ionic's is in the label |
 | W13 | A choice rejected while the select's popover is open: the error is on the select, and the popover stays open with the choice in it |

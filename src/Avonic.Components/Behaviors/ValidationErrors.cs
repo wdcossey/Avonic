@@ -95,6 +95,11 @@ internal static class ValidationErrors
 
         var old = hint;
         hint = now;
-        ControlAutomationPeer.FromElement(host)?.RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, old, now);
+
+        // The app's own help text comes before the hint, so then nothing has changed; and a tip is said once there's no hint.
+        if (string.IsNullOrWhiteSpace(AutomationProperties.GetHelpText(host)) && ControlAutomationPeer.FromElement(host) is { } peer)
+        {
+            peer.RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, old, peer.GetHelpText());
+        }
     }
 }

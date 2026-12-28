@@ -388,6 +388,16 @@ public class FormControlValidationTests
 
     // ── The app's own text and classes ───────────────────────────────────────────────────────
 
+    /// <summary>Avalonia leaves a broken path out of the validation errors, so a view model that isn't there yet isn't one.</summary>
+    [AvaloniaTheory]
+    [MemberData(nameof(Tags))]
+    public void W04_A_Null_On_The_Way_To_The_Value_Is_No_Error(string tag)
+    {
+        var field = new Field(tag).Bind(new { Order = (Model?)null }, "Order.Flag", "Order.Choice");
+        using var scene = new Scene(field.Host);
+        field.AssertNoError();
+    }
+
     [AvaloniaTheory]
     [MemberData(nameof(TagsAndThemes))]
     public void W05_The_Apps_ErrorText_Beats_The_Errors_Own(string tag, bool themed) => InTheme(themed, () =>
@@ -607,6 +617,31 @@ public class FormControlValidationTests
         Assert.Equal(tag is OneTimeCode or Checkbox ? [] : ["Reworded one", "Reworded two", null], shown);
     }
 
+    /// <summary>What's told is what the peer then says, so nothing while the app's own help text comes first, and the tip once that does.</summary>
+    [AvaloniaTheory]
+    [InlineData(Checkbox)]
+    [InlineData(RadioGroup)]
+    [InlineData(OneTimeCode)]
+    public void W10_What_Is_Told_Is_What_The_Peer_Says(string tag)
+    {
+        var host = tag == OneTimeCode ? new AvonicInputOtp() : new Field(tag).Host;
+        ToolTip.SetTip(host, "Tip");
+        using var scene = new Scene(host);
+        var peer = ControlAutomationPeer.CreatePeerForElement(host);
+        var raised = HelpTexts(peer);
+        DataValidationErrors.SetErrors(host, ["Not that"]);
+        DataValidationErrors.ClearErrors(host);
+        Assert.Equal(["Not that", "Tip"], raised);
+        Assert.Equal("Tip", peer.GetHelpText());
+
+        AutomationProperties.SetHelpText(host, "Mine");
+        raised.Clear();
+        DataValidationErrors.SetErrors(host, ["Not that"]);
+        DataValidationErrors.ClearErrors(host);
+        Assert.Empty(raised);
+        Assert.Equal("Mine", peer.GetHelpText());
+    }
+
     [AvaloniaTheory]
     [InlineData(Checkbox)]
     [InlineData(Toggle)]
@@ -795,7 +830,7 @@ public class FormControlValidationTests
             Assert.DoesNotContain(":ion-touched", box.Classes);
         });
         Assert.True(string.IsNullOrEmpty(peer.GetHelpText()));
-        Assert.Equal(["That code has expired", null], raised);
+        Assert.Equal(["That code has expired", ""], raised.Select(text => text ?? ""));
     }
 
     [AvaloniaFact]
