@@ -24,7 +24,8 @@ packages about four times the size of one. Source Link (in the .NET SDK) points 
 GitHub, and a pack by `pack.cs` or a build on GitHub Actions is deterministic (`ContinuousIntegrationBuild`), its paths relative to
 the repository. `Avonic.Components` and `Avonic.Themes` are `Apache-2.0 AND MIT`: both carry what Avonic ports from Ionic
 Framework (its code's logic, its md values, and its docs as theirs, below), and Components ionicons' artwork too; Ionic's
-notice ships in both at `licenses/ionic-framework/LICENSE`, ionicons' at `licenses/ionicons/LICENSE`. `Avonic.Fonts.Roboto` is `Apache-2.0 AND OFL-1.1`, its fonts' notice at `licenses/roboto/OFL.txt`. `Avonic` is `Apache-2.0`. Every
+notice ships in both at `licenses/ionic-framework/LICENSE`, ionicons' at `licenses/ionicons/LICENSE`. `Avonic.Fonts.Roboto` is `Apache-2.0 AND OFL-1.1`, its fonts' notice at `licenses/roboto/OFL.txt`. `Avonic` is `Apache-2.0`, and so is
+`Avonic.Templates`, but [what its templates make](../../../tools/templates/README.md#the-licence-of-what-they-make) is its maker's own. Every
 description says Avonic isn't affiliated with or endorsed by Ionic, Inc. Every package shows the same readme on
 nuget.org: [`PACKAGE.md`](PACKAGE.md), which `Directory.Build.targets` packs as `README.md` into whatever is packable, and the
 same icon, [`assets/icon/avonic.png`](../../../assets/icon/avonic.png) (512 by 512, `PackageIcon`), packed at the root. Only the

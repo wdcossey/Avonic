@@ -149,3 +149,6 @@ bundled artwork is **Ionicons** (MIT); its notice ships in the `Avonic.Component
 Ionic Framework's, for what Avonic ports from it and the docs it carries from Ionic's, in `Avonic.Components` and `Avonic.Themes`
 at `licenses/ionic-framework/LICENSE`. Roboto, in `Avonic.Fonts.Roboto`, is under the SIL Open Font License 1.1, its notice in
 that package at `licenses/roboto/OFL.txt`.
+
+The code of an app or a page made with `Avonic.Templates` is yours, to license as you like, with no notice of Avonic's to keep. The
+packages the app uses keep their own licences.

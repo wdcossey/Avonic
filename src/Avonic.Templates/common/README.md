@@ -72,6 +72,11 @@ From a page's own code, the nav is `this.FindAncestorOfType<AvonicNav>()`.
 - **A fixed brand colour:** set `Avonic.Color.Primary` in `App.axaml`'s resources; the comment there shows how.
 - **Every control's docs:** [Avonic's components](https://github.com/wdcossey/Avonic#status).
 
+## Licence
+
+This app's code is yours, to license as you like: the files the template made need neither Avonic's licence nor a notice of it. The
+packages the app uses keep their own licences.
+
 ## Credits
 
 What the app is made of, which its About page credits too:
