@@ -111,6 +111,8 @@ Each row lines up, to the tests' tolerances.
 
 ## Deliberate differences and gaps
 
+- **A binding's validation error shows at once** (#379, an extension), as the input's does, where Ionic waits for `ion-touched`:
+  [measured there](../ion-input/COMPARISON.md#deliberate-differences-and-gaps).
 - **Where focus scrolls the page.** Chromium centres the caret's line; Avalonia's least scroll brings it just into view, as it
   brings the text box (`ion-input`'s [comparison](../ion-input/COMPARISON.md#deliberate-differences-and-gaps)). `compare/side-tall-focus.png` has
   both, after `setFocus()` on a textarea of 30 rows in a 300 px page, Ionic's on the left. With a selection

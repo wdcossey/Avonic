@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
@@ -54,7 +55,8 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>Ionic <c>value</c>. Two-way by default, as Ionic's is mutable and the input sets it.</summary>
     public static readonly StyledProperty<string?> ValueProperty =
-        AvaloniaProperty.Register<AvonicInput, string?>(nameof(Value), "", defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicInput, string?>(nameof(Value), "", defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
 
     /// <summary>Ionic <c>type</c>. Two-way by default, as the password toggle sets it.</summary>
     public static readonly StyledProperty<InputType> TypeProperty =
@@ -186,6 +188,10 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     public static readonly DirectProperty<AvonicInput, string?> CounterTextProperty =
         AvaloniaProperty.RegisterDirect<AvonicInput, string?>(nameof(CounterText), input => input.CounterText);
 
+    /// <summary>Defines the <see cref="ShownErrorText"/> property. For the template.</summary>
+    public static readonly DirectProperty<AvonicInput, string?> ShownErrorTextProperty =
+        AvaloniaProperty.RegisterDirect<AvonicInput, string?>(nameof(ShownErrorText), input => input.ShownErrorText);
+
     // ── Events ───────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Ionic <c>ionInput</c>: each edit by the user, after <see cref="Debounce"/>. Not when <see cref="Value"/> is set in code.</summary>
@@ -212,6 +218,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     private bool _didInputClearOnEdit;
     private string? _focusedValue;
     private string? _counterText;
+    private string? _shownErrorText;
 
     static AvonicInput()
     {
@@ -456,6 +463,10 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>Text that is placed under the input and displayed when an error is detected.</summary>
+    /// <remarks>
+    /// An error is the style classes <c>ion-touched</c> and <c>ion-invalid</c> together or, an extension, a validation error of
+    /// <see cref="Value"/>'s binding, which shows its own text (<see cref="ShownErrorText"/>) where this is null or empty.
+    /// </remarks>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
@@ -597,6 +608,20 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
+    /// The error text the template shows while the input is invalid: <see cref="ErrorText"/>, or where that's null or empty, the first
+    /// error's that <see cref="Value"/>'s binding, or the app, has given it (<see cref="DataValidationErrors"/>). An extension.
+    /// </summary>
+    /// <remarks>
+    /// While <see cref="Type"/> is <see cref="InputType.Password"/>, a failed conversion (an <see cref="InvalidCastException"/>) has no
+    /// text of its own, as Avalonia's quotes what was typed.
+    /// </remarks>
+    public string? ShownErrorText
+    {
+        get => _shownErrorText;
+        private set => SetAndRaise(ShownErrorTextProperty, ref _shownErrorText, value);
+    }
+
+    /// <summary>
     /// <para>
     /// The <see cref="IonInput"/> event is fired each time the user modifies the input's value. Unlike the
     /// <see cref="IonChange"/> event, the <see cref="IonInput"/> event is fired for each alteration to the input's value. This
@@ -688,6 +713,9 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     // ── Lifecycle ────────────────────────────────────────────────────────────────────────────
 
     /// <inheritdoc/>
+    protected override AutomationPeer OnCreateAutomationPeer() => new TextFieldHostPeer(this);
+
+    /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -773,6 +801,10 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
             UpdateNative();
             UpdateCounter();
             UpdateClasses();
+            if (change.Property == TypeProperty)
+            {
+                UpdateErrorText();
+            }
         }
         else if (change.Property == CounterProperty || change.Property == CounterFormatterProperty)
         {
@@ -784,7 +816,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
             _field.ForgetDebounce();
         }
         else if (change.Property == LabelProperty || change.Property == LabelContentProperty || change.Property == HelperTextProperty
-                 || change.Property == ErrorTextProperty || change.Property == AutomationProperties.NameProperty)
+                 || change.Property == AutomationProperties.NameProperty)
         {
             UpdateClasses();
             UpdateAutomation();
@@ -792,6 +824,10 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         else if (change.Property == RequiredProperty)
         {
             UpdateAutomation();
+        }
+        else if (change.Property == ErrorTextProperty || LabelledTextField.IsErrorsProperty(change.Property))
+        {
+            UpdateErrorText();
         }
         else if (change.Property == LabelPlacementProperty || change.Property == FillProperty || change.Property == ShapeProperty
                  || change.Property == IsEnabledProperty)
@@ -813,7 +849,15 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         PseudoClasses.Set(":label-text-wrapper-hidden", !HasLabel);
 
         // renderBottomContent: only with hint text or a counter.
-        PseudoClasses.Set(":has-bottom", !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(ErrorText) || CounterText is not null);
+        PseudoClasses.Set(":has-bottom", !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(ShownErrorText) || CounterText is not null);
+    }
+
+    /// <summary>The error text and what follows it: the bottom row and the native input's hint.</summary>
+    private void UpdateErrorText()
+    {
+        ShownErrorText = _label.ShownErrorText(ErrorText, masked: Type == InputType.Password);
+        UpdateClasses();
+        UpdateAutomation();
     }
 
     /// <summary>What <c>render</c> puts on the native input.</summary>
@@ -962,7 +1006,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     {
         if (_field.Native is { } native)
         {
-            _label.UpdateAutomation(native, Label, LabelContent, HelperText, ErrorText, Required);
+            _label.UpdateAutomation(native, Label, LabelContent, HelperText, ShownErrorText, Required);
         }
     }
 }

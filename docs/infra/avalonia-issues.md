@@ -357,3 +357,18 @@ while the system is light. An app can't change it.
 `Dispatcher.UnhandledException`, as one from a posted callback is: it comes out only as `TaskScheduler.UnobservedTaskException`, after a
 garbage collection. The timer runs its tick through `InvokeAsync`, which keeps the exception in a task nobody reads. Avonic met it in the
 refresher's fallback close, whose `IonPullEnd` an app handles: it's raised through `ReportException.Raise` since #433, which logs it.
+
+## A two-way binding can keep a validation error its model has cleared
+
+**Run on 12.1.4's own `TextBox`, headless, and the cause read in its decompiled source** (#379). A model implements
+`INotifyDataErrorInfo`, and its setter raises `PropertyChanged`, then checks the value and raises `ErrorsChanged`. Its value is bad and
+the bound `TextBox` has `:error`. Setting a good value on the model, not in the box, shows the good value, and `:error` stays, though
+the model has no errors. The binding's setter is called a second time on the way. Three things each avoid it: a `OneWay` binding;
+raising `ErrorsChanged` before `PropertyChanged`; the user typing the good value. Once it's there, `UpdateTarget()` on the binding
+doesn't clear it, and `DataValidationErrors.ClearErrors(control)` does.
+
+At `PropertyChanged` the model still has the old error, so the binding publishes the good value with it. Setting the target's value
+makes the two-way binding write it back, as it does whenever it's in error, and that inner write clears the error. The outer
+publish then finishes by giving the target the old error, and the model's `ErrorsChanged` after it finds the binding already
+without one (`UntypedBindingExpressionBase.PublishValue`), so the target isn't told. `AvonicInput` and `AvonicTextarea` show what
+Avalonia tells them, so they keep the error too (`TextFieldValidationTests`, V17, which fails once Avalonia's is fixed).

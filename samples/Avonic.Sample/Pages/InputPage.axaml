@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:Avonic.Components.Controls"
+             xmlns:pages="using:Avonic.Sample.Pages"
              x:Class="Avonic.Sample.Pages.InputPage">
 
     <ScrollViewer>
@@ -44,6 +45,14 @@
                                Maxlength="40"
                                IonChange="OnValidatedChange"
                                IonBlur="OnValidatedBlur" />
+                <!-- The binding's own error, with no ErrorText and no classes: the view model's setter throws. -->
+                <c:AvonicInput Name="Bound"
+                               x:DataType="pages:SignUp"
+                               Fill="Solid"
+                               Label="User name, checked by the view model"
+                               LabelPlacement="Floating"
+                               HelperText="3 characters or more"
+                               Value="{Binding UserName}" />
                 <c:AvonicInput Fill="Outline" Label="Outline" LabelPlacement="Floating" ClearInput="True" />
                 <c:AvonicInput Fill="Outline" Shape="Round" Label="Round" LabelPlacement="Stacked" Placeholder="Placeholder" />
                 <c:AvonicInput Label="Danger highlight" LabelPlacement="Stacked" Color="danger" Placeholder="Focus me" />

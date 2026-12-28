@@ -11,8 +11,12 @@ for the OS. A peer gives the control type, name, help text, bounds and state, an
 the control does (`IInvokeProvider`, `IToggleProvider`, `IValueProvider`, `IRangeValueProvider`, `IExpandCollapseProvider`,
 `ISelectionProvider`, `IScrollProvider`). An app or a theme sets `AutomationProperties`: `Name`, `HelpText`, `LabeledBy`,
 `AutomationId`, `AcceleratorKey`, `AccessKey`, `ControlTypeOverride`, `LandmarkType`, `HeadingLevel`, `LiveSetting`,
-`ItemStatus`, `ItemType`, `AccessibilityView`, `IsRequiredForForm`. Avalonia's docs say errors from its data validation reach
-the peer as help text by themselves; not tried here, so a control with its own error text still gives it to its peer.
+`ItemStatus`, `ItemType`, `AccessibilityView`, `IsRequiredForForm`. Errors from its data validation reach the peer of the control
+they're on as help text by themselves, but only where `AutomationProperties.HelpText` is empty, and each by its `ToString()`: tried
+on 12.1.4's `TextBox`, an exception a setter threw is read with its stack trace (#379). So a control with its own error text still
+gives it to its peer: `AvonicInput` and `AvonicTextarea` put the text they show in the native field's help text, as the native field
+is what takes focus, and an exception's is its message. The control the errors are on, around that field, needs a peer that leaves them
+out (`TextFieldHostPeer`), or it hands on the raw ones, with what was typed into a password.
 
 | Platform | API | Avalonia's docs say |
 |---|---|---|
@@ -38,7 +42,7 @@ Linux desktop driver.
 |---|---|---|
 | `role` | the peer's control type, or `ControlTypeOverride` | per control (CLAUDE.md's mapping rules) |
 | `aria-label`, `aria-labelledby` | `Name`, `LabeledBy`, the peer's `GetNameCore` | an overlay names itself from its header (`AvonicAlert`, `AvonicActionSheet`) |
-| `aria-describedby` | `HelpText`, the peer's `GetHelpTextCore` | `AvonicCheckbox`, `AvonicToggle`, `AvonicRadioGroup`; `AvonicInput`, `AvonicTextarea` on the native field |
+| `aria-describedby` | `HelpText`, the peer's `GetHelpTextCore` | `AvonicCheckbox`, `AvonicToggle`, `AvonicRadioGroup`; `AvonicInput`, `AvonicTextarea` on the native field, a binding's validation error included (#379) |
 | `aria-required` | `IsRequiredForForm` | checkbox, input, textarea. **Not** the toggle, which has no `Required` (#238) |
 | `aria-checked="mixed"` | `IToggleProvider`, indeterminate | `AvonicCheckbox` |
 | `role="heading"`, `aria-level` | `HeadingLevel` | `AvonicCardTitle` (2), `AvonicCardSubtitle` (3) |

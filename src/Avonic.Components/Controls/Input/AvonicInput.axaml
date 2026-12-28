@@ -76,7 +76,7 @@
                     <Border Name="PART_Bottom" Grid.Row="1" IsVisible="False">
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Name="PART_HelperText" Text="{TemplateBinding HelperText}" TextWrapping="Wrap" />
-                            <TextBlock Name="PART_ErrorText" Text="{TemplateBinding ErrorText}" TextWrapping="Wrap" IsVisible="False" />
+                            <TextBlock Name="PART_ErrorText" Text="{TemplateBinding ShownErrorText}" TextWrapping="Wrap" IsVisible="False" />
                             <TextBlock Name="PART_Counter" Grid.Column="1" Text="{TemplateBinding CounterText}" TextWrapping="NoWrap"
                                        IsVisible="{Binding CounterText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </Grid>
@@ -115,11 +115,11 @@
         <Style Selector="^:has-bottom /template/ Border#PART_Bottom">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <!-- :host(.ion-touched.ion-invalid): the error text replaces the helper text -->
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText">
+        <!-- :host(.ion-touched.ion-invalid), or a binding's validation error (#379): the error text replaces the helper text -->
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText, ^:error /template/ TextBlock#PART_HelperText">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText">
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText, ^:error /template/ TextBlock#PART_ErrorText">
             <Setter Property="IsVisible" Value="True" />
         </Style>
     </ControlTheme>

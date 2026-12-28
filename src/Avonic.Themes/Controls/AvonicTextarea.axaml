@@ -171,7 +171,7 @@
                     <Border Name="PART_Bottom" Grid.Row="1" IsVisible="False">
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Name="PART_HelperText" Text="{TemplateBinding HelperText}" TextWrapping="Wrap" />
-                            <TextBlock Name="PART_ErrorText" Text="{TemplateBinding ErrorText}" TextWrapping="Wrap" IsVisible="False" />
+                            <TextBlock Name="PART_ErrorText" Text="{TemplateBinding ShownErrorText}" TextWrapping="Wrap" IsVisible="False" />
                             <TextBlock Name="PART_Counter" Grid.Column="1" Text="{TemplateBinding CounterText}" TextWrapping="NoWrap"
                                        IsVisible="{Binding CounterText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </Grid>
@@ -194,10 +194,10 @@
         <Style Selector="^:has-bottom /template/ Border#PART_Bottom">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText">
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText, ^:error /template/ TextBlock#PART_HelperText">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText">
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText, ^:error /template/ TextBlock#PART_ErrorText">
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <!-- :host([cols]:not([auto-grow])): width: fit-content -->
@@ -211,11 +211,12 @@
         <Style Selector="^:ion-color">
             <Setter Property="HighlightBrush" Value="{Binding (b:ColorPalette.Base), RelativeSource={RelativeSource Self}}" />
         </Style>
-        <!-- :host(.ion-valid), then :host(.ion-touched.ion-invalid), which beats it -->
+        <!-- :host(.ion-valid), then :host(.ion-touched.ion-invalid), which beats it. :error, here and in each rule for those two
+             classes, is a binding's validation error (#379), an extension -->
         <Style Selector="^.ion-valid">
             <Setter Property="HighlightBrush" Value="{DynamicResource Avonic.Textarea.HighlightColorValid}" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid">
+        <Style Selector="^.ion-touched.ion-invalid, ^:error">
             <Setter Property="HighlightBrush" Value="{DynamicResource Avonic.Textarea.HighlightColorInvalid}" />
         </Style>
         <!-- Ionic 9: md's :host { min-height: 72px }, for every fill and placement; the 44 and 56 are gone. The wrapper inherits
@@ -336,7 +337,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource Avonic.BackgroundColorStep750Brush}" />
         </Style>
         <!-- :host(.has-focus.textarea-fill-solid.ion-valid), :host(.textarea-fill-solid.ion-touched.ion-invalid) -->
-        <Style Selector="^:fill-solid:has-focus.ion-valid /template/ Border#PART_Wrapper, ^:fill-solid.ion-touched.ion-invalid /template/ Border#PART_Wrapper">
+        <Style Selector="^:fill-solid:has-focus.ion-valid /template/ Border#PART_Wrapper, ^:fill-solid.ion-touched.ion-invalid /template/ Border#PART_Wrapper, ^:fill-solid:error /template/ Border#PART_Wrapper">
             <Setter Property="BorderBrush" Value="{Binding $parent[c:AvonicTextarea].HighlightBrush}" />
         </Style>
 
@@ -359,7 +360,7 @@
             <Setter Property="TextElement.Foreground" Value="{Binding $parent[c:AvonicTextarea].HighlightBrush}" />
             <Setter Property="Tag" Value="{DynamicResource Avonic.Textarea.HighlightHeight}" />
         </Style>
-        <Style Selector="^:fill-outline.ion-touched.ion-invalid /template/ Grid#PART_OutlineContainer">
+        <Style Selector="^:fill-outline.ion-touched.ion-invalid /template/ Grid#PART_OutlineContainer, ^:fill-outline:error /template/ Grid#PART_OutlineContainer">
             <Setter Property="TextElement.Foreground" Value="{Binding $parent[c:AvonicTextarea].HighlightBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#PART_OutlineStart">
@@ -510,7 +511,7 @@
             <Setter Property="c:InputWrapperPanel.StartShift" Value="1" />
         </Style>
         <!-- Focused, floating or stacked: the highlight colour; so too when focused and valid, or touched and invalid -->
-        <Style Selector="^:label-placement-floating:has-focus /template/ Border#PART_Label, ^:label-placement-stacked:has-focus /template/ Border#PART_Label, ^:label-placement-floating.ion-touched.ion-invalid /template/ Border#PART_Label, ^:label-placement-stacked.ion-touched.ion-invalid /template/ Border#PART_Label">
+        <Style Selector="^:label-placement-floating:has-focus /template/ Border#PART_Label, ^:label-placement-stacked:has-focus /template/ Border#PART_Label, ^:label-placement-floating.ion-touched.ion-invalid /template/ Border#PART_Label, ^:label-placement-stacked.ion-touched.ion-invalid /template/ Border#PART_Label, ^:label-placement-floating:error /template/ Border#PART_Label, ^:label-placement-stacked:error /template/ Border#PART_Label">
             <Setter Property="TextElement.Foreground" Value="{Binding $parent[c:AvonicTextarea].HighlightBrush}" />
         </Style>
 
@@ -667,7 +668,7 @@
             </Setter>
         </Style>
         <!-- :host(.has-focus.ion-valid), :host(.ion-touched.ion-invalid): border-color highlight-color -->
-        <Style Selector="^:has-focus.ion-valid /template/ Border#PART_Bottom, ^.ion-touched.ion-invalid /template/ Border#PART_Bottom">
+        <Style Selector="^:has-focus.ion-valid /template/ Border#PART_Bottom, ^.ion-touched.ion-invalid /template/ Border#PART_Bottom, ^:error /template/ Border#PART_Bottom">
             <Setter Property="BorderBrush" Value="{Binding $parent[c:AvonicTextarea].HighlightBrush}" />
         </Style>
         <Style Selector="^ /template/ TextBlock#PART_HelperText, ^ /template/ TextBlock#PART_Counter">

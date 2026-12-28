@@ -202,6 +202,55 @@ A click on the wrapper is `NativeButton` with no keys (a `<label>`'s activation 
 clear button is that button's, which `NativeButton` already arranges. The clear button is a `Border` with its own
 `NativeButton` (Enter and Space), as Ionic's is a native `<button>`.
 
+## Validation errors (#379)
+
+An extension, for the input and the textarea, through what they share (`Controls/TextField/LabelledTextField`). Ionic has no
+counterpart: its field is invalid when the app puts `ion-touched` and `ion-invalid` on it. An Avalonia app expects a binding's
+errors to show by themselves, as on Avalonia's `TextBox`: a model's `INotifyDataErrorInfo`, a setter that throws, a value that
+can't be converted. The other form controls come after the maintainer has agreed to the mapping.
+
+**What Avalonia 12.1.4 does,** read in its decompiled source and tried in a headless app:
+
+- A binding validates only for a property registered with `enableDataValidation: true`. For another one, a failed conversion and a
+  setter that throws are dropped, and nothing is logged.
+- `Control.UpdateDataValidation` gives the error to `DataValidationErrors.SetError(this, error)`, which sets the attached `Errors`
+  and `HasErrors` on the control, and `:error` from those. Nothing has to be in the template for that.
+- The `DataValidationErrors` control only draws the errors of the control whose template it's in. Around a part it shows a second
+  error text with `FluentTheme`, and nothing with no base theme. So the template isn't wrapped in one: `PART_ErrorText` is the place.
+- `ControlAutomationPeer` gives the errors as help text only where `AutomationProperties.HelpText` is empty, each by `ToString()`:
+  for an exception a setter threw, its stack trace too.
+- Data annotations need `AppBuilder.WithDataAnnotationsValidation()`, or a model that gives them through `INotifyDataErrorInfo`, as
+  CommunityToolkit's `ObservableValidator` does. They aren't validated by default.
+- A `TextBox` shows an error it has from the start at once, before anyone has been in it.
+
+**What it does here:**
+
+| # | Behaviour |
+|---|---|
+| V01 | An error shows at once, touched or not, as on a `TextBox`: the look and the error text of `ion-touched ion-invalid`, once, and the native field's help text, as the native field is what a screen reader focuses |
+| V02 | An edit the model rejects shows its error; another error takes its place; a value it accepts clears it, and the helper text is back |
+| V03 | A failed conversion shows, the field keeps what was typed and the model its value; a good value clears it, even the one the model has |
+| V04 | A setter that throws: the exception's `Message` |
+| V05 | Several errors: the first one with a text |
+| V06 | The app's `ErrorText` beats the error's own; null or empty, the error's shows |
+| V07 | The app's classes work as they did; an error doesn't add or remove one, and clearing it leaves a field the app marked invalid |
+| V08 | `DataValidationErrors.ErrorConverter` rewords an error, or drops it |
+| V09 | Errors the app sets with `DataValidationErrors.SetErrors` show, with no binding |
+| V10 | `Value` set in code, and a value from the model, are validated too |
+| V11 | `Debounce` delays `IonInput`, not the binding, so not the error |
+| V12 | Out of the page and back, it shows the error its data context gives then |
+| V13 | A binding in the first one's place brings its own errors, and none of the first's; with the binding disposed there are none |
+| V14 | The bottom row is there for an error with no other text, and goes with it |
+| V15 | Each fill and placement looks as it does with the two classes, pixel for pixel |
+| V16 | While the input is a password, a failed conversion shows no text of its own, as Avalonia's quotes what was typed |
+| V17 | An error the model cleared by itself can stay, as on a `TextBox`: Avalonia's, [recorded](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared) |
+| V18 | The control's own peer, around the native field's, doesn't give the raw errors as help text, as Avalonia's default does |
+
+**How.** `ValueProperty` gets `enableDataValidation: true`. The themes' `.ion-touched.ion-invalid` rules also match `:error`,
+Avalonia's own pseudoclass: a pseudoclass of ours for "either" would have to change the class list from inside its own change, which
+breaks Avalonia's `Classes.Clear()`. The text is a new read-only `ShownErrorText`, for the template, as `CounterText` is:
+`ErrorText`, or the first error's text. `ErrorText` itself isn't set, so an app reads back only what it set. No reflection is used.
+
 ## Dependencies
 
 `ion-item` (#6), `ion-label` (#7), `ion-button` (#10), `ion-icon` (#3): all merged.
