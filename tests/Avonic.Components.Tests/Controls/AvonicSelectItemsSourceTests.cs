@@ -524,6 +524,116 @@ public class AvonicSelectItemsSourceTests
     }
 
     [AvaloniaFact]
+    public async Task Changes_Heard_After_The_Last_Of_Them_Are_Not_Made_Twice()
+    {
+        var items = new ObservableCollection<string> { "a", "b" };
+        var built = 0;
+        var changes = 0;
+        var select = new AvonicSelect
+        {
+            ItemsSource = items,
+            ItemTemplate = new FuncDataTemplate<string>((text, _) =>
+            {
+                built++;
+                return new AvonicSelectOption { Value = text, Content = text };
+            }),
+        };
+        built = 0;
+        select.Items.CollectionChanged += (_, _) => changes++;
+        await Task.Run(() =>
+        {
+            for (var i = 0; i < 500; i++)
+            {
+                items.Add($"{i}");
+            }
+
+            items.Move(501, 0);
+            items[1] = "z";
+            items.Move(0, 5);
+        }, TestContext.Current.CancellationToken);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(items, Texts(select));
+
+        // All 503 events are heard: the first makes the 501 options, and the replaced one is made again at its own.
+        Assert.InRange(built, 501, 502);
+        Assert.InRange(changes, 1, 4);
+    }
+
+    [AvaloniaFact]
+    public void A_Collection_Another_Thread_Is_Still_Changing_Can_Be_Read()
+    {
+        var items = new ObservableCollection<int>();
+        var select = new AvonicSelect { ItemsSource = items };
+        var worker = Task.Run(() =>
+        {
+            for (var i = 0; i < 3000; i++)
+            {
+                items.Add(i);
+                if (i % 3 == 0)
+                {
+                    items.RemoveAt(items.Count - 1);
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        while (!worker.IsCompleted)
+        {
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(worker.IsCompletedSuccessfully);
+        Assert.Equal(items.Select(item => $"{item}"), Texts(select));
+    }
+
+    [AvaloniaFact]
+    public void A_Change_Within_A_Change_Leaves_The_Collections_Order()
+    {
+        // An AvaloniaList lets a listener change it, whose event then comes before the one it's in.
+        var items = new AvaloniaList<string> { "a", "b", "c" };
+        var once = true;
+        items.CollectionChanged += (_, _) =>
+        {
+            if (once)
+            {
+                once = false;
+                items.Move(0, 2);
+            }
+        };
+        var select = new AvonicSelect { ItemsSource = items };
+        items[0] = "x";
+        Assert.Equal(["b", "c", "x"], items);
+        Assert.Equal(items, Texts(select));
+    }
+
+    [AvaloniaFact]
+    public void A_Reset_Or_An_Item_Put_In_Its_Own_Place_Reads_It_Again()
+    {
+        var items = new Says { "a", "b" };
+        var suffix = "";
+        var select = new AvonicSelect
+        {
+            ItemsSource = items,
+            ItemTemplate = new FuncDataTemplate<string>((text, _) => new AvonicSelectOption { Value = text, Content = text + suffix }),
+        };
+        suffix = "!";
+        items.Raise(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Replace, (object)"b", "b", 1));
+        Assert.Equal(["a", "b!"], Texts(select));
+        items.Raise(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        Assert.Equal(["a!", "b!"], Texts(select));
+    }
+
+    [AvaloniaFact]
+    public void An_Equal_Record_In_Place_Of_Another_Is_The_New_One()
+    {
+        var before = new Size(1, "cm");
+        var now = new Size(1, "cm");
+        var items = new ObservableCollection<Size> { before };
+        var select = new AvonicSelect { ItemsSource = items };
+        items[0] = now;
+        Assert.Same(now, select.Items[0].Value);
+    }
+
+    [AvaloniaFact]
     public void A_Source_Thats_Replaced_Is_No_Longer_Followed()
     {
         var before = new ObservableCollection<string> { "a" };

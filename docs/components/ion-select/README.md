@@ -228,7 +228,8 @@ Or with no template, where the value is the item itself, and `DisplayMemberBindi
 ```
 
 - **The collection is followed** if it's an `INotifyCollectionChanged`, also while an interface is open, and so are an item's own changes
-  through the template's bindings. The subscription is weak, as `ItemsControl`'s is: a collection that outlives the select doesn't keep it.
+  through the template's bindings. A change made on another thread is followed on the UI thread. The subscription is weak, as
+  `ItemsControl`'s is: a collection that outlives the select doesn't keep it.
 - **`Value` is never changed by it,** as `select.js` never sets its value for its options, where Avalonia's `ComboBox` clears its
   selection. A value whose option isn't there yet, or no longer is, shows no text (or the placeholder), and its text when the option
   comes. `IonChange` isn't raised.
@@ -241,6 +242,8 @@ Or with no template, where the value is the item itself, and `DisplayMemberBindi
   FallbackValue=None}"`. In a template, an option whose `Value` is null has its text as its value, as a written one has.
 - **With `Multiple`** and no template the value is a list of the items: use an array, `Country[]`, for the property
   ([above](#usage)).
+- The option's `DataContext` is the item: one the template sets on its root is replaced, so bind `{Binding Country.Code}`, not
+  `DataContext="{Binding Country}"`. An option isn't in the visual tree, where such a binding looks for its parent, a written one neither.
 - An item that a typed template doesn't match gets the option it would have with no template. A template whose root is another control is
   the content of such an option: its text is read, and the value is the item. An item that is an `AvonicSelectOption` is its own option.
 - Every item has its option at once, as written ones do, and an open interface has a row for each: there's no virtualising

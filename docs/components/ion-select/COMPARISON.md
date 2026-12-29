@@ -110,10 +110,13 @@ builds, so the lowest and highest are given; not measured on a device.
 
 | Options | Set, ms | Open, ms |
 |---|---|---|
-| Written in code, with bindings | 39 (11 to 133) | 838 (506 to 1,723) |
-| `ItemTemplate`, the same bindings | 43 (36 to 100) | 683 (473 to 834) |
-| `DisplayMemberBinding` | 28 (10 to 51) | 664 (445 to 1,300) |
-| Neither, `ToString()` | 12 (8 to 37) | 713 (492 to 980) |
+| Written in code, with bindings | 33 (30 to 42) | 483 (441 to 596) |
+| `ItemTemplate`, the same bindings | 40 (34 to 51) | 461 (395 to 500) |
+| `DisplayMemberBinding` | 15 (10 to 25) | 480 (400 to 533) |
+| Neither, `ToString()` | 35 (31 to 49) | 419 (374 to 460) |
+
+Added to the collection one at a time, the 1,000 took 48, 65 and 93 ms in three runs, beside 15, 25 and 51 ms for written options added to
+`Items`; added on another thread, 26, 71 and 78 ms until the select had them.
 
 Opening makes no option again: it reads those there are, as it does written ones, and the time is the alert's own row for each. An
 `ItemsControl` in Avalonia makes only the rows in view, which a select can't: it finds its text in its options before it's opened.

@@ -34,6 +34,11 @@ public partial class AvonicSelect
     /// </summary>
     private ItemsSourceView? _source;
 
+    /// <summary>The item each option in <see cref="Items"/> was made for, or <see cref="s_old"/> for one to make again.</summary>
+    private readonly List<object?> _made = [];
+
+    private static readonly object s_old = new();
+
     /// <summary>The options are being changed for the source: several changes, read once after the last.</summary>
     private bool _changingOptions;
 
@@ -142,14 +147,15 @@ public partial class AvonicSelect
     }
 
     /// <summary>An option for every item, in place of those there are. None if the template throws, rather than another source's.</summary>
-    private void MakeOptions() => ChangeOptions(() =>
+    private void MakeOptions()
     {
-        _items.Clear();
-        if (_source is not null)
+        for (var i = 0; i < _made.Count; i++)
         {
-            _items.AddRange(_source.Select(MakeOption).ToList());
+            _made[i] = s_old;
         }
-    });
+
+        UpdateOptions();
+    }
 
     private AvonicSelectOption MakeOption(object? item)
     {
@@ -176,51 +182,108 @@ public partial class AvonicSelect
     }
 
     /// <summary>
-    /// The change the collection says, on the options alone that it's about. One that doesn't add up to what the collection has now,
-    /// as a change made on another thread that Avalonia passes on later, or a change from within a change, makes them all again.
+    /// The options are compared with what the collection has now, rather than changed as the event says: Avalonia passes a change
+    /// made on another thread on later, when the collection may have had more, and one made within a change arrives out of order. The
+    /// event only says what to make again though it's the same item: everything for a reset, and an item put in its own place.
     /// </summary>
     private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        var count = _items.Count;
-        var now = _source!.Count;
-        switch (e.Action)
+        if (e.Action == NotifyCollectionChangedAction.Reset)
         {
-            case NotifyCollectionChangedAction.Add
-                when e.NewItems is { } added && Within(e.NewStartingIndex, 0) && count + added.Count == now:
-                var more = added.Cast<object?>().Select(MakeOption).ToList();
-                ChangeOptions(() => _items.InsertRange(e.NewStartingIndex, more));
-                break;
-
-            case NotifyCollectionChangedAction.Remove
-                when e.OldItems is { } removed && Within(e.OldStartingIndex, removed.Count) && count - removed.Count == now:
-                ChangeOptions(() => _items.RemoveRange(e.OldStartingIndex, removed.Count));
-                break;
-
-            case NotifyCollectionChangedAction.Replace
-                when e.NewItems is { } others && others.Count == e.OldItems?.Count && Within(e.NewStartingIndex, others.Count) && count == now:
-                var replaced = others.Cast<object?>().Select(MakeOption).ToList();
-                ChangeOptions(() =>
-                {
-                    for (var i = 0; i < replaced.Count; i++)
-                    {
-                        _items[e.NewStartingIndex + i] = replaced[i];
-                    }
-                });
-                break;
-
-            // Of one: collections don't agree on what the new index of several is.
-            case NotifyCollectionChangedAction.Move
-                when e.OldItems is { Count: 1 } && Within(e.OldStartingIndex, 1) && Within(e.NewStartingIndex, 1) && count == now:
-                ChangeOptions(() => _items.Move(e.OldStartingIndex, e.NewStartingIndex));
-                break;
-
-            default:
-                MakeOptions();
-                break;
+            MakeOptions();
+            return;
         }
 
-        bool Within(int index, int length) => index >= 0 && index + length <= count;
+        if (e is { Action: NotifyCollectionChangedAction.Replace, NewItems: { } items, NewStartingIndex: >= 0 and var start })
+        {
+            for (var i = 0; i < items.Count && start + i < _made.Count; i++)
+            {
+                if (IsSame(_made[start + i], items[i]))
+                {
+                    _made[start + i] = s_old;
+                }
+            }
+        }
+
+        UpdateOptions();
     }
+
+    /// <summary>
+    /// Makes the options those of the items there are now: those at the start and the end that are the same stay, and between them an
+    /// item that has an option already keeps it, wherever it's moved to.
+    /// </summary>
+    private void UpdateOptions()
+    {
+        var items = ReadSource();
+        var most = Math.Min(items.Count, _made.Count);
+        var start = 0;
+        while (start < most && IsSame(items[start], _made[start]))
+        {
+            start++;
+        }
+
+        var end = 0;
+        while (end < most - start && IsSame(items[^(end + 1)], _made[^(end + 1)]))
+        {
+            end++;
+        }
+
+        var before = _made.Count - start - end;
+        var after = items.Count - start - end;
+        if (before == 0 && after == 0)
+        {
+            return;
+        }
+
+        ChangeOptions(() =>
+        {
+            var left = _made.Skip(start).Take(before).Zip(_items.Skip(start)).ToList();
+            _items.RemoveRange(start, before);
+            _made.RemoveRange(start, before);
+
+            var between = items.GetRange(start, after);
+            var options = between.Select(item =>
+            {
+                var index = left.FindIndex(made => IsSame(made.First, item));
+                if (index < 0)
+                {
+                    return MakeOption(item);
+                }
+
+                var option = left[index].Second;
+                left.RemoveAt(index);
+                return option;
+            }).ToList();
+            _items.InsertRange(start, options);
+            _made.InsertRange(start, between);
+        });
+    }
+
+    /// <summary>
+    /// The items there are now. By index, as another thread may be changing them, which an enumerator doesn't survive: that change's
+    /// own event is still to come, and reads them again.
+    /// </summary>
+    private List<object?> ReadSource()
+    {
+        var items = new List<object?>();
+        try
+        {
+            for (var i = 0; i < _source?.Count; i++)
+            {
+                items.Add(_source[i]);
+            }
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // One was removed between the count and the read.
+        }
+
+        return items;
+    }
+
+    /// <summary>The same item, not an equal one, which can have another text; of a value type or a string there's no telling.</summary>
+    private static bool IsSame(object? one, object? other) =>
+        ReferenceEquals(one, other) || (one is ValueType or string && one.Equals(other));
 
     /// <summary>Changes the options for the source, then reads them once.</summary>
     private void ChangeOptions(Action change)
