@@ -37,8 +37,8 @@ COMPARISON.md describes them.
 | [x] | `hourValues` | `HourValues` | `DatetimeValueList?` | | As `dayValues` |
 | [x] | `isDateEnabled` | `IsDateEnabled` | `Func<string, bool>?` | | Given `"2023-06-15"`; an exception is logged and the day stays enabled, as Ionic's `try`/`catch` leaves it |
 | [x] | `locale` | `Locale` | `string` | `"default"` | A culture name; `"default"` is `CultureInfo.CurrentCulture`, as Ionic's is the browser's. Formatting is .NET's (below) |
-| [x] | `max` | `Max` | `string?` | | ISO 8601, any precision (`"2023"`, `"2023-07"`, `"2023-07-20T17:15"`), as Ionic's `parseMaxParts` |
-| [x] | `min` | `Min` | `string?` | | As `max`, with `parseMinParts` |
+| [x] | `max` | `Max` | `DatetimeValue?` (`string?` until #455) | | ISO 8601, any precision (`"2023"`, `"2023-07"`, `"2023-07-20T17:15"`), as Ionic's `parseMaxParts` |
+| [x] | `min` | `Min` | `DatetimeValue?` (`string?` until #455) | | As `max`, with `parseMinParts` |
 | [x] | `minuteValues` | `MinuteValues` | `DatetimeValueList?` | | As `dayValues` |
 | [ ] | `mode` | none | | | Not exposed (ADR 0001) |
 | [x] | `monthValues` | `MonthValues` | `DatetimeValueList?` | | As `dayValues` |

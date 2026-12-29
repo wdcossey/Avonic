@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="using:Avonic.Components.Controls">
+
+    <!-- Min and Max as an app writes them: an attribute, and a style's setter (DatetimeDatesTests). -->
+    <c:AvonicDatetime x:Key="Test.Datetime.Limits" Presentation="Date" Value="2023-06-15" Min="2023-06-10" Max="2023-06-20" />
+
+    <ControlTheme x:Key="Test.Datetime.LimitsTheme" TargetType="c:AvonicDatetime">
+        <Setter Property="Min" Value="2023-06" />
+        <Setter Property="Max" Value="2023-06-20T17:15" />
+    </ControlTheme>
+
+</ResourceDictionary>

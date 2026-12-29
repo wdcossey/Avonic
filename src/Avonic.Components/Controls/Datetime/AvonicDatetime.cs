@@ -140,12 +140,12 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
         AvaloniaProperty.Register<AvonicDatetime, string>(nameof(Locale), "default");
 
     /// <summary>Defines the <see cref="Max"/> property.</summary>
-    public static readonly StyledProperty<string?> MaxProperty =
-        AvaloniaProperty.Register<AvonicDatetime, string?>(nameof(Max));
+    public static readonly StyledProperty<DatetimeValue?> MaxProperty =
+        AvaloniaProperty.Register<AvonicDatetime, DatetimeValue?>(nameof(Max));
 
     /// <summary>Defines the <see cref="Min"/> property.</summary>
-    public static readonly StyledProperty<string?> MinProperty =
-        AvaloniaProperty.Register<AvonicDatetime, string?>(nameof(Min));
+    public static readonly StyledProperty<DatetimeValue?> MinProperty =
+        AvaloniaProperty.Register<AvonicDatetime, DatetimeValue?>(nameof(Min));
 
     /// <summary>Defines the <see cref="Multiple"/> property.</summary>
     public static readonly StyledProperty<bool> MultipleProperty =
@@ -269,7 +269,9 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// </summary>
     /// <remarks>
     /// Null is no value. Two-way by default, as the user changes it. A zone (<c>Z</c>, <c>+05:30</c>) is read and dropped: the wall
-    /// clock as written is the value, and what the datetime writes has no zone.
+    /// clock as written is the value, and what the datetime writes has no zone. A view model's <see cref="DateTime"/>,
+    /// <see cref="DateOnly"/> or <see cref="TimeOnly"/> binds too, by its digits: what the user picks is of the
+    /// <see cref="DateTimeKind.Unspecified"/> kind, with no seconds. A <see cref="DateTimeOffset"/> doesn't.
     /// </remarks>
     public DatetimeValue? Value
     {
@@ -417,7 +419,11 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// format does not have to be specific to an exact datetime. For example, the maximum could just be the year, such as
     /// <c>1994</c>. Defaults to the end of this year.
     /// </summary>
-    public string? Max { get => GetValue(MaxProperty); set => SetValue(MaxProperty, value); }
+    /// <remarks>
+    /// A <see cref="DateTime"/> or a <see cref="DateOnly"/> too. A day alone ends at its last minute, and a <see cref="DateTime"/> at its
+    /// time: one at midnight leaves only 0:00 of its day.
+    /// </remarks>
+    public DatetimeValue? Max { get => GetValue(MaxProperty)?.WithoutSource(); set => SetValue(MaxProperty, value); }
 
     /// <summary>
     /// The minimum datetime allowed. Value must be a date string following the
@@ -425,7 +431,8 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// format does not have to be specific to an exact datetime. For example, the minimum could just be the year, such as
     /// <c>1994</c>. Defaults to the beginning of the year, 100 years ago from today.
     /// </summary>
-    public string? Min { get => GetValue(MinProperty); set => SetValue(MinProperty, value); }
+    /// <remarks>A <see cref="DateTime"/> or a <see cref="DateOnly"/> too.</remarks>
+    public DatetimeValue? Min { get => GetValue(MinProperty)?.WithoutSource(); set => SetValue(MinProperty, value); }
 
     /// <summary>
     /// If <see langword="true"/>, multiple dates can be selected at once. Only applies to <see cref="Presentation"/>

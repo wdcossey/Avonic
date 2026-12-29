@@ -74,8 +74,9 @@ public sealed class DatetimeChangeEventArgs(RoutedEvent routedEvent, DatetimeVal
 
 /// <summary>
 /// Ionic's <c>value</c>, <c>string | string[]</c>: one ISO 8601 string, or a list of them with <c>multiple</c>. A string converts
-/// to one, and so does text in XAML; a <c>string[]</c> or a list converts to a list. Its <see cref="ToString"/> is Ionic's
-/// <c>formatValue</c>: a list joined with commas.
+/// to one, and so does text in XAML; a <c>string[]</c> or a list converts to a list. A <see cref="DateTime"/>, a
+/// <see cref="DateOnly"/> or a <see cref="TimeOnly"/> converts to the string of its digits, with no zone. Its
+/// <see cref="ToString"/> is Ionic's <c>formatValue</c>: a list joined with commas.
 /// </summary>
 [TypeConverter(typeof(DatetimeValueTypeConverter))]
 public readonly struct DatetimeValue : IEquatable<DatetimeValue>
@@ -83,8 +84,8 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
     private readonly string? _single;
     private readonly string[]? _list;
 
-    /// <summary>The view model's list the binding read this from, for the binding to write back as it is.</summary>
-    private readonly IEnumerable<string>? _source;
+    /// <summary>The app's list or date this was read from, for a binding to write back as it is.</summary>
+    private readonly object? _source;
 
     /// <summary>One string. A null one is no value, as Ionic's <c>undefined</c>.</summary>
     public DatetimeValue(string? value)
@@ -98,17 +99,20 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
         _list = [.. values ?? throw new ArgumentNullException(nameof(values))];
     }
 
-    private DatetimeValue(string[]? list, IEnumerable<string>? source)
+    private DatetimeValue(string? single, string[]? list, object? source)
     {
+        _single = single;
         _list = list;
         _source = source;
     }
 
-    /// <summary>The value without the app's list, for the app: set elsewhere, it mustn't share that list.</summary>
-    internal DatetimeValue WithoutSource() => _source is null ? this : new(_list, null);
+    /// <summary>
+    /// The value without the app's list, for the app: set elsewhere, it mustn't share that list. A date can't be changed, so it stays.
+    /// </summary>
+    internal DatetimeValue WithoutSource() => _list is null || _source is null ? this : new(null, _list, null);
 
     /// <summary>A list from a binding, which <see cref="ToList"/> gives back.</summary>
-    internal static DatetimeValue FromSource(IEnumerable<string> source) => new([.. source], source);
+    internal static DatetimeValue FromSource(IEnumerable<string> source) => new(null, [.. source], source);
 
     /// <summary>
     /// The list for a property of the type, one of <see cref="DatetimeValueTypeConverter"/>'s. The one this was read from, if it was
@@ -120,6 +124,34 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
         : type == typeof(List<string>) ? Values.ToList()
         : type == typeof(ObservableCollection<string>) ? new ObservableCollection<string>(Values)
         : Values.ToArray();
+
+    /// <summary>
+    /// The value for a <see cref="DateTime"/>, <see cref="DateOnly"/> or <see cref="TimeOnly"/> property: the one this was read
+    /// from, with the kind and the fractions its string leaves out, or the string's digits as one, a zone dropped. Null for no value.
+    /// False for a list, or a string that isn't one: no day of the month, no time for a <see cref="TimeOnly"/>, an hour 24. A day alone
+    /// is its midnight as a <see cref="DateTime"/>.
+    /// </summary>
+    internal bool TryToDate(Type type, out object? date)
+    {
+        date = null;
+        if (!HasValue)
+        {
+            return true;
+        }
+
+        if (type.IsInstanceOfType(_source))
+        {
+            date = _source;
+        }
+        else if (_single is not null && DatetimeUtils.TryReadDate(_single, out var day, out var time))
+        {
+            date = type == typeof(DateOnly) ? day
+                : type == typeof(TimeOnly) ? time
+                : day?.ToDateTime(time ?? TimeOnly.MinValue);
+        }
+
+        return date is not null;
+    }
 
     /// <summary><c>Array.isArray(value)</c>.</summary>
     public bool IsList => _list is not null;
@@ -143,6 +175,21 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
 
     /// <summary>A list.</summary>
     public static implicit operator DatetimeValue(List<string> values) => new(values);
+
+    /// <summary>
+    /// The date and time as they read, <c>2023-06-15T13:47:25</c>, whatever its <see cref="DateTime.Kind"/>. A binding writes it to a
+    /// <see cref="DateTime"/> property as it was, its kind and fractions too.
+    /// </summary>
+    public static implicit operator DatetimeValue(DateTime value) =>
+        new(value.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture), null, value);
+
+    /// <summary>The day, <c>2023-06-15</c>.</summary>
+    public static implicit operator DatetimeValue(DateOnly value) =>
+        new(value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), null, value);
+
+    /// <summary>The time, <c>13:47</c>, as the datetime writes one, or <c>13:47:25</c> if it has seconds.</summary>
+    public static implicit operator DatetimeValue(TimeOnly value) =>
+        new(value.ToString(value.Second == 0 ? "HH:mm" : "HH:mm:ss", CultureInfo.InvariantCulture), null, value);
 
     /// <summary>Whether both are one string, the same, or both lists of the same strings in the same order.</summary>
     public bool Equals(DatetimeValue other) =>
@@ -179,34 +226,51 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
 }
 
 /// <summary>
-/// Reads a <see cref="DatetimeValue"/> from XAML and bindings: a string is one value, a list of strings a list. A two-way binding
-/// writes it back through this too: to a <c>string[]</c>, a <see cref="List{T}"/> or an <see cref="ObservableCollection{T}"/> of
-/// strings, or an interface a <c>string[]</c> has, one value as a list of one; and to a string, a list joined with commas.
+/// Reads a <see cref="DatetimeValue"/> from XAML and bindings: a string, a <see cref="DateTime"/>, a <see cref="DateOnly"/> or a
+/// <see cref="TimeOnly"/> is one value, a list of strings a list. A two-way binding writes it back through this too: to one of those
+/// three; to a <c>string[]</c>, a <see cref="List{T}"/> or an <see cref="ObservableCollection{T}"/> of strings, or an interface a
+/// <c>string[]</c> has, one value as a list of one; and to a string, a list joined with commas.
 /// </summary>
+/// <remarks>
+/// Not a <see cref="DateTimeOffset"/>: the datetime's value has no offset, so what the user picks would come back with the machine's.
+/// </remarks>
 public sealed class DatetimeValueTypeConverter : TypeConverter
 {
     /// <inheritdoc/>
     public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>
-        sourceType == typeof(string) || typeof(IEnumerable<string>).IsAssignableFrom(sourceType) || base.CanConvertFrom(context, sourceType);
+        sourceType == typeof(string) || IsDate(sourceType) || typeof(IEnumerable<string>).IsAssignableFrom(sourceType)
+        || base.CanConvertFrom(context, sourceType);
 
     /// <inheritdoc/>
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) => value switch
     {
         string text => new DatetimeValue(text),
+        DateTime date => (DatetimeValue)date,
+        DateOnly date => (DatetimeValue)date,
+        TimeOnly time => (DatetimeValue)time,
         IEnumerable<string> list => DatetimeValue.FromSource(list),
         _ => base.ConvertFrom(context, culture, value),
     };
 
     /// <inheritdoc/>
     public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) =>
-        destinationType == typeof(string) || IsList(destinationType) || base.CanConvertTo(context, destinationType);
+        destinationType == typeof(string) || IsDate(destinationType) || IsList(destinationType) || base.CanConvertTo(context, destinationType);
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// The value as the type. One that isn't a date of the type comes back as it is, a <see cref="DatetimeValue"/>, rather than as an
+    /// exception: a binding can't set the property to that, so it has its error, where Avalonia's reflection binding lets a
+    /// converter's exception out, into the click that chose the value.
+    /// </summary>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType) =>
         value is not DatetimeValue v ? base.ConvertTo(context, culture, value, destinationType)
         : destinationType == typeof(string) ? v.ToString()
+        : IsDate(destinationType) ? v.TryToDate(Nullable.GetUnderlyingType(destinationType) ?? destinationType, out var date) ? date : v
         : IsList(destinationType) ? v.ToList(destinationType)
         : base.ConvertTo(context, culture, value, destinationType);
+
+    private static bool IsDate(Type? type) =>
+        type == typeof(DateTime) || type == typeof(DateOnly) || type == typeof(TimeOnly)
+        || type == typeof(DateTime?) || type == typeof(DateOnly?) || type == typeof(TimeOnly?);
 
     /// <summary>The lists a value converts to. The types are named, so a trimmed app needs nothing kept.</summary>
     private static bool IsList(Type? type) =>

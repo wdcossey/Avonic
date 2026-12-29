@@ -136,6 +136,10 @@ A month before year 1 or after 9999, beside a value at either end, has no days, 
 `ionFocus` and `ionBlur` come once as focus enters and leaves the datetime, not as it moves between its parts (`keyboard`: one of
 each); the inner buttons' own stop at the datetime. Match.
 
+**Dates as values (#455), Avonic's own**: Ionic's `value`, `min` and `max` are strings, and Avonic's also take a view model's
+`DateTime`, `DateOnly` and `TimeOnly`, read and written as the string of their digits, so everything above holds for them. Text is
+read for them by the pattern `parse.js` uses, and its zone dropped, as `parseDate` drops it.
+
 ## Locale
 
 ADR 0004's note for #46: .NET's `CultureInfo` does `Intl`'s job, measured against Chromium. `DatetimeIntlTests` compares every

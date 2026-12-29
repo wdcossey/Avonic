@@ -139,6 +139,52 @@ internal static partial class DatetimeUtils
         return new DatetimeParts(parts[2], parts[3], parts[1], parts[4], parts[5], parts[4] is { } h && h < 12 ? "am" : "pm");
     }
 
+    /// <summary>
+    /// The day and the time in a string <see cref="ParseDate"/> reads, as .NET's, for a view model's: the wall clock as written, with
+    /// the seconds and milliseconds Ionic's parts leave out. Each is null where the string has none, or not all of it (<c>2023-06</c>).
+    /// False if the string doesn't parse, or a number in it isn't one .NET's calendar and clock have (the 30th of February, 24:00).
+    /// </summary>
+    public static bool TryReadDate(string value, out DateOnly? day, out System.TimeOnly? time)
+    {
+        day = null;
+        time = null;
+        var match = TimeOnly().Match(value);
+        // Where each pattern's hour group is; the minute, second and millisecond follow it.
+        var hour = 2;
+        if (!match.Success || value.Length == 0)
+        {
+            match = Iso8601().Match(value);
+            hour = 4;
+            if (!match.Success)
+            {
+                return false;
+            }
+
+            if (Group(match, 1) is { } y && Group(match, 2) is { } m && Group(match, 3) is { } d)
+            {
+                if (y is < 1 or > 9999 || m is < 1 or > 12 || d < 1 || d > DateTime.DaysInMonth(y, m))
+                {
+                    return false;
+                }
+
+                day = new DateOnly(y, m, d);
+            }
+        }
+
+        if (Group(match, hour) is { } h && Group(match, hour + 1) is { } min)
+        {
+            var second = Group(match, hour + 2) ?? 0;
+            if (h > 23 || min > 59 || second > 59)
+            {
+                return false;
+            }
+
+            time = new System.TimeOnly(h, min, second, Group(match, hour + 3) ?? 0);
+        }
+
+        return true;
+    }
+
     private static int? Group(Match match, int index) => match.Groups[index].Success ? ParseInt(match.Groups[index].Value) : null;
 
     /// <summary><c>parseDate</c> for a list: every string, or null if one doesn't parse.</summary>
