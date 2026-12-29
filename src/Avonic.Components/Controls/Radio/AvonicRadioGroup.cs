@@ -210,10 +210,7 @@ public class AvonicRadioGroup : ItemsControl
         Dispatcher.UIThread.Post(() =>
         {
             _tabStopsPosted = false;
-            if (IsLoaded)
-            {
-                SetRadioTabStops();
-            }
+            SetRadioTabStops();
         }, DispatcherPriority.Loaded);
     }
 

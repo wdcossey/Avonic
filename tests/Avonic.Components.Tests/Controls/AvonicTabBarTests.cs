@@ -52,6 +52,12 @@ public class AvonicTabBarTests
         // Before the load, the watcher is skipped.
         bar.SelectedTab = "b";
         Assert.False(b.Selected);
+        // Nor is a button that joins, or gets its tab, told until then.
+        bar.Items.Remove(b);
+        bar.Items.Add(b);
+        b.Tab = "x";
+        b.Tab = "b";
+        Assert.False(b.Selected);
 
         using var scene = new Scene(Top(bar));
         Assert.True(b.Selected);
@@ -167,6 +173,57 @@ public class AvonicTabBarTests
         tabs.Select("b");
         Assert.False(a.Selected);
         Assert.True(((AvonicTabButton)bar.Items[1]!).Selected);
+    }
+
+    // The bar's SelectedTab is the id the tab had when it was selected, so it follows the tab's, whichever of the two changes first.
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void B1_In_Tabs_The_Shown_Tabs_Button_Stays_Marked_When_Its_Id_Changes(bool tabFirst)
+    {
+        var a = Button("a", "A");
+        var b = Button("b", "B");
+        var bar = Bar(null, a, b);
+        AvonicTab pageA = Page("a", "A"), pageB = Page("b", "B");
+        var tabs = Tabs(bar, pageA, pageB);
+        using var scene = new Scene(tabs);
+        Assert.True(a.Selected);
+
+        if (tabFirst)
+        {
+            pageA.Tab = "a2";
+            a.Tab = "a2";
+        }
+        else
+        {
+            a.Tab = "a2";
+            pageA.Tab = "a2";
+        }
+
+        Assert.True(a.Selected);
+        Assert.False(b.Selected);
+        Assert.Equal("a2", bar.SelectedTab);
+
+        // Another tab's id is nothing to the bar.
+        pageB.Tab = "b2";
+        Assert.Equal("a2", bar.SelectedTab);
+    }
+
+    [AvaloniaFact]
+    public void B1_In_Tabs_The_Shown_Tabs_Button_Is_Marked_When_Both_Get_Their_Id_Late()
+    {
+        var button = new AvonicTabButton();
+        button.Bind(AvonicTabButton.TabProperty, new Avalonia.Data.Binding("Id"));
+        var page = new AvonicTab();
+        page.Bind(AvonicTab.TabProperty, new Avalonia.Data.Binding("Id"));
+        var tabs = Tabs(Bar(null, button), page);
+        using var scene = new Scene(tabs);
+        Assert.False(button.Selected);
+
+        tabs.DataContext = new { Id = "a" };
+
+        Assert.True(button.Selected);
+        Assert.Equal("a", tabs.GetSelected());
     }
 
     [AvaloniaFact]

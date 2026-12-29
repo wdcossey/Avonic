@@ -714,6 +714,19 @@ public class AvonicRadioTests
         Assert.Equal([1, 1, 1, 1, 0], counted.Select(each => each.Passes));
     }
 
+    [AvaloniaFact]
+    public void R7_The_Load_Is_One_Pass_For_The_Radios_There_By_Then()
+    {
+        var value = new object();
+        Counted.Other = value;
+        var counted = new[] { new Counted(), new Counted() };
+
+        using var scene = Show(new AvonicRadioGroup { Value = value, Items = { Item(Radio(counted[0])), Item(Radio(counted[1])) } });
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal([1, 1], counted.Select(each => each.Passes));
+    }
+
     // The rows of a virtualizing list are used again for others as it scrolls, the tab stop's too.
     [AvaloniaFact]
     public void R7_In_A_Virtualizing_List_A_Shown_Radio_Is_The_Tab_Stop_As_It_Scrolls()

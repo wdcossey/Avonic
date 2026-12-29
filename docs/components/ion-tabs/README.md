@@ -44,7 +44,7 @@ raises no change of the name ([Avalonia issues](../../infra/avalonia-issues.md))
 - **`Select`** switches: `IonTabsWillChange` with nothing changed, then the new tab shows and the first tab bar in it gets the
   tab's id as its `SelectedTab`, then the old tab hides and `IonTabsDidChange`. A bar marks each button whose `Tab` is its
   `SelectedTab`, one that comes, or gets its `Tab`, after the load too, which Ionic leaves unmarked
-  ([Ionic issues](../../infra/ionic-issues.md), #457).
+  ([Ionic issues](../../infra/ionic-issues.md), #457). In an `AvonicTabs` the bar follows the shown tab's `Tab` when that changes.
 - A **tab button's click** asks the tabs around it to select its `Tab`. A bar on its own does nothing on a click: set its
   `SelectedTab`.
 - **`Component`** is built the first time its tab is shown, once: a `Control`, or a `Type` with a parameterless constructor. If

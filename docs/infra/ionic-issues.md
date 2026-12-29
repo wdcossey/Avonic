@@ -453,7 +453,9 @@ The new button's `selected` stays false, though the bar's `selectedTab` is its `
 later, and for a button added in `ion-tabs` for the tab that shows. The bar emits `ionTabBarChanged` in `componentDidLoad` and when
 `selectedTab` changes, and a button learns of the selection only from that event.
 
-**Avonic** tells a button when it joins a bar that has loaded, and when its `Tab` changes (`AvonicTabBar.TellLate`, tests
+**Avonic** tells a button when it joins a bar that has loaded, and when its `Tab` changes, so one renamed away from the selected tab
+is unmarked too, where Ionic's stays selected. In `AvonicTabs` the bar follows the shown tab's own `Tab`, so renaming the tab and its
+button leaves the button selected, as in Ionic (`AvonicTabBar.TellLate`, tests
 `AvonicTabBarTests.B1_A_Late_Button_Is_Marked_When_Its_Tab_Is_The_Bars`,
 `B1_A_Button_Whose_Tab_Comes_Late_From_A_Binding_Is_Marked`). Sure: measured.
 
