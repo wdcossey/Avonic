@@ -38,7 +38,8 @@ src/Avonic.Components/   controls: behaviour, properties, events, structure — 
   Controls/Alert/        AvonicAlert; AlertClasses (cssClass, attribute values), shared with the action sheet and the loading
   Controls/SplitPane/    AvonicSplitPane; MediaQuery (window.matchMedia against the TopLevel's client size)
   Behaviors/             Ionic's utilities as attached behaviours: NativeButton, AccessibleText (a button's name, as a browser
-                         gives it), TextContent (textContent), Activatable (tap-click), FocusVisible, IonStyle, ColorPalette
+                         gives it), TextContent (textContent), Activatable (tap-click), FocusVisible, IonStyle (`Emit`, past a handler
+                         that throws), ValidationErrors, ColorPalette
                          (docs/infra/color-system/README.md), Css (var(), em, padding, transforms; NormalLine), CssLength,
                          Subscriptions (disposed as one), BorderRadius, CssBoxShadow (docs/infra/box-shadow/README.md),
                          HiddenChainWatcher, StyleValue, PropertiesByName, KeepFocus, ReportException (an app's handler that throws is logged,
@@ -350,6 +351,7 @@ in the published npm package — do not look for `.tsx` or `.scss` files.
 | `role="checkbox"`, `aria-checked="mixed"` | A peer with `IToggleProvider`: `On`, `Off`, `Indeterminate`; `Toggle` is a click | `AvonicCheckbox` |
 | `aria-required`, `aria-describedby` | `AutomationProperties.IsRequiredForForm` at style priority; the peer's `GetHelpTextCore`, raising `HelpTextProperty` when it changes. A text field sets `IsRequiredForForm`, `HelpText` and `Name` on its native `TextBox` through `NativeFieldAutomation`, bound in the field's constructor, before its styles, so an app's style wins; a plain `TextBox` in an app's template is bound when found, after its styles, which then lose | `AvonicCheckbox`; `AvonicInput`, `AvonicTextarea` |
 | `ion-touched`, `ion-invalid`, set by the app | Style classes of the same name, followed through `Classes.CollectionChanged` | `AvonicCheckbox` |
+| A binding's validation errors (no Ionic member) | `enableDataValidation: true` on the value property, and `Behaviors/ValidationErrors`: `Follow` in the static constructor (class handlers, which see an `ErrorConverter`'s errors, not the raw ones), `ShownText`, and `HelpText` in the peer, as Avalonia's default hands on the raw errors. The themes' `.ion-touched.ion-invalid` rules also match Avalonia's `:error`; no class is added, and the template isn't wrapped in `DataValidationErrors`, which draws a second text. `ShownErrorText`, read-only, where a template shows it: `ErrorText`, or where it's null or empty the first error's, an exception's `Message`. For a password or a code, `ShownText`'s `masked: true`, asked again when `Type` changes: a failed conversion then gives no text, as Avalonia's quotes what was typed | `AvonicInput`, `AvonicSelect`; `AvonicInputOtp`, with no text; `AvonicRange`, with no look (#379) |
 | `[slot=start]` on the host, read by its own CSS | `:slot-start`, `:slot-end`, from the name of the presenter it's in | `AvonicCheckbox` |
 | A CSS transition in the theme, not run by a first style | The theme's `Transitions` under `:drawn`, set from the control's first frame | `AvonicCheckbox` |
 | `labelPlacement`, `justify`, `alignment` on a form control | `LabelledControlPanel` as `PART_Wrapper`, enums by name (`FromControl`) | `AvonicCheckbox` |
