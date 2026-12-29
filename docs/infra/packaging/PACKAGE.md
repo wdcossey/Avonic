@@ -100,6 +100,9 @@ window:
 The [starter app](https://github.com/wdcossey/Avonic/tree/main/samples/Avonic.Starter) is a whole app to copy, for desktop and
 Android: tabs, pages, saving, and light, dark or the system's theme.
 
+**Testing your app:** [a test project to copy](https://github.com/wdcossey/Avonic/blob/main/docs/testing-your-app.md), which clicks,
+types and waits for overlays with no screen, on your machine or in CI.
+
 **Trimming:** the packages are trimmable. Where an app hands Avonic a type it reads by reflection, an app that trims fully
 (`TrimMode=full`, NativeAOT) keeps what's read, as the trimmer can't see it:
 

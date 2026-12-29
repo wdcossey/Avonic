@@ -163,6 +163,9 @@ Then put `<SimpleTheme />`, in place of the `<FluentTheme />` Avalonia's templat
 styles, and its view in an `AvonicApp`: [Getting started](docs/infra/packaging/PACKAGE.md#getting-started), the page nuget.org
 shows, has the code, with Android's Back, the dark palette and Roboto.
 
+**Testing your app:** [`docs/testing-your-app.md`](docs/testing-your-app.md) has a test project to copy, which clicks, types and waits for
+overlays with no screen.
+
 ## Building
 
 Needs the .NET 11 SDK (`global.json`), and the .NET 10 runtime for the tests, and Node for the reference material.

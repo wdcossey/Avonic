@@ -14,6 +14,7 @@
     <Project Path="src/Avonic/Avonic.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Avonic.AppTests/Avonic.AppTests.csproj" />
     <Project Path="tests/Avonic.Components.Tests/Avonic.Components.Tests.csproj" />
   </Folder>
 </Solution>

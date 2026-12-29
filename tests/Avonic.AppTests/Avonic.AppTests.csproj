@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The examples of docs/testing-your-app.md, run as an app's own tests would run: this assembly is in no InternalsVisibleTo, so
+       only Avonic's public API compiles here, and PageTests fails if that changes. App/ stands for the app. The name doesn't end in
+       ".Tests", as tools/breakage takes the one project that does for the repository's own. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>MyApp.Tests</RootNamespace>
+    <!-- An app's tests are another assembly, which can't see the fields a page's names make, internal by default. -->
+    <AvaloniaNameGeneratorDefaultFieldModifier>private</AvaloniaNameGeneratorDefaultFieldModifier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.Themes.Simple" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- PageTests only: it finds the repository, not anything of Avonic's -->
+  <ItemGroup>
+    <Compile Include="..\Avonic.Components.Tests\RepoRoot.cs" Link="RepoRoot.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Avonic\Avonic.csproj" />
+  </ItemGroup>
+
+</Project>

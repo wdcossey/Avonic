@@ -10,6 +10,7 @@
       "src\\Avonic.Fonts.Roboto\\Avonic.Fonts.Roboto.csproj",
       "src\\Avonic.Themes\\Avonic.Themes.csproj",
       "src\\Avonic\\Avonic.csproj",
+      "tests\\Avonic.AppTests\\Avonic.AppTests.csproj",
       "tests\\Avonic.Components.Tests\\Avonic.Components.Tests.csproj"
     ]
   }

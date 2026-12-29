@@ -172,6 +172,7 @@ Avonic.Starter.Android/    MainActivity and the Application class; the font is A
 
 ## Tests
 
+For tests of your own app, [Testing your app](../../docs/testing-your-app.md) has a project to copy. The starter's own are the repository's:
 `tests/Avonic.Components.Tests/Starter/` checks the colours against Ionic's palettes, the theme service (and that a switch changes the resources once), saving and reading back,
 when the tasks are saved (once after typing, not once a key; at once when asked; never two saves at once), the task list's filter, search, delete and Undo, the list with 500 tasks (which rows are made, and that they still work once scrolled to), the pages edge to edge between a phone's bars, and the pages as a user meets them: a task pushed and edited, a tap on its
 checkbox, the fab's form, a delete's alert and toast, a swatch and the theme's segment.
