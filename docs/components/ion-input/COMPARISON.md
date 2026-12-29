@@ -128,6 +128,13 @@ Chromium lays out at 14 and Avalonia rounds up), so each bottom is 1 px taller.
   grey, `(200, 200, 200)`; here it's the field's own colour, as Avonic has no second selection colour. The tab in front again, an
   input whose caret was at the end of its text shows its start (`scrollLeft` 0), here too. `KeptSelectionTests` reads
   each from the frame.
+- **Selected text on its own colour can't be seen.** The highlight is the field's colour at 0.6 (the README's Extensions), whatever
+  the host's `Color` ([#461](https://github.com/wdcossey/Avonic/issues/461); a coloured host's own was used before), so an input with
+  no `Color` in a `primary` toolbar or item draws primary on primary, as a `danger` one does in a `danger` item. Chromium's highlight
+  is the system's in every host, and faint on Ionic's primary: measured on 9.0.11, light, `(0, 84, 233)` to `(0, 69, 205)`, and on
+  danger `(197, 0, 15)` to `(40, 52, 161)`. Ionic's caret, the same colour, can't be seen there either. An app gives the input another
+  `Color`, or sets `Avonic.Input.HighlightColorFocused`, which the caret and the focused line take too. The
+  [frames](../ion-searchbar/compare/461-selection-in-coloured-hosts.png), in a danger host.
 - **A right press on an unfocused field** doesn't focus it, as Avalonia's doesn't focus any control; Chromium's does. It clears a
   selection that was kept, which isn't seen, so that a menu can't copy it; Chromium's puts the caret where it's pressed, which
   Avalonia's does on release.

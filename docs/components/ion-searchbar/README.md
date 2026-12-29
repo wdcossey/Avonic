@@ -121,7 +121,8 @@ Not in Ionic's API, but needed by the theme: the converters `FieldConverters.Or`
 textarea (`Controls/TextField/`).
 
 - **Selected text** (Avonic's, no Ionic member): Ionic leaves `::selection` to the browser, which draws the system's highlight,
-  and Avonic's native text box replaces the base theme's, which set one, so the theme draws it: primary, or in a coloured searchbar, whose field is the colour, its contrast, at
+  and Avonic's native text box replaces the base theme's, which set one, so the theme draws it: primary, or in a coloured searchbar, whose field is the colour, its contrast,
+  whatever the colour of the toolbar around it, at
   `Avonic.TextSelectionOpacity` (0.6, as Android 15's Material fields draw their accent, measured), the text in its own colour
   (`Avonic.TextSelectionColorBrush`, unset). Both keys are in `Tokens/Global.axaml`; set the opacity to 1 and the text colour for
   a solid highlight. `TextSelectionTests` reads it from the frame.

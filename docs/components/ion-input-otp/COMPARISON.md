@@ -87,7 +87,8 @@ in the frame are asserted in `B21`.
 
 ## Gaps
 
-- **A selection in an inactive window** keeps the box's colour, and **a right press on an unfocused box** doesn't focus it, as
+- **A selection in an inactive window** keeps the box's colour, **one on its own colour** (an outline box in a `primary` toolbar or
+  item) can't be seen, and **a right press on an unfocused box** doesn't focus it, as
   `ion-input`'s ([its comparison](../ion-input/COMPARISON.md#deliberate-differences-and-gaps)). A box keeps its selection on blur,
   not painted, as Chromium's does ([#340](https://github.com/wdcossey/Avonic/pull/340)): measured, box 1's `1` selected, blurred, 0 to 1
   still, none of its colour in the box.
