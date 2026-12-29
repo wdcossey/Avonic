@@ -46,11 +46,28 @@ raises no change of the name ([Avalonia issues](../../infra/avalonia-issues.md))
   `SelectedTab`.
 - A **tab button's click** asks the tabs around it to select its `Tab`. A bar on its own does nothing on a click: set its
   `SelectedTab`.
-- **`Component`** is built the first time its tab is shown, once: a `Control`, or a `Type` with a parameterless constructor. If
-  building it throws, the error is logged and it's tried again the next time the tab is shown, as in Ionic 8.8.19. A `Type` is
+- **`Component`** is built the first time its tab is shown, once, and kept, with class `ion-page`. It takes
+  [the forms a nav's page has](../ion-nav/README.md#what-a-page-is): a `Control`, a `Type` with a parameterless constructor, a
+  `Func<Control>`, or a view model, built by the data template found from the tab (its own, its ancestors', the application's) with
+  the object as the page's `DataContext`. The other forms' pages inherit the tab's. One that comes while its tab is shown, as a
+  binding's does on the first tab, is built then. A later value changes nothing once the page is made, as in Ionic. If building it
+  throws, the error is logged and it's tried again the next time the tab is shown, as in Ionic 8.8.19. A `Type` is
   made by reflection, so an app that trims fully keeps its constructor,
-  `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor, typeof(MyPage))]`
+  `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor, typeof(MyPage))]`, or gives a `Func<Control>`
   ([trimming](../../infra/packaging/README.md#trimming-and-aot)).
+
+### A tab from a view model
+
+Either way the page is made when the tab is first shown, and kept while the tab is hidden:
+
+```xml
+<c:AvonicTab Tab="home" Component="{Binding Home}" />
+<c:AvonicTab Tab="home" Content="{Binding Home}" />
+```
+
+with a template in the app's `DataTemplates`, `<DataTemplate x:DataType="vm:HomeViewModel"><local:HomePage /></DataTemplate>`, or a
+view locator. `Component` keeps its first page whatever the binding gives later; `Content` follows the binding, as any
+`ContentControl`'s does, and its page has no class `ion-page`: the tab has it.
 
 ## API
 
@@ -71,7 +88,7 @@ raises no change of the name ([Avalonia issues](../../infra/avalonia-issues.md))
 
 | ✓ | Ionic | Avonic | Notes |
 |---|---|---|---|
-| [x] | `component` | `Component` (`object?`) | A `Control` or a `Type`, built at the first activation with class `ion-page` |
+| [x] | `component` | `Component` (`object?`) | A `Control`, a `Type`, a `Func<Control>` or a view model, built at the first activation with class `ion-page` |
 | [x] | `tab` | `Tab` (`string?`) | |
 | [x] | `setActive()` | `SetActive()` | Shows it, and hides no other |
 
