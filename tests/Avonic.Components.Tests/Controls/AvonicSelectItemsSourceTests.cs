@@ -914,6 +914,104 @@ public class AvonicSelectItemsSourceTests
     }
 
     [AvaloniaFact]
+    public void A_New_Template_Or_A_Reset_While_The_Options_Are_Made_Isnt_Lost()
+    {
+        var items = new Says { "a", "b" };
+        var suffix = "";
+        AvonicSelect select = null!;
+        FuncDataTemplate<string> With(Action? first) => new((text, _) =>
+        {
+            var option = new AvonicSelectOption { Value = text, Content = text + suffix };
+            (first, var now) = (null, first);
+            now?.Invoke();
+            return option;
+        });
+
+        select = new AvonicSelect { ItemsSource = items };
+        select.ItemTemplate = With(() =>
+        {
+            suffix = "!";
+            items.Raise(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        });
+        Assert.Equal(["a!", "b!"], Texts(select));
+
+        select.ItemTemplate = With(() =>
+        {
+            suffix = "?";
+            items.Raise(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Replace, (object)"a", "a", 0));
+        });
+        Assert.Equal(["a?", "b?"], Texts(select));
+
+        select.ItemTemplate = With(() => select.ItemTemplate = new FuncDataTemplate<string>((text, _) => new AvonicSelectOption { Content = $"new {text}" }));
+        Assert.Equal(["new a", "new b"], Texts(select));
+    }
+
+    [AvaloniaFact]
+    public void A_Listener_Of_The_Text_Can_Take_The_Source_Away_And_Give_Another()
+    {
+        var select = new AvonicSelect { ItemsSource = new[] { "a" }, Value = "b" };
+        select.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == AvonicSelect.DisplayTextProperty && select.DisplayText == "b")
+            {
+                select.ItemsSource = null;
+                select.ItemsSource = new[] { "c", "d" };
+            }
+        };
+        select.ItemsSource = new[] { "b" };
+        Assert.Equal(["c", "d"], Texts(select));
+    }
+
+    [AvaloniaFact]
+    public void After_A_Listener_That_Throws_The_Next_Change_Makes_The_Options_Again()
+    {
+        var items = new ObservableCollection<string> { "a" };
+        var select = new AvonicSelect { ItemsSource = items };
+        var throws = true;
+        select.Items.CollectionChanged += (_, e) =>
+        {
+            if (throws && e.Action == NotifyCollectionChangedAction.Add)
+            {
+                throws = false;
+                throw new FormatException();
+            }
+        };
+        Assert.Throws<FormatException>(() => items[0] = "b");
+        items[0] = "a";
+        Assert.Equal(["a"], Texts(select));
+
+        // And with none left, the app's own can be written, though it throws then too.
+        select.Items.CollectionChanged += (_, e) =>
+        {
+            if (e.Action == NotifyCollectionChangedAction.Remove && !throws)
+            {
+                throws = true;
+                throw new FormatException();
+            }
+        };
+        using var log = new ErrorLog();
+        Assert.Throws<FormatException>(() => select.ItemsSource = null);
+        throws = false;
+        select.Items.Add(new AvonicSelectOption { Value = "own" });
+        Assert.Single(select.Items);
+    }
+
+    private sealed class Mute
+    {
+        public override string ToString() => throw new FormatException();
+    }
+
+    [AvaloniaFact]
+    public void An_Item_Whose_ToString_Throws_Is_Logged_And_Has_No_Text()
+    {
+        using var log = new ErrorLog();
+        var select = new AvonicSelect { ItemsSource = new[] { "x" } };
+        select.ItemsSource = new object[] { new Mute(), "a" };
+        Assert.Equal(["", "a"], Texts(select));
+        Assert.Equal(1, log.Logged("[ion-select] ToString"));
+    }
+
+    [AvaloniaFact]
     public void A_New_Template_Makes_The_Options_Again()
     {
         var select = new AvonicSelect { ItemsSource = Cities(), ItemTemplate = Template(), Value = 2 };

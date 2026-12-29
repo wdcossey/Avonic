@@ -40,8 +40,14 @@ public partial class AvonicSelect
 
     private static readonly object s_old = new();
 
+    /// <summary><see cref="Items"/> are the source's, or still have those of one just taken away.</summary>
+    private bool _fromSource;
+
     private bool _updating;
     private bool _updateAgain;
+
+    /// <summary>Every option is to be made again at the next update, whichever items they're of.</summary>
+    private bool _makeAll;
 
     /// <summary>The options are being changed for the source: several changes, read once after the last.</summary>
     private bool _changingOptions;
@@ -112,12 +118,12 @@ public partial class AvonicSelect
     {
         // Nothing to take back: a null, from a binding with no data context yet, leaves the app's own options alone.
         var items = ItemsSource;
-        if (items is null && _source is null)
+        if (items is null && !_fromSource)
         {
             return;
         }
 
-        if (_source is null && _items.Count > 0)
+        if (!_fromSource && _items.Count > 0)
         {
             throw new InvalidOperationException($"{nameof(Items)} must be empty before {nameof(ItemsSource)} is used.");
         }
@@ -129,6 +135,7 @@ public partial class AvonicSelect
         }
 
         _source = source;
+        _fromSource = true;
         if (_source is not null)
         {
             _source.CollectionChanged += OnSourceCollectionChanged;
@@ -153,11 +160,7 @@ public partial class AvonicSelect
     /// <summary>An option for every item, in place of those there are.</summary>
     private void MakeOptions()
     {
-        for (var i = 0; i < _made.Count; i++)
-        {
-            _made[i] = s_old;
-        }
-
+        _makeAll = true;
         UpdateOptions();
     }
 
@@ -179,7 +182,7 @@ public partial class AvonicSelect
         if (failed)
         {
             // It's there to see, and can't be chosen, as what it would have given isn't known. The other items have theirs.
-            option = new AvonicSelectOption { Content = item?.ToString(), IsEnabled = false };
+            option = new AvonicSelectOption { Content = TextOf(item), IsEnabled = false };
             option.SetItem(item);
             return option;
         }
@@ -190,7 +193,7 @@ public partial class AvonicSelect
         }
         else
         {
-            option = new AvonicSelectOption { Content = built ?? (object?)item?.ToString() };
+            option = new AvonicSelectOption { Content = built ?? (object?)TextOf(item) };
             option.SetItem(item);
         }
 
@@ -204,6 +207,14 @@ public partial class AvonicSelect
         return option;
     }
 
+    /// <summary>The item's <see cref="object.ToString"/>, or nothing if it throws, which is logged.</summary>
+    private string? TextOf(object? item)
+    {
+        string? text = null;
+        ReportException.Call(this, "[ion-select] ToString: {Exception}", () => text = item?.ToString());
+        return text;
+    }
+
     /// <summary>
     /// The options are compared with what the collection has now, rather than changed as the event says: Avalonia passes a change
     /// made on another thread on later, when the collection may have had more, and one made within a change arrives out of order. The
@@ -211,7 +222,8 @@ public partial class AvonicSelect
     /// </summary>
     private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (e.Action == NotifyCollectionChangedAction.Reset)
+        // A replacement within an update is of places that are about to change: all of them, rather than the wrong one.
+        if (e.Action == NotifyCollectionChangedAction.Reset || (_updating && e.Action == NotifyCollectionChangedAction.Replace))
         {
             MakeOptions();
             return;
@@ -248,12 +260,26 @@ public partial class AvonicSelect
             while (_updateAgain)
             {
                 _updateAgain = false;
+                if (_makeAll)
+                {
+                    _makeAll = false;
+                    _made.Clear();
+                    _made.AddRange(Enumerable.Repeat(s_old, _items.Count));
+                }
+
                 UpdateOnce();
             }
+        }
+        catch
+        {
+            // A listener's, with the change half made: which option is whose isn't known, so the next update makes them all.
+            _makeAll = true;
+            throw;
         }
         finally
         {
             _updating = false;
+            _fromSource = _source is not null || _items.Count > 0;
         }
     }
 
@@ -351,7 +377,7 @@ public partial class AvonicSelect
     /// <summary>The app may not change the options that are made for its source.</summary>
     private void VerifyItemsWritable()
     {
-        if (_source is not null && !_changingOptions)
+        if (_fromSource && !_changingOptions)
         {
             throw new InvalidOperationException($"{nameof(Items)} can't be changed while {nameof(ItemsSource)} is in use: change that collection instead.");
         }
@@ -363,7 +389,7 @@ public partial class AvonicSelect
     /// </summary>
     private void RefuseItemsChange(NotifyCollectionChangedEventArgs e)
     {
-        if (_source is null || _changingOptions)
+        if (!_fromSource || _changingOptions)
         {
             return;
         }
