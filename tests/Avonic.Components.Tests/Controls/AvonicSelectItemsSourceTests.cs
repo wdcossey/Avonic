@@ -962,6 +962,59 @@ public class AvonicSelectItemsSourceTests
         Assert.Equal(["c", "d"], Texts(select));
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_Listener_Can_Write_The_Apps_Own_Options_Once_The_Source_Is_Taken_Away(bool hearsItems)
+    {
+        var select = new AvonicSelect { ItemsSource = new[] { "a" }, Value = "a" };
+        void AddOwn()
+        {
+            if (select is { ItemsSource: null, Items.Count: 0 })
+            {
+                select.Items.Add(new AvonicSelectOption { Value = "own" });
+            }
+        }
+
+        if (hearsItems)
+        {
+            select.Items.CollectionChanged += (_, _) => AddOwn();
+        }
+        else
+        {
+            select.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == AvonicSelect.DisplayTextProperty)
+                {
+                    AddOwn();
+                }
+            };
+        }
+
+        select.ItemsSource = null;
+        select.Items.Add(new AvonicSelectOption { Value = "another" });
+        Assert.Equal(["own", "another"], select.Items.Select(option => option.Value));
+    }
+
+    [AvaloniaFact]
+    public void A_Source_Taken_Away_By_A_Listener_That_Then_Throws_Is_Gone()
+    {
+        using var log = new ErrorLog();
+        var select = new AvonicSelect { Value = "b" };
+        select.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == AvonicSelect.DisplayTextProperty && select.DisplayText == "b")
+            {
+                select.ItemsSource = null;
+                throw new FormatException();
+            }
+        };
+        Assert.Throws<FormatException>(() => select.ItemsSource = new[] { "b" });
+        Assert.Empty(select.Items);
+        select.Items.Add(new AvonicSelectOption { Value = "own" });
+        Assert.Single(select.Items);
+    }
+
     [AvaloniaFact]
     public void After_A_Listener_That_Throws_The_Next_Change_Makes_The_Options_Again()
     {

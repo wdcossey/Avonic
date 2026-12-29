@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.Runtime.ExceptionServices;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
@@ -255,32 +256,33 @@ public partial class AvonicSelect
         }
 
         _updating = true;
-        try
+        ExceptionDispatchInfo? thrown = null;
+        while (_updateAgain)
         {
-            while (_updateAgain)
+            _updateAgain = false;
+            if (_makeAll)
             {
-                _updateAgain = false;
-                if (_makeAll)
-                {
-                    _makeAll = false;
-                    _made.Clear();
-                    _made.AddRange(Enumerable.Repeat(s_old, _items.Count));
-                }
+                _makeAll = false;
+                _made.Clear();
+                _made.AddRange(Enumerable.Repeat(s_old, _items.Count));
+            }
 
+            try
+            {
                 UpdateOnce();
             }
+            catch (Exception exception)
+            {
+                // A listener's, with the change half made: which option is whose isn't known, so the next update makes them all. If
+                // the source was changed meanwhile that's now, as nothing else would.
+                thrown ??= ExceptionDispatchInfo.Capture(exception);
+                _makeAll = true;
+                _fromSource &= _source is not null || _items.Count > 0;
+            }
         }
-        catch
-        {
-            // A listener's, with the change half made: which option is whose isn't known, so the next update makes them all.
-            _makeAll = true;
-            throw;
-        }
-        finally
-        {
-            _updating = false;
-            _fromSource = _source is not null || _items.Count > 0;
-        }
+
+        _updating = false;
+        thrown?.Throw();
     }
 
     /// <summary>
@@ -307,6 +309,7 @@ public partial class AvonicSelect
         var after = items.Count - start - end;
         if (before == 0 && after == 0)
         {
+            _fromSource = _source is not null;
             return;
         }
 
@@ -330,6 +333,9 @@ public partial class AvonicSelect
             _items.InsertRange(start, options);
             _made.RemoveRange(start, before);
             _made.InsertRange(start, between);
+
+            // Before anyone hears that they've gone: from then on Items are the app's to write.
+            _fromSource = _source is not null;
         });
     }
 
