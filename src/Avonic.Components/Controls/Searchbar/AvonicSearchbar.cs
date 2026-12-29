@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
@@ -113,6 +114,29 @@ public class AvonicSearchbar : TemplatedControl, IItemControl
     /// <summary>Ionic <c>type</c>.</summary>
     public static readonly StyledProperty<SearchbarType> TypeProperty =
         AvaloniaProperty.Register<AvonicSearchbar, SearchbarType>(nameof(Type), SearchbarType.Search);
+
+    /// <summary>
+    /// For the theme: the corners of a validation error's ring, an extension (#454), so that its outer edge is the box's. Avalonia
+    /// rounds the middle of a border's line, so a ring with the box's own radius is rounder than the box, whose corners show past
+    /// it. The values are the box's <see cref="CornerRadius"/> and the ring's <see cref="Thickness"/>; each corner is less by half
+    /// of its two sides' mean, and never below 0.
+    /// </summary>
+    public static readonly IMultiValueConverter ErrorRadius = new FuncMultiValueConverter<object?, CornerRadius>(values =>
+    {
+        var parts = values.ToList();
+        if (parts.ElementAtOrDefault(0) is not CornerRadius box)
+        {
+            return default;
+        }
+
+        var ring = parts.ElementAtOrDefault(1) is Thickness thickness ? thickness : default;
+        static double Corner(double radius, double side, double other) => Math.Max(0, radius - (side + other) / 4);
+        return new CornerRadius(
+            Corner(box.TopLeft, ring.Left, ring.Top),
+            Corner(box.TopRight, ring.Right, ring.Top),
+            Corner(box.BottomRight, ring.Right, ring.Bottom),
+            Corner(box.BottomLeft, ring.Left, ring.Bottom));
+    });
 
     // ── Events ───────────────────────────────────────────────────────────────────────────────
 

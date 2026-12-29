@@ -72,6 +72,15 @@ anti-aliasing at the text and the shadow's edge.
 
 ## Deliberate differences and gaps
 
+- **A binding's validation error has a look** (#454, an extension): a ring in the box and an icon by the clear button. Ionic's
+  searchbar has none, and here too `ion-touched ion-invalid` change nothing. The box, the text and the page keep their places. Long
+  text is cut about 4 px before the icon's disc, where it's cut 20 px before the clear button's box without an error, as the icon uses that
+  room. In a toolbar of `Color="danger"` the ring is the toolbar's own red, so from outside only the icon and the smaller white box tell.
+  Contrast, worked out from the palettes' colours (WCAG asks 3 of a line or an icon): the red on the box, 6.2 in light and 5.3 in dark;
+  on the box of each `Color`, under 3 for six of the nine in light and seven in dark, where the colour's own contrast is 5.9 or more.
+  Headless, from `AvonicSearchbarErrorTests.E13_On_A_Page`; not tried on a device:
+  ![Without an error first, then with one: focused, long text with the cancel button, right to left, no clear button, primary, in a primary toolbar, disabled, and rounder boxes; light and dark](compare/error-look.png)
+  The same page before it: [compare/error-look-before.png](compare/error-look-before.png).
 - **Where focus scrolls the page**, the colour of a selection in an inactive window, a right press on an unfocused field, and the
   caret at the end of a left-to-right value in a right-to-left field: as `ion-input`'s ([its comparison](../ion-input/COMPARISON.md#deliberate-differences-and-gaps)).
 - **`dir` on the searchbar itself** mirrors everything here; Ionic moves it to the native input, so only the text turns

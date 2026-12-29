@@ -32,4 +32,8 @@
          Not an Ionic variable. -->
     <SolidColorBrush x:Key="Avonic.Searchbar.Md.DisabledMask" Color="#000000" Opacity="0.4" />
 
+    <!-- A validation error's ring and icon (an extension, #454), the red of ion-input's highlight-color-invalid. A known Color's
+         contrast beats it. Not an Ionic variable. -->
+    <SolidColorBrush x:Key="Avonic.Searchbar.Md.InvalidColor" Color="{DynamicResource Avonic.Color.Danger}" />
+
 </ResourceDictionary>
