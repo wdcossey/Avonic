@@ -39,8 +39,9 @@ name ([Avalonia issues](../../infra/avalonia-issues.md)).
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
 | [x] | `ionCollapsedClick` | `IonCollapsedClick` | `BreadcrumbCollapsedClickEventArgs`: `CollapsedBreadcrumbs`, in order, and `IonShadowTarget`, the indicator |
 
-The children are `Items` (no slot in `core.json`), so `ItemsSource` and `ItemTemplate` work too. Breadcrumbs anywhere inside
-count, in order. It looks again when `Items` changes, once for all the changes made together as a browser's `slotchange` does,
+The children are `Items` (no slot in `core.json`), so `ItemsSource` and `ItemTemplate` work too
+([groups from data](../../infra/groups-from-data/README.md)). Breadcrumbs anywhere inside
+count, in order, those that a list inside makes in the order they came. It looks again when `Items` changes, once for all the changes made together as a browser's `slotchange` does,
 and when `MaxItems`, `ItemsBeforeCollapse` or `ItemsAfterCollapse` changes.
 
 ## API: AvonicBreadcrumb

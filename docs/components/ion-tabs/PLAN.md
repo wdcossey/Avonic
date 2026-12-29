@@ -127,7 +127,7 @@ Each becomes a test. "Measured" is from the scripts above.
 
 | # | Behaviour | Source |
 |---|---|---|
-| B1 | `SelectedTab` marks each `AvonicTabButton` in it, `Selected` when its `Tab` is the bar's, from its load on; a change before load waits for the load, and null changes nothing | `selectedTabChanged`, `componentDidLoad`, the button's `onTabBarChanged`; measured `selectedAttr` |
+| B1 | `SelectedTab` marks each `AvonicTabButton` in it, `Selected` when its `Tab` is the bar's, from its load on; a change before load waits for the load, and null changes nothing. A button that comes, or gets its `Tab`, after the load is marked then (#457) | `selectedTabChanged`, `componentDidLoad`, the button's `onTabBarChanged`; measured `selectedAttr` |
 | B2 | A click on its button, with no tabs around it, selects nothing | Measured `standaloneClick` |
 | B3 | The buttons share the width (`flex: 1`), each at most 168 and at least its content's min-content, centred | Measured: 4 → 97.5 each; 1 → 168 at x 111; a long label → 168, 111, 111 |
 | B4 | 56 high inside a 1 px border on top (content-box, 57 in all); in the top slot the border is at the bottom; padding from the safe areas: left, right, and bottom, or top in the top slot | `tab-bar.md.css`, `[slot=top]`; measured 57 |

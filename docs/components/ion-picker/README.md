@@ -113,7 +113,8 @@ All measured in Chromium, or read from the `.js` where they can't be seen; see [
   the option, as the input mode's column, so no column becomes active and typing selects nothing. The alternative was to copy
   that; `ion-datetime` always has two numeric columns, where both agree.
 - **Items from `ItemsSource` that aren't controls get an `AvonicPickerColumnOption`** with the item as its `Content` and
-  `Value`, as a framework's template would make one for each.
+  `Value`, as a framework's template would make one for each. So a template's root isn't an option, and `Value` is the item
+  ([groups from data](../../infra/groups-from-data/README.md)).
 - **A touchpad's small scrolls snap 100 ms after the last one**, as Chromium snaps at the gesture's end, which Avalonia doesn't
   report. Not measured.
 

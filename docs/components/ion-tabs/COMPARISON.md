@@ -75,7 +75,7 @@ takes focus, and Tab pressed once) beside Avonic (right: `AvonicTabsCaptureTests
 | A2 | `Component` is built once, at the first activation, as a page | Match, for a `Control` or a `Type`. With content as well, the content stays and the component isn't built, where Ionic appends both |
 | A3 | `SetActive` shows the tab and hides no other | Match |
 | A4 | A tab is a pane named by its button | Match |
-| B1 | `SelectedTab` marks the buttons from the load on | Match |
+| B1 | `SelectedTab` marks the buttons from the load on | Match. **Deliberate difference:** a button that comes, or gets its `Tab`, after the load is marked too, where Ionic's stays unselected until the next change (seen in Chromium, #457, [Ionic issues](../../infra/ionic-issues.md), [ADR 0005](../../decisions/0005-dont-copy-an-ionic-bug.md)) |
 | B2 | A bar alone selects nothing on a click | Match |
 | B3 | The buttons share the width, 168 at most, their min-content at least, centred | Match |
 | B4 | 56 high in a 1 px border; the top slot; the safe areas | Match |

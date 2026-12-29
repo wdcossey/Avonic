@@ -115,14 +115,29 @@ public class AvonicTabBar : ItemsControl
     /// </summary>
     private void TabBarChanged()
     {
-        if (SelectedTab is not { } tab)
-        {
-            return;
-        }
-
         foreach (var button in this.GetLogicalDescendants().OfType<AvonicTabButton>())
         {
+            Tell(button);
+        }
+    }
+
+    private void Tell(AvonicTabButton button)
+    {
+        if (SelectedTab is { } tab)
+        {
             button.SetCurrentValue(AvonicTabButton.SelectedProperty, button.Tab == tab);
+        }
+    }
+
+    /// <summary>
+    /// A button in it that came, or got its tab, after the load hears of the selected tab then. In Ionic it isn't told until the
+    /// next change (<c>docs/infra/ionic-issues.md</c>, #457).
+    /// </summary>
+    internal void TellLate(AvonicTabButton button)
+    {
+        if (_didLoad)
+        {
+            Tell(button);
         }
     }
 

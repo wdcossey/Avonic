@@ -404,6 +404,59 @@ Sure: measured. A pull let go before the removal is another matter, and isn't a 
 (`ref/detach.json`'s cases `R0` to `R100`, removed 0 to 100 ms after the release); Avonic raises it the same way, without the error
 (`R7_A_Pull_Let_Go_Past_The_Threshold_Still_Refreshes_If_The_Page_Goes_During_The_Snap_Back`).
 
+## `ion-radio-group`: radios that come, go or change after the load leave the group out of the Tab order
+
+**Measured in Ionic 9.0.11, md, headless Chromium (#457), and the cause read in `radio-group.js`.** A minimal page:
+
+```html
+<ion-app><button id="before">before</button><ion-radio-group value="b"></ion-radio-group></ion-app>
+<script type="module">
+  const group = document.querySelector('ion-radio-group');
+  await customElements.whenDefined('ion-radio-group');
+  await group.componentOnReady();
+  setTimeout(() => {
+    group.innerHTML = ['a', 'b', 'c'].map((v) => `<ion-radio value="${v}">${v}</ion-radio>`).join('');
+  }, 500);
+</script>
+```
+
+Every radio has `tabindex="-1"`, the checked `b` too, and Tab from the button skips the group. `setRadioTabindex` runs only from
+`componentDidLoad` and when the group's `value` changes, and nothing watches its radios. Each on a group that has loaded:
+
+| Change | `tabindex` after it | Tab goes to |
+|---|---|---|
+| The radios come late, with a value or without | all `-1` | past the group |
+| The checked one is removed, or replaced by an equal one | all `-1` | past the group |
+| The value's radio is added last | `0` on the first, `-1` on the checked | the first |
+| A radio's `value` becomes the group's | the same | the first |
+| The checked one, or the first with no value, is disabled | `0` stays on the disabled one | the disabled one |
+
+An app that fills the group from a request sees it: the keyboard can't get in until something changes the value.
+
+**Avonic** finds the tab stop again when a radio of the group comes, goes, or changes its value or `IsEnabled`, once for any number
+of them (`AvonicRadioGroup.RadiosChanged`, tests `AvonicRadioTests.R7_Late_Radios_Are_In_The_Tab_Order`,
+`R7_The_Tab_Stop_Follows_Late_Changes_Of_The_Radios`). Sure: measured.
+
+## `ion-tab-bar`: a tab button that comes after the load isn't marked selected
+
+**Measured in Ionic 9.0.11, md, headless Chromium (#457), and the cause read in `tab-bar.js` and `tab-button.js`.** A minimal page:
+
+```html
+<ion-app><ion-tab-bar selected-tab="b"><ion-tab-button tab="a">a</ion-tab-button></ion-tab-bar></ion-app>
+<script type="module">
+  setTimeout(() => document.querySelector('ion-tab-bar')
+    .insertAdjacentHTML('beforeend', '<ion-tab-button tab="b">b</ion-tab-button>'), 1000);
+</script>
+```
+
+The new button's `selected` stays false, though the bar's `selectedTab` is its `tab`. The same goes for a button whose `tab` is set
+later, and for a button added in `ion-tabs` for the tab that shows. The bar emits `ionTabBarChanged` in `componentDidLoad` and when
+`selectedTab` changes, and a button learns of the selection only from that event.
+
+**Avonic** tells a button when it joins a bar that has loaded, and when its `Tab` changes (`AvonicTabBar.TellLate`, tests
+`AvonicTabBarTests.B1_A_Late_Button_Is_Marked_When_Its_Tab_Is_The_Bars`,
+`B1_A_Button_Whose_Tab_Comes_Late_From_A_Binding_Is_Marked`). Sure: measured.
+
 ## Docs: typos in `core.json`'s component docs (Ionic 9.0.11)
 
 **Read in `@ionic/docs/core.json`, Ionic 9.0.11 (#291).** Found while carrying Ionic's docs into Avonic's XML docs: the props',

@@ -163,6 +163,9 @@ Then put `<SimpleTheme />`, in place of the `<FluentTheme />` Avalonia's templat
 styles, and its view in an `AvonicApp`: [Getting started](docs/infra/packaging/PACKAGE.md#getting-started), the page nuget.org
 shows, has the code, with Android's Back, the dark palette and Roboto.
 
+**A radio group, a segment, tabs or another group filled from a view model's list:**
+[which ways work](docs/infra/groups-from-data/README.md).
+
 ## Building
 
 Needs the .NET 11 SDK (`global.json`), and the .NET 10 runtime for the tests, and Node for the reference material.

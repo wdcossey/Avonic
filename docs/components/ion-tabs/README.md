@@ -43,7 +43,8 @@ raises no change of the name ([Avalonia issues](../../infra/avalonia-issues.md))
 - Its **tabs** are the `AvonicTab`s anywhere in the slots, found when they're needed. A hidden tab keeps its content.
 - **`Select`** switches: `IonTabsWillChange` with nothing changed, then the new tab shows and the first tab bar in it gets the
   tab's id as its `SelectedTab`, then the old tab hides and `IonTabsDidChange`. A bar marks each button whose `Tab` is its
-  `SelectedTab`.
+  `SelectedTab`, one that comes, or gets its `Tab`, after the load too, which Ionic leaves unmarked
+  ([Ionic issues](../../infra/ionic-issues.md), #457).
 - A **tab button's click** asks the tabs around it to select its `Tab`. A bar on its own does nothing on a click: set its
   `SelectedTab`.
 - **`Component`** is built the first time its tab is shown, once: a `Control`, or a `Type` with a parameterless constructor. If
@@ -86,7 +87,8 @@ Read-only `IsActive` is Ionic's internal `active`. A tab without a `Component` h
 | [x] | `selectedTab` | `SelectedTab` (`string?`) | |
 | [x] | `translucent` | `Translucent` (`bool`) | In md, the buttons' background is transparent |
 
-Its buttons are `Items`.
+Its buttons are `Items`, or come from its `ItemsSource`; the tabs can come from an `ItemsControl`, with some limits
+([groups from data](../../infra/groups-from-data/README.md)).
 
 ### ion-tab-button
 

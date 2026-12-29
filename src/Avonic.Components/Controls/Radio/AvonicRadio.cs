@@ -105,7 +105,13 @@ public class AvonicRadio : ContentControl, IItemControl
         LabelPlacementProperty.Changed.AddClassHandler<AvonicRadio>((radio, _) => radio.UpdateClasses());
         JustifyProperty.Changed.AddClassHandler<AvonicRadio>((radio, _) => radio.UpdateClasses());
         AlignmentProperty.Changed.AddClassHandler<AvonicRadio>((radio, _) => radio.UpdateClasses());
-        ValueProperty.Changed.AddClassHandler<AvonicRadio>((radio, _) => radio.UpdateState());
+        ValueProperty.Changed.AddClassHandler<AvonicRadio>((radio, _) =>
+        {
+            radio.UpdateState();
+            radio._group?.RadiosChanged();
+        });
+        // radio.disabled: its own.
+        IsEnabledProperty.Changed.AddClassHandler<AvonicRadio>((radio, _) => radio._group?.RadiosChanged());
     }
 
     /// <summary>Initializes a new instance of the <see cref="AvonicRadio"/> class.</summary>
@@ -268,6 +274,7 @@ public class AvonicRadio : ContentControl, IItemControl
         if (_group is not null)
         {
             _group.ValueChanged -= UpdateState;
+            _group.RadiosChanged();
             _group = null;
         }
     }
@@ -316,6 +323,9 @@ public class AvonicRadio : ContentControl, IItemControl
         _item?.Dispose();
         _item = ItemMultipleInputsObserver.Create(this, () => UpdateHostContext(inItem: true), ItemMultipleInputs);
         UpdateHostContext(_item is not null);
+
+        // Here, not with the group above: it finds its radios in the visual tree, which they join after the logical.
+        _group?.RadiosChanged();
     }
 
     /// <inheritdoc/>

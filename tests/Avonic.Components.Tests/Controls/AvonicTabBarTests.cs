@@ -96,6 +96,79 @@ public class AvonicTabBarTests
         Assert.True(buttons.Single(button => button.Tab == "b").Selected);
     }
 
+    // In Ionic a button hears of the selection only when the bar loads or its selectedTab changes, so these stay unselected: measured
+    // in Chromium, docs/infra/ionic-issues.md (#457). By ADR 0005 Avonic doesn't copy it.
+    [AvaloniaFact]
+    public void B1_A_Late_Button_Is_Marked_When_Its_Tab_Is_The_Bars()
+    {
+        var a = Button("a", "A");
+        var bar = Bar("b", a);
+        using var scene = new Scene(Top(bar));
+
+        var b = Button("b", "B");
+        var c = Button("c", "C");
+        c.Selected = true;
+        bar.Items.Add(b);
+        bar.Items.Insert(0, c);
+        Assert.True(b.Selected);
+        Assert.False(c.Selected);
+
+        // Replaced by an equal one, and moved.
+        bar.Items[2] = Button("b", "B again");
+        Assert.True(((AvonicTabButton)bar.Items[2]!).Selected);
+        var moved = bar.Items[2];
+        bar.Items.RemoveAt(2);
+        bar.Items.Insert(0, moved);
+        Assert.True(((AvonicTabButton)moved!).Selected);
+        Assert.False(a.Selected);
+    }
+
+    [AvaloniaFact]
+    public void B1_A_Button_Whose_Tab_Comes_Late_From_A_Binding_Is_Marked()
+    {
+        var bound = new AvonicTabButton();
+        bound.Bind(AvonicTabButton.TabProperty, new Avalonia.Data.Binding("Id"));
+        var bar = Bar("b", Button("a", "A"), bound);
+        using var scene = new Scene(Top(bar));
+        Assert.False(bound.Selected);
+
+        bound.DataContext = new { Id = "b" };
+        Assert.True(bound.Selected);
+        bound.DataContext = new { Id = "x" };
+        Assert.False(bound.Selected);
+    }
+
+    // A bar with no tab selected leaves a late button as the app made it, as it does at the load.
+    [AvaloniaFact]
+    public void B1_A_Late_Button_Keeps_Its_Own_Selected_Until_The_Bar_Has_A_Tab()
+    {
+        var bar = Bar(null, Button("a", "A"));
+        using var scene = new Scene(Top(bar));
+        var b = Button("b", "B");
+        b.Selected = true;
+
+        bar.Items.Add(b);
+
+        Assert.True(b.Selected);
+    }
+
+    [AvaloniaFact]
+    public void B1_In_Tabs_A_Late_Button_Of_The_Tab_That_Shows_Is_Marked()
+    {
+        var bar = Bar(null, Button("b", "B"));
+        var tabs = Tabs(bar, Page("a", "A"), Page("b", "B"));
+        using var scene = new Scene(tabs);
+        Assert.Equal("a", tabs.GetSelected());
+
+        var a = Button("a", "A");
+        bar.Items.Insert(0, a);
+        Assert.True(a.Selected);
+
+        tabs.Select("b");
+        Assert.False(a.Selected);
+        Assert.True(((AvonicTabButton)bar.Items[1]!).Selected);
+    }
+
     [AvaloniaFact]
     public void B2_A_Click_With_No_Tabs_Around_Selects_Nothing()
     {
