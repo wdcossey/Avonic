@@ -135,8 +135,12 @@ public class TextFieldValidationTests
         /// <summary>What the control around the native field says, which some platforms hand on too.</summary>
         public string? HostHelpText => ControlAutomationPeer.CreatePeerForElement(Host).GetHelpText();
 
+        /// <summary>Held here, as a binding holds its source weakly: a collection would otherwise take a model nothing else has.</summary>
+        private object? _source;
+
         public Field Bind(string path, object? source = null)
         {
+            _source = source;
             Host.Bind(ValueProperty, source is null ? new Binding(path) : new Binding(path) { Source = source });
             return this;
         }
