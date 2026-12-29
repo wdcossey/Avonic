@@ -367,8 +367,12 @@ public class AvonicSelectItemsSourceTests
         var heard = Heard(select);
         var overlay = Opened(stage, select);
         Assert.Equal([false, true], Checked(overlay));
+        var rows = overlay.GetVisualDescendants().OfType<AvonicItem>().ToList();
+        Assert.Equal(kind is SelectInterface.Popover or SelectInterface.Modal ? 2 : 0, rows.Count);
+        Assert.Equal(rows.Skip(1), rows.Where(row => row.Classes.Contains("item-radio-checked")));
         Choose(stage, overlay, 0);
         Assert.Null(select.Value);
+        Assert.Equal(rows.Take(1), rows.Where(row => row.Classes.Contains("item-radio-checked")));
         Assert.Equal(["Value ", "ionChange "], heard);
         Assert.Equal("Pick one", select.DisplayText);
     }
@@ -463,7 +467,7 @@ public class AvonicSelectItemsSourceTests
     }
 
     /// <summary>A list that says what the test tells it to, after it has changed.</summary>
-    private sealed class Says : List<string>, INotifyCollectionChanged
+    private sealed class Says<T> : List<T>, INotifyCollectionChanged
     {
         public event NotifyCollectionChangedEventHandler? CollectionChanged;
 
@@ -473,7 +477,7 @@ public class AvonicSelectItemsSourceTests
     [AvaloniaFact]
     public void A_Change_That_Doesnt_Add_Up_Reads_The_Collection_Again()
     {
-        var items = new Says { "a", "b" };
+        var items = new Says<string> { "a", "b" };
         var select = new AvonicSelect { ItemsSource = items };
 
         // Without an index, which the event allows.
@@ -521,6 +525,79 @@ public class AvonicSelectItemsSourceTests
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(["1", "2", "3", "4"], Texts(select));
         Assert.Equal("3", select.DisplayText);
+    }
+
+    [AvaloniaFact]
+    public void A_Change_Leaves_The_Options_Before_And_After_It_Where_They_Are()
+    {
+        var items = new ObservableCollection<string> { "a", "b", "c", "d" };
+        var select = new AvonicSelect { ItemsSource = items };
+        var heard = new List<string>();
+        select.Items.CollectionChanged += (_, e) => heard.Add(e.Action == NotifyCollectionChangedAction.Add
+            ? $"+{e.NewItems!.Count} at {e.NewStartingIndex}"
+            : $"-{e.OldItems!.Count} at {e.OldStartingIndex}");
+        items.Insert(2, "x");
+        items.RemoveAt(1);
+        items[1] = "y";
+        items.Add("z");
+        Assert.Equal(["+1 at 2", "-1 at 1", "-1 at 1", "+1 at 1", "+1 at 4"], heard);
+    }
+
+    [AvaloniaFact]
+    public void An_Event_Of_A_Change_Already_Seen_Reads_No_Option_Again()
+    {
+        var items = new Says<string> { "a", "b" };
+        var compared = 0;
+        var select = new AvonicSelect
+        {
+            Value = "b",
+            CompareWith = (Func<object?, object?, bool>)((one, other) =>
+            {
+                compared++;
+                return Equals(one, other);
+            }),
+            ItemsSource = items,
+        };
+        var change = new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, (object)"c", 2);
+        items.Add("c");
+        compared = 0;
+        items.Raise(change);
+        Assert.NotEqual(0, compared);
+        compared = 0;
+        items.Raise(change);
+        Assert.Equal(0, compared);
+        Assert.Equal(["a", "b", "c"], Texts(select));
+    }
+
+    [AvaloniaFact]
+    public void Numbers_Keep_Their_Options()
+    {
+        // Boxed anew at each read of the collection.
+        var items = new ObservableCollection<int> { 1, 2 };
+        var select = new AvonicSelect { ItemsSource = items };
+        var (one, two) = (select.Items[0], select.Items[1]);
+        items.Insert(1, 3);
+        items.Move(0, 2);
+        Assert.Equal(["3", "2", "1"], Texts(select));
+        Assert.Same(two, select.Items[1]);
+        Assert.Same(one, select.Items[2]);
+    }
+
+    [AvaloniaFact]
+    public void The_Same_Item_Twice_Has_Two_Options()
+    {
+        var items = new Says<string> { "a", "b" };
+        var select = new AvonicSelect { ItemsSource = items };
+        var (a, b) = (select.Items[0], select.Items[1]);
+
+        // Several changes in one: only one of the two can have the option there was.
+        items.Clear();
+        items.AddRange(["b", "b", "a"]);
+        items.Raise(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, (object)"b", 0));
+        Assert.Equal(["b", "b", "a"], Texts(select));
+        Assert.Same(b, select.Items[0]);
+        Assert.NotSame(b, select.Items[1]);
+        Assert.Same(a, select.Items[2]);
     }
 
     [AvaloniaFact]
@@ -608,7 +685,7 @@ public class AvonicSelectItemsSourceTests
     [AvaloniaFact]
     public void A_Reset_Or_An_Item_Put_In_Its_Own_Place_Reads_It_Again()
     {
-        var items = new Says { "a", "b" };
+        var items = new Says<string> { "a", "b" };
         var suffix = "";
         var select = new AvonicSelect
         {
@@ -616,6 +693,10 @@ public class AvonicSelectItemsSourceTests
             ItemTemplate = new FuncDataTemplate<string>((text, _) => new AvonicSelectOption { Value = text, Content = text + suffix }),
         };
         suffix = "!";
+
+        // Heard late, of an item that's no longer at that place: what's there now keeps its option.
+        items.Raise(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Replace, (object)"c", "b", 1));
+        Assert.Equal(["a", "b"], Texts(select));
         items.Raise(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Replace, (object)"b", "b", 1));
         Assert.Equal(["a", "b!"], Texts(select));
         items.Raise(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
@@ -630,6 +711,14 @@ public class AvonicSelectItemsSourceTests
         var items = new ObservableCollection<Size> { before };
         var select = new AvonicSelect { ItemsSource = items };
         items[0] = now;
+        Assert.Same(now, select.Items[0].Value);
+
+        // Also where the event isn't of that place, as of one of several changes heard late.
+        var says = new Says<Size> { before };
+        select.ItemsSource = says;
+        says[0] = now;
+        says.Add(new Size(2, "cm"));
+        says.Raise(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, (object)says[1], 1));
         Assert.Same(now, select.Items[0].Value);
     }
 
@@ -825,6 +914,12 @@ public class AvonicSelectItemsSourceTests
             Assert.Null(option.Parent);
         }
 
+        // Refused before it's done, where the list allows it.
+        var heard = 0;
+        select.Items.CollectionChanged += (_, _) => heard++;
+        Assert.Throws<InvalidOperationException>(() => select.Items.RemoveRange(0, 1));
+        Assert.Equal(0, heard);
+
         // An option put back is followed as it was: once.
         before[0].Content = "A";
         Assert.Equal("A", select.DisplayText);
@@ -916,7 +1011,7 @@ public class AvonicSelectItemsSourceTests
     [AvaloniaFact]
     public void A_New_Template_Or_A_Reset_While_The_Options_Are_Made_Isnt_Lost()
     {
-        var items = new Says { "a", "b" };
+        var items = new Says<string> { "a", "b" };
         var suffix = "";
         AvonicSelect select = null!;
         FuncDataTemplate<string> With(Action? first) => new((text, _) =>
@@ -1041,7 +1136,7 @@ public class AvonicSelectItemsSourceTests
     [AvaloniaFact]
     public void After_A_Listener_That_Throws_The_Next_Change_Makes_The_Options_Again()
     {
-        var items = new ObservableCollection<string> { "a" };
+        var items = new ObservableCollection<string> { "a", "c" };
         var select = new AvonicSelect { ItemsSource = items };
         var throws = true;
         select.Items.CollectionChanged += (_, e) =>
@@ -1053,8 +1148,8 @@ public class AvonicSelectItemsSourceTests
             }
         };
         Assert.Throws<FormatException>(() => items[0] = "b");
-        items[0] = "a";
-        Assert.Equal(["a"], Texts(select));
+        items.Add("a");
+        Assert.Equal(["b", "c", "a"], Texts(select));
 
         // And with none left, the app's own can be written, though it throws then too.
         select.Items.CollectionChanged += (_, e) =>
