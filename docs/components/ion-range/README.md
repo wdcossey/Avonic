@@ -123,7 +123,16 @@ and `Avonic.Range.Md.DisabledKnobOutline` (the white ring).
 
 ## Extensions
 
-None.
+- **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). `Value` takes part in
+  Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, a setter that throws, or a value that can't
+  be converted to the property's type. The range keeps the user's value when the model rejects it.
+  - Ionic gives it no invalid look and no error text, so neither does the theme: style Avalonia's `:error` pseudoclass, and put the text
+    beside it, from `DataValidationErrors.GetErrors(range)`, where an exception's `ToString()` has its stack: show its `Message`.
+  - A screen reader gets, on each knob, which is what it focuses, the first error's text (an exception's `Message`) as its help text, unless the app gives it one.
+  - A `Value` bound to a number that is null, such as an `int?`, can't be converted, and the range opens at 0 with an error. Say what it
+    means in the binding: a `TargetNullValue` that is a `RangeValue`.
+  - `DataValidationErrors.SetErrors(range, …)` sets errors with no binding, such as a server's. An error can stay when the model clears
+    it by itself: [Avalonia's](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
 
 ## Known gaps
 

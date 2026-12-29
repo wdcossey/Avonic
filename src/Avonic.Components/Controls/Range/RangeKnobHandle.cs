@@ -30,6 +30,7 @@ public sealed class RangeKnobHandle : Panel
 
     private double _value;
     private string? _pinText;
+    private string? _hint;
 
     static RangeKnobHandle()
     {
@@ -64,6 +65,13 @@ public sealed class RangeKnobHandle : Panel
     {
         get => _pinText;
         internal set => SetAndRaise(PinTextProperty, ref _pinText, value);
+    }
+
+    /// <summary>The knob's help text: the range's validation error's, an extension (#379).</summary>
+    internal string? Hint
+    {
+        get => _hint;
+        set => ValidationErrors.SetHint(this, ref _hint, value);
     }
 
     internal void SetState(string pseudoClass, bool on) => PseudoClasses.Set(pseudoClass, on);
@@ -118,6 +126,8 @@ public sealed class RangeKnobHandle : Panel
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Slider;
 
         protected override string? GetNameCore() => _owner.Range?.AccessibleName(_owner.Knob) ?? base.GetNameCore();
+
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(_owner, base.GetHelpTextCore(), _owner.Hint);
 
         protected override bool IsContentElementCore() => true;
 

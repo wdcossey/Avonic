@@ -67,3 +67,7 @@ Linux desktop driver.
 - A text field (`AvonicInput`, `AvonicTextarea`) sets `IsRequiredForForm`, `HelpText` and `Name` on its native `TextBox` through
   `NativeFieldAutomation`, bound in the field's constructor, before its styles, so an app's style for it wins. A plain `TextBox`
   in an app's own template is bound when it's found, after its styles, which then lose.
+- A control whose value validates (#379) keeps the raw errors out of its peer's help text with `ValidationErrors.HelpText`, and gives
+  the first error's text on what takes the focus: `AvonicSearchbar` on its native field, `AvonicRange` on its knobs, `AvonicPickerColumn`
+  on itself. `AvonicSegment` and `AvonicDatetime` give it on the group around what takes the focus. Avalonia's peer doesn't raise a change of
+  `AutomationProperties.HelpText` (read in 12.1.4's `ControlAutomationPeer`), so the control does. Not tried with a screen reader.

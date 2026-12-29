@@ -77,7 +77,8 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
 
     /// <summary>Ionic <c>value</c>. Null is no value. Two-way by default, as the user changes it.</summary>
     public static readonly StyledProperty<DatetimeValue?> ValueProperty =
-        AvaloniaProperty.Register<AvonicDatetime, DatetimeValue?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicDatetime, DatetimeValue?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
 
     /// <summary>Defines the <see cref="CancelText"/> property.</summary>
     public static readonly StyledProperty<string> CancelTextProperty =
@@ -242,6 +243,8 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
 
     static AvonicDatetime()
     {
+        ValidationErrors.Follow<AvonicDatetime>(datetime => datetime.UpdateHint());
+
         FocusableProperty.OverrideDefaultValue<AvonicDatetime>(false);
     }
 
@@ -593,6 +596,12 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// <summary>The culture <see cref="Locale"/> names.</summary>
     internal CultureInfo Culture => DatetimeIntl.Culture(Locale);
 
+    /// <summary>The peer's help text: a validation error's, an extension (#379), as Ionic's has no error text.</summary>
+    internal string? Hint => _hint;
+
+    /// <summary>A validation error's text.</summary>
+    private void UpdateHint() => ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
+
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new DatetimeAutomationPeer(this);
 
@@ -604,6 +613,8 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
 internal sealed class DatetimeAutomationPeer(AvonicDatetime owner) : ControlAutomationPeer(owner)
 {
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+
+    protected override string? GetHelpTextCore() => ValidationErrors.HelpText(owner, base.GetHelpTextCore(), owner.Hint);
 
     protected override bool IsContentElementCore() => false;
 }

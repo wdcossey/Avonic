@@ -33,6 +33,7 @@ public partial class AvonicDatetime
     private TaskCompletionSource? _forceDateScrolling;
     private AvonicOverlayHook? _overlayHook;
     private DatetimePresentation? _prevPresentation;
+    private string? _hint;
 
     /// <summary>What's shown: the month, the wheels' positions.</summary>
     internal DatetimeParts WorkingParts => _working;

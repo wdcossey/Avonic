@@ -74,7 +74,7 @@ public class AvonicPickerColumn : ItemsControl
 
     /// <summary>Ionic <c>value</c>: the selected option's value. Null is <c>undefined</c>.</summary>
     public static readonly StyledProperty<object?> ValueProperty =
-        AvaloniaProperty.Register<AvonicPickerColumn, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicPickerColumn, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>Ionic's <c>prefix</c> slot: left of the options.</summary>
     public static readonly StyledProperty<object?> PrefixContentProperty =
@@ -128,8 +128,13 @@ public class AvonicPickerColumn : ItemsControl
     private double? _haltedAtScrollTop;
     private TopLevel? _outsidePressWatch;
 
+    /// <summary>The peer's help text: a validation error's, an extension (#379), as Ionic's has no error text.</summary>
+    private string? _hint;
+
     static AvonicPickerColumn()
     {
+        ValidationErrors.Follow<AvonicPickerColumn>(column => column.UpdateHint());
+
         // tabindex="0" on .picker-opts, and none when disabled, which IsEnabled gives.
         FocusableProperty.OverrideDefaultValue<AvonicPickerColumn>(true);
         ValueProperty.Changed.AddClassHandler<AvonicPickerColumn>((column, _) => column.OnValueChanged());
@@ -1010,6 +1015,9 @@ public class AvonicPickerColumn : ItemsControl
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new PickerColumnPeer(this);
 
+    /// <summary>A validation error's text.</summary>
+    private void UpdateHint() => ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null));
+
     /// <summary>The render's <c>aria-valuetext</c>, which a screen reader announces when it changes.</summary>
     private void UpdatePeerValue()
     {
@@ -1043,6 +1051,8 @@ public class AvonicPickerColumn : ItemsControl
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Slider;
 
         protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : "Select a value";
+
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(owner, base.GetHelpTextCore(), owner._hint);
 
         public bool IsReadOnly => true;
 
