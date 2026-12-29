@@ -151,7 +151,7 @@ internal static partial class DatetimeUtils
         var match = TimeOnly().Match(value);
         // Where each pattern's hour group is; the minute, second and millisecond follow it.
         var hour = 2;
-        if (!match.Success || value.Length == 0)
+        if (!match.Success)
         {
             match = Iso8601().Match(value);
             hour = 4;

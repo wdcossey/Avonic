@@ -73,6 +73,8 @@ public TimeOnly? At { get; set; }
   the offset back yourself.
 - **A value the property can't hold is a validation error, and the model keeps what it had**: `09:30` for a `DateTime`, `2023-06` for a
   `DateOnly`, an empty string (use null), or several dates.
+- **A `StringFormat` does nothing**: Avalonia applies one only to a property that takes text. Nor is a number read as a year: bind a
+  string (`"2023"`).
 - **Lists of dates aren't converted**: with `Multiple`, bind a list of strings.
 
 In C#, `datetime.Value = DateTime.Now` works too, and so do the other two types. `ToString()` gives the ISO text.
@@ -258,6 +260,9 @@ the header and the date column in some locales (`6月15日木` for Chromium's `6
 
 ## Known gaps
 
+- **With `UpdateSourceTrigger=LostFocus`, or `UpdateSource()`, a bound `DateTime` or `TimeOnly` can get older fractions of a second
+  back**: when the model was given the same digits with another fraction. Avalonia doesn't pass on a value that equals the last one, and
+  the datetime's are equal by their digits.
 - **Some locales' short dates and eras differ from Chromium's** (COMPARISON.md's locale table), and "Today" is English outside the 21
   languages measured, as .NET has no `Intl.RelativeTimeFormat`.
 - **The locale's text is the platform's ICU, through .NET**: measured on Windows; Linux's gives some locales' AM and PM in English and

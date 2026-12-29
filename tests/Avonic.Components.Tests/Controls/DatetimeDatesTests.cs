@@ -533,6 +533,24 @@ public class DatetimeDatesTests
         Assert.Equal(2, log.Logged("[ion-datetime] - Unable to parse date string"));
     });
 
+    /// <summary>
+    /// Avalonia formats only what goes to a string or an object, so a <c>StringFormat</c> made for the string these were does nothing,
+    /// and a number isn't a year.
+    /// </summary>
+    [AvaloniaFact]
+    public void A_Limits_StringFormat_Is_Ignored_And_A_Number_Is_No_Limit()
+    {
+        using var log = new ErrorLog();
+        var datetime = new AvonicDatetime();
+        datetime.Bind(AvonicDatetime.MaxProperty, new Binding { Source = new DateTime(2023, 6, 20), StringFormat = "{0:yyyy-MM-dd}" });
+        Assert.Equal("2023-06-20T00:00:00", datetime.Max.ToString());
+        Assert.Equal(0, log.Logged("An error occurred binding"));
+
+        datetime.Bind(AvonicDatetime.MinProperty, new Binding { Source = 2023 });
+        Assert.Null(datetime.Min);
+        Assert.Equal(1, log.Logged("An error occurred binding"));
+    }
+
     /// <summary>As an attribute and in a style's setter, which XAML converts from text.</summary>
     [AvaloniaFact]
     public void Min_And_Max_Are_Text_In_Xaml() => Run((scene, clock) =>
