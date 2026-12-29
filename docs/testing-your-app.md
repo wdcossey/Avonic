@@ -296,8 +296,18 @@ public void A_handler_is_given_the_text()
 **An alert button's text is drawn in capitals,** so a `TextBlock` with its text as you wrote it isn't there. Find the button by the text
 you gave it: `screen.Find<AlertActionButton>(b => b.Text == "Clear")`.
 
+**An overlay made in code and shown with `Present()` never appears.** With no window given, Avonic asks the app's `ApplicationLifetime` for
+one, and a test has none. The error is in the task, which a page that shows an overlay from a click usually ignores. Give it the page's
+window, which works in the app too, and is right when the app has several:
+
+```csharp
+_ = alert.Present(TopLevel.GetTopLevel(this)!);
+```
+
+An overlay that is in the page's XAML finds its window itself, so `Present()`, `IsOpen` and `Trigger` work.
+
 **Your `App`'s own start-up code runs in the tests too.** If `OnFrameworkInitializationCompleted` reads or saves the user's data, as an app
-made with `avonic-app` does, the tests read and save it as well. There's no `ApplicationLifetime` in a test, so stop there:
+made with `avonic-app` does, the tests read and save it as well. With no `ApplicationLifetime`, stop there:
 
 ```csharp
 if (ApplicationLifetime is null)

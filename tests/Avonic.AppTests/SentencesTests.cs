@@ -52,6 +52,39 @@ public class SentencesTests
     }
 
     [AvaloniaFact]
+    public async Task An_overlay_made_in_code_has_to_be_given_its_window()
+    {
+        using var screen = new Screen(new TasksPage());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new AvonicAlert { Header = "Sure?" }.Present());
+        Assert.False(screen.Shows("Sure?"));
+    }
+
+    [AvaloniaFact]
+    public async Task An_overlay_in_the_page_finds_its_window_by_present_is_open_and_trigger()
+    {
+        var alert = new AvonicAlert { Header = "Sure?", Trigger = "Ask" };
+        var ask = new AvonicButton { Name = "Ask", Content = "Ask" };
+        var page = new StackPanel { Children = { ask, alert } };
+        var names = new NameScope();
+        names.Register("Ask", ask);
+        NameScope.SetNameScope(page, names);
+        using var screen = new Screen(page);
+
+        await alert.Present();
+        Assert.True(screen.Shows("Sure?"));
+        await alert.Dismiss();
+
+        alert.IsOpen = true;
+        await Screen.Until(() => screen.Shows("Sure?"));
+        alert.IsOpen = false;
+        await Screen.Until(() => !screen.Shows("Sure?"));
+
+        screen.Click(ask);
+        await Screen.Until(() => screen.Shows("Sure?"));
+    }
+
+    [AvaloniaFact]
     public void The_apps_start_up_code_stops_where_there_is_no_lifetime() => Assert.False(App.Started);
 
     [AvaloniaFact]
