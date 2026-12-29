@@ -1744,6 +1744,179 @@ public class AvonicAppTests
         Assert.Null(stage.Key(stage.Root, "Top"));
     }
 
+    /// <summary>What's in the overlay layer of the stage's window, outside the app, as an overlay is.</summary>
+    private static Border InOverlayLayer(SafeAreaStage stage)
+    {
+        var inLayer = new Border();
+        OverlayLayer.GetOverlayLayer(stage.Window)!.Children.Add(inLayer);
+        return inLayer;
+    }
+
+    // #448. An app's Resources="..." on its window comes after the app is attached when a view model or a theme switch sets it.
+    [AvaloniaTheory]
+    [InlineData("empty")]
+    [InlineData("with keys")]
+    [InlineData("cleared")]
+    public void A1_The_Keys_Stay_When_The_App_Replaces_The_Window_s_Resources(string how)
+    {
+        using var stage = new SafeAreaStage(padded: false);
+        var inLayer = InOverlayLayer(stage);
+        object? bound = null;
+        using var binding = stage.App.GetResourceObservable("Avonic.SafeAreaTop").Subscribe(new Avalonia.Reactive.AnonymousObserver<object?>(v => bound = v));
+        Assert.Equal(50.3, bound);
+
+        switch (how)
+        {
+            case "empty":
+                stage.Window.Resources = new ResourceDictionary();
+                break;
+            case "with keys":
+                stage.Window.Resources = new ResourceDictionary { ["Mine"] = 1 };
+                break;
+            default:
+                stage.Window.Resources.MergedDictionaries.Clear();
+                break;
+        }
+
+        // At once, before the dispatcher runs: a control that's laid out or an overlay that's presented next reads it.
+        Assert.Equal(50.3, stage.Key(stage.App, "Top"));
+        Assert.Equal(24, stage.Key(inLayer, "Bottom"));
+        Assert.Equal(50.3, bound);
+
+        stage.Fake.Set(new Thickness(50.3, 28.2, 0, 24));
+        Assert.Equal(28.2, stage.Key(stage.App, "Top"));
+        Assert.Equal(50.3, stage.Key(inLayer, "Left"));
+        Assert.Equal(28.2, bound);
+
+        TopLevel.SetAutoSafeAreaPadding(stage.Root, true);
+        Assert.Null(stage.Key(stage.App, "Top"));
+        TopLevel.SetAutoSafeAreaPadding(stage.Root, false);
+        Assert.Equal(28.2, stage.Key(stage.App, "Top"));
+
+        stage.Root.Children.Remove(stage.App);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(stage.Key(stage.Root, "Top"));
+        Assert.Null(stage.Key(inLayer, "Left"));
+    }
+
+    // The window's Styles are the app's too: none of Avonic's is in them, for an app that reads them by index, and clearing them, or
+    // a theme added there later, whose keys are 0, leaves the insets.
+    [AvaloniaFact]
+    public void A1_The_Keys_Stay_Whatever_The_App_Does_To_The_Window_s_Styles()
+    {
+        using var stage = new SafeAreaStage(padded: false);
+        Assert.Empty(stage.Window.Styles);
+
+        stage.Window.Styles.Add(new Avonic.Themes.AvonicTheme());
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(50.3, stage.Key(stage.App, "Top"));
+
+        stage.Window.Styles.Clear();
+        Assert.Equal(50.3, stage.Key(stage.App, "Top"));
+        stage.Fake.Set(new Thickness(0, 10, 0, 0));
+        Assert.Equal(10, stage.Key(stage.App, "Top"));
+
+        stage.Root.Children.Remove(stage.App);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(stage.Key(stage.Root, "Top"));
+    }
+
+    [AvaloniaFact]
+    public void A1_The_App_s_Own_Key_Wins_In_The_Window_s_New_Resources_And_Not_In_The_Application_s()
+    {
+        using var stage = new SafeAreaStage(padded: false);
+        var application = Application.Current!.Resources;
+        application["Avonic.SafeAreaTop"] = 7d;
+        try
+        {
+            Assert.Equal(50.3, stage.Key(stage.App, "Top"));
+
+            stage.Window.Resources = new ResourceDictionary { ["Avonic.SafeAreaTop"] = 12d };
+            Assert.Equal(12, stage.Key(stage.App, "Top"));
+            Assert.Equal(24, stage.Key(stage.App, "Bottom"));
+
+            // In a dictionary merged there too, wherever it is among them.
+            var merged = new ResourceDictionary { ["Avonic.SafeAreaTop"] = 13d };
+            stage.Window.Resources = new ResourceDictionary();
+            stage.Window.Resources.MergedDictionaries.Insert(0, merged);
+            Assert.Equal(13, stage.Key(stage.App, "Top"));
+            stage.Window.Resources.MergedDictionaries.Remove(merged);
+            Assert.Equal(50.3, stage.Key(stage.App, "Top"));
+
+            stage.Root.Children.Remove(stage.App);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(7, stage.Key(stage.Root, "Top"));
+        }
+        finally
+        {
+            application.Remove("Avonic.SafeAreaTop");
+        }
+    }
+
+    [AvaloniaFact]
+    public void A3_The_Keys_Go_With_The_Last_App_And_Come_Back_With_One_After_The_Resources_Were_Replaced()
+    {
+        using var stage = new SafeAreaStage(padded: false);
+        var second = new AvonicApp { Content = new Border() };
+        stage.Root.Children.Add(second);
+        Dispatcher.UIThread.RunJobs();
+        stage.Window.Resources = new ResourceDictionary();
+
+        stage.Root.Children.Remove(stage.App);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(50.3, stage.Key(second, "Top"));
+
+        stage.Root.Children.Remove(second);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(stage.Key(stage.Root, "Top"));
+
+        stage.Fake.Set(new Thickness(0, 10, 0, 0));
+        stage.Root.Children.Add(stage.App);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(10, stage.Key(stage.App, "Top"));
+
+        stage.Window.Close();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(stage.Key(stage.Window, "Top"));
+    }
+
+    // In an app: the header's toolbar and a presented overlay, which reads the keys through the app (#301), keep clear of the bars.
+    [AvaloniaFact]
+    public void A1_A_Toolbar_And_The_Overlays_Keep_Clear_Of_The_Bars_After_The_Resources_Were_Replaced() => InstalledTheme.Run(theme =>
+    {
+        using var stage = new SafeAreaStage(padded: false);
+        var toolbar = new AvonicToolbar { Content = new AvonicTitle { Content = "Title" } };
+        stage.App.Content = new AvonicHeader { Items = { toolbar }, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top };
+        Dispatcher.UIThread.RunJobs();
+        var height = toolbar.Bounds.Height;
+        Assert.InRange(height, 56 + 50, 56 + 51);
+
+        // New ones with a key of their own: replaced by empty ones, a control isn't told to read again, and keeps its value for now.
+        stage.Window.Resources = new ResourceDictionary { ["Mine"] = 1 };
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(height, toolbar.Bounds.Height);
+
+        foreach (var overlay in new AvonicOverlay[]
+        {
+            new AvonicModal { Content = new Border() }, new AvonicPopover { Content = new Border() },
+            new AvonicActionSheet { Header = "Sheet" }, new AvonicToast { Message = "Toast", Position = ToastPosition.Top },
+        })
+        {
+            overlay.Animated = false;
+            _ = overlay.Present(stage.Window);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(overlay.IsShown, overlay.GetType().Name);
+            Assert.Equal(50.3, stage.Key((Control)overlay.Parent!, "Top"));
+            if (overlay is AvonicModal modal)
+            {
+                Assert.Equal(50.3, stage.Key((Control)modal.Content!, "Top"));
+            }
+
+            _ = overlay.Dismiss();
+            Dispatcher.UIThread.RunJobs();
+        }
+    });
+
     // Measured M6: after a touch, with nothing focused, a scripted focus() keeps the ring setFocus gave. #303, measured in Chromium
     // (a tap on nothing, setFocus([b0]), b0.focus(), b1.focus()): b0 keeps it until focus leaves it, by code too, as the focusout
     // from b0 has the body as activeElement.

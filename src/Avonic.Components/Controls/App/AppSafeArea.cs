@@ -9,10 +9,9 @@ namespace Avonic.Components.Controls;
 /// <c>--ion-safe-area-*</c>, which a page gets from <c>env(safe-area-inset-*)</c> once its viewport is <c>viewport-fit=cover</c>,
 /// and is 0 otherwise. Avalonia's version of <c>cover</c> is the top level's content with
 /// <see cref="TopLevel.AutoSafeAreaPaddingProperty">TopLevel.AutoSafeAreaPadding</see> off: then Avalonia doesn't pad the root
-/// by the insets, and the four <c>Avonic.SafeArea*</c> keys are filled from <see cref="IInsetsManager.SafeAreaPadding"/>, merged
-/// into the top level's resources, so that they reach its overlays too, which are outside the app, and an app's own key there
-/// still wins. While Avalonia pads the root, they stay the theme's 0, so nothing is padded twice. Started by
-/// <see cref="AvonicApp"/>.
+/// by the insets, and the four <c>Avonic.SafeArea*</c> keys are filled from <see cref="IInsetsManager.SafeAreaPadding"/>, in the
+/// top level's resources, so that they reach its overlays too, which are outside the app, and an app's own key there still wins.
+/// While Avalonia pads the root, they stay the theme's 0, so nothing is padded twice. Started by <see cref="AvonicApp"/>.
 /// </summary>
 internal static class AppSafeArea
 {
@@ -31,8 +30,7 @@ internal static class AppSafeArea
     private sealed class Fill(TopLevel topLevel)
     {
         /// <summary>
-        /// The keys, merged into the top level's resources while they're filled, so that a key an app sets there itself still
-        /// wins, as a dictionary's own keys beat its merged ones.
+        /// The keys, merged into <see cref="Resources"/> while they're filled.
         /// </summary>
         private readonly ResourceDictionary _keys = new();
 
@@ -40,6 +38,15 @@ internal static class AppSafeArea
         private IDisposable? _content;
         private IDisposable? _padding;
         private bool _filled;
+
+        /// <summary>
+        /// The resources of the top level's own <see cref="StyledElement.Styles"/> collection, not its
+        /// <see cref="StyledElement.Resources"/>, which are the app's to replace, and would take the keys with them (#448). A lookup
+        /// reads them after the top level's <c>Resources</c>, so an app's own key there still wins, and before each style in the
+        /// collection, so a theme there, whose keys are 0, doesn't. No style is added to the collection, whose indexes are the
+        /// app's and which it may clear, so nothing is restyled either.
+        /// </summary>
+        private IResourceDictionary Resources => topLevel.Styles.Resources;
 
         public void Attach()
         {
@@ -97,7 +104,7 @@ internal static class AppSafeArea
                 if (!_filled)
                 {
                     _filled = true;
-                    topLevel.Resources.MergedDictionaries.Add(_keys);
+                    Resources.MergedDictionaries.Add(_keys);
                 }
             }
             else
@@ -111,7 +118,7 @@ internal static class AppSafeArea
             if (_filled)
             {
                 _filled = false;
-                topLevel.Resources.MergedDictionaries.Remove(_keys);
+                Resources.MergedDictionaries.Remove(_keys);
             }
         }
     }
