@@ -27,6 +27,12 @@ internal static class ComponentBuilder
             throw new InvalidOperationException("The page is already in the tree: remove it from its parent, or pop it, first.");
         }
 
+        if (NeedsTemplate(component))
+        {
+            // Only once it's this host's page: a view locator can give a view that another shows.
+            page.DataContext = component;
+        }
+
         return page;
     }
 
@@ -50,10 +56,8 @@ internal static class ComponentBuilder
                 var template = host.FindDataTemplate(component)
                     ?? throw new InvalidOperationException(
                         $"framework delegate is missing: no data template builds a page for {component.GetType()}.");
-                var page = template.Build(component)
+                return template.Build(component)
                     ?? throw new InvalidOperationException($"The data template for {component.GetType()} built nothing.");
-                page.DataContext = component;
-                return page;
         }
     }
 }

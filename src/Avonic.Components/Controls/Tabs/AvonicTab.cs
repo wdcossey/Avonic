@@ -98,26 +98,29 @@ public class AvonicTab : ContentControl
     public bool IsActive
     {
         get => _isActive;
-        internal set
-        {
-            if (SetAndRaise(IsActiveProperty, ref _isActive, value))
-            {
-                // changeActive: the component is built when the tab becomes active.
-                if (value)
-                {
-                    PrepareLazyLoaded();
-                }
+        internal set => SetIsActive(value, prepare: true);
+    }
 
-                UpdateHidden();
+    private void SetIsActive(bool value, bool prepare)
+    {
+        if (SetAndRaise(IsActiveProperty, ref _isActive, value))
+        {
+            // changeActive: the component is built when the tab becomes active.
+            if (value && prepare)
+            {
+                PrepareLazyLoaded();
             }
+
+            UpdateHidden();
         }
     }
 
     /// <summary>Ionic <c>setActive()</c>: builds the component and shows the tab. It hides no other tab, as Ionic's doesn't.</summary>
     public void SetActive()
     {
-        PrepareIfActive();
-        IsActive = true;
+        // Built before IsActive is heard of; and one that failed isn't tried twice in one call.
+        PrepareLazyLoaded();
+        SetIsActive(true, prepare: false);
     }
 
     /// <inheritdoc/>

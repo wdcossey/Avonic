@@ -347,6 +347,46 @@ public class AvonicTabComponentTests
         Assert.IsType<HomePage>(lazy.Content);
     }
 
+    // setActive: await prepareLazyLoaded(), then active = true.
+    [AvaloniaFact]
+    public void A3_SetActive_Builds_The_Component_Before_The_Tab_Is_Active()
+    {
+        var lazy = new AvonicTab { Tab = "lazy", Component = typeof(HomePage) };
+        using var scene = new Scene(TabsWithTemplate(Page("first", "First"), lazy));
+        object? heard = null;
+        lazy.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == AvonicTab.IsActiveProperty)
+            {
+                heard = lazy.Content;
+            }
+        };
+
+        lazy.SetActive();
+
+        Assert.IsType<HomePage>(heard);
+    }
+
+    // A view locator can keep one view for each type: the tab that shows it keeps its view model.
+    [AvaloniaFact]
+    public void A2_A_View_Another_Tab_Shows_Is_Left_As_It_Is()
+    {
+        var view = new HomePage();
+        var home = new HomeViewModel();
+        var first = new AvonicTab { Tab = "first", Component = home };
+        var second = new AvonicTab { Tab = "second", Component = new HomeViewModel() };
+        var tabs = new AvonicTabs { Content = new Panel { Children = { first, second } } };
+        tabs.DataTemplates.Add(new FuncDataTemplate<HomeViewModel>((_, _) => view));
+        using var log = new ErrorLog();
+        using var scene = new Scene(tabs);
+
+        tabs.Select("second");
+
+        Assert.Null(second.Content);
+        Assert.Equal(1, log.Logged(Failed));
+        Assert.Same(home, view.DataContext);
+    }
+
     // A DOM element would move; a control has to leave its parent first, as the nav's page has.
     [AvaloniaFact]
     public void A2_A_Control_That_Is_Elsewhere_In_The_Tree_Is_Logged_And_Tried_Again()
