@@ -53,7 +53,7 @@ don't read back as dates. A `DatetimeValue?` or an `object` gets the `DatetimeVa
 ```
 
 ```csharp
-public DateTime? When { get; set; }                       // null is nothing selected; a pick is written here
+public DateTime? When { get; set; }                       // null at first is nothing selected; a pick is written here
 public DateOnly From { get; set; } = new(2023, 6, 10);
 public TimeOnly? At { get; set; }
 ```
@@ -62,14 +62,17 @@ public TimeOnly? At { get; set; }
   show the user's.
 - **A pick gives `DateTimeKind.Unspecified`, and `:00` seconds.** `ToUniversalTime()` reads `Unspecified` as local time. A date your
   code sets keeps its `Kind` and fractions: the datetime doesn't write it back.
-- **Use `DateTime?` for "none".** An unset `DateTime` is the year 1, and is shown as that; clearing one is a validation error.
+- **Use `DateTime?` for "none".** An unset `DateTime` is the year 1, and is shown as that; clearing one is a validation error. Set
+  back to null in code, the value is gone but its day stays selected, as in Ionic: call `Reset()` too.
 - **A `DateOnly` goes with `Presentation="Date"`, a `TimeOnly` with `Time`.** Each holds only its half of what's picked.
 - **As `Max`, a `DateOnly` allows its whole day, and a `DateTime` stops at its time**: `DateTime.Today` allows only 0:00 today.
+- **A `TimeOnly` as `Min` or `Max` isn't a limit for every day**: as Ionic reads `min="09:00"`, it's that time on January 1 of this year
+  (December 31 for `Max`). To limit the time, use `HourValues`, or a `DateTime` on the value's own day.
 - **A `DateTimeOffset` is refused**: the value has no offset, so a pick would come back with the machine's, a different moment. On
   `Value` it's a validation error; on `Min` and `Max` there's no limit, and a warning in Avalonia's log. Bind its `DateTime`, and put
   the offset back yourself.
 - **A value the property can't hold is a validation error, and the model keeps what it had**: `09:30` for a `DateTime`, `2023-06` for a
-  `DateOnly`, or several dates.
+  `DateOnly`, an empty string (use null), or several dates.
 - **Lists of dates aren't converted**: with `Multiple`, bind a list of strings.
 
 In C#, `datetime.Value = DateTime.Now` works too, and so do the other two types. `ToString()` gives the ISO text.

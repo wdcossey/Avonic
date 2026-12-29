@@ -127,30 +127,25 @@ public readonly struct DatetimeValue : IEquatable<DatetimeValue>
 
     /// <summary>
     /// The value for a <see cref="DateTime"/>, <see cref="DateOnly"/> or <see cref="TimeOnly"/> property: the one this was read
-    /// from, with the kind and the fractions its string leaves out, or the string's digits as one, a zone dropped. Null for no value.
-    /// False for a list, or a string that isn't one: no day of the month, no time for a <see cref="TimeOnly"/>, an hour 24. A day alone
-    /// is its midnight as a <see cref="DateTime"/>.
+    /// from, with the kind and the fractions its string leaves out, or the string's digits as one, a zone dropped. A day alone is its
+    /// midnight as a <see cref="DateTime"/>. Null for a list, or a string that isn't one: empty, no day of the month, no time for a
+    /// <see cref="TimeOnly"/>, an hour 24.
     /// </summary>
-    internal bool TryToDate(Type type, out object? date)
+    internal object? ToDate(Type type)
     {
-        date = null;
-        if (!HasValue)
-        {
-            return true;
-        }
-
         if (type.IsInstanceOfType(_source))
         {
-            date = _source;
-        }
-        else if (_single is not null && DatetimeUtils.TryReadDate(_single, out var day, out var time))
-        {
-            date = type == typeof(DateOnly) ? day
-                : type == typeof(TimeOnly) ? time
-                : day?.ToDateTime(time ?? TimeOnly.MinValue);
+            return _source;
         }
 
-        return date is not null;
+        if (_single is null || !DatetimeUtils.TryReadDate(_single, out var day, out var time))
+        {
+            return null;
+        }
+
+        return type == typeof(DateOnly) ? day
+            : type == typeof(TimeOnly) ? time
+            : day?.ToDateTime(time ?? TimeOnly.MinValue);
     }
 
     /// <summary><c>Array.isArray(value)</c>.</summary>
@@ -258,19 +253,20 @@ public sealed class DatetimeValueTypeConverter : TypeConverter
 
     /// <summary>
     /// The value as the type. One that isn't a date of the type comes back as it is, a <see cref="DatetimeValue"/>, rather than as an
-    /// exception: a binding can't set the property to that, so it has its error, where Avalonia's reflection binding lets a
-    /// converter's exception out, into the click that chose the value.
+    /// exception or null. A binding can't set the property to that, so it has its error. Avalonia's reflection binding lets a
+    /// converter's exception out, into the click that chose the value; and its compiled one sets a property that can't be null to its
+    /// default, the year 1.
     /// </summary>
     public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType) =>
         value is not DatetimeValue v ? base.ConvertTo(context, culture, value, destinationType)
         : destinationType == typeof(string) ? v.ToString()
-        : IsDate(destinationType) ? v.TryToDate(Nullable.GetUnderlyingType(destinationType) ?? destinationType, out var date) ? date : v
+        : IsDate(destinationType) ? v.ToDate(destinationType) ?? v
         : IsList(destinationType) ? v.ToList(destinationType)
         : base.ConvertTo(context, culture, value, destinationType);
 
+    /// <summary>The dates a value converts to and from. For a nullable property a binding asks for the type under it.</summary>
     private static bool IsDate(Type? type) =>
-        type == typeof(DateTime) || type == typeof(DateOnly) || type == typeof(TimeOnly)
-        || type == typeof(DateTime?) || type == typeof(DateOnly?) || type == typeof(TimeOnly?);
+        type == typeof(DateTime) || type == typeof(DateOnly) || type == typeof(TimeOnly);
 
     /// <summary>The lists a value converts to. The types are named, so a trimmed app needs nothing kept.</summary>
     private static bool IsList(Type? type) =>

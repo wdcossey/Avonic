@@ -421,9 +421,10 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// </summary>
     /// <remarks>
     /// A <see cref="DateTime"/> or a <see cref="DateOnly"/> too. A day alone ends at its last minute, and a <see cref="DateTime"/> at its
-    /// time: one at midnight leaves only 0:00 of its day.
+    /// time: one at midnight leaves only 0:00 of its day. A time alone is December 31 of this year at that time, as Ionic reads it, not a
+    /// limit for every day.
     /// </remarks>
-    public DatetimeValue? Max { get => GetValue(MaxProperty)?.WithoutSource(); set => SetValue(MaxProperty, value); }
+    public DatetimeValue? Max { get => GetValue(MaxProperty); set => SetValue(MaxProperty, value); }
 
     /// <summary>
     /// The minimum datetime allowed. Value must be a date string following the
@@ -431,8 +432,11 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// format does not have to be specific to an exact datetime. For example, the minimum could just be the year, such as
     /// <c>1994</c>. Defaults to the beginning of the year, 100 years ago from today.
     /// </summary>
-    /// <remarks>A <see cref="DateTime"/> or a <see cref="DateOnly"/> too.</remarks>
-    public DatetimeValue? Min { get => GetValue(MinProperty)?.WithoutSource(); set => SetValue(MinProperty, value); }
+    /// <remarks>
+    /// A <see cref="DateTime"/> or a <see cref="DateOnly"/> too. A time alone is January 1 of this year at that time, as Ionic reads it,
+    /// not a limit for every day.
+    /// </remarks>
+    public DatetimeValue? Min { get => GetValue(MinProperty); set => SetValue(MinProperty, value); }
 
     /// <summary>
     /// If <see langword="true"/>, multiple dates can be selected at once. Only applies to <see cref="Presentation"/>

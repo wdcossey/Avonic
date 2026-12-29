@@ -286,6 +286,31 @@ public class DatetimeDatesTests
         }
     }
 
+    /// <summary>
+    /// An empty string or list isn't a date, so it's an error, and never the year 1: only null is written as null. A binding asks the
+    /// converter for the type under a nullable one, so it can't tell which the property is.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_Empty_Value_Is_An_Error_And_Leaves_The_Model(bool compiled)
+    {
+        foreach (var empty in new DatetimeValue[] { "", (string?)null, Array.Empty<string>() })
+        {
+            var model = new Model<DateTime?>(June15);
+            var datetime = Bound(model, compiled);
+            datetime.SetCurrentValue(AvonicDatetime.ValueProperty, empty);
+            Same(June15, model.When!.Value);
+            Assert.NotNull(Error(datetime));
+
+            var required = new Model<DateTime>(June15);
+            datetime = Bound(required, compiled);
+            datetime.SetCurrentValue(AvonicDatetime.ValueProperty, empty);
+            Same(June15, required.When);
+            Assert.NotNull(Error(datetime));
+        }
+    }
+
     private static (T Model, string? Error, int Sets) Written<T>(DatetimeValue value, bool compiled) where T : struct
     {
         var model = new Model<T>(default);
@@ -440,6 +465,44 @@ public class DatetimeDatesTests
             Click(scene, Day(datetime, 20));
             return datetime.Value.ToString()!;
         }
+    });
+
+    /// <summary>
+    /// <c>parseMinParts</c> and <c>parseMaxParts</c> give a time alone this year's first or last day, so it limits the hours of no other:
+    /// a <see cref="TimeOnly"/> does what Ionic's <c>"09:00"</c> does.
+    /// </summary>
+    [AvaloniaFact]
+    public void A_TimeOnly_Limit_Is_On_The_Years_First_Or_Last_Day() => Run((scene, clock) =>
+    {
+        Assert.Equal(24, Hours("2023-06-15T13:47:00"));
+        Assert.Equal(15, Hours("2023-01-01T13:47:00"));
+        Assert.Equal(18, Hours("2023-12-31T13:47:00"));
+
+        int Hours(string value)
+        {
+            var datetime = new AvonicDatetime
+            {
+                Presentation = DatetimePresentation.Time, HourCycle = DatetimeHourCycle.H23, Value = value, Min = new TimeOnly(9, 0), Max = new TimeOnly(17, 0),
+            };
+            Show(scene, clock, datetime);
+            return datetime.Wheel!.Items.OfType<AvonicPickerColumn>().First().Items.Count;
+        }
+    });
+
+    /// <summary><c>valueChanged</c> calls <c>processValue</c> only for a value: what was selected stays shown until <c>reset()</c>.</summary>
+    [AvaloniaFact]
+    public void Null_From_The_Model_Is_No_Value_But_Leaves_The_Day_Shown_Until_Reset() => Run((scene, clock) =>
+    {
+        var model = new Model<DateTime?>(June15);
+        var datetime = Show(scene, clock, Bound(model, true));
+        model.When = null;
+        Settle(clock, 100);
+        Assert.Null(datetime.Value);
+        Assert.True(Day(datetime, 15).IsActive);
+        datetime.Reset();
+        Settle(clock, 100);
+        Assert.DoesNotContain(datetime.CalendarMonths!.Months[1].Days, day => day.IsActive);
+        Assert.Null(model.When);
     });
 
     /// <summary>What <c>min</c> took before it took dates: text of any precision, and nothing at all, which isn't warned about.</summary>
