@@ -138,7 +138,16 @@ public partial class AvonicSelectOption : Control
     internal string Text => CollapsibleSpace().Replace(TextOf(Content), " ").Trim(' ', '\t', '\n', '\r', '\f');
 
     /// <summary><c>getOptionValue</c>: the value, or the text when there's none.</summary>
-    internal object? OptionValue => Value ?? Text;
+    internal object? OptionValue => _valueIsItem ? Value : Value ?? Text;
+
+    private bool _valueIsItem;
+
+    /// <summary>An option made for an item of the select's source, whose value is the item, null too, never the text.</summary>
+    internal void SetItem(object? item)
+    {
+        _valueIsItem = true;
+        Value = item;
+    }
 
     /// <summary>The text a node renders, as <c>getRenderedTextContent</c>: concatenated with no separator.</summary>
     internal static string TextOf(object? content) => content switch

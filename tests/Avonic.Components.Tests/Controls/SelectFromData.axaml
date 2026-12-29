@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:t="using:Avonic.Components.Tests.Controls"
+             x:Class="Avonic.Components.Tests.Controls.SelectFromData"
+             x:DataType="t:CityPage"
+             x:CompileBindings="True">
+
+    <!-- The three ways an app gives a select its options, with compiled bindings: the template and the display member take their
+         data type from ItemsSource. -->
+    <StackPanel>
+        <c:AvonicSelect Name="Written" Value="{Binding City}">
+            <c:AvonicSelectOption Value="{Binding First.Id}" IsEnabled="{Binding !First.Closed}" Content="{Binding First.Name}"
+                                  Description="{DynamicResource Test.Select.Description}"
+                                  Justify="{Binding $parent[c:AvonicSelect].((t:CityPage)DataContext).Justify}" />
+        </c:AvonicSelect>
+
+        <c:AvonicSelect Name="Templated" ItemsSource="{Binding Cities}" Value="{Binding City}">
+            <c:AvonicSelect.ItemTemplate>
+                <DataTemplate>
+                    <c:AvonicSelectOption Value="{Binding Id}" IsEnabled="{Binding !Closed}" Content="{Binding Name}"
+                                          Description="{DynamicResource Test.Select.Description}"
+                                          Justify="{Binding $parent[c:AvonicSelect].((t:CityPage)DataContext).Justify}" />
+                </DataTemplate>
+            </c:AvonicSelect.ItemTemplate>
+        </c:AvonicSelect>
+
+        <c:AvonicSelect Name="Member" ItemsSource="{Binding Cities}" Value="{Binding Chosen}" DisplayMemberBinding="{Binding Name}" />
+    </StackPanel>
+</UserControl>

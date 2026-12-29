@@ -34,6 +34,7 @@ internal static class ReflectionChecks
             Nav(window, check);
             Tabs(window, check);
             CompareWith(window, check);
+            OptionsFromData(window, check);
             Handlers(window, check);
         }
         finally
@@ -90,6 +91,22 @@ internal static class ReflectionChecks
         check("ion-select: compareWith a property name reads it", select.DisplayText == "Pear");
         check("ion-radio-group: compareWith a property name reads it",
             pear.Classes.Contains(":checked") && !apple.Classes.Contains(":checked"));
+    }
+
+    /// <summary>A select's options from a view model, which only the view's compiled bindings read.</summary>
+    private static void OptionsFromData(Window window, Action<string, bool> check)
+    {
+        var shop = new Shop();
+        var view = new SelectView { DataContext = shop };
+        window.Content = view;
+        Pump();
+        var templated = view.FindControl<AvonicSelect>("Templated")!;
+        var member = view.FindControl<AvonicSelect>("Member")!;
+        check("ion-select: ItemsSource with an ItemTemplate gives the value, the text and the state",
+            templated.DisplayText == "Large" && templated.Items is [{ IsEnabled: true }, { IsEnabled: false }]);
+        check("ion-select: ItemsSource with a DisplayMemberBinding gives the text", member.DisplayText == "Small");
+        shop.Sizes.RemoveAt(1);
+        check("ion-select: ItemsSource's changes are followed", templated.DisplayText == "" && member.Items.Count == 1);
     }
 
     /// <summary>

@@ -277,7 +277,7 @@ internal sealed class SelectOptionList
     /// <summary>The radio group's <c>ionChange</c>: the option's handler with the radio's value.</summary>
     private void OnGroupChange(object? sender, RadioGroupChangeEventArgs e)
     {
-        if (_rows.FirstOrDefault(row => Equals(row.Option.Value, e.Value)) is { Option: { } option })
+        if (_rows.FirstOrDefault(row => HasRadioValue(row.Control, e.Value)) is { Option: { } option })
         {
             CallHandler(option, option.Value);
         }
@@ -287,11 +287,17 @@ internal sealed class SelectOptionList
 
     private void UpdateRadioChecked(object? value)
     {
-        foreach (var (option, item, _) in _rows)
+        foreach (var (_, item, control) in _rows)
         {
-            SetChecked(item, RadioCheckedClass, ItemRadioCheckedKey, value is not null && Equals(option.Value, value));
+            SetChecked(item, RadioCheckedClass, ItemRadioCheckedKey, HasRadioValue(control, value));
         }
     }
+
+    /// <summary>
+    /// The radio's own value: its option's, or for an option whose value is null, a null item's, the id the radio gives itself, which
+    /// the group then has.
+    /// </summary>
+    private static bool HasRadioValue(Control control, object? value) => value is not null && control is AvonicRadio radio && Equals(radio.Value, value);
 
     /// <summary><c>safeCall(option.handler, values)</c>: an exception is logged, not thrown.</summary>
     private static void CallHandler(SelectOverlayOption option, object? values) =>

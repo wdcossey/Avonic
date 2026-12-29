@@ -24,8 +24,10 @@ choose: an [`AvonicAlert`](../ion-alert/README.md), an [`AvonicActionSheet`](../
 <c:AvonicSelect Label="Toppings" LabelPlacement="Floating" Fill="Outline" Multiple="True" />
 ```
 
+Options from a view model's collection are [`ItemsSource`](#options-from-data).
+
 ```csharp
-toppings.Items.AddRange(models.Select(m => new AvonicSelectOption { Value = m.Id, Content = m.Name }));
+toppings.ItemsSource = models;                               // or Items.Add(new AvonicSelectOption { Value = 1, Content = "Olives" })
 toppings.CompareWith = "Id";                                 // or a Func<object?, object?, bool>: current value, then the option's
 toppings.InterfaceOptions = new Dictionary<string, object?> { ["header"] = "Toppings", ["cssClass"] = "mine" };
 toppings.IonChange += (_, e) => Save((object?[])e.Value!);    // with Multiple, the event has an object?[]; Value, see below
@@ -102,7 +104,7 @@ From `node tools/ionic-api.js ion-select`, `ion-select-option`, `ion-select-moda
 | [x] | `ionCancel`, `ionDismiss`, `ionFocus`, `ionBlur` | `IonCancel`, `IonDismiss`, `IonFocus`, `IonBlur` |
 | [x] | `open(event)` | `Task<AvonicOverlay?> Open(PopoverEvent? ev = null)` |
 | [x] | `label`, `start`, `end` slots | `LabelContent`, `StartContent`, `EndContent` (+ templates) |
-| [x] | the `ion-select-option` children | `Items` |
+| [x] | the `ion-select-option` children | `Items`; from data, `ItemsSource`, an [extension](#options-from-data) |
 
 ### ion-select CSS custom properties
 
@@ -195,6 +197,56 @@ the item's `Resources` while the class is on. Its entries are `StaticResource`s 
   - The interface has none of it: an error that comes while it's open shows on the select, and the interface stays as it is.
   - The five controls with a look for it, light and dark, headless: ![](../ion-input/compare/validation-controls.png)
 
+### Options from data
+
+![The sample's select from a view model, open, headless](compare/from-data.png)
+
+[#389](https://github.com/wdcossey/Avonic/issues/389); no Ionic member. In Ionic a framework's loop makes the options; here it's
+`ItemsSource`, with an `ItemTemplate` whose root is an `AvonicSelectOption`:
+
+```xml
+<c:AvonicSelect Label="Country" ItemsSource="{Binding Countries}" Value="{Binding CountryCode}">
+    <c:AvonicSelect.ItemTemplate>
+        <DataTemplate>
+            <c:AvonicSelectOption Value="{Binding Code}" Content="{Binding Name}" IsEnabled="{Binding ShipsTo}" />
+        </DataTemplate>
+    </c:AvonicSelect.ItemTemplate>
+</c:AvonicSelect>
+```
+
+```csharp
+public sealed record Country(string Code, string Name, bool ShipsTo);
+
+public ObservableCollection<Country> Countries { get; } = [new("no", "Norway", true), new("pe", "Peru", false)];
+public string? CountryCode { get; set; }    // raise PropertyChanged too, if the view model sets it
+```
+
+Or with no template, where the value is the item itself, and `DisplayMemberBinding` its text (without one, the item's `ToString()`):
+
+```xml
+<c:AvonicSelect Label="Country" ItemsSource="{Binding Countries}" DisplayMemberBinding="{Binding Name}" Value="{Binding Country}" />
+```
+
+- **The collection is followed** if it's an `INotifyCollectionChanged`, also while an interface is open, and so are an item's own changes
+  through the template's bindings. The subscription is weak, as `ItemsControl`'s is: a collection that outlives the select doesn't keep it.
+- **`Value` is never changed by it,** as `select.js` never sets its value for its options, where Avalonia's `ComboBox` clears its
+  selection. A value whose option isn't there yet, or no longer is, shows no text (or the placeholder), and its text when the option
+  comes. `IonChange` isn't raised.
+- **`Items` has the options made,** and can't be changed while there's a source: it throws, as does setting `ItemsSource` with options
+  written in `Items`, or `ItemTemplate` with `DisplayMemberBinding`. These are `ItemsControl`'s rules. Avalonia's binding drops an exception
+  that setting a property throws, so it's logged too (`Logger`, `Error`), as is a template's: look there if a bound select stays empty.
+- **Values are compared by equality,** so a number, a string, an enum or a record matches another of the same value; a class of your own
+  needs the same instance, or `CompareWith`.
+- **A null item** with no template is a choice of nothing: it writes null. Give it a text with `DisplayMemberBinding="{Binding Name,
+  FallbackValue=None}"`. In a template, an option whose `Value` is null has its text as its value, as a written one has.
+- **With `Multiple`** and no template the value is a list of the items: use an array, `Country[]`, for the property
+  ([above](#usage)).
+- An item that a typed template doesn't match gets the option it would have with no template. A template whose root is another control is
+  the content of such an option: its text is read, and the value is the item. An item that is an `AvonicSelectOption` is its own option.
+- Every item has its option at once, as written ones do, and an open interface has a row for each: there's no virtualising
+  ([measured](COMPARISON.md#a-thousand-options)).
+- Nothing is found by reflection, so a trimmed app needs nothing kept, with compiled bindings.
+
 ## Known gaps
 
 From [COMPARISON.md](COMPARISON.md#known-gaps):
@@ -204,6 +256,7 @@ From [COMPARISON.md](COMPARISON.md#known-gaps):
 - `aria-haspopup` and `aria-invalid` have no Avalonia counterpart.
 - A value reset from the view model can leave a validation error showing, as on Avalonia's `TextBox`, until the user changes it or the
   app calls `DataValidationErrors.ClearErrors`: [the case](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
-- No `ItemsSource` for options: make one `AvonicSelectOption` per model.
+- The select's own text follows an option's `Content`, and the `Text` or `Content` of a control directly in it, but not of one deeper,
+  such as a `TextBlock` in a `StackPanel` whose bound text changes: it's read again at the option's next change, and when it opens.
 - A held Enter is told from a new press without a repeat flag; the rich popover's width doesn't follow the window while it's open.
 - Not tried in a real window yet: `tools/real-window/drive.ps1` has an `ion-select` section.
