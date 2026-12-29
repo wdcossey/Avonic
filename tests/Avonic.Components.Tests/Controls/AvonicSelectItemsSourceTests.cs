@@ -639,8 +639,11 @@ public class AvonicSelectItemsSourceTests
         var before = new ObservableCollection<string> { "a" };
         var select = new AvonicSelect { ItemsSource = before };
         select.ItemsSource = new[] { "b" };
+        var option = select.Items[0];
         before.Add("c");
+        before.Clear();
         Assert.Equal(["b"], Texts(select));
+        Assert.Same(option, select.Items[0]);
         select.ItemsSource = null;
         before.Add("d");
         Assert.Empty(select.Items);
@@ -856,16 +859,58 @@ public class AvonicSelectItemsSourceTests
     }
 
     [AvaloniaFact]
-    public void A_Template_That_Throws_Leaves_No_Options_Of_Another_Source()
+    public void An_Item_Whose_Template_Throws_Is_Logged_And_Cant_Be_Chosen_And_The_Rest_Have_Theirs()
     {
         using var log = new ErrorLog();
-        var select = new AvonicSelect { ItemsSource = new[] { "a" }, Value = "a" };
-        Assert.Throws<FormatException>(() => select.ItemTemplate = new FuncDataTemplate<string>((_, _) => throw new FormatException()));
-        Assert.Equal(1, log.Logged("[ion-select] {Property}"));
-        Assert.Empty(select.Items);
-        Assert.Equal("", select.DisplayText);
-        select.ItemTemplate = null;
-        Assert.Equal("a", select.DisplayText);
+        var items = new ObservableCollection<string> { "a", "bad" };
+        var select = new AvonicSelect
+        {
+            ItemsSource = items,
+            ItemTemplate = new FuncDataTemplate<string>((text, _) =>
+                text == "bad" ? throw new FormatException() : new AvonicSelectOption { Value = text, Content = text.ToUpperInvariant() }),
+        };
+        Assert.Equal(1, log.Logged("[ion-select] ItemTemplate"));
+        items.Add("c");
+        items.Move(0, 2);
+        Assert.Equal(["bad", "C", "A"], Texts(select));
+        Assert.Equal([false, true, true], select.Items.Select(option => option.IsEnabled));
+        Assert.Equal(1, log.Logged("[ion-select] ItemTemplate"));
+    }
+
+    [AvaloniaFact]
+    public void A_Collection_Changed_While_Its_Options_Are_Made_Is_Read_Again()
+    {
+        // By the template, as a getter that fills its list when it's first read.
+        var items = new ObservableCollection<string> { "a", "b" };
+        var select = new AvonicSelect
+        {
+            Value = "c",
+            ItemsSource = items,
+            ItemTemplate = new FuncDataTemplate<string>((text, _) =>
+            {
+                if (!items.Contains("c"))
+                {
+                    items.Insert(0, "c");
+                }
+
+                return new AvonicSelectOption { Value = text, Content = text };
+            }),
+        };
+        Assert.Equal(["c", "a", "b"], Texts(select));
+        Assert.Equal("c", select.DisplayText);
+
+        // And by a listener of the options, between two of their changes.
+        select.Items.CollectionChanged += (_, e) =>
+        {
+            if (e.Action == NotifyCollectionChangedAction.Remove && items.Count == 2)
+            {
+                items.Add("d");
+            }
+        };
+        items.RemoveAt(1);
+        Assert.Equal(["c", "b", "d"], Texts(select));
+        items[1] = "e";
+        Assert.Equal(["c", "e", "d"], Texts(select));
     }
 
     [AvaloniaFact]

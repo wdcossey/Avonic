@@ -235,9 +235,11 @@ Or with no template, where the value is the item itself, and `DisplayMemberBindi
   comes. `IonChange` isn't raised.
 - **`Items` has the options made,** and can't be changed while there's a source: it throws, as does setting `ItemsSource` with options
   written in `Items`, or `ItemTemplate` with `DisplayMemberBinding`. These are `ItemsControl`'s rules. Avalonia's binding drops an exception
-  that setting a property throws, so it's logged too (`Logger`, `Error`), as is a template's: look there if a bound select stays empty.
+  that setting a property throws, so it's logged too (`Logger`, `Error`): look there if a bound select stays empty.
+- **A template that throws** for an item is logged, and the item has a disabled option with its `ToString()`. The others have theirs.
 - **Values are compared by equality,** so a number, a string, an enum or a record matches another of the same value; a class of your own
-  needs the same instance, or `CompareWith`.
+  needs the same instance, or `CompareWith`. An item that is itself a list needs a template with a `Value` that isn't: the select reads a
+  list as several values, as Ionic reads an array.
 - **A null item** with no template is a choice of nothing: it writes null. Give it a text with `DisplayMemberBinding="{Binding Name,
   FallbackValue=None}"`. In a template, an option whose `Value` is null has its text as its value, as a written one has.
 - **With `Multiple`** and no template the value is a list of the items: use an array, `Country[]`, for the property

@@ -7,6 +7,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Logging;
 using Avalonia.Metadata;
+using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
 
@@ -38,6 +39,9 @@ public partial class AvonicSelect
     private readonly List<object?> _made = [];
 
     private static readonly object s_old = new();
+
+    private bool _updating;
+    private bool _updateAgain;
 
     /// <summary>The options are being changed for the source: several changes, read once after the last.</summary>
     private bool _changingOptions;
@@ -81,8 +85,8 @@ public partial class AvonicSelect
     }
 
     /// <summary>
-    /// Reads what one of the three properties is now. What it throws, its own refusals and an app's template's exception, is logged
-    /// too: set through a binding, Avalonia's drops an exception without a word, an <see cref="ItemsControl"/>'s as well.
+    /// Reads what one of the three properties is now. What it refuses is logged as well as thrown: a binding that sets the property
+    /// drops the exception without a word, on an <see cref="ItemsControl"/> too.
     /// </summary>
     private void OnDataPropertyChanged(AvaloniaProperty property)
     {
@@ -146,7 +150,7 @@ public partial class AvonicSelect
         }
     }
 
-    /// <summary>An option for every item, in place of those there are. None if the template throws, rather than another source's.</summary>
+    /// <summary>An option for every item, in place of those there are.</summary>
     private void MakeOptions()
     {
         for (var i = 0; i < _made.Count; i++)
@@ -164,8 +168,27 @@ public partial class AvonicSelect
             return own;
         }
 
-        var built = ItemTemplate is { } template && template.Match(item) ? template.Build(item) : null;
-        if (built is not AvonicSelectOption option)
+        AvonicSelectOption option;
+        Control? built = null;
+        var failed = true;
+        ReportException.Call(this, "[ion-select] ItemTemplate: {Exception}", () =>
+        {
+            built = ItemTemplate is { } template && template.Match(item) ? template.Build(item) : null;
+            failed = false;
+        });
+        if (failed)
+        {
+            // It's there to see, and can't be chosen, as what it would have given isn't known. The other items have theirs.
+            option = new AvonicSelectOption { Content = item?.ToString(), IsEnabled = false };
+            option.SetItem(item);
+            return option;
+        }
+
+        if (built is AvonicSelectOption root)
+        {
+            option = root;
+        }
+        else
         {
             option = new AvonicSelectOption { Content = built ?? (object?)item?.ToString() };
             option.SetItem(item);
@@ -209,10 +232,36 @@ public partial class AvonicSelect
     }
 
     /// <summary>
+    /// <see cref="UpdateOnce"/>, and again if an app's code that it runs, a template or a listener, changed the collection meanwhile.
+    /// </summary>
+    private void UpdateOptions()
+    {
+        _updateAgain = true;
+        if (_updating)
+        {
+            return;
+        }
+
+        _updating = true;
+        try
+        {
+            while (_updateAgain)
+            {
+                _updateAgain = false;
+                UpdateOnce();
+            }
+        }
+        finally
+        {
+            _updating = false;
+        }
+    }
+
+    /// <summary>
     /// Makes the options those of the items there are now: those at the start and the end that are the same stay, and between them an
     /// item that has an option already keeps it, wherever it's moved to.
     /// </summary>
-    private void UpdateOptions()
+    private void UpdateOnce()
     {
         var items = ReadSource();
         var most = Math.Min(items.Count, _made.Count);
@@ -235,26 +284,25 @@ public partial class AvonicSelect
             return;
         }
 
+        var left = _made.Skip(start).Take(before).Zip(_items.Skip(start)).ToList();
+        var between = items.GetRange(start, after);
+        var options = between.Select(item =>
+        {
+            var index = left.FindIndex(made => IsSame(made.First, item));
+            if (index < 0)
+            {
+                return MakeOption(item);
+            }
+
+            var option = left[index].Second;
+            left.RemoveAt(index);
+            return option;
+        }).ToList();
         ChangeOptions(() =>
         {
-            var left = _made.Skip(start).Take(before).Zip(_items.Skip(start)).ToList();
             _items.RemoveRange(start, before);
-            _made.RemoveRange(start, before);
-
-            var between = items.GetRange(start, after);
-            var options = between.Select(item =>
-            {
-                var index = left.FindIndex(made => IsSame(made.First, item));
-                if (index < 0)
-                {
-                    return MakeOption(item);
-                }
-
-                var option = left[index].Second;
-                left.RemoveAt(index);
-                return option;
-            }).ToList();
             _items.InsertRange(start, options);
+            _made.RemoveRange(start, before);
             _made.InsertRange(start, between);
         });
     }
