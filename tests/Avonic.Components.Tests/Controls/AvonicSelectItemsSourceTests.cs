@@ -997,6 +997,29 @@ public class AvonicSelectItemsSourceTests
     }
 
     [AvaloniaFact]
+    public void A_Source_Taken_Away_While_Its_Options_Are_Made_Can_Be_Followed_By_Another()
+    {
+        var select = new AvonicSelect { Value = "b" };
+        select.Items.CollectionChanged += (_, _) =>
+        {
+            if (select.Items.Any(option => Equals(option.Value, "b")))
+            {
+                select.ItemsSource = null;
+            }
+        };
+        select.PropertyChanged += (_, e) =>
+        {
+            // The first source's options are still there: they're taken away once this one is done.
+            if (e.Property == AvonicSelect.DisplayTextProperty && select.DisplayText == "b")
+            {
+                select.ItemsSource = new[] { "c" };
+            }
+        };
+        select.ItemsSource = new[] { "b" };
+        Assert.Equal(["c"], Texts(select));
+    }
+
+    [AvaloniaFact]
     public void A_Source_Taken_Away_By_A_Listener_That_Then_Throws_Is_Gone()
     {
         using var log = new ErrorLog();

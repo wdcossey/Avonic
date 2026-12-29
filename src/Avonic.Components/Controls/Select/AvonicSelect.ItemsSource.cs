@@ -334,8 +334,9 @@ public partial class AvonicSelect
             _made.RemoveRange(start, before);
             _made.InsertRange(start, between);
 
-            // Before anyone hears that they've gone: from then on Items are the app's to write.
-            _fromSource = _source is not null;
+            // Before anyone hears that they've gone: from then on Items are the app's to write. Not if a listener of this change took the
+            // source away: its options go in the next update.
+            _fromSource = _source is not null || _updateAgain;
         });
     }
 
