@@ -171,6 +171,10 @@ belongs in `Styles/Item.axaml`, which is the item's file, so it's in `Styles/Tog
 child in a slot, by ordinal file order. It's under "Proposed for shared files". (The #131 roll-up moved it into
 `Styles/Item.axaml`, after that rule.)
 
+## Validation errors (#379)
+
+With the other form controls': see [the input's plan](../ion-input/PLAN.md#validation-errors-the-other-form-controls-379).
+
 ## Dependencies
 
 `ion-item` (#6), `ion-label` (#7), the gesture utility (#4), `ion-icon`: all merged.

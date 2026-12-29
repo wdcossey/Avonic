@@ -19,8 +19,9 @@ reads the boxes from `Value` again, so a shorter one cuts `Value`, with no event
 <c:AvonicInputOtp Fill="Solid" Shape="Soft" Size="Small" Type="Text" Value="{Binding Code}" />
 ```
 
-Validation is the app's, as in Ionic: add the style classes `ion-touched` and `ion-invalid` (`AvonicInputOtp.TouchedClass`,
+The app can mark it, as in Ionic: add the style classes `ion-touched` and `ion-invalid` (`AvonicInputOtp.TouchedClass`,
 `InvalidClass`) to border every box in the invalid colour, or `ion-valid` (`ValidClass`) for the valid colour while it's focused.
+The error of a binding on `Value` shows by itself, with no classes: see [Extensions](#extensions).
 
 ## API
 
@@ -130,6 +131,19 @@ The per-size, per-shape and outline defaults are `Avonic.InputOtp.Md.SizeSmall`,
 - `HighlightBrush` (`IBrush?`): Ionic's private `--highlight-color`, public so that the theme can set it per state and each
   box can read it, as `AvonicInput`'s is. Ionic has no such member.
 
+- **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). `Value` takes part in
+  Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, a setter that throws, or a code that can't
+  be converted ("a1" into an `int`) makes the boxes look as `ion-touched ion-invalid` do, at once, whether or not the user has been in
+  one. It clears with the error. No class is added or removed on the OTP; each box's `:ion-invalid` and `:ion-touched` are on for it.
+  - An OTP shows no error text, as Ionic gives it no `errorText`: the app puts one in the description, or beside it. The group's help
+    text for a screen reader is the first error's (an exception's `Message`), but nothing for a failed conversion, whose text quotes the
+    code: set `AutomationProperties.HelpText`.
+  - A code longer than the model's type holds, such as ten nines into an `int`, and an empty one into an `int?`, are failed conversions
+    too: a `string` is the type for a code.
+  - `DataValidationErrors.SetErrors(otp, …)` shows errors with no binding, such as a server's. An app's styles can read Avalonia's
+    `:error` pseudoclass on the OTP, as the theme does. Data annotations need `AppBuilder.WithDataAnnotationsValidation()`, or a model that
+    gives them through `INotifyDataErrorInfo`.
+  - The five controls with a look for it, light and dark, headless: ![](../ion-input/compare/validation-controls.png)
 - **Selected text** (Avonic's, no Ionic member): Ionic leaves `::selection` to the browser, which draws the system's highlight,
   and Avonic's native text box replaces the base theme's, which set one, so the theme draws it: in each box, the caret's colour when focused (a known colour's base, else `--highlight-color-focused`, primary), at
   `Avonic.TextSelectionOpacity` (0.6, as Android 15's Material fields draw their accent, measured), the text in its own colour
@@ -139,6 +153,10 @@ The per-size, per-shape and outline defaults are `Avonic.InputOtp.Md.SizeSmall`,
 ## Known gaps
 
 - `autocomplete="one-time-code"`: Avalonia 12 has no content type for it, so a phone won't offer a code from a message by itself.
+- A value reset from the view model can leave a validation error showing, as on Avalonia's `TextBox`, until the user changes it or the
+  app calls `DataValidationErrors.ClearErrors`: [the case](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
+- The raw errors stay on the OTP, as Avalonia puts them there: a failed conversion's has the code, which `DataValidationErrors.GetErrors`
+  returns.
 - A paste reads the clipboard asynchronously, so a key typed during a slow read comes first.
 - Typing in a filled box that keeps focus, such as the first of `"123"`, doesn't bring it into view, where Chromium does: the box
   writes the key over its character, which leaves the caret where it was, so nothing asks to scroll (#332).

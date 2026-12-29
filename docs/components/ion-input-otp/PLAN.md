@@ -152,6 +152,10 @@ on `Value`, `Length` and `Separators` run from then on.
 Reused from `Controls/Input/` without changing it: nothing public fits (its enums and event args are `ion-input`'s, and Ionic's
 names differ), so `InputOtp*` types of the same shape are added, by the mapping rule.
 
+## Validation errors (#379)
+
+With the other form controls': see [the input's plan](../ion-input/PLAN.md#validation-errors-the-other-form-controls-379).
+
 ## Dependencies
 
 `ion-input` (#24): merged. Nothing else.

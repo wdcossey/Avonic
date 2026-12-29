@@ -116,7 +116,7 @@
                     <Border Name="PART_Bottom" Grid.Row="1" IsVisible="False">
                         <Panel>
                             <TextBlock Name="PART_HelperText" Text="{TemplateBinding HelperText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                            <TextBlock Name="PART_ErrorText" Text="{TemplateBinding ErrorText}" TextWrapping="Wrap" IsVisible="False" AutomationProperties.LiveSetting="Assertive" />
+                            <TextBlock Name="PART_ErrorText" Text="{TemplateBinding ShownErrorText}" TextWrapping="Wrap" IsVisible="False" AutomationProperties.LiveSetting="Assertive" />
                         </Panel>
                     </Border>
                 </Grid>
@@ -143,10 +143,10 @@
         <Style Selector="^:has-bottom /template/ Border#PART_Bottom">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText">
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText, ^:error /template/ TextBlock#PART_HelperText">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText">
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText, ^:error /template/ TextBlock#PART_ErrorText">
             <Setter Property="IsVisible" Value="True" />
         </Style>
 
@@ -162,11 +162,12 @@
                 </MultiBinding>
             </Setter>
         </Style>
-        <!-- :host(.ion-valid), then :host(.ion-touched.ion-invalid), which beats it -->
+        <!-- :host(.ion-valid), then :host(.ion-touched.ion-invalid), which beats it. :error, here and in each rule for those two
+             classes, is a binding's validation error (#379), an extension -->
         <Style Selector="^.ion-valid">
             <Setter Property="HighlightBrush" Value="{DynamicResource Avonic.Select.HighlightColorValid}" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid">
+        <Style Selector="^.ion-touched.ion-invalid, ^:error">
             <Setter Property="HighlightBrush" Value="{DynamicResource Avonic.Select.HighlightColorInvalid}" />
         </Style>
         <!-- min-height 44px, and 56px for floating, stacked, solid and outline: the wrapper's, as the bottom text is under it -->
@@ -315,7 +316,7 @@
             </Setter>
         </Style>
         <!-- :host(.select-fill-solid.ion-touched.ion-invalid) -->
-        <Style Selector="^:fill-solid.ion-touched.ion-invalid /template/ Border#PART_Wrapper">
+        <Style Selector="^:fill-solid.ion-touched.ion-invalid /template/ Border#PART_Wrapper, ^:fill-solid:error /template/ Border#PART_Wrapper">
             <Setter Property="BorderBrush">
                 <MultiBinding Converter="{x:Static b:Css.Var}">
                     <DynamicResource ResourceKey="Avonic.Select.BorderColor" />
@@ -348,7 +349,7 @@
             <Setter Property="TextElement.Foreground" Value="{Binding $parent[c:AvonicSelect].HighlightBrush}" />
             <Setter Property="Tag" Value="{DynamicResource Avonic.Select.HighlightHeight}" />
         </Style>
-        <Style Selector="^:fill-outline.ion-touched.ion-invalid /template/ Grid#PART_OutlineContainer">
+        <Style Selector="^:fill-outline.ion-touched.ion-invalid /template/ Grid#PART_OutlineContainer, ^:fill-outline:error /template/ Grid#PART_OutlineContainer">
             <Setter Property="TextElement.Foreground" Value="{Binding $parent[c:AvonicSelect].HighlightBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#PART_OutlineStart">
@@ -496,7 +497,7 @@
             <Setter Property="c:SelectControlPanel.StartShift" Value="1" />
         </Style>
         <!-- Floating or stacked, and open or focused: the highlight colour; so too when focused and valid, or touched and invalid -->
-        <Style Selector="^:label-placement-floating:select-expanded /template/ Border#PART_Label, ^:label-placement-floating:has-focus /template/ Border#PART_Label, ^:label-placement-stacked:select-expanded /template/ Border#PART_Label, ^:label-placement-stacked:has-focus /template/ Border#PART_Label, ^:label-placement-floating.ion-touched.ion-invalid /template/ Border#PART_Label, ^:label-placement-stacked.ion-touched.ion-invalid /template/ Border#PART_Label">
+        <Style Selector="^:label-placement-floating:select-expanded /template/ Border#PART_Label, ^:label-placement-floating:has-focus /template/ Border#PART_Label, ^:label-placement-stacked:select-expanded /template/ Border#PART_Label, ^:label-placement-stacked:has-focus /template/ Border#PART_Label, ^:label-placement-floating.ion-touched.ion-invalid /template/ Border#PART_Label, ^:label-placement-stacked.ion-touched.ion-invalid /template/ Border#PART_Label, ^:label-placement-floating:error /template/ Border#PART_Label, ^:label-placement-stacked:error /template/ Border#PART_Label">
             <Setter Property="TextElement.Foreground" Value="{Binding $parent[c:AvonicSelect].HighlightBrush}" />
         </Style>
 
@@ -562,11 +563,11 @@
             <Setter Property="Foreground" Value="{Binding $parent[c:AvonicSelect].Foreground}" />
         </Style>
         <!-- Open, focused, focused and valid, touched and invalid: the highlight colour -->
-        <Style Selector="^:select-expanded /template/ c|AvonicIcon, ^:has-focus /template/ c|AvonicIcon, ^.ion-touched.ion-invalid /template/ c|AvonicIcon">
+        <Style Selector="^:select-expanded /template/ c|AvonicIcon, ^:has-focus /template/ c|AvonicIcon, ^.ion-touched.ion-invalid /template/ c|AvonicIcon, ^:error /template/ c|AvonicIcon">
             <Setter Property="Foreground" Value="{Binding $parent[c:AvonicSelect].HighlightBrush}" />
         </Style>
         <!-- In an item, with no fill: step 500 all the same (the in-item rule is more specific) -->
-        <Style Selector="^:in-item:not(:fill-solid):not(:fill-outline):select-expanded /template/ c|AvonicIcon, ^:in-item:not(:fill-solid):not(:fill-outline):has-focus /template/ c|AvonicIcon, ^:in-item:not(:fill-solid):not(:fill-outline).ion-touched.ion-invalid /template/ c|AvonicIcon">
+        <Style Selector="^:in-item:not(:fill-solid):not(:fill-outline):select-expanded /template/ c|AvonicIcon, ^:in-item:not(:fill-solid):not(:fill-outline):has-focus /template/ c|AvonicIcon, ^:in-item:not(:fill-solid):not(:fill-outline).ion-touched.ion-invalid /template/ c|AvonicIcon, ^:in-item:not(:fill-solid):not(:fill-outline):error /template/ c|AvonicIcon">
             <Setter Property="Foreground" Value="{DynamicResource Avonic.TextColorStep500Brush}" />
         </Style>
 
@@ -639,7 +640,7 @@
             </Setter>
         </Style>
         <!-- :host(.has-focus.ion-valid), :host(.select-expanded.ion-valid), :host(.ion-touched.ion-invalid): highlight-color -->
-        <Style Selector="^:has-focus.ion-valid /template/ Border#PART_Bottom, ^:select-expanded.ion-valid /template/ Border#PART_Bottom, ^.ion-touched.ion-invalid /template/ Border#PART_Bottom">
+        <Style Selector="^:has-focus.ion-valid /template/ Border#PART_Bottom, ^:select-expanded.ion-valid /template/ Border#PART_Bottom, ^.ion-touched.ion-invalid /template/ Border#PART_Bottom, ^:error /template/ Border#PART_Bottom">
             <Setter Property="BorderBrush" Value="{Binding $parent[c:AvonicSelect].HighlightBrush}" />
         </Style>
         <Style Selector="^ /template/ TextBlock#PART_HelperText">

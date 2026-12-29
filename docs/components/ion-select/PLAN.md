@@ -244,6 +244,10 @@ dictionaries the content merges into each item's own `Resources` (`--background`
 
 None.
 
+## Validation errors (#379)
+
+With the other form controls': see [the input's plan](../ion-input/PLAN.md#validation-errors-the-other-form-controls-379).
+
 ## Dependencies
 
 All on `v2`: `AvonicAlert`, `AvonicActionSheet`, `AvonicPopover` (and `PopoverEvent`), `AvonicModal`, `AvonicItem`, `AvonicList`,

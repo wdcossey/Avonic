@@ -371,4 +371,21 @@ At `PropertyChanged` the model still has the old error, so the binding publishes
 makes the two-way binding write it back, as it does whenever it's in error, and that inner write clears the error. The outer
 publish then finishes by giving the target the old error, and the model's `ErrorsChanged` after it finds the binding already
 without one (`UntypedBindingExpressionBase.PublishValue`), so the target isn't told. `AvonicInput` and `AvonicTextarea` show what
-Avalonia tells them, so they keep the error too (`TextFieldValidationTests`, V17, which fails once Avalonia's is fixed).
+Avalonia tells them, so they keep the error too (`TextFieldValidationTests`, V17, which fails once Avalonia's is fixed), and so do the
+checkbox, the toggle, the radio group and the select (`FormControlValidationTests`, W16).
+
+## Text that isn't one of an enum's names, or a `Guid`, throws out of the control, and isn't a validation error
+
+**Run on 12.1.4's own `TextBox`, headless** (#379). With `Text` bound two-way to an `enum` property, setting `Text` to `"x"` throws
+`FormatException: x is not a valid value for E.` from the property's setter, and to a `Guid`, `FormatException: Unrecognized Guid
+format.` Bound to a `DateTime` it's a validation error, as it should be. From the stack trace, `TypeUtilities.TryConvert` calls the
+type's `TypeConverter`, which throws, and nothing up to `SetValue` catches it. So an app whose radio or option has a value the enum doesn't
+have gets an exception at the tap, not an error on the control; the control has done nothing wrong by then, and doesn't catch it.
+
+## On Android, a control's help text may take the place of its name and its value
+
+**Read in 12.1.4's decompiled `Avalonia.Android`, not tried with TalkBack** (#379). Its accessibility node takes `Text` from the peer's
+value or name, and `ContentDescription` from the peer's help text. TalkBack is said to read a node's `ContentDescription` instead of its
+`Text`, where the node isn't editable. If so, a control with a hint is read as the hint alone: a checkbox by its helper text, and any
+control by its validation error, without its name or value. Android's own hint for a node is `HintText` or `Error`, which Avalonia
+doesn't set. To check on a phone before it's reported.

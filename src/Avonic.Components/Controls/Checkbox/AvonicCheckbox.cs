@@ -55,7 +55,8 @@ public class AvonicCheckbox : ContentControl, IItemControl
 
     /// <summary>Ionic <c>checked</c>. A click sets it, so it binds two-way by default, as a <c>CheckBox</c>'s does.</summary>
     public static readonly StyledProperty<bool> CheckedProperty =
-        AvaloniaProperty.Register<AvonicCheckbox, bool>(nameof(Checked), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicCheckbox, bool>(nameof(Checked), defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
 
     /// <summary>Ionic <c>indeterminate</c>. A click clears it, so it binds two-way by default.</summary>
     public static readonly StyledProperty<bool> IndeterminateProperty =
@@ -116,6 +117,8 @@ public class AvonicCheckbox : ContentControl, IItemControl
 
     static AvonicCheckbox()
     {
+        ValidationErrors.Follow<AvonicCheckbox>(checkbox => checkbox.UpdateHint());
+
         // tabindex: 0, unless disabled, which a disabled control already isn't.
         FocusableProperty.OverrideDefaultValue<AvonicCheckbox>(true);
 
@@ -133,7 +136,7 @@ public class AvonicCheckbox : ContentControl, IItemControl
         // Pseudoclasses are in the same list, so only a change of the two classes counts.
         Classes.CollectionChanged += (_, _) =>
         {
-            if (IsInvalid != _invalid)
+            if (ValidationErrors.IsInvalid(this) != _invalid)
             {
                 UpdateHint();
             }
@@ -238,6 +241,10 @@ public class AvonicCheckbox : ContentControl, IItemControl
     }
 
     /// <summary>Text that is placed under the checkbox label and displayed when an error is detected.</summary>
+    /// <remarks>
+    /// An error is the style classes <c>ion-touched</c> and <c>ion-invalid</c> together or, an extension, a validation error of
+    /// <see cref="Checked"/>'s binding, which shows its own text where this is null or empty.
+    /// </remarks>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
@@ -302,9 +309,6 @@ public class AvonicCheckbox : ContentControl, IItemControl
         add => AddHandler(IonBlurEvent, value);
         remove => RemoveHandler(IonBlurEvent, value);
     }
-
-    /// <summary><c>checkInvalidState</c>: the app's <c>ion-touched</c> and <c>ion-invalid</c> classes, both.</summary>
-    private bool IsInvalid => Classes.Contains("ion-touched") && Classes.Contains("ion-invalid");
 
     // ── Item ─────────────────────────────────────────────────────────────────────────────────
 
@@ -521,23 +525,22 @@ public class AvonicCheckbox : ContentControl, IItemControl
     /// <summary>
     /// <c>renderHintText</c>: the bottom only with helper or error text, and the helper's or the error's text, as
     /// <c>isInvalid</c> says. The CSS shows the error only on <c>.ion-touched.ion-invalid</c>, which is the same condition. An
-    /// empty one has no box, as an empty block has no height.
+    /// empty one has no box, as an empty block has no height. A validation error is the same, with its own text where the app gave
+    /// none.
     /// </summary>
     private void UpdateHint()
     {
-        var invalid = _invalid = IsInvalid;
+        var invalid = _invalid = ValidationErrors.IsInvalid(this);
+        var errorText = ValidationErrors.ShownText(this, ErrorText);
 
-        // aria-describedby changes with it, which a screen reader announces.
-        var hint = HintText();
-        if (hint != _hint)
-        {
-            _peer?.RaiseHelpTextChanged(_hint, hint);
-            _hint = hint;
-        }
+        // The aria-describedby target, getHintTextId: the error while invalid with one, else the helper. While invalid, the helper's
+        // div is empty, so it describes nothing. It changes with it, which a screen reader announces.
+        var hint = invalid ? errorText : HelperText;
+        ValidationErrors.SetHint(this, ref _hint, string.IsNullOrEmpty(hint) ? null : hint);
 
         if (_bottom is not null)
         {
-            _bottom.IsVisible = !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(ErrorText);
+            _bottom.IsVisible = !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(errorText);
         }
 
         if (_helper is not null)
@@ -548,29 +551,14 @@ public class AvonicCheckbox : ContentControl, IItemControl
 
         if (_error is not null)
         {
-            _error.Text = invalid ? ErrorText : null;
-            _error.IsVisible = invalid && !string.IsNullOrEmpty(ErrorText);
+            _error.Text = invalid ? errorText : null;
+            _error.IsVisible = invalid && !string.IsNullOrEmpty(errorText);
         }
     }
 
     /// <summary><c>aria-checked</c>: <c>mixed</c> when indeterminate, whatever <c>checked</c> is.</summary>
     private static ToggleState ToggleStateOf(bool isChecked, bool indeterminate) =>
         indeterminate ? ToggleState.Indeterminate : isChecked ? ToggleState.On : ToggleState.Off;
-
-    /// <summary>
-    /// The <c>aria-describedby</c> target, <c>getHintTextId</c>: the error while invalid with one, else the helper. While invalid,
-    /// the helper's div is empty, so it describes nothing.
-    /// </summary>
-    private string? HintText()
-    {
-        var invalid = IsInvalid;
-        if (invalid && !string.IsNullOrEmpty(ErrorText))
-        {
-            return ErrorText;
-        }
-
-        return invalid || string.IsNullOrEmpty(HelperText) ? null : HelperText;
-    }
 
     // ── Input ────────────────────────────────────────────────────────────────────────────────
 
@@ -643,9 +631,6 @@ public class AvonicCheckbox : ContentControl, IItemControl
         public void RaiseToggleStateChanged(ToggleState old, ToggleState now) =>
             RaisePropertyChangedEvent(TogglePatternIdentifiers.ToggleStateProperty, old, now);
 
-        public void RaiseHelpTextChanged(string? old, string? now) =>
-            RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, old, now);
-
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.CheckBox;
 
         protected override bool IsContentElementCore() => true;
@@ -674,10 +659,6 @@ public class AvonicCheckbox : ContentControl, IItemControl
             return string.Join(" ", parts);
         }
 
-        protected override string? GetHelpTextCore()
-        {
-            var help = base.GetHelpTextCore();
-            return string.IsNullOrEmpty(help) ? owner.HintText() : help;
-        }
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(owner, base.GetHelpTextCore(), owner._hint);
     }
 }

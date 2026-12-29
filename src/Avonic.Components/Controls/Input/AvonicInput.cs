@@ -222,6 +222,8 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
 
     static AvonicInput()
     {
+        ValidationErrors.Follow<AvonicInput>(input => input.UpdateErrorText());
+
         // The host isn't a tab stop: the native input inside it is.
         FocusableProperty.OverrideDefaultValue<AvonicInput>(false);
     }
@@ -825,7 +827,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
         {
             UpdateAutomation();
         }
-        else if (change.Property == ErrorTextProperty || LabelledTextField.IsErrorsProperty(change.Property))
+        else if (change.Property == ErrorTextProperty)
         {
             UpdateErrorText();
         }
@@ -855,7 +857,7 @@ public class AvonicInput : TemplatedControl, IItemControl, IInputHost
     /// <summary>The error text and what follows it: the bottom row and the native input's hint.</summary>
     private void UpdateErrorText()
     {
-        ShownErrorText = _label.ShownErrorText(ErrorText, masked: Type == InputType.Password);
+        ShownErrorText = ValidationErrors.ShownText(this, ErrorText, masked: Type == InputType.Password);
         UpdateClasses();
         UpdateAutomation();
     }

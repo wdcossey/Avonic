@@ -62,7 +62,12 @@ public class AvonicRadioGroup : ItemsControl
 
     /// <summary>Ionic <c>value</c>. Null is <c>undefined</c>: nothing is checked. Two-way by default, as the user changes it.</summary>
     public static readonly StyledProperty<object?> ValueProperty =
-        AvaloniaProperty.Register<AvonicRadioGroup, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicRadioGroup, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
+
+    /// <summary>Defines the <see cref="ShownErrorText"/> property. For the template.</summary>
+    public static readonly DirectProperty<AvonicRadioGroup, string?> ShownErrorTextProperty =
+        AvaloniaProperty.RegisterDirect<AvonicRadioGroup, string?>(nameof(ShownErrorText), group => group.ShownErrorText);
 
     // ── Events ───────────────────────────────────────────────────────────────────────────────
 
@@ -93,6 +98,7 @@ public class AvonicRadioGroup : ItemsControl
     private Control? _helperText;
     private Control? _errorText;
     private string? _hint;
+    private string? _shownErrorText;
 
     static AvonicRadioGroup()
     {
@@ -100,6 +106,7 @@ public class AvonicRadioGroup : ItemsControl
         ClipToBoundsProperty.OverrideDefaultValue<AvonicRadioGroup>(false);
 
         ValueProperty.Changed.AddClassHandler<AvonicRadioGroup>((group, _) => group.OnValueChanged());
+        ValidationErrors.Follow<AvonicRadioGroup>(group => group.UpdateHint());
         HelperTextProperty.Changed.AddClassHandler<AvonicRadioGroup>((group, _) => group.UpdateHint());
         ErrorTextProperty.Changed.AddClassHandler<AvonicRadioGroup>((group, _) => group.UpdateHint());
     }
@@ -137,10 +144,24 @@ public class AvonicRadioGroup : ItemsControl
     }
 
     /// <summary>The error text to display at the top of the radio group.</summary>
+    /// <remarks>
+    /// An error is the style classes <c>ion-touched</c> and <c>ion-invalid</c> together or, an extension, a validation error of
+    /// <see cref="Value"/>'s binding, which shows its own text (<see cref="ShownErrorText"/>) where this is null or empty.
+    /// </remarks>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
+    }
+
+    /// <summary>
+    /// The error text the template shows while the radio group is invalid: <see cref="ErrorText"/>, or where that's null or empty, the
+    /// first error's that <see cref="Value"/>'s binding, or the app, has given it (<see cref="DataValidationErrors"/>). An extension.
+    /// </summary>
+    public string? ShownErrorText
+    {
+        get => _shownErrorText;
+        private set => SetAndRaise(ShownErrorTextProperty, ref _shownErrorText, value);
     }
 
     /// <summary>The helper text to display at the top of the radio group.</summary>
@@ -159,9 +180,6 @@ public class AvonicRadioGroup : ItemsControl
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
-
-    /// <summary><c>checkInvalidState</c>: the classes an app's validation sets.</summary>
-    private bool IsInvalid => Classes.Contains("ion-touched") && Classes.Contains("ion-invalid");
 
     /// <summary><c>getRadios</c>: every radio inside, in tree order.</summary>
     private IEnumerable<AvonicRadio> Radios() => this.GetVisualDescendants().OfType<AvonicRadio>().Where(radio => radio.Group == this);
@@ -309,26 +327,22 @@ public class AvonicRadioGroup : ItemsControl
 
     /// <summary>
     /// <c>renderHintText</c>: the top only with helper or error text, the helper text's node empty when invalid, and the error
-    /// text's empty when not, which <c>display: none</c> hides as well.
+    /// text's empty when not, which <c>display: none</c> hides as well. A validation error is the same, with its own text where the
+    /// app gave none.
     /// </summary>
     private void UpdateHint()
     {
-        // aria-describedby follows the shown text, which Ionic re-renders at once so that it's announced.
-        var hint = HintText;
-        if (hint != _hint)
-        {
-            var old = _hint;
-            _hint = hint;
-            if (ControlAutomationPeer.FromElement(this) is { } peer)
-            {
-                peer.RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, old, hint);
-            }
-        }
+        var invalid = ValidationErrors.IsInvalid(this);
+        var errorText = ShownErrorText = ValidationErrors.ShownText(this, ErrorText);
 
-        var invalid = IsInvalid;
+        // getHintTextId: aria-describedby follows the shown text, which Ionic re-renders at once so that it's announced.
+        ValidationErrors.SetHint(this, ref _hint, invalid && !string.IsNullOrEmpty(errorText) ? errorText
+            : !string.IsNullOrEmpty(HelperText) ? HelperText
+            : null);
+
         if (_top is not null)
         {
-            _top.IsVisible = !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(ErrorText);
+            _top.IsVisible = !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(errorText);
         }
 
         if (_helperText is not null)
@@ -338,14 +352,9 @@ public class AvonicRadioGroup : ItemsControl
 
         if (_errorText is not null)
         {
-            _errorText.IsVisible = invalid && !string.IsNullOrEmpty(ErrorText);
+            _errorText.IsVisible = invalid && !string.IsNullOrEmpty(errorText);
         }
     }
-
-    /// <summary><c>getHintTextId</c>: what <c>aria-describedby</c> points to.</summary>
-    private string? HintText => IsInvalid && !string.IsNullOrEmpty(ErrorText) ? ErrorText
-        : !string.IsNullOrEmpty(HelperText) ? HelperText
-        : null;
 
     // ── Host context ─────────────────────────────────────────────────────────────────────────
 
@@ -369,7 +378,7 @@ public class AvonicRadioGroup : ItemsControl
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
-        protected override string? GetHelpTextCore() => base.GetHelpTextCore() is { Length: > 0 } help ? help : owner.HintText;
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(owner, base.GetHelpTextCore(), owner._hint);
 
         protected override AutomationPeer? GetLabeledByCore()
         {

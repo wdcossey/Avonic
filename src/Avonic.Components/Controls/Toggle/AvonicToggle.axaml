@@ -22,7 +22,7 @@
                                           TextTrimming="CharacterEllipsis" />
                         <StackPanel Name="PART_Bottom">
                             <TextBlock Name="PART_HelperText" Classes="supporting-text" Text="{TemplateBinding HelperText}" TextWrapping="Wrap" />
-                            <TextBlock Name="PART_ErrorText" Classes="supporting-text" Text="{TemplateBinding ErrorText}" TextWrapping="Wrap" IsVisible="False" />
+                            <TextBlock Name="PART_ErrorText" Classes="supporting-text" Text="{TemplateBinding ShownErrorText}" TextWrapping="Wrap" IsVisible="False" />
                         </StackPanel>
                     </StackPanel>
                     <Panel Name="PART_NativeWrapper" VerticalAlignment="Center">
@@ -39,10 +39,10 @@
         <Style Selector="^:label-text-wrapper-hidden /template/ StackPanel#PART_Label">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText">
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_HelperText, ^:error /template/ TextBlock#PART_HelperText">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText">
+        <Style Selector="^.ion-touched.ion-invalid /template/ TextBlock#PART_ErrorText, ^:error /template/ TextBlock#PART_ErrorText">
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="^:checked /template/ Panel#PART_IconWrapper">

@@ -52,14 +52,15 @@ public class AvonicToggle : ContentControl, IItemControl
     public static readonly TimeSpan ClickAfterDrag = TimeSpan.FromMilliseconds(300);
 
     /// <summary>The style classes Ionic's <c>checkInvalidState</c> reads: both mean invalid.</summary>
-    public const string TouchedClass = "ion-touched";
+    public const string TouchedClass = ValidationErrors.TouchedClass;
 
     /// <inheritdoc cref="TouchedClass" />
-    public const string InvalidClass = "ion-invalid";
+    public const string InvalidClass = ValidationErrors.InvalidClass;
 
     /// <summary>Ionic <c>checked</c>. Two-way by default, as the toggle sets it itself.</summary>
     public static readonly StyledProperty<bool> CheckedProperty =
-        AvaloniaProperty.Register<AvonicToggle, bool>(nameof(Checked), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicToggle, bool>(nameof(Checked), defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
 
     /// <summary>Ionic <c>color</c>: the checked track and handle.</summary>
     public static readonly StyledProperty<string?> ColorProperty =
@@ -109,6 +110,10 @@ public class AvonicToggle : ContentControl, IItemControl
         RoutedEvent.Register<AvonicToggle, RoutedEventArgs>(nameof(IonBlur), RoutingStrategies.Bubble);
 
     // ── For the theme ────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Defines the <see cref="ShownErrorText"/> property. For the template.</summary>
+    public static readonly DirectProperty<AvonicToggle, string?> ShownErrorTextProperty =
+        AvaloniaProperty.RegisterDirect<AvonicToggle, string?>(nameof(ShownErrorText), toggle => toggle.ShownErrorText);
 
     /// <summary>
     /// <c>translate3d(calc(100% - var(--handle-width)), 0, 0)</c> on the icon wrapper when checked: the values are the wrapper's
@@ -173,6 +178,7 @@ public class AvonicToggle : ContentControl, IItemControl
     private Control? _track;
     private ContentPresenter? _labelContent;
     private Gesture? _gesture;
+    private string? _shownErrorText;
     private TimeSpan? _lastDrag;
     private ItemMultipleInputsObserver? _item;
 
@@ -188,6 +194,8 @@ public class AvonicToggle : ContentControl, IItemControl
 
     static AvonicToggle()
     {
+        ValidationErrors.Follow<AvonicToggle>(toggle => toggle.UpdateErrorText());
+
         // tabindex="0", unless disabled, which Avalonia already leaves out.
         FocusableProperty.OverrideDefaultValue<AvonicToggle>(true);
 
@@ -318,10 +326,24 @@ public class AvonicToggle : ContentControl, IItemControl
     }
 
     /// <summary>Text that is placed under the toggle label and displayed when an error is detected.</summary>
+    /// <remarks>
+    /// An error is the style classes <c>ion-touched</c> and <c>ion-invalid</c> together or, an extension, a validation error of
+    /// <see cref="Checked"/>'s binding, which shows its own text (<see cref="ShownErrorText"/>) where this is null or empty.
+    /// </remarks>
     public string? ErrorText
     {
         get => GetValue(ErrorTextProperty);
         set => SetValue(ErrorTextProperty, value);
+    }
+
+    /// <summary>
+    /// The error text the template shows while the toggle is invalid: <see cref="ErrorText"/>, or where that's null or empty, the
+    /// first error's that <see cref="Checked"/>'s binding, or the app, has given it (<see cref="DataValidationErrors"/>). An extension.
+    /// </summary>
+    public string? ShownErrorText
+    {
+        get => _shownErrorText;
+        private set => SetAndRaise(ShownErrorTextProperty, ref _shownErrorText, value);
     }
 
     /// <summary>
@@ -351,9 +373,6 @@ public class AvonicToggle : ContentControl, IItemControl
         add => AddHandler(IonBlurEvent, value);
         remove => RemoveHandler(IonBlurEvent, value);
     }
-
-    /// <summary><c>checkInvalidState</c>: the app has marked it both touched and invalid.</summary>
-    private bool IsInvalid => Classes.Contains(TouchedClass) && Classes.Contains(InvalidClass);
 
     /// <summary>
     /// <c>hasLabel</c>: <c>textContent !== ''</c>, any text inside, shown or not, so an icon alone is no label, measured in
@@ -463,7 +482,13 @@ public class AvonicToggle : ContentControl, IItemControl
         {
             UpdateClasses();
         }
+        else if (change.Property == ErrorTextProperty)
+        {
+            UpdateErrorText();
+        }
     }
+
+    private void UpdateErrorText() => ShownErrorText = ValidationErrors.ShownText(this, ErrorText);
 
     /// <summary><c>render</c>'s host classes.</summary>
     private void UpdateClasses()
@@ -628,7 +653,7 @@ public class AvonicToggle : ContentControl, IItemControl
         }
 
         var text = _labelContent?.Child is { } child ? AccessibleText.Of(child) : Content as string ?? "";
-        return !IsInvalid && !string.IsNullOrEmpty(HelperText) ? $"{text} {HelperText}".Trim() : text;
+        return !ValidationErrors.IsInvalid(this) && !string.IsNullOrEmpty(HelperText) ? $"{text} {HelperText}".Trim() : text;
     }
 
     /// <summary>
@@ -636,7 +661,7 @@ public class AvonicToggle : ContentControl, IItemControl
     /// is empty while invalid, as <c>renderHintText</c> leaves it.
     /// </summary>
     private string? HintText() =>
-        IsInvalid ? (string.IsNullOrEmpty(ErrorText) ? null : ErrorText)
+        ValidationErrors.IsInvalid(this) ? (string.IsNullOrEmpty(ShownErrorText) ? null : ShownErrorText)
         : string.IsNullOrEmpty(HelperText) ? null
         : HelperText;
 
@@ -660,7 +685,8 @@ public class AvonicToggle : ContentControl, IItemControl
                 {
                     RaisePropertyChangedEvent(TogglePatternIdentifiers.ToggleStateProperty, State(e.GetOldValue<bool>()), State(e.GetNewValue<bool>()));
                 }
-                else if (e.Property == HelperTextProperty || e.Property == ErrorTextProperty || e.Property == ContentProperty)
+                else if (e.Property == HelperTextProperty || e.Property == ShownErrorTextProperty
+                         || e.Property == DataValidationErrors.HasErrorsProperty || e.Property == ContentProperty)
                 {
                     RaiseTextChanged();
                 }
@@ -720,10 +746,6 @@ public class AvonicToggle : ContentControl, IItemControl
         /// <summary><c>aria-labelledby</c> the label, whenever there is one, which beats <c>aria-label</c>: measured.</summary>
         protected override string? GetNameCore() => _owner.HasLabel ? _owner.AccessibleName() : base.GetNameCore();
 
-        protected override string? GetHelpTextCore()
-        {
-            var help = base.GetHelpTextCore();
-            return string.IsNullOrEmpty(help) ? _owner.HintText() : help;
-        }
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(_owner, base.GetHelpTextCore(), _owner.HintText());
     }
 }

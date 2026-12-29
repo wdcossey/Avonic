@@ -33,10 +33,10 @@ namespace Avonic.Components.Controls;
 public class AvonicInputOtp : ContentControl
 {
     /// <summary>The style class an app sets once the user has been in the field, read with <see cref="InvalidClass"/>.</summary>
-    public const string TouchedClass = "ion-touched";
+    public const string TouchedClass = ValidationErrors.TouchedClass;
 
     /// <summary>The style class an app sets when the value is invalid.</summary>
-    public const string InvalidClass = "ion-invalid";
+    public const string InvalidClass = ValidationErrors.InvalidClass;
 
     /// <summary>The style class an app sets when the value is valid.</summary>
     public const string ValidClass = "ion-valid";
@@ -55,7 +55,7 @@ public class AvonicInputOtp : ContentControl
     /// <summary>Ionic <c>value</c>. Two-way by default, as Ionic's is mutable and the boxes set it.</summary>
     public static readonly StyledProperty<string?> ValueProperty =
         AvaloniaProperty.Register<AvonicInputOtp, string?>(nameof(Value), "",
-            defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
+            defaultBindingMode: Avalonia.Data.BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>Ionic <c>length</c>: the number of boxes.</summary>
     public static readonly StyledProperty<int> LengthProperty =
@@ -147,6 +147,7 @@ public class AvonicInputOtp : ContentControl
 
     private bool _isKeyboardNavigation;
     private bool _hasFocus;
+    private string? _hint;
     private string? _focusedValue;
 
     private Panel? _group;
@@ -163,6 +164,8 @@ public class AvonicInputOtp : ContentControl
 
     static AvonicInputOtp()
     {
+        ValidationErrors.Follow<AvonicInputOtp>(otp => otp.OnErrorsChanged());
+
         // The host isn't a tab stop: a box inside it is.
         FocusableProperty.OverrideDefaultValue<AvonicInputOtp>(false);
     }
@@ -499,6 +502,15 @@ public class AvonicInputOtp : ContentControl
         }
     }
 
+    /// <summary>
+    /// An OTP has no <c>errorText</c>, so only its peer says what the error is, and never the code, which a failed conversion quotes.
+    /// </summary>
+    private void OnErrorsChanged()
+    {
+        UpdateClasses();
+        ValidationErrors.SetHint(this, ref _hint, ValidationErrors.ShownText(this, null, masked: true));
+    }
+
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new InputOtpAutomationPeer(this);
 
@@ -770,13 +782,15 @@ public class AvonicInputOtp : ContentControl
         Set(":size-medium", Size == InputOtpSize.Medium);
         Set(":size-small", Size == InputOtpSize.Small);
 
-        // The host's own: the boxes only copy them.
+        // The host's own: the boxes only copy them. A validation error, an extension, is the two classes together, which their theme
+        // then reads as it does the app's.
+        var hasErrors = DataValidationErrors.GetHasErrors(this);
         foreach (var box in _boxes)
         {
             box.SetState(ColorPalette.IonColorPseudoClass, Classes.Contains(ColorPalette.IonColorPseudoClass));
             box.SetState(":ion-valid", Classes.Contains(ValidClass));
-            box.SetState(":ion-invalid", Classes.Contains(InvalidClass));
-            box.SetState(":ion-touched", Classes.Contains(TouchedClass));
+            box.SetState(":ion-invalid", hasErrors || Classes.Contains(InvalidClass));
+            box.SetState(":ion-touched", hasErrors || Classes.Contains(TouchedClass));
         }
 
         // input-otp-description-hidden: no text in the slot.
@@ -1301,5 +1315,7 @@ public class AvonicInputOtp : ContentControl
             var name = AutomationProperties.GetName(Owner);
             return string.IsNullOrEmpty(name) ? GroupName : name;
         }
+
+        protected override string? GetHelpTextCore() => ValidationErrors.HelpText(owner, base.GetHelpTextCore(), owner._hint);
     }
 }

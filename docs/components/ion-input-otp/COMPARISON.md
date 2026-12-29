@@ -77,6 +77,8 @@ in the frame are asserted in `B21`.
 
 ## Deliberate differences
 
+- **A binding's validation error shows at once** (#379, an extension), as the input's does, where Ionic waits for `ion-touched`:
+  [measured there](../ion-input/COMPARISON.md#deliberate-differences-and-gaps).
 - **Backspace in an empty box** deletes in the box focus moved to, as Chromium's default action follows focus; Avalonia's key
   stays with the box it started in, so the control does that deletion itself.
 - **An invalid `Pattern`** accepts nothing and logs a warning; Ionic's handlers throw.

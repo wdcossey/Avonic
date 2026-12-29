@@ -73,6 +73,8 @@ again.
 
 ### Deliberate differences and gaps
 
+- **A binding's validation error shows at once** (#379, an extension), as the input's does, where Ionic waits for `ion-touched`:
+  [measured there](../ion-input/COMPARISON.md#deliberate-differences-and-gaps).
 - **Inline layout.** As above, the few pixels a line box adds around an `inline-block` aren't there.
 - **A long standalone label.** Ionic's `inline-block` is as wide as its label's one line even when that's wider than the page:
   measured, a 485.2 label makes a 519.2 host in a 390 page, with the box off screen at 501.2. Avalonia gives a control no more than

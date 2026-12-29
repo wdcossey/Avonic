@@ -45,10 +45,10 @@ namespace Avonic.Components.Controls;
 public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 {
     /// <summary>The style class an app sets once the user has been in the field, read with <see cref="InvalidClass"/>.</summary>
-    public const string TouchedClass = "ion-touched";
+    public const string TouchedClass = ValidationErrors.TouchedClass;
 
     /// <summary>The style class an app sets when the value is invalid.</summary>
-    public const string InvalidClass = "ion-invalid";
+    public const string InvalidClass = ValidationErrors.InvalidClass;
 
     /// <summary>The style class an app sets when the value is valid.</summary>
     public const string ValidClass = "ion-valid";
@@ -63,7 +63,8 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     /// <summary>Ionic <c>value</c>. Null is <c>undefined</c>. Two-way by default, as the user changes it.</summary>
     public static readonly StyledProperty<object?> ValueProperty =
-        AvaloniaProperty.Register<AvonicSelect, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<AvonicSelect, object?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
 
     /// <summary>Ionic <c>cancelText</c>.</summary>
     public static readonly StyledProperty<string> CancelTextProperty =
@@ -186,6 +187,10 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     public static readonly DirectProperty<AvonicSelect, string> SelectIconProperty =
         AvaloniaProperty.RegisterDirect<AvonicSelect, string>(nameof(SelectIcon), select => select.SelectIcon);
 
+    /// <summary>Defines the <see cref="ShownErrorText"/> property. For the template.</summary>
+    public static readonly DirectProperty<AvonicSelect, string?> ShownErrorTextProperty =
+        AvaloniaProperty.RegisterDirect<AvonicSelect, string?>(nameof(ShownErrorText), select => select.ShownErrorText);
+
     // ── Events ───────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Ionic <c>ionChange</c>: the user chose a new value in an interface. Not when <see cref="Value"/> is set in code.</summary>
@@ -223,9 +228,12 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     private string _displayText = "";
     private string _text = "";
     private string _selectIcon = MdToggleIcon;
+    private string? _shownErrorText;
 
     static AvonicSelect()
     {
+        ValidationErrors.Follow<AvonicSelect>(select => select.UpdateErrorText());
+
         // The hidden <button> is a tab stop.
         FocusableProperty.OverrideDefaultValue<AvonicSelect>(true);
         // overflow: visible, for the floating label over the outline. A TemplatedControl clips by default.
@@ -292,6 +300,10 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     public object? CompareWith { get => GetValue(CompareWithProperty); set => SetValue(CompareWithProperty, value); }
 
     /// <summary>Text that is placed under the select and displayed when an error is detected.</summary>
+    /// <remarks>
+    /// An error is the style classes <c>ion-touched</c> and <c>ion-invalid</c> together or, an extension, a validation error of
+    /// <see cref="Value"/>'s binding, which shows its own text (<see cref="ShownErrorText"/>) where this is null or empty.
+    /// </remarks>
     public string? ErrorText { get => GetValue(ErrorTextProperty); set => SetValue(ErrorTextProperty, value); }
 
     /// <summary>Text that is placed under the select and displayed when no error is detected.</summary>
@@ -469,6 +481,16 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary>
+    /// The error text the template shows while the select is invalid: <see cref="ErrorText"/>, or where that's null or empty, the
+    /// first error's that <see cref="Value"/>'s binding, or the app, has given it (<see cref="DataValidationErrors"/>). An extension.
+    /// </summary>
+    public string? ShownErrorText
+    {
+        get => _shownErrorText;
+        private set => SetAndRaise(ShownErrorTextProperty, ref _shownErrorText, value);
+    }
+
+    /// <summary>
     /// <para>
     /// Emitted when the value has changed.
     /// </para>
@@ -523,9 +545,6 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     /// <summary><c>labelText</c>: the label, or the <c>label</c> slot's text; null with neither.</summary>
     internal string? LabelText => Label ?? (LabelContent is null ? null : AvonicSelectOption.TextOf(_labelContent?.Child ?? LabelContent));
-
-    /// <summary><c>checkInvalidState</c>: the app has marked it both touched and invalid.</summary>
-    private bool IsInvalid => Classes.Contains(TouchedClass) && Classes.Contains(InvalidClass);
 
     /// <summary><c>getText()</c>: the selected text, or the matching options' text.</summary>
     internal string GetText() => SelectedText is { Length: > 0 } selected ? selected : GenerateText();
@@ -602,11 +621,15 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
             UpdateClasses();
         }
         else if (change.Property == LabelProperty || change.Property == LabelContentProperty || change.Property == HelperTextProperty
-                 || change.Property == ErrorTextProperty || change.Property == LabelPlacementProperty || change.Property == FillProperty
+                 || change.Property == LabelPlacementProperty || change.Property == FillProperty
                  || change.Property == ShapeProperty || change.Property == JustifyProperty)
         {
             UpdateClasses();
             UpdateAutomation();
+        }
+        else if (change.Property == ErrorTextProperty)
+        {
+            UpdateErrorText();
         }
         else if (change.Property == IsEnabledProperty)
         {
@@ -621,6 +644,14 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
         {
             UpdateAutomation();
         }
+    }
+
+    /// <summary>The error text that shows: the app's, or a validation error's.</summary>
+    private void UpdateErrorText()
+    {
+        ShownErrorText = ValidationErrors.ShownText(this, ErrorText);
+        UpdateClasses();
+        UpdateAutomation();
     }
 
     private void OnLabelContentChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -833,7 +864,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
         PseudoClasses.Set(":label-text-wrapper-hidden", !HasLabel);
 
         // renderBottomContent: only with helper or error text.
-        PseudoClasses.Set(":has-bottom", !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(ErrorText));
+        PseudoClasses.Set(":has-bottom", !string.IsNullOrEmpty(HelperText) || !string.IsNullOrEmpty(ShownErrorText));
     }
 
     /// <summary><c>emitStyle</c>: <c>interactive-disabled</c> to an item around it.</summary>
@@ -843,9 +874,10 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         // The validationObserver: a new aria-describedby when ion-touched or ion-invalid change.
-        if (IsInvalid != _invalid)
+        var invalid = ValidationErrors.IsInvalid(this);
+        if (invalid != _invalid)
         {
-            _invalid = IsInvalid;
+            _invalid = invalid;
             UpdateAutomation();
         }
     }
@@ -1019,7 +1051,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     }
 
     /// <summary><c>getHintTextId</c>: the error text when invalid, else the helper text.</summary>
-    internal string? HintText => IsInvalid && !string.IsNullOrEmpty(ErrorText) ? ErrorText
+    internal string? HintText => ValidationErrors.IsInvalid(this) && !string.IsNullOrEmpty(ShownErrorText) ? ShownErrorText
         : !string.IsNullOrEmpty(HelperText) ? HelperText
         : null;
 

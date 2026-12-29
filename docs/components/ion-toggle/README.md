@@ -87,7 +87,8 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
   100 px label; stacked puts the label above at 0.75 scale. A long label is trimmed with an ellipsis. With no label, the track
   is at the start.
 - **Outside an item** it's as wide as its content, unless `Justify` or `Alignment` is set.
-- **Helper text** is under the label, at 12 px. With `Classes="ion-touched ion-invalid"`, the error text replaces it.
+- **Helper text** is under the label, at 12 px. With `Classes="ion-touched ion-invalid"`, or an error of the binding on
+  `Checked` ([Extensions](#extensions)), the error text replaces it.
 - **Transitions:** the handle slides and recolours over 160 ms, and the track recolours over 160 ms. A change of resources that
   leaves the toggle's values as they were doesn't restart them, as CSS starts a transition only when a value changes (#331).
 - **RTL** is the toggle's `FlowDirection`: the handle starts at the right, and a drag left turns it on.
@@ -102,7 +103,19 @@ Everything is listed and measured in [PLAN.md](PLAN.md#behaviours). In short:
 
 ## Extensions
 
-None.
+- **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). `Checked` takes part in
+  Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, or a setter that throws, makes the toggle
+  look as `ion-touched ion-invalid` do, at once, whether or not the user has touched it. It clears with the error. No class is added or
+  removed. The toggle keeps showing the user's choice when the model rejects it, as a text field keeps what was typed.
+  - The text shown, and the help text for a screen reader, is the app's `ErrorText`, or where that's null or empty, the first error's (an
+    exception's `Message`): `ShownErrorText`, read-only. A template of the app's own binds its `PART_ErrorText` to it.
+  - A `bool?` that is null can't be converted to `Checked`, so the toggle opens unchecked with Avalonia's text for it, `Could not convert
+    '(null)' (null) to 'System.Boolean'.` Say what it means in the binding: `{Binding Agreed, TargetNullValue=False}`.
+  - `DataValidationErrors.SetErrors(toggle, …)` shows errors with no binding, such as a server's. An app's styles can read Avalonia's
+    `:error` pseudoclass, as the theme does. Data annotations need `AppBuilder.WithDataAnnotationsValidation()`, or a model that gives them
+    through `INotifyDataErrorInfo`.
+  - With no label the text has no place, as Ionic's: the toggle looks as it did, and only a screen reader has it.
+  - The five controls with a look for it, light and dark, headless: ![](../ion-input/compare/validation-controls.png)
 
 A label with no text, an icon alone, is hidden, as Ionic's `textContent` check hides it, for the toggle and the radio (#155):
 [compare/155-empty-label.png](compare/155-empty-label.png), headless, Ionic on the left, from
@@ -117,5 +130,6 @@ A label with no text, an icon alone, is hidden, as Ionic's `textContent` check h
 | The track's colour mid-transition | Avalonia's `BrushTransition` doesn't blend as CSS does; the ends match. See [COMPARISON.md](COMPARISON.md#gaps) |
 | An item that met its toggle disabled doesn't forward a padding tap once it's enabled | `AvonicItem`'s, proposed in the PR |
 | With `AvonicConfig.ToggleOnOffLabels` on, clearing an app's own `EnableOnOffLabels` gives the config's `true` back, and a setter in an app's `ControlTheme` loses to it | The config is the toggle's at style priority, as `AvonicSearchbar` takes `BackButtonIcon`. Ionic's `undefined` later shows none, and CSS can't set the prop at all |
+| A `Checked` reset from the view model can leave a validation error showing | Avalonia's, as on its `TextBox`, until the user flips the toggle or the app calls `DataValidationErrors.ClearErrors`: [the case](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared) |
 | No haptics on a drag's flip | `hapticSelection` is Capacitor's plugin, which does nothing in a browser |
 | Not tried in a real window, or on a device | Real-window run queued |
