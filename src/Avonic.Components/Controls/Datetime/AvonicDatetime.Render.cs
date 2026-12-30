@@ -6,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Avonic.Components.Animation;
@@ -55,7 +56,13 @@ public partial class AvonicDatetime
     internal AvonicPopover? TimePopover => _timePopover;
 
     /// <summary>Ionic's <c>datetime-ready</c> for the grid: the calendar is laid out, so it can scroll (or, as a single grid, fade).</summary>
-    private bool IsCalendarReady => UsesSingleGrid ? IsGridReady : _calendarBody is { Viewport.Width: > 0 } && IsEffectivelyVisible;
+    private bool IsCalendarReady => UsesSingleGrid ? IsGridReady : _calendarBody is { Viewport.Width: > 0 } && IsShown;
+
+    /// <summary>
+    /// Visible, and in the tree: a control taken out of it keeps its size and is still <see cref="Visual.IsEffectivelyVisible"/>, as
+    /// it is when a binding gives it null as it loses the data context, and a value again as it comes back.
+    /// </summary>
+    private bool IsShown => IsEffectivelyVisible && ((ILogical)this).IsAttachedToLogicalTree && TopLevel.GetTopLevel(this) is not null;
 
     /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -645,6 +652,28 @@ public partial class AvonicDatetime
 
         EnsureNeighbourDays(0);
         _smooth.To(0, AvonicConfig.Animated);
+    }
+
+    /// <summary>
+    /// The scroll to a value's month dropped, for a value in the month shown (null, and then a date again), which it would otherwise
+    /// leave as it rests; the month shown goes back to the middle.
+    /// </summary>
+    private void CancelForcedScroll()
+    {
+        if (_forceRenderDate is null || UsesSingleGrid || _calendarBody is not { } body)
+        {
+            return;
+        }
+
+        _smooth?.Stop();
+        _forceRenderDate = null;
+        var done = _forceDateScrolling;
+        _forceDateScrolling = null;
+        done?.TrySetResult();
+        body.Offset = new Vector(body.Viewport.Width, 0);
+        // Moving it back would have it rest there.
+        _scrollRest?.Dispose();
+        _scrollRest = null;
     }
 
     /// <summary>With no calendar to scroll, a forced month is the working month at once.</summary>
