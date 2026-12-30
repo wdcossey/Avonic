@@ -202,7 +202,7 @@ the item's `Resources` while the class is on. Its entries are `StaticResource`s 
 ![The sample's select from a view model, open, headless](compare/from-data.png)
 
 [#389](https://github.com/wdcossey/Avonic/issues/389); no Ionic member. In Ionic a framework's loop makes the options; here it's
-`ItemsSource`, with an `ItemTemplate` whose root is an `AvonicSelectOption`:
+`ItemsSource`, with an `ItemTemplate` whose root is an `AvonicSelectOption` ([the other groups](../../infra/groups-from-data/README.md)):
 
 ```xml
 <c:AvonicSelect Label="Country" ItemsSource="{Binding Countries}" Value="{Binding CountryCode}">

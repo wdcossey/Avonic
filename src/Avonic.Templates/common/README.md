@@ -71,6 +71,8 @@ From a page's own code, the nav is `this.FindAncestorOfType<AvonicNav>()`.
 <!--#endif -->
 - **A fixed brand colour:** set `Avonic.Color.Primary` in `App.axaml`'s resources; the comment there shows how.
 - **Every control's docs:** [Avonic's components](https://github.com/wdcossey/Avonic#status).
+- **Tests:** [a test project to copy](https://github.com/wdcossey/Avonic/blob/main/docs/testing-your-app.md), which clicks, types and
+  waits for overlays with no screen.
 
 ## Licence
 

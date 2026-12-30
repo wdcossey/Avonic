@@ -58,7 +58,7 @@ Pseudoclasses, from Ionic's host classes: `:accordion-expanding`, `:accordion-ex
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
 
 Its accordions are its `Items`: it's an `ItemsControl`, and an accordion is its own container. Accordions made from
-`ItemsSource` and an `ItemTemplate` are its own too.
+`ItemsSource` and an `ItemTemplate` are its own too, but not those of a list inside it ([groups from data](../../infra/groups-from-data/README.md)).
 
 ### Resource keys
 

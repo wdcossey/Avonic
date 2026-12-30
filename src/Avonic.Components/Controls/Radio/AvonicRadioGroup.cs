@@ -10,6 +10,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 
@@ -99,6 +100,7 @@ public class AvonicRadioGroup : ItemsControl
     private Control? _errorText;
     private string? _hint;
     private string? _shownErrorText;
+    private bool _tabStopsPosted;
 
     static AvonicRadioGroup()
     {
@@ -189,6 +191,27 @@ public class AvonicRadioGroup : ItemsControl
     {
         SetRadioTabStops();
         ValueChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// A radio came, went, or has another value or <c>disabled</c>, so the tab stop is found again: once for any number of them, and
+    /// before the next key. Ionic does it only at the load and when its value changes, which leaves late radios, and a group whose
+    /// checked one was replaced, out of the Tab order (<c>docs/infra/ionic-issues.md</c>, #457).
+    /// </summary>
+    internal void RadiosChanged()
+    {
+        // Until the load, the load does it.
+        if (_tabStopsPosted || !IsLoaded)
+        {
+            return;
+        }
+
+        _tabStopsPosted = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _tabStopsPosted = false;
+            SetRadioTabStops();
+        }, DispatcherPriority.Loaded);
     }
 
     /// <summary>

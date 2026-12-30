@@ -75,6 +75,7 @@ private void OnReorderEndBound(object? sender, ReorderEndEventArgs e) => e.Compl
 12. Leaving the tree, or `Disabled` set, mid-drag ends the drag with its events.
 
 With `ItemsSource` set, `Complete()` leaves the source alone, as it's the app's: pass it to `Complete(list)`, or move it yourself.
+Put it on the group: a list inside is one child ([groups from data](../../infra/groups-from-data/README.md)).
 A virtualising panel isn't supported, as the drag reads every child.
 
 ## Resource keys

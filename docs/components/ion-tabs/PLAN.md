@@ -44,7 +44,7 @@ No props, parts or variables. Internal: `useRouter` (out of scope: router), `ion
 
 | ✓ | Ionic | Avonic | Notes |
 |---|---|---|---|
-| [x] | `component` | `Component` (`object?`) | A `Control`, or a `Type` with a parameterless constructor, built at the first activation and given class `ion-page`. A tab with both a `Component` and `Content` logs Ionic's error and keeps its `Content` |
+| [x] | `component` | `Component` (`object?`) | A `Control`, a `Type` with a parameterless constructor, a `Func<Control>` or a view model (#456), built at the first activation and given class `ion-page`. A tab with both a `Component` and `Content` logs Ionic's error and keeps its `Content` |
 | [x] | `tab` | `Tab` (`string?`) | Required in Ionic; a tab without one can only be selected by reference |
 | [x] | `setActive()` | `SetActive()` | Builds the component and shows the tab. Like Ionic's, it hides no other tab |
 
@@ -119,7 +119,7 @@ Each becomes a test. "Measured" is from the scripts above.
 | # | Behaviour | Source |
 |---|---|---|
 | A1 | Hidden until it's active (`display: none`), and hidden from automation | `tab-hidden`, `aria-hidden` |
-| A2 | `Component` is built at the first activation, once, with class `ion-page`; without one the tab has class `ion-page`. One whose construction throws is logged, and built again at the next activation, as Ionic 8.8.19 keeps its attach only once it succeeds (8.8.1 marked it loaded first, and never tried again) | `prepareLazyLoaded`, `attachComponent`, `render` |
+| A2 | `Component` is built at the first activation, once, with class `ion-page`; without one the tab has class `ion-page`. One that comes while the tab is active is built then (#456). One whose construction throws is logged, and built again at the next activation, as Ionic 8.8.19 keeps its attach only once it succeeds (8.8.1 marked it loaded first, and never tried again) | `prepareLazyLoaded`, `attachComponent`, `render` |
 | A3 | `SetActive` builds the component and shows the tab, hiding no other | `setActive` |
 | A4 | Automation: a pane, named by the tab button with the same `Tab` | `role="tabpanel"`, `aria-labelledby` |
 
@@ -127,7 +127,7 @@ Each becomes a test. "Measured" is from the scripts above.
 
 | # | Behaviour | Source |
 |---|---|---|
-| B1 | `SelectedTab` marks each `AvonicTabButton` in it, `Selected` when its `Tab` is the bar's, from its load on; a change before load waits for the load, and null changes nothing | `selectedTabChanged`, `componentDidLoad`, the button's `onTabBarChanged`; measured `selectedAttr` |
+| B1 | `SelectedTab` marks each `AvonicTabButton` in it, `Selected` when its `Tab` is the bar's, from its load on; a change before load waits for the load, and null changes nothing. A button that comes, or gets its `Tab`, after the load is marked then (#457) | `selectedTabChanged`, `componentDidLoad`, the button's `onTabBarChanged`; measured `selectedAttr` |
 | B2 | A click on its button, with no tabs around it, selects nothing | Measured `standaloneClick` |
 | B3 | The buttons share the width (`flex: 1`), each at most 168 and at least its content's min-content, centred | Measured: 4 → 97.5 each; 1 → 168 at x 111; a long label → 168, 111, 111 |
 | B4 | 56 high inside a 1 px border on top (content-box, 57 in all); in the top slot the border is at the bottom; padding from the safe areas: left, right, and bottom, or top in the top slot | `tab-bar.md.css`, `[slot=top]`; measured 57 |

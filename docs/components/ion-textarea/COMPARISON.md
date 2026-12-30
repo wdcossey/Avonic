@@ -118,7 +118,8 @@ Each row lines up, to the tests' tolerances.
   both, after `setFocus()` on a textarea of 30 rows in a 300 px page, Ionic's on the left. With a selection
   rather than a caret, Chromium's `focus()` doesn't scroll the page at all, even to a textarea wholly above it (measured on 9.0.11,
   the page at 1500 stays); here the page's scroller brings the text box into view, as any control given focus.
-- **A selection in an inactive window**, and **a right press on an unfocused textarea**, are as `ion-input`'s (the same
+- **A selection in an inactive window**, **one on its own colour** (in a `primary` toolbar or item), and **a right press on an
+  unfocused textarea**, are as `ion-input`'s (the same
   comparison). A selection kept on blur matches: measured, all of thirteen lines selected and blurred, still selected, none of its
   colour in the field; Tab or `setFocus()` has it back, painted, and doesn't scroll the lines to it (`scrollTop` 0 stays).
 - **`cols` on other platforms.** The width is `ceil(cols × c) + 4`, where `c` is the `x` glyph's advance, or that rounded when

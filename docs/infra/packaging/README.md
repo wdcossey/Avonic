@@ -93,7 +93,8 @@ window, and checks:
   root and a pushed page given as a `Type`, a tab's component given as one, `compareWith` as a property name on a select and a
   radio group, and an alert button's handler returning `false` in a `Task<bool>`, `ValueTask<bool>`, `Task<object?>` and
   `ValueTask<object?>` (the alert stays open), and a dictionary in a `Task` and a `ValueTask` of its own type (spread into the
-  dismiss's data, and a select's options from a view model's list, through compiled bindings only.
+  dismiss's data); a view model's `DateTime`, `DateOnly` and `TimeOnly?` bound to a datetime in XAML, both ways (`DatesView.axaml`); and a
+  select's options from a view model's list, through compiled bindings only (`SelectView.axaml`).
 
 Then it publishes the same app **trimmed**, `TrimMode=full`, self-contained for the machine's runtime, on net10.0, and runs it
 with the same checks: see [Trimming and AOT](#trimming-and-aot) below. The app's warnings are errors, so a trim warning from the

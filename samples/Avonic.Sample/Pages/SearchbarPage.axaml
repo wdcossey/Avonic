@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:Avonic.Components.Controls"
+             xmlns:pages="using:Avonic.Sample.Pages"
              x:Class="Avonic.Sample.Pages.SearchbarPage">
 
     <ScrollViewer>
@@ -16,6 +17,8 @@
             <c:AvonicToolbar>
                 <c:AvonicSearchbar Placeholder="In a toolbar" />
             </c:AvonicToolbar>
+            <!-- The binding's own error: the view model takes no "#" -->
+            <c:AvonicSearchbar Name="Bound" x:DataType="pages:PlaceSearch" Value="{Binding Query}" />
             <c:AvonicSearchbar FlowDirection="RightToLeft" ShowCancelButton="Always" Value="RTL" />
 
             <!-- The events, as an app sees them -->

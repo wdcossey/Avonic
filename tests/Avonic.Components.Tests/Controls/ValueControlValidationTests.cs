@@ -18,7 +18,8 @@ namespace Avonic.Components.Tests.Controls;
 
 /// <summary>
 /// A binding's validation errors on the form controls whose Ionic component has no invalid look and no error text (#379): the
-/// control takes the errors, an app can style <c>:error</c>, and a screen reader gets the text. X01 to X12 in "Validation errors:
+/// control takes the errors, an app can style <c>:error</c>, and a screen reader gets the text. The searchbar's look, Avonic's own
+/// (#454), is in <see cref="AvonicSearchbarErrorTests"/>. X01 to X12 in "Validation errors:
 /// the other form controls" in docs/components/ion-input/PLAN.md. An extension: Ionic has none of it.
 /// </summary>
 public class ValueControlValidationTests
@@ -183,6 +184,9 @@ public class ValueControlValidationTests
     }
 
     public static TheoryData<string> Tags => [Searchbar, Range, Segment, Datetime, PickerColumn];
+
+    /// <summary>Those whose theme gives an error no look either.</summary>
+    public static TheoryData<string> TagsWithNoLook => [Range, Segment, Datetime, PickerColumn];
 
     private static void Settle() => Dispatcher.UIThread.RunJobs();
 
@@ -482,7 +486,7 @@ public class ValueControlValidationTests
     // ── No look of its own ───────────────────────────────────────────────────────────────────
 
     [AvaloniaTheory]
-    [MemberData(nameof(Tags))]
+    [MemberData(nameof(TagsWithNoLook))]
     public void X11_The_Theme_Gives_No_Look_And_An_App_Can(string tag) => InstalledTheme.Run(_ =>
     {
         var field = new Field(tag);
