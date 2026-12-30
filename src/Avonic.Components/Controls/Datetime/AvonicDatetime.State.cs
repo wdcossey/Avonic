@@ -310,7 +310,7 @@ public partial class AvonicDatetime
         }
         else
         {
-            if (_forceRenderDate is not null || !hasValue)
+            if (_forceRenderDate is not null || didChangeMonth || !hasValue)
             {
                 CancelMonthScroll();
             }

@@ -427,6 +427,25 @@ public class DatetimeClearedValueTests
         Assert.Equal("March 2023", MonthShown(datetime));
     });
 
+    /// <summary>The same for a day of the next month, whose month the pick goes to: nothing selected there, so today's month.</summary>
+    [AvaloniaTheory]
+    [InlineData(DatetimeCalendarRendering.ScrolledMonths)]
+    [InlineData(DatetimeCalendarRendering.SingleGrid)]
+    public void An_Adjacent_Pick_The_Model_Turns_Into_Null_Stays_On_Todays_Month(DatetimeCalendarRendering rendering) => Run((scene, clock) =>
+    {
+        var model = new Model<DateTime?>(new DateTime(2023, 6, 15), _ => null);
+        var datetime = Show(scene, clock, Bound(model, new AvonicDatetime
+        {
+            Presentation = DatetimePresentation.Date, ShowAdjacentDays = true, CalendarRendering = rendering,
+        }));
+        var month = rendering == DatetimeCalendarRendering.SingleGrid ? datetime.CalendarGrid! : datetime.CalendarMonths!.Months[1];
+        Click(scene, month.Days.First(d => d.IsVisible && d.IsAdjacent && d.Parts.Day == 1));
+        Settle(clock, 800);
+        Assert.Null(datetime.Value);
+        Assert.Empty(ActiveDays(datetime));
+        Assert.Equal("June 2023", MonthShown(datetime));
+    });
+
     /// <summary>A model that answers the null with a date, as it's given it: that date is selected, in its month.</summary>
     [AvaloniaFact]
     public void A_Null_The_Model_Turns_Into_A_Date_Selects_It() => Run((scene, clock) =>
@@ -549,6 +568,22 @@ public class DatetimeClearedValueTests
         Dispatcher.UIThread.RunJobs();
         Settle(clock, 800);
         Assert.Equal("June 2023", MonthShown(datetime));
+    });
+
+    /// <summary>A value while the datetime is out of the window, as its month still rests from the user's change: the value's month.</summary>
+    [AvaloniaFact]
+    public void A_Value_Out_Of_The_Window_Drops_The_Users_Change_Of_Month() => Run((scene, clock) =>
+    {
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = "2023-06-15" });
+        var page = (StackPanel)scene.Window.Content!;
+        Click(scene, Part<AvonicButton>(datetime, "PART_NextButton"));
+        Settle(clock, 320);
+        page.Children.Clear();
+        datetime.Value = "2023-09-05";
+        Settle(clock, 400);
+        page.Children.Add(datetime);
+        Settle(clock, 400);
+        Assert.Equal(("September 2023", 5), (MonthShown(datetime), Assert.Single(ActiveDays(datetime))));
     });
 
     // ── A binding that loses its model for a while ───────────────────────────────────────────

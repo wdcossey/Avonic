@@ -576,6 +576,7 @@ public partial class AvonicDatetime
         if (day.IsAdjacent)
         {
             var shown = _working;
+            var removes = Multiple && day.IsActive;
             // Ionic blurs, sets the active parts and confirms at once, past the default buttons. Avonic selects the day as any other
             // (ADR 0005, docs/infra/ionic-issues.md), then shows its month.
             if (Multiple)
@@ -585,6 +586,12 @@ public partial class AvonicDatetime
             else
             {
                 SetActiveParts(activePart.With(reference) with { IsAdjacentDay = false });
+            }
+
+            if (!removes && !Readonly && _active.Count == 0)
+            {
+                // The app answered the pick with no value, which shows today's month.
+                return;
             }
 
             // The scroll starts from the month that was shown, as Ionic's leaves the working parts to it.
@@ -655,8 +662,8 @@ public partial class AvonicDatetime
 
     /// <summary>
     /// The calendar's scroll dropped, and the month shown back in the middle: a scroll on its way would leave that month as it rests.
-    /// One to a value's month, for a value in the month shown after it (null, and then a date again); and the user's too, for no value,
-    /// which shows today's month.
+    /// One to a value's month, for a value in the month shown after it (null, and then a date again); and a button's too, for a month
+    /// shown at once and for no value, which shows today's. A fling's own movement isn't stopped.
     /// </summary>
     private void CancelMonthScroll()
     {
