@@ -246,6 +246,52 @@ public class DatetimeClearedValueTests
         Assert.Equal("June 2023", MonthShown(datetime));
     });
 
+    /// <summary>
+    /// The time goes back with the date, in the time popover's wheels too: an hour of the morning among the morning's hours, where
+    /// Ionic makes them from the old value's afternoon. A value in another month as null.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(DatetimeCalendarRendering.ScrolledMonths, null, 10)]
+    [InlineData(DatetimeCalendarRendering.SingleGrid, null, 10)]
+    [InlineData(DatetimeCalendarRendering.ScrolledMonths, "2023-06-22T09:30:00", 9)]
+    public void The_Time_Wheels_Go_With_The_Value(DatetimeCalendarRendering rendering, string? value, int hour) => Run((scene, clock) =>
+    {
+        var datetime = Show(scene, clock, new AvonicDatetime { Value = March10, CalendarRendering = rendering });
+        datetime.Value = value;
+        Settle(clock, 800);
+        Click(scene, Part<Button>(datetime, "PART_TimeButton"));
+        Settle(clock, 800);
+        var hours = datetime.TimeWheel!.Items.OfType<AvonicPickerColumn>().First();
+        Assert.Equal(hour, hours.Value);
+        Assert.Equal(Enumerable.Range(0, 12), hours.Items.OfType<AvonicPickerColumnOption>().Select(o => (int)o.Value!).Order());
+    });
+
+    /// <summary>Nothing selected already, by <c>reset()</c>, and another month browsed to: the app's null still shows today's.</summary>
+    [AvaloniaFact]
+    public void Null_With_Nothing_Selected_Shows_Todays_Month() => Run((scene, clock) =>
+    {
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = "2023-06-15" });
+        Browsed(() => datetime.Value = null);
+
+        // And an empty list, once the datetime has written its own null.
+        datetime.Value = "2023-06-15";
+        datetime.Reset();
+        datetime.Confirm();
+        Assert.Null(datetime.Value);
+        Browsed(() => datetime.Value = Array.Empty<string>());
+
+        void Browsed(Action clear)
+        {
+            datetime.Reset();
+            Click(scene, Part<AvonicButton>(datetime, "PART_NextButton"));
+            Settle(clock, 800);
+            Assert.Equal("July 2023", MonthShown(datetime));
+            clear();
+            Settle(clock, 800);
+            Assert.Equal("June 2023", MonthShown(datetime));
+        }
+    });
+
     // ── In an overlay, and with its button ───────────────────────────────────────────────────
 
     [AvaloniaTheory]
@@ -312,6 +358,25 @@ public class DatetimeClearedValueTests
         Assert.Equal(new DateTime(2023, 3, 10), model.When);
     });
 
+    /// <summary>Out of the window between presents, as its modal is, it goes to today's month at once, not in front of the user at the next.</summary>
+    [AvaloniaFact]
+    public void Null_Before_A_Present_Is_Shown_From_Its_Start() => Run((scene, clock) =>
+    {
+        var datetime = new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = March10 };
+        var modal = new AvonicModal { Content = datetime };
+        scene.Window.Content = new StackPanel { Children = { modal } };
+        _ = modal.Present();
+        Settle(clock, 800);
+        _ = modal.Dismiss();
+        Settle(clock, 600);
+        datetime.Value = null;
+        Assert.Equal(6, datetime.WorkingParts.Month);
+        _ = modal.Present();
+        Settle(clock, 32);
+        Assert.Equal("June 2023", MonthShown(datetime));
+        Assert.Empty(ActiveDays(datetime));
+    });
+
     [AvaloniaFact]
     public void The_Datetime_Button_Shows_Today_Once_The_Value_Is_Null() => Run((scene, clock) =>
     {
@@ -360,6 +425,18 @@ public class DatetimeClearedValueTests
         Assert.Equal(["undefined"], changes);
         Assert.Empty(ActiveDays(datetime));
         Assert.Equal("March 2023", MonthShown(datetime));
+    });
+
+    /// <summary>A model that answers the null with a date, as it's given it: that date is selected, in its month.</summary>
+    [AvaloniaFact]
+    public void A_Null_The_Model_Turns_Into_A_Date_Selects_It() => Run((scene, clock) =>
+    {
+        var model = new Model<List<string>?>(["2023-03-10"], list => list ?? ["2023-04-02"]);
+        var datetime = Show(scene, clock, Bound(model, new AvonicDatetime { Presentation = DatetimePresentation.Date, Multiple = true }));
+        Click(scene, Day(datetime, 10));
+        Settle(clock, 800);
+        Assert.Equal("April 2023", MonthShown(datetime));
+        Assert.Equal([2], ActiveDays(datetime));
     });
 
     /// <summary>The Clear button, <c>reset()</c> and then no value: today's month, with one <c>ionChange</c>.</summary>
@@ -437,6 +514,43 @@ public class DatetimeClearedValueTests
         }
     });
 
+    /// <summary>The user's own change of month on its way, or resting, as null comes: today's month, not the next one.</summary>
+    [AvaloniaTheory]
+    [InlineData(DatetimeCalendarRendering.ScrolledMonths, 100)]
+    [InlineData(DatetimeCalendarRendering.ScrolledMonths, 320)]
+    [InlineData(DatetimeCalendarRendering.SingleGrid, 60)]
+    public void Null_During_The_Users_Change_Of_Month_Shows_Todays(DatetimeCalendarRendering rendering, int ms) => Run((scene, clock) =>
+    {
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = "2023-06-15", CalendarRendering = rendering });
+        Click(scene, Part<AvonicButton>(datetime, "PART_NextButton"));
+        Settle(clock, ms);
+        Assert.Equal("June 2023", MonthShown(datetime));
+        datetime.Value = null;
+        Settle(clock, 800);
+        Assert.Equal("June 2023", MonthShown(datetime));
+        Assert.Empty(ActiveDays(datetime));
+    });
+
+    /// <summary>
+    /// From dispatcher jobs of different priorities, whose awaits go on in jobs of their own: the wait for a month dropped, ending
+    /// late, leaves the next one's month alone.
+    /// </summary>
+    [AvaloniaFact]
+    public void A_Dropped_Months_Wait_Leaves_The_Next_One_Alone() => Run((scene, clock) =>
+    {
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, Value = March10 });
+        Dispatcher.UIThread.Post(() => datetime.Value = null, DispatcherPriority.Background);
+        Dispatcher.UIThread.RunJobs();
+        Dispatcher.UIThread.Post(() =>
+        {
+            datetime.Value = "2023-03-12";
+            datetime.Value = null;
+        }, DispatcherPriority.Input);
+        Dispatcher.UIThread.RunJobs();
+        Settle(clock, 800);
+        Assert.Equal("June 2023", MonthShown(datetime));
+    });
+
     // ── A binding that loses its model for a while ───────────────────────────────────────────
 
     /// <summary>
@@ -459,6 +573,7 @@ public class DatetimeClearedValueTests
         page.Children.Clear();
         Assert.Null(datetime.Value);
         Settle(clock, 400);
+        Assert.Equal(6, datetime.WorkingParts.Month);
         page.Children.Add(datetime);
         Settle(clock, 16);
         Assert.Equal(("March 2023", 10), (MonthShown(datetime), Assert.Single(ActiveDays(datetime))));

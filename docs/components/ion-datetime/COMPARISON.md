@@ -146,7 +146,10 @@ Ionic does for `''` and `[]` (measured). Before and after, headless: the 15th se
 - `confirm()` with nothing selected writes null in both, and the month stays (measured: the last of several dates tapped away). An empty list that a binding answers that null with (a
   view model that keeps its list from being null) leaves it too; set by an `ionChange` handler, it goes to today's month, as Ionic's code does.
 - A date in the month shown, while the calendar still scrolls to another value's month or to today's, drops the scroll and stays:
-  **deliberate** ([ADR 0005](../../decisions/0005-dont-copy-an-ionic-bug.md)), as Ionic ends on the other month; `docs/infra/ionic-issues.md`.
+  **deliberate** ([ADR 0005](../../decisions/0005-dont-copy-an-ionic-bug.md)), as Ionic ends on the other month; `docs/infra/ionic-issues.md`. No value
+  drops the user's own scroll too, as it shows today's month; a date in the month shown doesn't, as Ionic's (measured).
+- A value in another month, or none, brings its time to the time wheel's hours too: **deliberate** (ADR 0005), as Ionic leaves the
+  hours of the old value's half of the day, with none chosen; `docs/infra/ionic-issues.md`.
 
 **Dates as values (#455), Avonic's own**: Ionic's `value`, `min` and `max` are strings, and Avonic's also take a view model's
 `DateTime`, `DateOnly` and `TimeOnly`, read and written as the string of their digits, so everything above holds for them. Text is
