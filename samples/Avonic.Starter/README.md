@@ -110,6 +110,8 @@ Avonic.Starter.Android/    MainActivity and the Application class; the font is A
   (`TasksViewModel.SaveNow`) when the app goes to the background (on Android, as its activity stops: the system may then end the
   process without telling it) or closes, and waited for; `App.axaml.cs` asks for it, through Avalonia's `IActivatableLifetime` and
   the desktop's `Exit`.
+- **Tests:** started with no `ApplicationLifetime`, as Avalonia's headless tests start it, the app makes no view models, so a test doesn't
+  read or save the user's data. [Testing your app](../../docs/testing-your-app.md) shows how to write one.
 
 ## Theming
 
