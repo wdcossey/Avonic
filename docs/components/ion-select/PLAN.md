@@ -74,7 +74,7 @@ interface, and dumps every box, colour and transform, light and shadow DOM, with
 | [x] | `start` | `StartContent` (+ `StartContentTemplate`) | `PART_Start` |
 
 The options are `Items`, a list of `AvonicSelectOption` (`[Content]`), as `ion-select` reads its `ion-select-option` children; Ionic
-lists no default slot for them.
+lists no default slot for them. Options from data are `ItemsSource`, an extension added later ([#389](https://github.com/wdcossey/Avonic/issues/389), README).
 
 ### Shadow parts (13)
 

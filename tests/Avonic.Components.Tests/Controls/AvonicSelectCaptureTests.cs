@@ -287,6 +287,47 @@ public class AvonicSelectCaptureTests
         }
     }
 
+    [AvaloniaFact]
+    public void Sample_Page_Selects_From_A_View_Model()
+    {
+        using var stage = new AvonicPopoverTests.Stage();
+        stage.Window.Background = Brushes.White;
+        stage.Window.SetRenderScaling(2);
+        var page = new Avonic.Sample.Pages.SelectPage { Width = 390, Height = 844 };
+        stage.Page.Children.Add(new AvonicApp { Width = 390, Height = 844, Content = page });
+        stage.Render();
+        var add = page.FindControl<AvonicItem>("AddCountry")!;
+        var select = page.FindControl<AvonicSelect>("TemplateSelect")!;
+        var member = page.FindControl<AvonicSelect>("MemberSelect")!;
+        Assert.Equal("Peru", select.DisplayText);
+        Assert.Equal("Pick one", member.DisplayText);
+
+        void Click(Visual visual)
+        {
+            stage.Click(visual.TranslatePoint(new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), stage.Window)!.Value);
+            stage.After(600);
+            stage.Render();
+        }
+
+        add.BringIntoView();
+        stage.Render();
+        Click(add);
+        Click(select);
+        stage.Move(new Point(389, 843));
+        stage.Render();
+        Save(stage.Scene, "avonic-select-from-data.png");
+        var popover = Assert.IsType<AvonicPopover>(select.Overlay);
+        var rows = popover.GetVisualDescendants().OfType<AvonicItem>().ToList();
+        Assert.Equal(["Norway", "Peru", "Iceland", "Japan"], rows.Select(row => row.GetVisualDescendants().OfType<TextBlock>().First().Text));
+        Assert.Equal([true, true, false, true], rows.Select(row => row.IsEnabled));
+
+        Click(rows[3]);
+        Assert.Equal("Japan", select.DisplayText);
+        Assert.Equal("TemplateSelect: jp", page.FindControl<TextBlock>("Status")!.Text);
+        member.SetValueFromUser(member.Items[0].OptionValue);
+        Assert.Equal("MemberSelect: Norway", page.FindControl<TextBlock>("Status")!.Text);
+    }
+
     internal static void AssertBox(double x, double y, double width, double height, Rect actual, double tolerance = 0.6)
     {
         Assert.True(Math.Abs(actual.X - x) <= tolerance && Math.Abs(actual.Y - y) <= tolerance

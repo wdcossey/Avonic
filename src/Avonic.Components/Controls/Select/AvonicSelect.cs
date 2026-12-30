@@ -25,8 +25,8 @@ namespace Avonic.Components.Controls;
 /// <summary>
 /// Ionic <c>ion-select</c>: a field that shows the chosen option's text, and opens an interface to choose (<see cref="Interface"/>):
 /// an <see cref="AvonicAlert"/>, an <see cref="AvonicActionSheet"/>, an <see cref="AvonicPopover"/> or an <see cref="AvonicModal"/>.
-/// The options are <see cref="Items"/>, <see cref="AvonicSelectOption"/>s. The look is in the theme. See
-/// <c>docs/components/ion-select/README.md</c>.
+/// The options are <see cref="Items"/>, <see cref="AvonicSelectOption"/>s, or made from data
+/// (<see cref="ItemsSource"/>). The look is in the theme. See <c>docs/components/ion-select/README.md</c>.
 /// </summary>
 /// <remarks>
 /// Ionic's hidden <c>&lt;button&gt;</c> is the host itself: focusable, a click on release, Enter and Space, through
@@ -213,7 +213,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     public static readonly RoutedEvent<RoutedEventArgs> IonBlurEvent =
         RoutedEvent.Register<AvonicSelect, RoutedEventArgs>(nameof(IonBlur), RoutingStrategies.Bubble);
 
-    private readonly AvaloniaList<AvonicSelectOption> _items = [];
+    private readonly OptionList _items;
     private readonly StyleValue<bool> _required = new();
     private readonly ListLike _values = new();
     private ContentPresenter? _start;
@@ -243,6 +243,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     /// <summary>Initializes a new instance of the <see cref="AvonicSelect"/> class.</summary>
     public AvonicSelect()
     {
+        _items = new OptionList(this);
         _items.CollectionChanged += OnItemsChanged;
 
         // The host's onClick, and the <button>'s Enter and Space, which click it.
@@ -463,6 +464,9 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     public IBrush? HighlightBrush { get => GetValue(HighlightBrushProperty); set => SetValue(HighlightBrushProperty, value); }
 
     /// <summary>The options, Ionic's <c>ion-select-option</c> children, in order.</summary>
+    /// <remarks>
+    /// With an <see cref="ItemsSource"/>, those made for its items: changing them then throws <see cref="InvalidOperationException"/>.
+    /// </remarks>
     [Content]
     public AvaloniaList<AvonicSelectOption> Items => _items;
 
@@ -644,6 +648,11 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
         {
             UpdateAutomation();
         }
+        else if (change.Property == ItemsSourceProperty || change.Property == ItemTemplateProperty
+                 || change.Property == DisplayMemberBindingProperty)
+        {
+            OnDataPropertyChanged(change.Property);
+        }
     }
 
     /// <summary>The error text that shows: the app's, or a validation error's.</summary>
@@ -666,6 +675,7 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
 
     private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        RefuseItemsChange(e);
         foreach (var option in e.OldItems?.OfType<AvonicSelectOption>() ?? [])
         {
             option.Changed -= OnOptionChanged;
@@ -695,6 +705,12 @@ public partial class AvonicSelect : TemplatedControl, IItemControl, IInputHost
     /// <summary><c>watchForOptions</c>' callback: the open interface's options again, and the text.</summary>
     private void OnOptionsChanged()
     {
+        if (_changingOptions)
+        {
+            // Once, after the last (ChangeOptions).
+            return;
+        }
+
         UpdateText();
         UpdateClasses();
 

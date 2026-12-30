@@ -1,10 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:Avonic.Components.Controls"
+             xmlns:pages="using:Avonic.Sample.Pages"
              x:Class="Avonic.Sample.Pages.SelectPage">
 
     <!-- ion-select: each interface (alert, action sheet, popover, modal), several values, the label placements and fills,
-         helper and error text, and disabled. The options are made in code for every select but the first. -->
+         helper and error text, and disabled. The options are made in code for every select but the first and the last two,
+         whose options are a view model's list. -->
     <c:AvonicContent>
         <StackPanel>
             <c:AvonicItem>
@@ -60,6 +62,31 @@
                 <c:AvonicSelect Name="ErrorSelect" Label="Required" HelperText="Choose a fruit" ErrorText="A fruit is required" Required="True"
                                 Classes="ion-touched ion-invalid" />
             </StackPanel>
+
+            <c:AvonicListHeader>
+                <TextBlock Text="From a view model" />
+            </c:AvonicListHeader>
+            <c:AvonicList Name="FromData" x:DataType="pages:Delivery">
+                <!-- A template: the value is the country's code, and a country that isn't shipped to can't be chosen. -->
+                <c:AvonicItem>
+                    <c:AvonicSelect Name="TemplateSelect" Label="Country" Interface="Popover" Placeholder="Pick one"
+                                    ItemsSource="{Binding Countries}" Value="{Binding CountryCode}">
+                        <c:AvonicSelect.ItemTemplate>
+                            <DataTemplate>
+                                <c:AvonicSelectOption Value="{Binding Code}" Content="{Binding Name}" IsEnabled="{Binding ShipsTo}" />
+                            </DataTemplate>
+                        </c:AvonicSelect.ItemTemplate>
+                    </c:AvonicSelect>
+                </c:AvonicItem>
+                <!-- No template: the value is the country itself. -->
+                <c:AvonicItem>
+                    <c:AvonicSelect Name="MemberSelect" Label="Return to" Placeholder="Pick one" ItemsSource="{Binding Countries}"
+                                    DisplayMemberBinding="{Binding Name}" Value="{Binding ReturnTo}" />
+                </c:AvonicItem>
+                <c:AvonicItem Name="AddCountry" Button="True" Click="OnAddCountry">
+                    <c:AvonicLabel Content="Add a country to the list" />
+                </c:AvonicItem>
+            </c:AvonicList>
         </StackPanel>
     </c:AvonicContent>
 </UserControl>

@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:s="using:Smoke"
+             x:Class="Smoke.SelectView"
+             x:DataType="s:Shop">
+
+    <!-- Options from a view model, with compiled bindings, as ion-select's readme shows them: nothing is kept for the trimmer. -->
+    <StackPanel>
+        <c:AvonicSelect Name="Templated" ItemsSource="{Binding Sizes}" Value="{Binding Code}">
+            <c:AvonicSelect.ItemTemplate>
+                <DataTemplate>
+                    <c:AvonicSelectOption Value="{Binding Code}" Content="{Binding Text}" IsEnabled="{Binding InStock}" />
+                </DataTemplate>
+            </c:AvonicSelect.ItemTemplate>
+        </c:AvonicSelect>
+        <c:AvonicSelect Name="Member" ItemsSource="{Binding Sizes}" DisplayMemberBinding="{Binding Text}" Value="{Binding Size}" />
+    </StackPanel>
+
+</UserControl>

@@ -90,14 +90,36 @@ Boxes are x, y, width, height in the window, asserted within 0.6 px unless said.
   [measured there](../ion-input/COMPARISON.md#deliberate-differences-and-gaps).
 - **`interfaceOptions`** is a dictionary of the overlay's property names to values, not a JavaScript object spread into it. See
   the plan; a typed object per interface is for the maintainer to decide.
-- **The options are `Items`**, `AvonicSelectOption` controls, not data with a template: there's no `ItemsSource`. An app with a list
-  of models makes an option per model (the sample does, in code).
+- **Options from data are `ItemsSource`** (#389, an extension), as Ionic has none: a framework's loop makes its options. What a
+  change of the options does is Ionic's: `select.js` reads them again (`childOpts`, `watchForOptions`), and never sets `value`. Two
+  things differ from an Angular or React loop: the select's text follows an item's own change of text, value and state at once, where
+  Ionic's observer has `childList` and `subtree` only, so it misses a changed attribute or text node; and it follows each change as it
+  comes, where a loop renders a batch.
 - **No selection at present: the first enabled radio.** `select.js` focuses `ion-radio:not(.radio-disabled)`. Measured with the first
   option disabled ([`ref/popoverNone.json`](ref/popoverNone.json)), Chromium ends with focus on the disabled first radio. At
   will-present Ionic's overlay is still `overlay-hidden` (`display: none`), so `select.js`'s own focus there can't land, and the
   overlay's focus after the animation decides; not worked out further. Avonic's overlay is shown for its animation just after
   will-present, where the select focuses, so `select.js`'s intent holds. With a chosen option both end on it
   ([`ref/popoverGrape.json`](ref/popoverGrape.json), [`ref/modalGrape.json`](ref/modalGrape.json)).
+
+## A thousand options
+
+`ItemsSource` (#389) with 1,000 items beside 1,000 options made in code with the same three bindings, the last one chosen; `Open()` to
+the first two frames of the alert. Headless, Release, medians of 13 alternating rounds after 3 to warm up, on a machine busy with other
+builds, so the lowest and highest are given; not measured on a device.
+
+| Options | Set, ms | Open, ms |
+|---|---|---|
+| Written in code, with bindings | 33 (30 to 42) | 483 (441 to 596) |
+| `ItemTemplate`, the same bindings | 40 (34 to 51) | 461 (395 to 500) |
+| `DisplayMemberBinding` | 15 (10 to 25) | 480 (400 to 533) |
+| Neither, `ToString()` | 35 (31 to 49) | 419 (374 to 460) |
+
+Added to the collection one at a time, the 1,000 took 48, 65 and 93 ms in three runs, beside 15, 25 and 51 ms for written options added to
+`Items`; added on another thread, 26, 71 and 78 ms until the select had them.
+
+Opening makes no option again: it reads those there are, as it does written ones, and the time is the alert's own row for each. An
+`ItemsControl` in Avalonia makes only the rows in view, which a select can't: it finds its text in its options before it's opened.
 
 ## Known gaps
 

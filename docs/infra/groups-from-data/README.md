@@ -38,7 +38,7 @@ unless the row says less. Each cell is what a test in
 | [Item options](../../components/ion-item-sliding/README.md) | **Partly.** The options show, but none is marked as the outer one. From the code, it then has no safe-area padding, and a full swipe doesn't grow it | The same | `Item_Options_…` |
 | [Picker column](../../components/ion-picker/README.md) | **Partly.** Works when `Value` is the item itself, and the template isn't an `AvonicPickerColumnOption`. The column makes the options, so a template whose root is one puts an option in an option, and none is chosen. Tried with its rows there from the start | **No** | `A_Picker_Column_…` |
 | [Picker](../../components/ion-picker/README.md), its columns | **Partly.** The columns show, but don't know that they're in a picker | Not tried | `A_Pickers_Columns_…` |
-| [Select](../../components/ion-select/README.md) | Has none: make an `AvonicSelectOption` for each ([#389](https://github.com/wdcossey/Avonic/issues/389)) | No | |
+| [Select](../../components/ion-select/README.md#options-from-data) | Works, with an `AvonicSelectOption` as the template's root, or no template: the value is then the item. Its `Items` can't be changed while it's set | **No:** `Items` takes options only | `AvonicSelectItemsSourceTests` |
 
 The [chip](../../components/ion-chip/README.md) and the [fab list](../../components/ion-fab/README.md) take an `ItemsSource` too:
 `AvonicChipTests`, `AvonicFabTests` and `AvonicFabListTests` have their tests.
