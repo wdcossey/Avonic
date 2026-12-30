@@ -179,6 +179,11 @@ dotnet test  Avonic.NoAndroid.slnf
 `Avonic.slnx` is every project, the Android heads too, which need the android workload (`dotnet workload install android`).
 `Avonic.NoAndroid.slnf` leaves them out.
 
+## Testing your app
+
+[`docs/testing-your-app.md`](docs/testing-your-app.md) has a test project to copy, which clicks, types and waits for overlays with no
+screen, on your machine or in CI.
+
 ## Attribution
 
 Avonic recreates the API, behaviour and Material Design visuals of **Ionic Framework**
