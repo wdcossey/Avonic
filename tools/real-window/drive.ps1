@@ -1322,7 +1322,8 @@ try {
         $iy = [int]($e.Y + $e.Height / 2)
         $icon = { Region $e.X ($e.Y + (Px 5)) (Px 45) ($e.Height - (Px 10)) }
         function Log { @((Texts | Where-Object { $_ -match '^ion(Input|Change|Clear|Cancel)' } | Select-Object -First 1) -split "`n") }
-        $clearX = [int]($e.Right - (Px 24))
+        # Read before each press: the events logged under it can bring in the page's scroll bar, which moves the clear button.
+        function ClearX { [int]($edit.Current.BoundingRectangle.Right - (Px 24)) }
         $cancelX = [int]($e.X + (Px 20))
 
         $plain = & $icon
@@ -1337,12 +1338,12 @@ try {
         $inputs = @(Log | Where-Object { $_ -like 'ionInput:*' })
         Check 'and IonInput comes once, after the debounce' (($inputs.Count -eq 1) -and ($inputs[0] -eq 'ionInput: abc')) ((Log) -join ' | ')
 
-        Click $clearX $iy
+        Click (ClearX) $iy
         Start-Sleep -Milliseconds 500
         Check 'a click on the clear button clears it' (((Value $edit) -eq '') -and ((Log) -contains 'ionClear')) "'$(Value $edit)', $((Log) -join ' | ')"
         Check 'and keeps the focus' (IsFocused $edit) "$($AE::FocusedElement.Current.ClassName)"
         Key 'de' 300
-        Tap $clearX $iy
+        Tap (ClearX) $iy
         Start-Sleep -Milliseconds 300
         Check 'a touch tap on it clears too, keeping the focus' (((Value $edit) -eq '') -and (IsFocused $edit)) "'$(Value $edit)'"
         Key 'fg' 300
