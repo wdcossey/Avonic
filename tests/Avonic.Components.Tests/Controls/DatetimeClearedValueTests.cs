@@ -440,10 +440,43 @@ public class DatetimeClearedValueTests
         }));
         var month = rendering == DatetimeCalendarRendering.SingleGrid ? datetime.CalendarGrid! : datetime.CalendarMonths!.Months[1];
         Click(scene, month.Days.First(d => d.IsVisible && d.IsAdjacent && d.Parts.Day == 1));
+        // Not by way of July.
+        Assert.Equal("June 2023", MonthShown(datetime));
         Settle(clock, 800);
         Assert.Null(datetime.Value);
         Assert.Empty(ActiveDays(datetime));
         Assert.Equal("June 2023", MonthShown(datetime));
+    });
+
+    /// <summary>
+    /// A selected day of the next month taken away: from a month that isn't today's, to today's if the model answers what's left with
+    /// null, and to the day's if it was the last, as the null is then the datetime's own.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(DatetimeCalendarRendering.ScrolledMonths, true, "June 2023")]
+    [InlineData(DatetimeCalendarRendering.ScrolledMonths, false, "April 2023")]
+    [InlineData(DatetimeCalendarRendering.SingleGrid, true, "June 2023")]
+    [InlineData(DatetimeCalendarRendering.SingleGrid, false, "April 2023")]
+    public void An_Adjacent_Date_Taken_Away(DatetimeCalendarRendering rendering, bool others, string month) => Run((scene, clock) =>
+    {
+        var model = new Model<List<string>?>(others ? ["2023-04-01", "2023-03-10"] : ["2023-04-01"], _ => null);
+        var datetime = Show(scene, clock, Bound(model, new AvonicDatetime
+        {
+            Presentation = DatetimePresentation.Date, Multiple = true, ShowAdjacentDays = true, CalendarRendering = rendering,
+        }));
+        if (!others)
+        {
+            Click(scene, Part<AvonicButton>(datetime, "PART_PreviousButton"));
+            Settle(clock, 800);
+        }
+
+        Assert.Equal("March 2023", MonthShown(datetime));
+        var shown = rendering == DatetimeCalendarRendering.SingleGrid ? datetime.CalendarGrid! : datetime.CalendarMonths!.Months[1];
+        Click(scene, shown.Days.First(d => d.IsVisible && d.IsAdjacent && d.Parts.Day == 1));
+        Settle(clock, 800);
+        Assert.Null(datetime.Value);
+        Assert.Empty(ActiveDays(datetime));
+        Assert.Equal(month, MonthShown(datetime));
     });
 
     /// <summary>A model that answers the null with a date, as it's given it: that date is selected, in its month.</summary>
