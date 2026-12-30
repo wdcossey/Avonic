@@ -1,47 +1,47 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.LoadingPage">
 
     <!-- ion-loading: one declared in the page and opened by its trigger, one by IsOpen, and loadings made in code. The status line
          says what each was dismissed with. -->
-    <c:AvonicContent>
+    <av:AvonicContent>
         <StackPanel>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Name="LoadingStatus" Text="Open one; some close themselves, some on a tap outside them" TextWrapping="Wrap" />
-                </c:AvonicLabel>
-            </c:AvonicItem>
+                </av:AvonicLabel>
+            </av:AvonicItem>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="In the page, with a trigger" />
-            </c:AvonicListHeader>
-            <c:AvonicButton Name="ShowTimed" Content="Show a loading for two seconds" Margin="16,8,16,0" />
-            <c:AvonicLoading Name="TimedLoading" Trigger="ShowTimed" Message="Loading..." Duration="2000" />
+            </av:AvonicListHeader>
+            <av:AvonicButton Name="ShowTimed" Content="Show a loading for two seconds" Margin="16,8,16,0" />
+            <av:AvonicLoading Name="TimedLoading" Trigger="ShowTimed" Message="Loading..." Duration="2000" />
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="Made in code, closed by a tap outside" />
-            </c:AvonicListHeader>
+            </av:AvonicListHeader>
             <StackPanel Margin="14,8" Spacing="8">
-                <c:AvonicButton Name="ShowDismissable" Content="Show until a tap outside" />
-                <c:AvonicButton Name="ShowNoSpinner" Content="Show with no spinner" />
-                <c:AvonicButton Name="ShowNoBackdrop" Content="Show with no backdrop" />
-                <c:AvonicButton Name="ShowCustom" Content="Show in custom colours" />
-                <c:AvonicButton Name="ShowSpinnerOnly" Content="Show a spinner alone" />
+                <av:AvonicButton Name="ShowDismissable" Content="Show until a tap outside" />
+                <av:AvonicButton Name="ShowNoSpinner" Content="Show with no spinner" />
+                <av:AvonicButton Name="ShowNoBackdrop" Content="Show with no backdrop" />
+                <av:AvonicButton Name="ShowCustom" Content="Show in custom colours" />
+                <av:AvonicButton Name="ShowSpinnerOnly" Content="Show a spinner alone" />
             </StackPanel>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="IsOpen" />
-            </c:AvonicListHeader>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            </av:AvonicListHeader>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Text="Open, until a tap outside" />
-                </c:AvonicLabel>
-                <c:AvonicItem.EndContent>
-                    <c:AvonicToggle Name="LoadingOpenToggle" AutomationProperties.Name="Loading IsOpen" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicLoading Name="IsOpenLoading" Message="Opened by IsOpen" Spinner="Dots" BackdropDismiss="True" />
+                </av:AvonicLabel>
+                <av:AvonicItem.EndContent>
+                    <av:AvonicToggle Name="LoadingOpenToggle" AutomationProperties.Name="Loading IsOpen" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicLoading Name="IsOpenLoading" Message="Opened by IsOpen" Spinner="Dots" BackdropDismiss="True" />
         </StackPanel>
-    </c:AvonicContent>
+    </av:AvonicContent>
 </UserControl>

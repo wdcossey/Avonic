@@ -12,22 +12,21 @@ utility) drives it on behalf of a surface, exactly as Ionic does for `ion-item`,
 ## Usage
 
 ```xml
-xmlns:c="using:Avonic.Components.Controls"
-xmlns:b="using:Avonic.Components.Behaviors"
+xmlns:av="https://github.com/wdcossey/Avonic"
 
 <!-- An activatable surface with a ripple beneath its content -->
-<Border Background="#E0E0E0" ClipToBounds="True" b:Activatable.IsEnabled="True">
+<Border Background="#E0E0E0" ClipToBounds="True" av:Activatable.IsEnabled="True">
     <Panel>
-        <c:AvonicRippleEffect Foreground="#3880FF" />
+        <av:AvonicRippleEffect Foreground="#3880FF" />
         <TextBlock Text="Tap me" HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Panel>
 </Border>
 
 <!-- Unbounded: expands from the centre and may overflow (icon buttons) -->
-<c:AvonicRippleEffect Type="Unbounded" />
+<av:AvonicRippleEffect Type="Unbounded" />
 
 <!-- Instant: no 100 ms press defer (segment buttons, tab buttons) -->
-<Border b:Activatable.IsEnabled="True" b:Activatable.IsInstant="True">…</Border>
+<Border av:Activatable.IsEnabled="True" av:Activatable.IsInstant="True">…</Border>
 ```
 
 From code, `var release = ripple.AddRipple(x, y); … release();`.

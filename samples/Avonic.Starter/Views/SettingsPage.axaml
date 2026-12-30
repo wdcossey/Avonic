@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:vm="using:Avonic.Starter.ViewModels"
              x:Class="Avonic.Starter.Views.SettingsPage"
              x:DataType="vm:SettingsViewModel">
@@ -9,44 +9,44 @@
          which applies and saves it at once. The theme is a segment; the primary colour a row of swatches, each a round button in
          a colour of its own; the behaviour's settings are toggles; Reset and About at the bottom. -->
     <Grid RowDefinitions="Auto,*">
-        <c:AvonicHeader>
-            <c:AvonicToolbar>
-                <c:AvonicTitle Content="Settings" />
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
+        <av:AvonicHeader>
+            <av:AvonicToolbar>
+                <av:AvonicTitle Content="Settings" />
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
 
-        <c:AvonicContent Grid.Row="1">
+        <av:AvonicContent Grid.Row="1">
             <StackPanel>
-                <c:AvonicList>
-                    <c:AvonicListHeader>
-                        <c:AvonicLabel Content="Appearance" />
-                    </c:AvonicListHeader>
-                    <c:AvonicItem>
-                        <c:AvonicLabel Content="Theme" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicSegment Name="ThemeSegment" Value="{Binding Theme}" Margin="0,0,0,12">
-                            <c:AvonicSegmentButton Value="system">
-                                <c:AvonicIcon IconName="phone-portrait-outline" />
-                                <c:AvonicLabel Content="System" />
-                            </c:AvonicSegmentButton>
-                            <c:AvonicSegmentButton Value="light">
-                                <c:AvonicIcon IconName="sunny-outline" />
-                                <c:AvonicLabel Content="Light" />
-                            </c:AvonicSegmentButton>
-                            <c:AvonicSegmentButton Value="dark">
-                                <c:AvonicIcon IconName="moon-outline" />
-                                <c:AvonicLabel Content="Dark" />
-                            </c:AvonicSegmentButton>
-                        </c:AvonicSegment>
-                    </c:AvonicItem>
-                    <c:AvonicItem Lines="None">
-                        <c:AvonicLabel Content="Primary colour" />
-                        <c:AvonicItem.EndContent>
-                            <c:AvonicNote Content="{Binding PrimaryColorName}" />
-                        </c:AvonicItem.EndContent>
-                    </c:AvonicItem>
-                    <c:AvonicItem>
+                <av:AvonicList>
+                    <av:AvonicListHeader>
+                        <av:AvonicLabel Content="Appearance" />
+                    </av:AvonicListHeader>
+                    <av:AvonicItem>
+                        <av:AvonicLabel Content="Theme" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicSegment Name="ThemeSegment" Value="{Binding Theme}" Margin="0,0,0,12">
+                            <av:AvonicSegmentButton Value="system">
+                                <av:AvonicIcon IconName="phone-portrait-outline" />
+                                <av:AvonicLabel Content="System" />
+                            </av:AvonicSegmentButton>
+                            <av:AvonicSegmentButton Value="light">
+                                <av:AvonicIcon IconName="sunny-outline" />
+                                <av:AvonicLabel Content="Light" />
+                            </av:AvonicSegmentButton>
+                            <av:AvonicSegmentButton Value="dark">
+                                <av:AvonicIcon IconName="moon-outline" />
+                                <av:AvonicLabel Content="Dark" />
+                            </av:AvonicSegmentButton>
+                        </av:AvonicSegment>
+                    </av:AvonicItem>
+                    <av:AvonicItem Lines="None">
+                        <av:AvonicLabel Content="Primary colour" />
+                        <av:AvonicItem.EndContent>
+                            <av:AvonicNote Content="{Binding PrimaryColorName}" />
+                        </av:AvonicItem.EndContent>
+                    </av:AvonicItem>
+                    <av:AvonicItem>
                         <ItemsControl Name="SwatchList" ItemsSource="{Binding Swatches}" Margin="0,0,0,8">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -55,74 +55,74 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:SwatchViewModel">
-                                    <c:AvonicButton Classes="swatch" Color="{Binding ColorName}" Command="{Binding Select}"
-                                                    AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Name}">
-                                        <c:AvonicButton.IconOnlyContent>
-                                            <c:AvonicIcon IconName="checkmark" IsVisible="{Binding IsSelected}" />
-                                        </c:AvonicButton.IconOnlyContent>
-                                    </c:AvonicButton>
+                                    <av:AvonicButton Classes="swatch" Color="{Binding ColorName}" Command="{Binding Select}"
+                                                     AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Name}">
+                                        <av:AvonicButton.IconOnlyContent>
+                                            <av:AvonicIcon IconName="checkmark" IsVisible="{Binding IsSelected}" />
+                                        </av:AvonicButton.IconOnlyContent>
+                                    </av:AvonicButton>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </c:AvonicItem>
-                </c:AvonicList>
+                    </av:AvonicItem>
+                </av:AvonicList>
 
-                <c:AvonicList>
-                    <c:AvonicListHeader>
-                        <c:AvonicLabel Content="Behaviour" />
-                    </c:AvonicListHeader>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="sparkles-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicToggle Content="Animations" Checked="{Binding Animated}" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="radio-button-on-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicToggle Content="Ripple on press" Checked="{Binding RippleEffect}" IsEnabled="{Binding Animated}" />
-                    </c:AvonicItem>
+                <av:AvonicList>
+                    <av:AvonicListHeader>
+                        <av:AvonicLabel Content="Behaviour" />
+                    </av:AvonicListHeader>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="sparkles-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicToggle Content="Animations" Checked="{Binding Animated}" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="radio-button-on-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicToggle Content="Ripple on press" Checked="{Binding RippleEffect}" IsEnabled="{Binding Animated}" />
+                    </av:AvonicItem>
                     <!--#if (app) -->
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="trash-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicToggle Content="Ask before deleting" Checked="{Binding ConfirmDelete}" />
-                    </c:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="trash-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicToggle Content="Ask before deleting" Checked="{Binding ConfirmDelete}" />
+                    </av:AvonicItem>
                     <!--#endif -->
-                </c:AvonicList>
+                </av:AvonicList>
 
-                <c:AvonicList>
-                    <c:AvonicListHeader>
-                        <c:AvonicLabel Content="More" />
-                    </c:AvonicListHeader>
-                    <c:AvonicItem Button="True" Detail="True" Click="OnAbout">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="information-circle-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel Content="About" />
-                        <c:AvonicItem.EndContent>
-                            <c:AvonicNote Content="{Binding Version}" />
-                        </c:AvonicItem.EndContent>
-                    </c:AvonicItem>
+                <av:AvonicList>
+                    <av:AvonicListHeader>
+                        <av:AvonicLabel Content="More" />
+                    </av:AvonicListHeader>
+                    <av:AvonicItem Button="True" Detail="True" Click="OnAbout">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="information-circle-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel Content="About" />
+                        <av:AvonicItem.EndContent>
+                            <av:AvonicNote Content="{Binding Version}" />
+                        </av:AvonicItem.EndContent>
+                    </av:AvonicItem>
                     <!--#if (app) -->
-                    <c:AvonicItem Button="True" Click="OnResetTasks">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="refresh-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel Content="Start the tasks again" />
-                    </c:AvonicItem>
+                    <av:AvonicItem Button="True" Click="OnResetTasks">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="refresh-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel Content="Start the tasks again" />
+                    </av:AvonicItem>
                     <!--#endif -->
-                    <c:AvonicItem Button="True" Lines="None" Click="OnResetSettings">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="arrow-undo-outline" Color="danger" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel Content="Reset settings" Color="danger" />
-                    </c:AvonicItem>
-                </c:AvonicList>
+                    <av:AvonicItem Button="True" Lines="None" Click="OnResetSettings">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="arrow-undo-outline" Color="danger" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel Content="Reset settings" Color="danger" />
+                    </av:AvonicItem>
+                </av:AvonicList>
             </StackPanel>
-        </c:AvonicContent>
+        </av:AvonicContent>
     </Grid>
 
 </UserControl>

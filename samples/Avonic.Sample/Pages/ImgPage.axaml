@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ImgPage">
 
     <!-- The pictures an app ships with come first: avares:// resources in Assets/Img, drawn for this sample (see
@@ -13,59 +13,59 @@
         <ScrollViewer>
             <StackPanel Name="Page" Margin="16" Spacing="16">
                 <TextBlock Text="An app's own picture (avares://)" FontWeight="SemiBold" />
-                <c:AvonicImg Name="First" Src="avares://Avonic.Sample/Assets/Img/hills.png" Alt="Hills at dusk" />
+                <av:AvonicImg Name="First" Src="avares://Avonic.Sample/Assets/Img/hills.png" Alt="Hills at dusk" />
 
                 <TextBlock Text="In an avatar and a thumbnail" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Spacing="16">
-                    <c:AvonicAvatar>
-                        <c:AvonicImg Src="avares://Avonic.Sample/Assets/Img/portrait.png" Alt="A portrait" />
-                    </c:AvonicAvatar>
-                    <c:AvonicThumbnail>
-                        <c:AvonicImg Src="avares://Avonic.Sample/Assets/Img/sea.png" Alt="The sea" />
-                    </c:AvonicThumbnail>
+                    <av:AvonicAvatar>
+                        <av:AvonicImg Src="avares://Avonic.Sample/Assets/Img/portrait.png" Alt="A portrait" />
+                    </av:AvonicAvatar>
+                    <av:AvonicThumbnail>
+                        <av:AvonicImg Src="avares://Avonic.Sample/Assets/Img/sea.png" Alt="The sea" />
+                    </av:AvonicThumbnail>
                 </StackPanel>
 
                 <TextBlock Text="In items" FontWeight="SemiBold" />
-                <c:AvonicList>
-                    <c:AvonicItem Content="Mountains">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicThumbnail>
-                                <c:AvonicImg Src="avares://Avonic.Sample/Assets/Img/mountains.png" Alt="Mountains" />
-                            </c:AvonicThumbnail>
-                        </c:AvonicItem.StartContent>
-                    </c:AvonicItem>
-                    <c:AvonicItem Content="A portrait">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicAvatar>
-                                <c:AvonicImg Src="avares://Avonic.Sample/Assets/Img/portrait.png" Alt="A portrait" />
-                            </c:AvonicAvatar>
-                        </c:AvonicItem.StartContent>
-                    </c:AvonicItem>
-                </c:AvonicList>
+                <av:AvonicList>
+                    <av:AvonicItem Content="Mountains">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicThumbnail>
+                                <av:AvonicImg Src="avares://Avonic.Sample/Assets/Img/mountains.png" Alt="Mountains" />
+                            </av:AvonicThumbnail>
+                        </av:AvonicItem.StartContent>
+                    </av:AvonicItem>
+                    <av:AvonicItem Content="A portrait">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicAvatar>
+                                <av:AvonicImg Src="avares://Avonic.Sample/Assets/Img/portrait.png" Alt="A portrait" />
+                            </av:AvonicAvatar>
+                        </av:AvonicItem.StartContent>
+                    </av:AvonicItem>
+                </av:AvonicList>
 
                 <TextBlock Text="Change the first one's src" FontWeight="SemiBold" />
-                <c:AvonicButton Content="Next picture" Click="OnNext" />
+                <av:AvonicButton Content="Next picture" Click="OnNext" />
 
                 <TextBlock Text="Where there's no picture" FontWeight="SemiBold" />
-                <c:AvonicImg Alt="A picture that hasn't been given a src" />
-                <c:AvonicImg Src="avares://Avonic.Sample/Assets/Img/missing.png" Alt="A picture that failed to load" />
-                <c:AvonicImg Src="avares://Avonic.Sample/Assets/Img/missing.png" />
-                <c:AvonicImg Src="avares://Avonic.Sample/Assets/Img/missing.png" Width="120" Height="80" HorizontalAlignment="Left" />
+                <av:AvonicImg Alt="A picture that hasn't been given a src" />
+                <av:AvonicImg Src="avares://Avonic.Sample/Assets/Img/missing.png" Alt="A picture that failed to load" />
+                <av:AvonicImg Src="avares://Avonic.Sample/Assets/Img/missing.png" />
+                <av:AvonicImg Src="avares://Avonic.Sample/Assets/Img/missing.png" Width="120" Height="80" HorizontalAlignment="Left" />
 
                 <TextBlock Text="A data: URI, drawn by the page" FontWeight="SemiBold" />
-                <c:AvonicImg Name="Drawn" Alt="Four quarters" />
+                <av:AvonicImg Name="Drawn" Alt="Four quarters" />
 
                 <TextBlock Text="A file on disk" FontWeight="SemiBold" />
-                <c:AvonicItem Content="Written by the page to the temp folder">
-                    <c:AvonicItem.StartContent>
-                        <c:AvonicThumbnail>
-                            <c:AvonicImg Name="FromFile" Alt="From a file" />
-                        </c:AvonicThumbnail>
-                    </c:AvonicItem.StartContent>
-                </c:AvonicItem>
+                <av:AvonicItem Content="Written by the page to the temp folder">
+                    <av:AvonicItem.StartContent>
+                        <av:AvonicThumbnail>
+                            <av:AvonicImg Name="FromFile" Alt="From a file" />
+                        </av:AvonicThumbnail>
+                    </av:AvonicItem.StartContent>
+                </av:AvonicItem>
 
                 <TextBlock Text="From the web (needs a connection)" FontWeight="SemiBold" />
-                <c:AvonicImg Src="https://docs-demo.ionic.io/assets/madison.jpg" Alt="The Madison, from Ionic's docs" />
+                <av:AvonicImg Src="https://docs-demo.ionic.io/assets/madison.jpg" Alt="The Madison, from Ionic's docs" />
 
                 <TextBlock Text="Twenty more, below the fold" FontWeight="SemiBold" />
                 <StackPanel Name="More" Spacing="16" />

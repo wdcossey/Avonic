@@ -7,18 +7,18 @@ and content that slides open below it when the header is tapped. The design and 
 comparison with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicAccordionGroup Value="first" IonChange="OnIonChange">
-    <c:AvonicAccordion Value="first">
-        <c:AvonicAccordion.HeaderContent>
-            <c:AvonicItem><c:AvonicLabel Content="First Accordion" /></c:AvonicItem>
-        </c:AvonicAccordion.HeaderContent>
-        <c:AvonicAccordion.ContentContent>
+<av:AvonicAccordionGroup Value="first" IonChange="OnIonChange">
+    <av:AvonicAccordion Value="first">
+        <av:AvonicAccordion.HeaderContent>
+            <av:AvonicItem><av:AvonicLabel Content="First Accordion" /></av:AvonicItem>
+        </av:AvonicAccordion.HeaderContent>
+        <av:AvonicAccordion.ContentContent>
             <TextBlock Margin="16" Text="First Content" />
-        </c:AvonicAccordion.ContentContent>
-    </c:AvonicAccordion>
-</c:AvonicAccordionGroup>
+        </av:AvonicAccordion.ContentContent>
+    </av:AvonicAccordion>
+</av:AvonicAccordionGroup>
 
-<c:AvonicAccordionGroup Expand="Inset" Multiple="True" Value="{Binding Open}">…</c:AvonicAccordionGroup>
+<av:AvonicAccordionGroup Expand="Inset" Multiple="True" Value="{Binding Open}">…</av:AvonicAccordionGroup>
 ```
 
 ## API
@@ -66,7 +66,7 @@ Neither has a CSS variable. These are md literals, so that they can be restyled:
 
 | Key | Value | From |
 |---|---|---|
-| `Avonic.AccordionGroup.Md.InsetBoxShadow` | `0px 3px 1px -2px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12)`, through `{b:CssShadow}` | `accordion-group.md.css` |
+| `Avonic.AccordionGroup.Md.InsetBoxShadow` | `0px 3px 1px -2px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12)`, through `{av:CssShadow}` | `accordion-group.md.css` |
 | `Avonic.Accordion.Md.Transition` | margin and corners, 300 ms, `cubic-bezier(0.25, 0.8, 0.5, 1)` | `:host(.accordion-animated) { transition: all … }` |
 | `Avonic.Accordion.Md.ToggleIconTransition` | `RenderTransform`, 300 ms, the same curve | `core.css` |
 

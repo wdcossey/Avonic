@@ -6,14 +6,14 @@ Status: done · [#19](https://github.com/wdcossey/Avonic/issues/19)
 The design and evidence are in [PLAN.md](PLAN.md), and the comparison with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicChip>
-    <c:AvonicLabel Content="Default" />
-</c:AvonicChip>
+<av:AvonicChip>
+    <av:AvonicLabel Content="Default" />
+</av:AvonicChip>
 
-<c:AvonicChip Color="danger" Outline="True">
-    <c:AvonicIcon IconName="heart" />
-    <c:AvonicLabel Content="Favourite" />
-</c:AvonicChip>
+<av:AvonicChip Color="danger" Outline="True">
+    <av:AvonicIcon IconName="heart" />
+    <av:AvonicLabel Content="Favourite" />
+</av:AvonicChip>
 ```
 
 ## API
@@ -83,9 +83,9 @@ Ionic's chip has no click of its own: an app listens to the element's own DOM `c
 | `Command`, `CommandParameter` | Run after `Click`, unless a handler set `Handled`. A command that can't execute disables the chip, as on `AvonicButton` |
 
 ```xml
-<c:AvonicChip Click="OnFilterClick" Command="{Binding ToggleFilter}" CommandParameter="recent">
-    <c:AvonicLabel Content="Recent" />
-</c:AvonicChip>
+<av:AvonicChip Click="OnFilterClick" Command="{Binding ToggleFilter}" CommandParameter="recent">
+    <av:AvonicLabel Content="Recent" />
+</av:AvonicChip>
 ```
 
 ## Known gaps

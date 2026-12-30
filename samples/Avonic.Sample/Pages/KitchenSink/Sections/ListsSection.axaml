@@ -1,6 +1,6 @@
 <ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:av="https://github.com/wdcossey/Avonic"
                        xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
                        x:Class="Avonic.Sample.Pages.KitchenSink.ListsSection"
                        Title="Lists and items">
@@ -9,154 +9,154 @@
          the same: tools/kitchen-sink/sections/lists.html. -->
     <StackPanel>
         <!-- A plain list: items with icons and notes, a button with detail, disabled, coloured, and each kind of lines -->
-        <c:AvonicList>
-            <c:AvonicListHeader>
-                <c:AvonicLabel Content="A plain list" />
-            </c:AvonicListHeader>
-            <c:AvonicItem>
-                <c:AvonicItem.StartContent>
-                    <c:AvonicIcon IconName="mail" />
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel Content="Inbox" />
-                <c:AvonicItem.EndContent>
-                    <c:AvonicNote Content="12" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicItem.StartContent>
-                    <c:AvonicIcon IconName="paper-plane" />
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel Content="Sent" />
-                <c:AvonicItem.EndContent>
-                    <c:AvonicNote Content="3" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicItem Button="True" Detail="True">
-                <c:AvonicLabel Content="A button with detail" />
-            </c:AvonicItem>
-            <c:AvonicItem Button="True" IsEnabled="False">
-                <c:AvonicLabel Content="A disabled button" />
-            </c:AvonicItem>
-            <c:AvonicItem Color="tertiary">
-                <c:AvonicLabel Content="A tertiary item" />
-            </c:AvonicItem>
-            <c:AvonicItem Lines="Full">
-                <c:AvonicLabel Content="Lines full" />
-            </c:AvonicItem>
-            <c:AvonicItem Lines="Inset">
-                <c:AvonicLabel Content="Lines inset" />
-            </c:AvonicItem>
-            <c:AvonicItem Lines="None">
-                <c:AvonicLabel Content="Lines none" />
-            </c:AvonicItem>
-        </c:AvonicList>
+        <av:AvonicList>
+            <av:AvonicListHeader>
+                <av:AvonicLabel Content="A plain list" />
+            </av:AvonicListHeader>
+            <av:AvonicItem>
+                <av:AvonicItem.StartContent>
+                    <av:AvonicIcon IconName="mail" />
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel Content="Inbox" />
+                <av:AvonicItem.EndContent>
+                    <av:AvonicNote Content="12" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicItem.StartContent>
+                    <av:AvonicIcon IconName="paper-plane" />
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel Content="Sent" />
+                <av:AvonicItem.EndContent>
+                    <av:AvonicNote Content="3" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicItem Button="True" Detail="True">
+                <av:AvonicLabel Content="A button with detail" />
+            </av:AvonicItem>
+            <av:AvonicItem Button="True" IsEnabled="False">
+                <av:AvonicLabel Content="A disabled button" />
+            </av:AvonicItem>
+            <av:AvonicItem Color="tertiary">
+                <av:AvonicLabel Content="A tertiary item" />
+            </av:AvonicItem>
+            <av:AvonicItem Lines="Full">
+                <av:AvonicLabel Content="Lines full" />
+            </av:AvonicItem>
+            <av:AvonicItem Lines="Inset">
+                <av:AvonicLabel Content="Lines inset" />
+            </av:AvonicItem>
+            <av:AvonicItem Lines="None">
+                <av:AvonicLabel Content="Lines none" />
+            </av:AvonicItem>
+        </av:AvonicList>
 
         <!-- An inset list, with full lines -->
-        <c:AvonicList Inset="True" Lines="Full">
-            <c:AvonicListHeader>
-                <c:AvonicLabel Content="An inset list" />
-            </c:AvonicListHeader>
-            <c:AvonicItem Button="True" Detail="True">
-                <c:AvonicItem.StartContent>
-                    <c:AvonicIcon IconName="person" />
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel Content="Account" />
-            </c:AvonicItem>
-            <c:AvonicItem Button="True" Detail="True">
-                <c:AvonicItem.StartContent>
-                    <c:AvonicIcon IconName="settings" />
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel Content="Settings" />
-            </c:AvonicItem>
-        </c:AvonicList>
+        <av:AvonicList Inset="True" Lines="Full">
+            <av:AvonicListHeader>
+                <av:AvonicLabel Content="An inset list" />
+            </av:AvonicListHeader>
+            <av:AvonicItem Button="True" Detail="True">
+                <av:AvonicItem.StartContent>
+                    <av:AvonicIcon IconName="person" />
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel Content="Account" />
+            </av:AvonicItem>
+            <av:AvonicItem Button="True" Detail="True">
+                <av:AvonicItem.StartContent>
+                    <av:AvonicIcon IconName="settings" />
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel Content="Settings" />
+            </av:AvonicItem>
+        </av:AvonicList>
 
         <!-- Groups, each with a divider -->
-        <c:AvonicList>
-            <c:AvonicItemGroup>
-                <c:AvonicItemDivider>
-                    <c:AvonicLabel Content="A" />
-                </c:AvonicItemDivider>
-                <c:AvonicItem>
-                    <c:AvonicLabel Content="Alice" />
-                </c:AvonicItem>
-                <c:AvonicItem Lines="None">
-                    <c:AvonicLabel Content="Andrew" />
-                </c:AvonicItem>
-            </c:AvonicItemGroup>
-            <c:AvonicItemGroup>
-                <c:AvonicItemDivider Color="secondary">
-                    <c:AvonicLabel Content="B, a coloured divider" />
-                    <c:AvonicItemDivider.EndContent>
-                        <c:AvonicNote Content="2" />
-                    </c:AvonicItemDivider.EndContent>
-                </c:AvonicItemDivider>
-                <c:AvonicItem>
-                    <c:AvonicLabel Content="Bea" />
-                </c:AvonicItem>
-                <c:AvonicItem Lines="None">
-                    <c:AvonicLabel Content="Bob" />
-                </c:AvonicItem>
-            </c:AvonicItemGroup>
-        </c:AvonicList>
+        <av:AvonicList>
+            <av:AvonicItemGroup>
+                <av:AvonicItemDivider>
+                    <av:AvonicLabel Content="A" />
+                </av:AvonicItemDivider>
+                <av:AvonicItem>
+                    <av:AvonicLabel Content="Alice" />
+                </av:AvonicItem>
+                <av:AvonicItem Lines="None">
+                    <av:AvonicLabel Content="Andrew" />
+                </av:AvonicItem>
+            </av:AvonicItemGroup>
+            <av:AvonicItemGroup>
+                <av:AvonicItemDivider Color="secondary">
+                    <av:AvonicLabel Content="B, a coloured divider" />
+                    <av:AvonicItemDivider.EndContent>
+                        <av:AvonicNote Content="2" />
+                    </av:AvonicItemDivider.EndContent>
+                </av:AvonicItemDivider>
+                <av:AvonicItem>
+                    <av:AvonicLabel Content="Bea" />
+                </av:AvonicItem>
+                <av:AvonicItem Lines="None">
+                    <av:AvonicLabel Content="Bob" />
+                </av:AvonicItem>
+            </av:AvonicItemGroup>
+        </av:AvonicList>
 
         <!-- Sliding items, closed -->
-        <c:AvonicList>
-            <c:AvonicListHeader>
-                <c:AvonicLabel Content="Sliding items" />
-            </c:AvonicListHeader>
-            <c:AvonicItemSliding>
-                <c:AvonicItemOptions Side="Start">
-                    <c:AvonicItemOption Color="success" Content="Archive" />
-                </c:AvonicItemOptions>
-                <c:AvonicItem>
-                    <c:AvonicLabel Content="Options on both sides" />
-                </c:AvonicItem>
-                <c:AvonicItemOptions>
-                    <c:AvonicItemOption Content="Favorite" />
-                    <c:AvonicItemOption Color="danger" Content="Delete" />
-                </c:AvonicItemOptions>
-            </c:AvonicItemSliding>
-            <c:AvonicItemSliding>
-                <c:AvonicItem>
-                    <c:AvonicLabel Content="Icon options at the end" />
-                </c:AvonicItem>
-                <c:AvonicItemOptions>
-                    <c:AvonicItemOption Color="tertiary">
-                        <c:AvonicItemOption.IconOnlyContent>
-                            <c:AvonicIcon IconName="pin" />
-                        </c:AvonicItemOption.IconOnlyContent>
-                    </c:AvonicItemOption>
-                </c:AvonicItemOptions>
-            </c:AvonicItemSliding>
-        </c:AvonicList>
+        <av:AvonicList>
+            <av:AvonicListHeader>
+                <av:AvonicLabel Content="Sliding items" />
+            </av:AvonicListHeader>
+            <av:AvonicItemSliding>
+                <av:AvonicItemOptions Side="Start">
+                    <av:AvonicItemOption Color="success" Content="Archive" />
+                </av:AvonicItemOptions>
+                <av:AvonicItem>
+                    <av:AvonicLabel Content="Options on both sides" />
+                </av:AvonicItem>
+                <av:AvonicItemOptions>
+                    <av:AvonicItemOption Content="Favorite" />
+                    <av:AvonicItemOption Color="danger" Content="Delete" />
+                </av:AvonicItemOptions>
+            </av:AvonicItemSliding>
+            <av:AvonicItemSliding>
+                <av:AvonicItem>
+                    <av:AvonicLabel Content="Icon options at the end" />
+                </av:AvonicItem>
+                <av:AvonicItemOptions>
+                    <av:AvonicItemOption Color="tertiary">
+                        <av:AvonicItemOption.IconOnlyContent>
+                            <av:AvonicIcon IconName="pin" />
+                        </av:AvonicItemOption.IconOnlyContent>
+                    </av:AvonicItemOption>
+                </av:AvonicItemOptions>
+            </av:AvonicItemSliding>
+        </av:AvonicList>
 
         <!-- A reorder group, enabled, with a handle at the end of each item. Its ionReorderEnd completes the drag, as an app's
              must: until then the item stays lifted and the group takes no other drag. -->
-        <c:AvonicList>
-            <c:AvonicListHeader>
-                <c:AvonicLabel Content="Reorder" />
-            </c:AvonicListHeader>
-            <c:AvonicReorderGroup Disabled="False" IonReorderEnd="OnReorderEnd">
-                <c:AvonicItem>
-                    <c:AvonicLabel Content="First" />
-                    <c:AvonicItem.EndContent>
-                        <c:AvonicReorder />
-                    </c:AvonicItem.EndContent>
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicLabel Content="Second" />
-                    <c:AvonicItem.EndContent>
-                        <c:AvonicReorder />
-                    </c:AvonicItem.EndContent>
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicLabel Content="Third" />
-                    <c:AvonicItem.EndContent>
-                        <c:AvonicReorder />
-                    </c:AvonicItem.EndContent>
-                </c:AvonicItem>
-            </c:AvonicReorderGroup>
-        </c:AvonicList>
+        <av:AvonicList>
+            <av:AvonicListHeader>
+                <av:AvonicLabel Content="Reorder" />
+            </av:AvonicListHeader>
+            <av:AvonicReorderGroup Disabled="False" IonReorderEnd="OnReorderEnd">
+                <av:AvonicItem>
+                    <av:AvonicLabel Content="First" />
+                    <av:AvonicItem.EndContent>
+                        <av:AvonicReorder />
+                    </av:AvonicItem.EndContent>
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicLabel Content="Second" />
+                    <av:AvonicItem.EndContent>
+                        <av:AvonicReorder />
+                    </av:AvonicItem.EndContent>
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicLabel Content="Third" />
+                    <av:AvonicItem.EndContent>
+                        <av:AvonicReorder />
+                    </av:AvonicItem.EndContent>
+                </av:AvonicItem>
+            </av:AvonicReorderGroup>
+        </av:AvonicList>
     </StackPanel>
 
 </ks:KitchenSinkSection>

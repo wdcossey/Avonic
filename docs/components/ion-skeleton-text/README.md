@@ -7,22 +7,22 @@ thumbnail it fills the box. The design and evidence are in [PLAN.md](PLAN.md), a
 [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicSkeletonText />
-<c:AvonicSkeletonText Animated="True" Width="200" HorizontalAlignment="Left" />
+<av:AvonicSkeletonText />
+<av:AvonicSkeletonText Animated="True" Width="200" HorizontalAlignment="Left" />
 
-<c:AvonicItem>
-    <c:AvonicItem.StartContent>
-        <c:AvonicThumbnail>
-            <c:AvonicSkeletonText Animated="True" />
-        </c:AvonicThumbnail>
-    </c:AvonicItem.StartContent>
-    <c:AvonicLabel>
+<av:AvonicItem>
+    <av:AvonicItem.StartContent>
+        <av:AvonicThumbnail>
+            <av:AvonicSkeletonText Animated="True" />
+        </av:AvonicThumbnail>
+    </av:AvonicItem.StartContent>
+    <av:AvonicLabel>
         <StackPanel>
-            <c:AvonicSkeletonText Animated="True" Width="230" HorizontalAlignment="Left" />
-            <c:AvonicSkeletonText Animated="True" Width="170" HorizontalAlignment="Left" />
+            <av:AvonicSkeletonText Animated="True" Width="230" HorizontalAlignment="Left" />
+            <av:AvonicSkeletonText Animated="True" Width="170" HorizontalAlignment="Left" />
         </StackPanel>
-    </c:AvonicLabel>
-</c:AvonicItem>
+    </av:AvonicLabel>
+</av:AvonicItem>
 ```
 
 A bar with a `Width` needs `HorizontalAlignment="Left"` to start at the left, as a block with a width does in CSS, since

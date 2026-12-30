@@ -1,48 +1,48 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.TextPage">
 
     <ScrollViewer>
         <StackPanel>
             <StackPanel Margin="16,8">
-                <TextBlock TextWrapping="Wrap">Some words and <c:AvonicTextSpan Color="primary">some coloured ones which wrap around with the words either side of them</c:AvonicTextSpan> and then some more words after.</TextBlock>
-                <TextBlock TextWrapping="Wrap">Nested: <c:AvonicTextSpan Color="danger">red, <c:AvonicTextSpan Color="success">green</c:AvonicTextSpan>, <c:AvonicTextSpan>still red</c:AvonicTextSpan></c:AvonicTextSpan>.</TextBlock>
+                <TextBlock TextWrapping="Wrap">Some words and <av:AvonicTextSpan Color="primary">some coloured ones which wrap around with the words either side of them</av:AvonicTextSpan> and then some more words after.</TextBlock>
+                <TextBlock TextWrapping="Wrap">Nested: <av:AvonicTextSpan Color="danger">red, <av:AvonicTextSpan Color="success">green</av:AvonicTextSpan>, <av:AvonicTextSpan>still red</av:AvonicTextSpan></av:AvonicTextSpan>.</TextBlock>
 
-                <c:AvonicText Color="secondary">
+                <av:AvonicText Color="secondary">
                     <StackPanel>
                         <TextBlock Text="A block" />
                         <TextBlock Text="Another block" />
                     </StackPanel>
-                </c:AvonicText>
-                <c:AvonicText Color="danger">
-                    <c:AvonicIcon IconName="heart" />
-                </c:AvonicText>
+                </av:AvonicText>
+                <av:AvonicText Color="danger">
+                    <av:AvonicIcon IconName="heart" />
+                </av:AvonicText>
             </StackPanel>
 
-            <c:AvonicItem>
-                <c:AvonicText Color="danger" Content="In an item" />
-            </c:AvonicItem>
-            <c:AvonicItem Color="primary">
-                <c:AvonicText Content="Follows a primary item" />
-            </c:AvonicItem>
-            <c:AvonicItem Color="primary">
-                <c:AvonicText Color="light" Content="Light in a primary item" />
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicLabel Content="In the end slot" />
-                <c:AvonicItem.EndContent>
-                    <c:AvonicText Color="danger" Content="End" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            <av:AvonicItem>
+                <av:AvonicText Color="danger" Content="In an item" />
+            </av:AvonicItem>
+            <av:AvonicItem Color="primary">
+                <av:AvonicText Content="Follows a primary item" />
+            </av:AvonicItem>
+            <av:AvonicItem Color="primary">
+                <av:AvonicText Color="light" Content="Light in a primary item" />
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel Content="In the end slot" />
+                <av:AvonicItem.EndContent>
+                    <av:AvonicText Color="danger" Content="End" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <StackPanel>
-                        <TextBlock Classes="h2">Heading with <c:AvonicTextSpan Color="danger">red</c:AvonicTextSpan></TextBlock>
-                        <TextBlock Classes="p">Paragraph with <c:AvonicTextSpan Color="primary">blue</c:AvonicTextSpan> in it</TextBlock>
+                        <TextBlock Classes="h2">Heading with <av:AvonicTextSpan Color="danger">red</av:AvonicTextSpan></TextBlock>
+                        <TextBlock Classes="p">Paragraph with <av:AvonicTextSpan Color="primary">blue</av:AvonicTextSpan> in it</TextBlock>
                     </StackPanel>
-                </c:AvonicLabel>
-            </c:AvonicItem>
+                </av:AvonicLabel>
+            </av:AvonicItem>
         </StackPanel>
     </ScrollViewer>
 

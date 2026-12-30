@@ -17,15 +17,15 @@ issues](../../infra/avalonia-issues.md)). `item-rtl`, from `isRTL(el)` since 9.0
 ancestor's direction, as `AvonicItemRtlTests` does from a panel.
 
 ```xml
-<c:AvonicItem Content="A row" />
+<av:AvonicItem Content="A row" />
 
-<c:AvonicItem Content="Settings" Button="True" Detail="True" Click="OnSettingsClick">
-    <c:AvonicItem.StartContent>
-        <c:AvonicIcon IconName="settings-outline" />
-    </c:AvonicItem.StartContent>
-</c:AvonicItem>
+<av:AvonicItem Content="Settings" Button="True" Detail="True" Click="OnSettingsClick">
+    <av:AvonicItem.StartContent>
+        <av:AvonicIcon IconName="settings-outline" />
+    </av:AvonicItem.StartContent>
+</av:AvonicItem>
 
-<c:AvonicItem Content="Danger" Color="danger" Lines="None" />
+<av:AvonicItem Content="Danger" Color="danger" Lines="None" />
 ```
 
 ## API
@@ -116,7 +116,7 @@ also moves the hover colour. Any brush replaces it.
 | [x] | `--detail-icon-font-size` | `Avonic.Item.DetailIconFontSize` | `double`, in em | 1.25 |
 | [x] | `--detail-icon-opacity` | `Avonic.Item.DetailIconOpacity` | `double` | 0.25 |
 | [x] | `--inner-border-width` | `Avonic.Item.InnerBorderWidth` | `Thickness` | `0,0,0,1` |
-| [x] | `--inner-box-shadow` | `Avonic.Item.InnerBoxShadow` | `BoxShadows`: write CSS through `{b:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | none |
+| [x] | `--inner-box-shadow` | `Avonic.Item.InnerBoxShadow` | `BoxShadows`: write CSS through `{av:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | none |
 | [x] | `--inner-padding-top` | `Avonic.Item.InnerPaddingTop` | `double` | 0 |
 | [x] | `--inner-padding-bottom` | `Avonic.Item.InnerPaddingBottom` | `double` | 0 |
 | [x] | `--inner-padding-start` | `Avonic.Item.InnerPaddingStart` | `double` | 0 |

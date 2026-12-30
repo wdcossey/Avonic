@@ -1,80 +1,80 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.FabPage">
 
     <!-- A page with a header, a content and a footer. The content is above the header and the footer, whose ZIndex is
          10, so that a fab on an edge paints over them, as z-index: 999 does in Ionic: ZIndex only sorts siblings. -->
     <Grid RowDefinitions="Auto,*,Auto">
-        <c:AvonicHeader>
-            <c:AvonicToolbar>
-                <c:AvonicTitle Content="Fab" />
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
+        <av:AvonicHeader>
+            <av:AvonicToolbar>
+                <av:AvonicTitle Content="Fab" />
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
 
-        <c:AvonicContent Grid.Row="1" ZIndex="11">
+        <av:AvonicContent Grid.Row="1" ZIndex="11">
             <!-- 64 at the end, so that the text wraps before the fab on the header's edge. -->
             <StackPanel Margin="16,16,64,16" Spacing="8">
                 <TextBlock TextWrapping="Wrap" Text="Tap a fab with a list to open it, and a button in a list to close it. The one at the top sits on the header's edge." />
                 <TextBlock Name="Status" Text="Nothing tapped yet" />
             </StackPanel>
 
-            <c:AvonicContent.FixedContent>
+            <av:AvonicContent.FixedContent>
                 <!-- Several fabs in the one fixed slot: a plain panel stands for the slot, as big as the content. -->
                 <Panel>
-                    <c:AvonicFab Horizontal="End" Vertical="Top" Edge="True">
-                        <c:AvonicFabButton Size="Small">
-                            <c:AvonicIcon IconName="share" />
-                        </c:AvonicFabButton>
-                        <c:AvonicFabList Side="Start">
-                            <c:AvonicFabButton Click="OnAction" Tag="GitHub">
-                                <c:AvonicIcon IconName="logo-github" />
-                            </c:AvonicFabButton>
-                            <c:AvonicFabButton Click="OnAction" Tag="Heart">
-                                <c:AvonicIcon IconName="heart" />
-                            </c:AvonicFabButton>
-                        </c:AvonicFabList>
-                        <c:AvonicFabList Side="Bottom">
-                            <c:AvonicFabButton Click="OnAction" Tag="Star">
-                                <c:AvonicIcon IconName="star" />
-                            </c:AvonicFabButton>
-                        </c:AvonicFabList>
-                    </c:AvonicFab>
+                    <av:AvonicFab Horizontal="End" Vertical="Top" Edge="True">
+                        <av:AvonicFabButton Size="Small">
+                            <av:AvonicIcon IconName="share" />
+                        </av:AvonicFabButton>
+                        <av:AvonicFabList Side="Start">
+                            <av:AvonicFabButton Click="OnAction" Tag="GitHub">
+                                <av:AvonicIcon IconName="logo-github" />
+                            </av:AvonicFabButton>
+                            <av:AvonicFabButton Click="OnAction" Tag="Heart">
+                                <av:AvonicIcon IconName="heart" />
+                            </av:AvonicFabButton>
+                        </av:AvonicFabList>
+                        <av:AvonicFabList Side="Bottom">
+                            <av:AvonicFabButton Click="OnAction" Tag="Star">
+                                <av:AvonicIcon IconName="star" />
+                            </av:AvonicFabButton>
+                        </av:AvonicFabList>
+                    </av:AvonicFab>
 
-                    <c:AvonicFab Horizontal="Center" Vertical="Center">
-                        <c:AvonicFabButton Color="danger" Click="OnAction" Tag="Danger">
-                            <c:AvonicIcon IconName="add" />
-                        </c:AvonicFabButton>
-                    </c:AvonicFab>
+                    <av:AvonicFab Horizontal="Center" Vertical="Center">
+                        <av:AvonicFabButton Color="danger" Click="OnAction" Tag="Danger">
+                            <av:AvonicIcon IconName="add" />
+                        </av:AvonicFabButton>
+                    </av:AvonicFab>
 
-                    <c:AvonicFab Horizontal="Start" Vertical="Bottom">
-                        <c:AvonicFabButton Content="Off" IsEnabled="False" />
-                    </c:AvonicFab>
+                    <av:AvonicFab Horizontal="Start" Vertical="Bottom">
+                        <av:AvonicFabButton Content="Off" IsEnabled="False" />
+                    </av:AvonicFab>
 
-                    <c:AvonicFab Name="Main" Horizontal="End" Vertical="Bottom">
-                        <c:AvonicFabButton>
-                            <c:AvonicIcon IconName="add" />
-                        </c:AvonicFabButton>
-                        <c:AvonicFabList Side="Top">
-                            <c:AvonicFabButton Content="A" Click="OnAction" Tag="A" />
-                            <c:AvonicFabButton Content="B" Click="OnAction" Tag="B" />
-                            <c:AvonicFabButton Content="C" Click="OnAction" Tag="C" />
-                        </c:AvonicFabList>
-                        <c:AvonicFabList Side="Start">
-                            <c:AvonicFabButton Click="OnAction" Tag="Pin">
-                                <c:AvonicIcon IconName="pin" />
-                            </c:AvonicFabButton>
-                        </c:AvonicFabList>
-                    </c:AvonicFab>
+                    <av:AvonicFab Name="Main" Horizontal="End" Vertical="Bottom">
+                        <av:AvonicFabButton>
+                            <av:AvonicIcon IconName="add" />
+                        </av:AvonicFabButton>
+                        <av:AvonicFabList Side="Top">
+                            <av:AvonicFabButton Content="A" Click="OnAction" Tag="A" />
+                            <av:AvonicFabButton Content="B" Click="OnAction" Tag="B" />
+                            <av:AvonicFabButton Content="C" Click="OnAction" Tag="C" />
+                        </av:AvonicFabList>
+                        <av:AvonicFabList Side="Start">
+                            <av:AvonicFabButton Click="OnAction" Tag="Pin">
+                                <av:AvonicIcon IconName="pin" />
+                            </av:AvonicFabButton>
+                        </av:AvonicFabList>
+                    </av:AvonicFab>
                 </Panel>
-            </c:AvonicContent.FixedContent>
-        </c:AvonicContent>
+            </av:AvonicContent.FixedContent>
+        </av:AvonicContent>
 
-        <c:AvonicFooter Grid.Row="2">
-            <c:AvonicToolbar>
-                <c:AvonicTitle Content="Footer" />
-            </c:AvonicToolbar>
-        </c:AvonicFooter>
+        <av:AvonicFooter Grid.Row="2">
+            <av:AvonicToolbar>
+                <av:AvonicTitle Content="Footer" />
+            </av:AvonicToolbar>
+        </av:AvonicFooter>
     </Grid>
 
 </UserControl>

@@ -1,112 +1,112 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ButtonPage">
 
     <ScrollViewer>
         <StackPanel>
             <WrapPanel>
-                <c:AvonicButton Content="Solid" Click="OnClick" />
-                <c:AvonicButton Content="Outline" Fill="Outline" Click="OnClick" />
-                <c:AvonicButton Content="Clear" Fill="Clear" Click="OnClick" />
+                <av:AvonicButton Content="Solid" Click="OnClick" />
+                <av:AvonicButton Content="Outline" Fill="Outline" Click="OnClick" />
+                <av:AvonicButton Content="Clear" Fill="Clear" Click="OnClick" />
             </WrapPanel>
             <TextBlock x:Name="ClickCount" Margin="4" Text="Tap a button" />
 
             <WrapPanel>
-                <c:AvonicButton Content="Danger" Color="danger" />
-                <c:AvonicButton Content="Success" Color="success" Fill="Outline" />
-                <c:AvonicButton Content="Tertiary" Color="tertiary" Fill="Clear" />
+                <av:AvonicButton Content="Danger" Color="danger" />
+                <av:AvonicButton Content="Success" Color="success" Fill="Outline" />
+                <av:AvonicButton Content="Tertiary" Color="tertiary" Fill="Clear" />
             </WrapPanel>
 
             <WrapPanel>
-                <c:AvonicButton Content="Round" Shape="Round" />
-                <c:AvonicButton Content="Round" Shape="Round" Fill="Outline" />
+                <av:AvonicButton Content="Round" Shape="Round" />
+                <av:AvonicButton Content="Round" Shape="Round" Fill="Outline" />
             </WrapPanel>
 
             <WrapPanel>
-                <c:AvonicButton Content="Small" Size="Small" />
-                <c:AvonicButton Content="Default" Size="Default" />
-                <c:AvonicButton Content="Large" Size="Large" />
+                <av:AvonicButton Content="Small" Size="Small" />
+                <av:AvonicButton Content="Default" Size="Default" />
+                <av:AvonicButton Content="Large" Size="Large" />
             </WrapPanel>
 
-            <c:AvonicButton Content="Block" Expand="Block" />
-            <c:AvonicButton Content="Full" Expand="Full" />
-            <c:AvonicButton Content="Full outline" Expand="Full" Fill="Outline" />
+            <av:AvonicButton Content="Block" Expand="Block" />
+            <av:AvonicButton Content="Full" Expand="Full" />
+            <av:AvonicButton Content="Full outline" Expand="Full" Fill="Outline" />
 
             <WrapPanel>
-                <c:AvonicButton Content="Strong" Strong="True" />
-                <c:AvonicButton Content="Disabled" IsEnabled="False" />
-                <c:AvonicButton Content="Not uppercase" TextTransform="None" />
-            </WrapPanel>
-
-            <WrapPanel>
-                <c:AvonicButton Content="Start">
-                    <c:AvonicButton.StartContent>
-                        <c:AvonicIcon IconName="heart" />
-                    </c:AvonicButton.StartContent>
-                </c:AvonicButton>
-                <c:AvonicButton Content="End">
-                    <c:AvonicButton.EndContent>
-                        <c:AvonicIcon IconName="star" />
-                    </c:AvonicButton.EndContent>
-                </c:AvonicButton>
+                <av:AvonicButton Content="Strong" Strong="True" />
+                <av:AvonicButton Content="Disabled" IsEnabled="False" />
+                <av:AvonicButton Content="Not uppercase" TextTransform="None" />
             </WrapPanel>
 
             <WrapPanel>
-                <c:AvonicButton>
-                    <c:AvonicButton.IconOnlyContent>
-                        <c:AvonicIcon IconName="heart" />
-                    </c:AvonicButton.IconOnlyContent>
-                </c:AvonicButton>
-                <c:AvonicButton Size="Small">
-                    <c:AvonicButton.IconOnlyContent>
-                        <c:AvonicIcon IconName="heart" />
-                    </c:AvonicButton.IconOnlyContent>
-                </c:AvonicButton>
-                <c:AvonicButton Size="Large">
-                    <c:AvonicButton.IconOnlyContent>
-                        <c:AvonicIcon IconName="heart" />
-                    </c:AvonicButton.IconOnlyContent>
-                </c:AvonicButton>
-                <c:AvonicButton Shape="Round">
-                    <c:AvonicButton.IconOnlyContent>
-                        <c:AvonicIcon IconName="heart" />
-                    </c:AvonicButton.IconOnlyContent>
-                </c:AvonicButton>
+                <av:AvonicButton Content="Start">
+                    <av:AvonicButton.StartContent>
+                        <av:AvonicIcon IconName="heart" />
+                    </av:AvonicButton.StartContent>
+                </av:AvonicButton>
+                <av:AvonicButton Content="End">
+                    <av:AvonicButton.EndContent>
+                        <av:AvonicIcon IconName="star" />
+                    </av:AvonicButton.EndContent>
+                </av:AvonicButton>
             </WrapPanel>
 
-            <c:AvonicButton Content="A long line of text wraps onto the next line, and the button grows to fit it" />
+            <WrapPanel>
+                <av:AvonicButton>
+                    <av:AvonicButton.IconOnlyContent>
+                        <av:AvonicIcon IconName="heart" />
+                    </av:AvonicButton.IconOnlyContent>
+                </av:AvonicButton>
+                <av:AvonicButton Size="Small">
+                    <av:AvonicButton.IconOnlyContent>
+                        <av:AvonicIcon IconName="heart" />
+                    </av:AvonicButton.IconOnlyContent>
+                </av:AvonicButton>
+                <av:AvonicButton Size="Large">
+                    <av:AvonicButton.IconOnlyContent>
+                        <av:AvonicIcon IconName="heart" />
+                    </av:AvonicButton.IconOnlyContent>
+                </av:AvonicButton>
+                <av:AvonicButton Shape="Round">
+                    <av:AvonicButton.IconOnlyContent>
+                        <av:AvonicIcon IconName="heart" />
+                    </av:AvonicButton.IconOnlyContent>
+                </av:AvonicButton>
+            </WrapPanel>
 
-            <c:AvonicItem Content="In an item, a button is small">
-                <c:AvonicItem.EndContent>
-                    <c:AvonicButton Content="Action" Click="OnClick" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicItem Content="Unless its size is set">
-                <c:AvonicItem.EndContent>
-                    <c:AvonicButton Content="Action" Size="Default" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicListHeader>
+            <av:AvonicButton Content="A long line of text wraps onto the next line, and the button grows to fit it" />
+
+            <av:AvonicItem Content="In an item, a button is small">
+                <av:AvonicItem.EndContent>
+                    <av:AvonicButton Content="Action" Click="OnClick" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicItem Content="Unless its size is set">
+                <av:AvonicItem.EndContent>
+                    <av:AvonicButton Content="Action" Size="Default" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicListHeader>
                 <Grid ColumnDefinitions="*,Auto">
-                    <c:AvonicLabel Content="In a list header, it's clear" />
-                    <c:AvonicButton Grid.Column="1" Content="More" />
+                    <av:AvonicLabel Content="In a list header, it's clear" />
+                    <av:AvonicButton Grid.Column="1" Content="More" />
                 </Grid>
-            </c:AvonicListHeader>
-            <c:AvonicItemDivider Content="In a divider too">
-                <c:AvonicItemDivider.StartContent>
-                    <c:AvonicButton Content="Start" />
-                </c:AvonicItemDivider.StartContent>
-                <c:AvonicItemDivider.EndContent>
-                    <c:AvonicButton Content="End" />
-                </c:AvonicItemDivider.EndContent>
-            </c:AvonicItemDivider>
+            </av:AvonicListHeader>
+            <av:AvonicItemDivider Content="In a divider too">
+                <av:AvonicItemDivider.StartContent>
+                    <av:AvonicButton Content="Start" />
+                </av:AvonicItemDivider.StartContent>
+                <av:AvonicItemDivider.EndContent>
+                    <av:AvonicButton Content="End" />
+                </av:AvonicItemDivider.EndContent>
+            </av:AvonicItemDivider>
 
-            <c:AvonicButton Content="Right to left" FlowDirection="RightToLeft">
-                <c:AvonicButton.StartContent>
-                    <c:AvonicIcon IconName="heart" />
-                </c:AvonicButton.StartContent>
-            </c:AvonicButton>
+            <av:AvonicButton Content="Right to left" FlowDirection="RightToLeft">
+                <av:AvonicButton.StartContent>
+                    <av:AvonicIcon IconName="heart" />
+                </av:AvonicButton.StartContent>
+            </av:AvonicButton>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

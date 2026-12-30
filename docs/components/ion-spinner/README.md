@@ -10,13 +10,13 @@ An indeterminate progress indicator, 28 px square: one of nine sets of shapes, e
 ## Usage
 
 ```xml
-xmlns:c="using:Avonic.Components.Controls"
+xmlns:av="https://github.com/wdcossey/Avonic"
 
-<c:AvonicSpinner />
-<c:AvonicSpinner SpinnerName="Lines" />
-<c:AvonicSpinner SpinnerName="Crescent" Color="primary" />
-<c:AvonicSpinner SpinnerName="Dots" Duration="1500" Paused="{Binding IsIdle}" />
-<c:AvonicSpinner Width="48" Height="48" />
+<av:AvonicSpinner />
+<av:AvonicSpinner SpinnerName="Lines" />
+<av:AvonicSpinner SpinnerName="Crescent" Color="primary" />
+<av:AvonicSpinner SpinnerName="Dots" Duration="1500" Paused="{Binding IsIdle}" />
+<av:AvonicSpinner Width="48" Height="48" />
 ```
 
 **Note `SpinnerName`, not `Name`.** `Name` is Avalonia's own element name, so Ionic's `name` prop can't use it. Its type is

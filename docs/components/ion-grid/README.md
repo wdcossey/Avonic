@@ -7,30 +7,30 @@ sizes, offsets, pushes and pulls that can change at each breakpoint of the scree
 [PLAN.md](PLAN.md), and the comparison with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicGrid>
-    <c:AvonicRow>
-        <c:AvonicCol Content="Shares the rest" />
-        <c:AvonicCol Size="6" Content="Half" />
-        <c:AvonicCol Size="auto" Content="As wide as this" />
-    </c:AvonicRow>
-    <c:AvonicRow>
+<av:AvonicGrid>
+    <av:AvonicRow>
+        <av:AvonicCol Content="Shares the rest" />
+        <av:AvonicCol Size="6" Content="Half" />
+        <av:AvonicCol Size="auto" Content="As wide as this" />
+    </av:AvonicRow>
+    <av:AvonicRow>
         <!-- Full width on a phone, half from 576, a third from 768 -->
-        <c:AvonicCol Size="12" SizeSm="6" SizeMd="4" Content="A" />
-        <c:AvonicCol Size="12" SizeSm="6" SizeMd="4" Content="B" />
-        <c:AvonicCol Size="12" SizeSm="6" SizeMd="4" Content="C" />
-    </c:AvonicRow>
-</c:AvonicGrid>
+        <av:AvonicCol Size="12" SizeSm="6" SizeMd="4" Content="A" />
+        <av:AvonicCol Size="12" SizeSm="6" SizeMd="4" Content="B" />
+        <av:AvonicCol Size="12" SizeSm="6" SizeMd="4" Content="C" />
+    </av:AvonicRow>
+</av:AvonicGrid>
 
 <!-- At most 540, 720, 960 or 1140 wide, centred, with no padding on the grid or its columns, and 6 columns -->
-<c:AvonicGrid Fixed="True" Classes="ion-no-padding">
-    <c:AvonicGrid.Resources>
+<av:AvonicGrid Fixed="True" Classes="ion-no-padding">
+    <av:AvonicGrid.Resources>
         <x:Double x:Key="Avonic.GridColumns">6</x:Double>
-    </c:AvonicGrid.Resources>
-    <c:AvonicRow>
-        <c:AvonicCol Size="2" Content="2 of 6" />
-        <c:AvonicCol Size="3" Offset="1" Content="3 of 6, after 1" />
-    </c:AvonicRow>
-</c:AvonicGrid>
+    </av:AvonicGrid.Resources>
+    <av:AvonicRow>
+        <av:AvonicCol Size="2" Content="2 of 6" />
+        <av:AvonicCol Size="3" Offset="1" Content="3 of 6, after 1" />
+    </av:AvonicRow>
+</av:AvonicGrid>
 ```
 
 ## API

@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:vm="using:Avonic.Starter.ViewModels"
              x:Class="Avonic.Starter.Views.NewTaskForm"
              x:DataType="vm:NewTaskViewModel">
@@ -9,41 +9,41 @@
          view model. Save with no title shows the input's error text, as Ionic does once an input is ion-touched and ion-invalid: classes bound to
          the view model, so typing a title takes the error away. -->
     <Grid RowDefinitions="Auto,*">
-        <c:AvonicHeader>
-            <c:AvonicToolbar>
-                <c:AvonicToolbar.StartContent>
-                    <c:AvonicButtons>
-                        <c:AvonicButton Name="CancelButton" Content="Cancel" Click="OnCancel" />
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.StartContent>
-                <c:AvonicTitle Content="New task" />
-                <c:AvonicToolbar.EndContent>
-                    <c:AvonicButtons>
-                        <c:AvonicButton Name="SaveButton" Content="Save" Strong="True" Click="OnSave" />
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.EndContent>
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
+        <av:AvonicHeader>
+            <av:AvonicToolbar>
+                <av:AvonicToolbar.StartContent>
+                    <av:AvonicButtons>
+                        <av:AvonicButton Name="CancelButton" Content="Cancel" Click="OnCancel" />
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.StartContent>
+                <av:AvonicTitle Content="New task" />
+                <av:AvonicToolbar.EndContent>
+                    <av:AvonicButtons>
+                        <av:AvonicButton Name="SaveButton" Content="Save" Strong="True" Click="OnSave" />
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.EndContent>
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
 
-        <c:AvonicContent Grid.Row="1">
-            <c:AvonicList>
-                <c:AvonicItem>
-                    <c:AvonicInput Name="TitleInput" Label="Title" LabelPlacement="Floating" Value="{Binding Title}"
-                                   Maxlength="60" Counter="True" ClearInput="True" ErrorText="A task needs a title"
-                                   Classes.ion-touched="{Binding Touched}" Classes.ion-invalid="{Binding IsInvalid}" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicTextarea Label="Notes" LabelPlacement="Floating" AutoGrow="True" Value="{Binding Notes}" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicSelect Label="Priority" Interface="Popover" Value="{Binding Priority}">
-                        <c:AvonicSelectOption Value="low">Low</c:AvonicSelectOption>
-                        <c:AvonicSelectOption Value="normal">Normal</c:AvonicSelectOption>
-                        <c:AvonicSelectOption Value="high">High</c:AvonicSelectOption>
-                    </c:AvonicSelect>
-                </c:AvonicItem>
-            </c:AvonicList>
-        </c:AvonicContent>
+        <av:AvonicContent Grid.Row="1">
+            <av:AvonicList>
+                <av:AvonicItem>
+                    <av:AvonicInput Name="TitleInput" Label="Title" LabelPlacement="Floating" Value="{Binding Title}"
+                                    Maxlength="60" Counter="True" ClearInput="True" ErrorText="A task needs a title"
+                                    Classes.ion-touched="{Binding Touched}" Classes.ion-invalid="{Binding IsInvalid}" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicTextarea Label="Notes" LabelPlacement="Floating" AutoGrow="True" Value="{Binding Notes}" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicSelect Label="Priority" Interface="Popover" Value="{Binding Priority}">
+                        <av:AvonicSelectOption Value="low">Low</av:AvonicSelectOption>
+                        <av:AvonicSelectOption Value="normal">Normal</av:AvonicSelectOption>
+                        <av:AvonicSelectOption Value="high">High</av:AvonicSelectOption>
+                    </av:AvonicSelect>
+                </av:AvonicItem>
+            </av:AvonicList>
+        </av:AvonicContent>
     </Grid>
 
 </UserControl>

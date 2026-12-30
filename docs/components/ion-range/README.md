@@ -7,12 +7,12 @@ with a label, start and end slots, ticks, a pin, and an active bar that can star
 [PLAN.md](PLAN.md), and the comparison with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicItem>
-    <c:AvonicRange Label="Volume" Value="40" IonChange="OnVolume" />
-</c:AvonicItem>
-<c:AvonicRange DualKnobs="True" Value="20,80" Pin="True" />
-<c:AvonicRange Snaps="True" Step="10" Value="50" StartContent="Low" EndContent="High" />
-<c:AvonicRange ActiveBarStart="50" Value="20" Color="danger" />
+<av:AvonicItem>
+    <av:AvonicRange Label="Volume" Value="40" IonChange="OnVolume" />
+</av:AvonicItem>
+<av:AvonicRange DualKnobs="True" Value="20,80" Pin="True" />
+<av:AvonicRange Snaps="True" Step="10" Value="50" StartContent="Low" EndContent="High" />
+<av:AvonicRange ActiveBarStart="50" Value="20" Color="danger" />
 ```
 
 `Value` is a `RangeValue`: a number for one knob, `new RangeValue(lower, upper)` for two, `"40"` or `"20,80"` in XAML. A `double`
@@ -113,7 +113,7 @@ One per Ionic CSS variable, with md's defaults, in `Avonic.Themes/Tokens/Range.a
 | `--height` | `Avonic.Range.Height` | 42 |
 | `--knob-background` | `Avonic.Range.KnobBackground` | unset: the active bar's |
 | `--knob-border-radius` | `Avonic.Range.KnobBorderRadius` | `50%` |
-| `--knob-box-shadow` | `Avonic.Range.KnobBoxShadow` | none; CSS through `{b:CssShadow}` |
+| `--knob-box-shadow` | `Avonic.Range.KnobBoxShadow` | none; CSS through `{av:CssShadow}` |
 | `--knob-size` | `Avonic.Range.KnobSize` | 18; the handle is twice it |
 | `--pin-background` | `Avonic.Range.PinBackground` | primary |
 | `--pin-color` | `Avonic.Range.PinColor` | primary's contrast |

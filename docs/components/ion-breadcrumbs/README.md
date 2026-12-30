@@ -15,17 +15,17 @@ Already so before Ionic 9; pinned by `AttributeForwardingTests` (#207). Like a s
 name ([Avalonia issues](../../infra/avalonia-issues.md)).
 
 ```xml
-<c:AvonicBreadcrumbs MaxItems="4" IonCollapsedClick="OnCollapsedClick">
-    <c:AvonicBreadcrumb Href="#home" Content="Home" Click="OnHome" />
-    <c:AvonicBreadcrumb Href="#electronics" Content="Electronics" />
-    <c:AvonicBreadcrumb Href="#photography" Content="Photography" />
-    <c:AvonicBreadcrumb Href="#cameras" Content="Cameras" />
-    <c:AvonicBreadcrumb Content="Film">
-        <c:AvonicBreadcrumb.StartContent>
-            <c:AvonicIcon IconName="film" />
-        </c:AvonicBreadcrumb.StartContent>
-    </c:AvonicBreadcrumb>
-</c:AvonicBreadcrumbs>
+<av:AvonicBreadcrumbs MaxItems="4" IonCollapsedClick="OnCollapsedClick">
+    <av:AvonicBreadcrumb Href="#home" Content="Home" Click="OnHome" />
+    <av:AvonicBreadcrumb Href="#electronics" Content="Electronics" />
+    <av:AvonicBreadcrumb Href="#photography" Content="Photography" />
+    <av:AvonicBreadcrumb Href="#cameras" Content="Cameras" />
+    <av:AvonicBreadcrumb Content="Film">
+        <av:AvonicBreadcrumb.StartContent>
+            <av:AvonicIcon IconName="film" />
+        </av:AvonicBreadcrumb.StartContent>
+    </av:AvonicBreadcrumb>
+</av:AvonicBreadcrumbs>
 ```
 
 ## API: AvonicBreadcrumbs

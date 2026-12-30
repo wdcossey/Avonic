@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:nav="using:Avonic.Sample.Pages.Nav"
              x:Class="Avonic.Sample.Pages.NavPage">
 
@@ -14,19 +14,19 @@
             <StackPanel Spacing="8">
                 <TextBlock Name="NavStatus" Text="Loading the root" TextWrapping="Wrap" />
                 <WrapPanel ItemSpacing="12" LineSpacing="4">
-                    <c:AvonicButton Name="PopToRootButton" Content="Pop to root" Fill="Outline" Size="Small" />
-                    <c:AvonicButton Name="PushDraftButton" Content="Push a draft" Fill="Outline" Size="Small" />
-                    <c:AvonicToggle Name="AnimatedToggle" Checked="True" Content="Animated" VerticalAlignment="Center" />
-                    <c:AvonicToggle Name="SwipeToggle" Content="Swipe back" VerticalAlignment="Center" />
+                    <av:AvonicButton Name="PopToRootButton" Content="Pop to root" Fill="Outline" Size="Small" />
+                    <av:AvonicButton Name="PushDraftButton" Content="Push a draft" Fill="Outline" Size="Small" />
+                    <av:AvonicToggle Name="AnimatedToggle" Checked="True" Content="Animated" VerticalAlignment="Center" />
+                    <av:AvonicToggle Name="SwipeToggle" Content="Swipe back" VerticalAlignment="Center" />
                 </WrapPanel>
             </StackPanel>
         </Border>
-        <c:AvonicNav Name="Nav" Root="{x:Type nav:NavInboxView}">
-            <c:AvonicNav.DataTemplates>
+        <av:AvonicNav Name="Nav" Root="{x:Type nav:NavInboxView}">
+            <av:AvonicNav.DataTemplates>
                 <DataTemplate DataType="nav:NavSettingsViewModel">
                     <nav:NavSettingsView />
                 </DataTemplate>
-            </c:AvonicNav.DataTemplates>
-        </c:AvonicNav>
+            </av:AvonicNav.DataTemplates>
+        </av:AvonicNav>
     </DockPanel>
 </UserControl>

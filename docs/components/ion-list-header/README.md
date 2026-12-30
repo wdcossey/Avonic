@@ -6,17 +6,17 @@ Status: done · [#9](https://github.com/wdcossey/Avonic/issues/9)
 and the comparison with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicListHeader Content="Settings" />
+<av:AvonicListHeader Content="Settings" />
 
-<c:AvonicListHeader Color="primary" Lines="Full" Content="A colour, and a full line" />
+<av:AvonicListHeader Color="primary" Lines="Full" Content="A colour, and a full line" />
 
 <!-- A label and something else. The star is what Ionic's flex: 1 1 auto does. A button with no Fill is clear here. -->
-<c:AvonicListHeader>
+<av:AvonicListHeader>
     <Grid ColumnDefinitions="*,Auto">
-        <c:AvonicLabel Content="Recent" />
-        <c:AvonicButton Grid.Column="1" Content="More" />
+        <av:AvonicLabel Content="Recent" />
+        <av:AvonicButton Grid.Column="1" Content="More" />
     </Grid>
-</c:AvonicListHeader>
+</av:AvonicListHeader>
 ```
 
 ## API

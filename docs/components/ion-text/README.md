@@ -13,24 +13,24 @@ there are two types. The design and evidence are in [PLAN.md](PLAN.md), and the 
 
 ```xml
 <TextBlock TextWrapping="Wrap">
-    Some words and <c:AvonicTextSpan Color="primary">some coloured ones</c:AvonicTextSpan> in a sentence.
+    Some words and <av:AvonicTextSpan Color="primary">some coloured ones</av:AvonicTextSpan> in a sentence.
 </TextBlock>
 
-<c:AvonicText Color="danger">
+<av:AvonicText Color="danger">
     <StackPanel>
         <TextBlock Text="A block" />
-        <c:AvonicIcon IconName="heart" />
+        <av:AvonicIcon IconName="heart" />
     </StackPanel>
-</c:AvonicText>
+</av:AvonicText>
 
-<c:AvonicItem>
-    <c:AvonicText Color="danger" Content="In an item" />
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicText Color="danger" Content="In an item" />
+</av:AvonicItem>
 
 <!-- In a label, the TextBlock holds the class, and the span holds the colour. -->
-<c:AvonicLabel>
-    <TextBlock Classes="p"><c:AvonicTextSpan Color="danger">Red</c:AvonicTextSpan></TextBlock>
-</c:AvonicLabel>
+<av:AvonicLabel>
+    <TextBlock Classes="p"><av:AvonicTextSpan Color="danger">Red</av:AvonicTextSpan></TextBlock>
+</av:AvonicLabel>
 ```
 
 `AvonicTextSpan` isn't a control, so it only goes in a `TextBlock` or another span. Directly in a slot it shows its type's

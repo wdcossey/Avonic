@@ -1,77 +1,77 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ListPage">
 
     <ScrollViewer>
         <StackPanel>
-            <c:AvonicList>
-                <c:AvonicListHeader Content="Default lines" />
-                <c:AvonicItem Content="One" />
-                <c:AvonicItem Content="Two" />
-            </c:AvonicList>
+            <av:AvonicList>
+                <av:AvonicListHeader Content="Default lines" />
+                <av:AvonicItem Content="One" />
+                <av:AvonicItem Content="Two" />
+            </av:AvonicList>
 
-            <c:AvonicList Lines="Full">
-                <c:AvonicListHeader Content="Lines full, on the list" Lines="Full" />
-                <c:AvonicItem Content="Full" />
-                <c:AvonicItem Content="An item's own lines win" Lines="None" />
-            </c:AvonicList>
+            <av:AvonicList Lines="Full">
+                <av:AvonicListHeader Content="Lines full, on the list" Lines="Full" />
+                <av:AvonicItem Content="Full" />
+                <av:AvonicItem Content="An item's own lines win" Lines="None" />
+            </av:AvonicList>
 
-            <c:AvonicList Lines="None">
-                <c:AvonicListHeader Color="primary" Content="Lines none, and a primary header" />
-                <c:AvonicItem Content="None" />
-                <c:AvonicItem Content="None" />
-            </c:AvonicList>
+            <av:AvonicList Lines="None">
+                <av:AvonicListHeader Color="primary" Content="Lines none, and a primary header" />
+                <av:AvonicItem Content="None" />
+                <av:AvonicItem Content="None" />
+            </av:AvonicList>
 
-            <c:AvonicList Inset="True">
-                <c:AvonicItem Button="True" Detail="True" Content="Inset" />
-                <c:AvonicItem Button="True" Detail="True" Content="The last item has no border" />
-            </c:AvonicList>
-            <c:AvonicList Inset="True">
-                <c:AvonicItem Color="danger" Content="An inset list after an inset list" />
-            </c:AvonicList>
+            <av:AvonicList Inset="True">
+                <av:AvonicItem Button="True" Detail="True" Content="Inset" />
+                <av:AvonicItem Button="True" Detail="True" Content="The last item has no border" />
+            </av:AvonicList>
+            <av:AvonicList Inset="True">
+                <av:AvonicItem Color="danger" Content="An inset list after an inset list" />
+            </av:AvonicList>
 
-            <c:AvonicList>
-                <c:AvonicItemGroup>
-                    <c:AvonicItemDivider Sticky="True">
-                        <c:AvonicLabel Content="A sticky divider, in a group" />
-                    </c:AvonicItemDivider>
-                    <c:AvonicItem Content="It stays at the top" />
-                    <c:AvonicItem Content="until this group ends" />
-                    <c:AvonicItem Content="and pushes it away" />
-                </c:AvonicItemGroup>
-                <c:AvonicItemGroup>
-                    <c:AvonicItemDivider Sticky="True" Color="tertiary">
-                        <c:AvonicItemDivider.StartContent>
-                            <c:AvonicIcon IconName="heart" />
-                        </c:AvonicItemDivider.StartContent>
-                        <c:AvonicLabel Content="The next group's divider" />
-                        <c:AvonicItemDivider.EndContent>
-                            <c:AvonicIcon IconName="star" />
-                        </c:AvonicItemDivider.EndContent>
-                    </c:AvonicItemDivider>
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                    <c:AvonicItem Content="Keep scrolling" />
-                </c:AvonicItemGroup>
-            </c:AvonicList>
+            <av:AvonicList>
+                <av:AvonicItemGroup>
+                    <av:AvonicItemDivider Sticky="True">
+                        <av:AvonicLabel Content="A sticky divider, in a group" />
+                    </av:AvonicItemDivider>
+                    <av:AvonicItem Content="It stays at the top" />
+                    <av:AvonicItem Content="until this group ends" />
+                    <av:AvonicItem Content="and pushes it away" />
+                </av:AvonicItemGroup>
+                <av:AvonicItemGroup>
+                    <av:AvonicItemDivider Sticky="True" Color="tertiary">
+                        <av:AvonicItemDivider.StartContent>
+                            <av:AvonicIcon IconName="heart" />
+                        </av:AvonicItemDivider.StartContent>
+                        <av:AvonicLabel Content="The next group's divider" />
+                        <av:AvonicItemDivider.EndContent>
+                            <av:AvonicIcon IconName="star" />
+                        </av:AvonicItemDivider.EndContent>
+                    </av:AvonicItemDivider>
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                    <av:AvonicItem Content="Keep scrolling" />
+                </av:AvonicItemGroup>
+            </av:AvonicList>
         </StackPanel>
     </ScrollViewer>
 

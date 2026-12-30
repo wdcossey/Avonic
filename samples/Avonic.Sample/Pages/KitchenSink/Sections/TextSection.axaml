@@ -1,57 +1,57 @@
 <ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:av="https://github.com/wdcossey/Avonic"
                        xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
                        x:Class="Avonic.Sample.Pages.KitchenSink.TextSection"
                        Title="Text and labels">
 
     <!-- ion-label, ion-note, ion-text, ion-badge. Ionic's markup for the same: tools/kitchen-sink/sections/text.html. -->
     <StackPanel>
-        <c:AvonicList>
-            <c:AvonicItem>
-                <c:AvonicLabel Content="A label" />
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+        <av:AvonicList>
+            <av:AvonicItem>
+                <av:AvonicLabel Content="A label" />
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <StackPanel>
                         <TextBlock Classes="h2" Text="A heading in a label" />
                         <TextBlock Classes="p" Text="And a paragraph under it, long enough to be cut off at the end of the line" />
                     </StackPanel>
-                </c:AvonicLabel>
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicLabel Classes="ion-text-wrap"
-                               Content="A label that wraps: long enough to need a second line on a phone's width" />
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicLabel Content="A note at the end" />
-                <c:AvonicItem.EndContent>
-                    <c:AvonicNote Content="Note" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicLabel Content="A badge at the end" />
-                <c:AvonicItem.EndContent>
-                    <c:AvonicBadge Content="22" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicLabel Position="Stacked" Content="A stacked label" />
-                <c:AvonicItem.EndContent>
-                    <c:AvonicNote Content="And a note" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-        </c:AvonicList>
+                </av:AvonicLabel>
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel Classes="ion-text-wrap"
+                                Content="A label that wraps: long enough to need a second line on a phone's width" />
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel Content="A note at the end" />
+                <av:AvonicItem.EndContent>
+                    <av:AvonicNote Content="Note" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel Content="A badge at the end" />
+                <av:AvonicItem.EndContent>
+                    <av:AvonicBadge Content="22" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel Position="Stacked" Content="A stacked label" />
+                <av:AvonicItem.EndContent>
+                    <av:AvonicNote Content="And a note" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+        </av:AvonicList>
 
         <StackPanel Margin="16,8" Spacing="8">
-            <TextBlock TextWrapping="Wrap">Plain words and <c:AvonicTextSpan Color="danger">some red ones</c:AvonicTextSpan> in one sentence.</TextBlock>
-            <c:AvonicText Color="success" Content="A block of ion-text" />
+            <TextBlock TextWrapping="Wrap">Plain words and <av:AvonicTextSpan Color="danger">some red ones</av:AvonicTextSpan> in one sentence.</TextBlock>
+            <av:AvonicText Color="success" Content="A block of ion-text" />
             <StackPanel Orientation="Horizontal" Spacing="4">
-                <c:AvonicBadge Content="22" />
-                <c:AvonicBadge Color="danger" Content="99+" />
-                <c:AvonicBadge Color="success" Content="New" />
-                <c:AvonicNote Content="A note" />
-                <c:AvonicNote Color="danger" Content="A red note" />
+                <av:AvonicBadge Content="22" />
+                <av:AvonicBadge Color="danger" Content="99+" />
+                <av:AvonicBadge Color="success" Content="New" />
+                <av:AvonicNote Content="A note" />
+                <av:AvonicNote Color="danger" Content="A red note" />
             </StackPanel>
         </StackPanel>
     </StackPanel>

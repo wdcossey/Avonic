@@ -1,11 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.AppPage">
 
     <!-- ion-app around a page, so that the back button, and the keyboard's events are started while it's shown.
          The shell's own back still takes the page back when nothing here takes it. -->
-    <c:AvonicApp Name="App">
+    <av:AvonicApp Name="App">
         <Grid RowDefinitions="Auto,*,Auto">
             <Border Background="#F4F5F8" Padding="8">
                 <StackPanel>
@@ -19,14 +19,14 @@
                 </StackPanel>
             </Border>
 
-            <c:AvonicContent Name="Main" Grid.Row="1">
+            <av:AvonicContent Name="Main" Grid.Row="1">
                 <StackPanel Name="Rows" />
-            </c:AvonicContent>
+            </av:AvonicContent>
 
             <Border Grid.Row="2" Background="#F4F5F8" Padding="8">
                 <TextBlock Name="Status" TextWrapping="Wrap" Text="Press back, or open the keyboard on the last row" />
             </Border>
         </Grid>
-    </c:AvonicApp>
+    </av:AvonicApp>
 
 </UserControl>

@@ -1,101 +1,101 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ChipPage">
 
     <ScrollViewer>
         <StackPanel Margin="8">
             <WrapPanel>
-                <c:AvonicChip>
-                    <c:AvonicLabel Content="Default" />
-                </c:AvonicChip>
-                <c:AvonicChip Outline="True">
-                    <c:AvonicLabel Content="Outline" />
-                </c:AvonicChip>
-                <c:AvonicChip IsEnabled="False">
-                    <c:AvonicLabel Content="Disabled" />
-                </c:AvonicChip>
+                <av:AvonicChip>
+                    <av:AvonicLabel Content="Default" />
+                </av:AvonicChip>
+                <av:AvonicChip Outline="True">
+                    <av:AvonicLabel Content="Outline" />
+                </av:AvonicChip>
+                <av:AvonicChip IsEnabled="False">
+                    <av:AvonicLabel Content="Disabled" />
+                </av:AvonicChip>
             </WrapPanel>
 
             <WrapPanel>
-                <c:AvonicChip Color="primary">
-                    <c:AvonicLabel Content="Primary" />
-                </c:AvonicChip>
-                <c:AvonicChip Color="primary" Outline="True">
-                    <c:AvonicLabel Content="Outline" />
-                </c:AvonicChip>
-                <c:AvonicChip Color="danger">
-                    <c:AvonicIcon IconName="heart" />
-                    <c:AvonicLabel Content="Danger" />
-                </c:AvonicChip>
-                <c:AvonicChip Color="success" Outline="True">
-                    <c:AvonicIcon IconName="checkmark-circle" />
-                    <c:AvonicLabel Content="Success" />
-                </c:AvonicChip>
+                <av:AvonicChip Color="primary">
+                    <av:AvonicLabel Content="Primary" />
+                </av:AvonicChip>
+                <av:AvonicChip Color="primary" Outline="True">
+                    <av:AvonicLabel Content="Outline" />
+                </av:AvonicChip>
+                <av:AvonicChip Color="danger">
+                    <av:AvonicIcon IconName="heart" />
+                    <av:AvonicLabel Content="Danger" />
+                </av:AvonicChip>
+                <av:AvonicChip Color="success" Outline="True">
+                    <av:AvonicIcon IconName="checkmark-circle" />
+                    <av:AvonicLabel Content="Success" />
+                </av:AvonicChip>
             </WrapPanel>
 
             <WrapPanel>
-                <c:AvonicChip>
-                    <c:AvonicIcon IconName="pin" />
-                    <c:AvonicLabel Content="Icon start" />
-                </c:AvonicChip>
-                <c:AvonicChip>
-                    <c:AvonicLabel Content="Icon end" />
-                    <c:AvonicIcon IconName="close-circle" />
-                </c:AvonicChip>
-                <c:AvonicChip>
-                    <c:AvonicIcon IconName="star" />
-                </c:AvonicChip>
-                <c:AvonicChip Focusable="True">
-                    <c:AvonicLabel Content="Focusable" />
-                </c:AvonicChip>
+                <av:AvonicChip>
+                    <av:AvonicIcon IconName="pin" />
+                    <av:AvonicLabel Content="Icon start" />
+                </av:AvonicChip>
+                <av:AvonicChip>
+                    <av:AvonicLabel Content="Icon end" />
+                    <av:AvonicIcon IconName="close-circle" />
+                </av:AvonicChip>
+                <av:AvonicChip>
+                    <av:AvonicIcon IconName="star" />
+                </av:AvonicChip>
+                <av:AvonicChip Focusable="True">
+                    <av:AvonicLabel Content="Focusable" />
+                </av:AvonicChip>
             </WrapPanel>
 
-            <c:AvonicChip>
-                <c:AvonicLabel Content="A long label wraps, and the chip grows to the width of the page and no further" />
-            </c:AvonicChip>
+            <av:AvonicChip>
+                <av:AvonicLabel Content="A long label wraps, and the chip grows to the width of the page and no further" />
+            </av:AvonicChip>
 
-            <c:AvonicChip FlowDirection="RightToLeft">
-                <c:AvonicIcon IconName="pin" />
-                <c:AvonicLabel Content="RTL" />
-                <c:AvonicIcon IconName="close-circle" />
-            </c:AvonicChip>
+            <av:AvonicChip FlowDirection="RightToLeft">
+                <av:AvonicIcon IconName="pin" />
+                <av:AvonicLabel Content="RTL" />
+                <av:AvonicIcon IconName="close-circle" />
+            </av:AvonicChip>
 
             <!-- Click, an extension: every tap counts, a quick second one too. -->
             <WrapPanel>
-                <c:AvonicChip Name="FilterChip" Click="OnFilterClick">
-                    <c:AvonicIcon IconName="funnel" />
-                    <c:AvonicLabel Content="Filter: off" />
-                </c:AvonicChip>
+                <av:AvonicChip Name="FilterChip" Click="OnFilterClick">
+                    <av:AvonicIcon IconName="funnel" />
+                    <av:AvonicLabel Content="Filter: off" />
+                </av:AvonicChip>
                 <TextBlock Name="ClickCount" Text="0 clicks" VerticalAlignment="Center" Margin="8,0" />
             </WrapPanel>
 
-            <c:AvonicList>
-                <c:AvonicItem>
-                    <c:AvonicItem.StartContent>
-                        <c:AvonicChip>
-                            <c:AvonicLabel Content="Start" />
-                        </c:AvonicChip>
-                    </c:AvonicItem.StartContent>
-                    <c:AvonicLabel Content="A chip at the start" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicLabel Content="In an item" />
-                    <c:AvonicItem.EndContent>
-                        <c:AvonicChip>
-                            <c:AvonicLabel Content="Chip" />
-                        </c:AvonicChip>
-                    </c:AvonicItem.EndContent>
-                </c:AvonicItem>
-                <c:AvonicItemDivider>
-                    <c:AvonicLabel Content="In a divider" />
-                    <c:AvonicItemDivider.EndContent>
-                        <c:AvonicChip>
-                            <c:AvonicLabel Content="Chip" />
-                        </c:AvonicChip>
-                    </c:AvonicItemDivider.EndContent>
-                </c:AvonicItemDivider>
-            </c:AvonicList>
+            <av:AvonicList>
+                <av:AvonicItem>
+                    <av:AvonicItem.StartContent>
+                        <av:AvonicChip>
+                            <av:AvonicLabel Content="Start" />
+                        </av:AvonicChip>
+                    </av:AvonicItem.StartContent>
+                    <av:AvonicLabel Content="A chip at the start" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicLabel Content="In an item" />
+                    <av:AvonicItem.EndContent>
+                        <av:AvonicChip>
+                            <av:AvonicLabel Content="Chip" />
+                        </av:AvonicChip>
+                    </av:AvonicItem.EndContent>
+                </av:AvonicItem>
+                <av:AvonicItemDivider>
+                    <av:AvonicLabel Content="In a divider" />
+                    <av:AvonicItemDivider.EndContent>
+                        <av:AvonicChip>
+                            <av:AvonicLabel Content="Chip" />
+                        </av:AvonicChip>
+                    </av:AvonicItemDivider.EndContent>
+                </av:AvonicItemDivider>
+            </av:AvonicList>
         </StackPanel>
     </ScrollViewer>
 

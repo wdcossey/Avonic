@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:vm="using:Avonic.Starter.ViewModels"
              x:Class="Avonic.Starter.Views.TasksPage"
              x:DataType="vm:TasksViewModel">
@@ -9,79 +9,79 @@
          and filter, and the list, from its ItemsSource. Tap a task's checkbox to tick it, or the rest of its row to push its page; swipe it left to delete it, with Undo in a
          toast; pull the list down to refresh it; the fab opens a form to add one. -->
     <Grid RowDefinitions="Auto,*">
-        <c:AvonicHeader>
-            <c:AvonicToolbar>
-                <c:AvonicTitle Content="Tasks" />
-            </c:AvonicToolbar>
-            <c:AvonicToolbar>
-                <c:AvonicSearchbar Placeholder="Search tasks" Value="{Binding Search}" />
-            </c:AvonicToolbar>
-            <c:AvonicToolbar>
-                <c:AvonicSegment Value="{Binding Filter}">
-                    <c:AvonicSegmentButton Value="all"><c:AvonicLabel Content="All" /></c:AvonicSegmentButton>
-                    <c:AvonicSegmentButton Value="active"><c:AvonicLabel Content="Active" /></c:AvonicSegmentButton>
-                    <c:AvonicSegmentButton Value="done"><c:AvonicLabel Content="Done" /></c:AvonicSegmentButton>
-                </c:AvonicSegment>
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
+        <av:AvonicHeader>
+            <av:AvonicToolbar>
+                <av:AvonicTitle Content="Tasks" />
+            </av:AvonicToolbar>
+            <av:AvonicToolbar>
+                <av:AvonicSearchbar Placeholder="Search tasks" Value="{Binding Search}" />
+            </av:AvonicToolbar>
+            <av:AvonicToolbar>
+                <av:AvonicSegment Value="{Binding Filter}">
+                    <av:AvonicSegmentButton Value="all"><av:AvonicLabel Content="All" /></av:AvonicSegmentButton>
+                    <av:AvonicSegmentButton Value="active"><av:AvonicLabel Content="Active" /></av:AvonicSegmentButton>
+                    <av:AvonicSegmentButton Value="done"><av:AvonicLabel Content="Done" /></av:AvonicSegmentButton>
+                </av:AvonicSegment>
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
 
-        <c:AvonicContent Grid.Row="1">
-            <c:AvonicContent.FixedContent>
+        <av:AvonicContent Grid.Row="1">
+            <av:AvonicContent.FixedContent>
                 <Panel>
-                    <c:AvonicRefresher Name="Refresher" IonRefresh="OnRefresh">
-                        <c:AvonicRefresherContent />
-                    </c:AvonicRefresher>
-                    <c:AvonicFab Horizontal="End" Vertical="Bottom">
-                        <c:AvonicFabButton Name="AddButton" Click="OnAdd" AutomationProperties.Name="Add a task">
-                            <c:AvonicIcon IconName="add" />
-                        </c:AvonicFabButton>
-                    </c:AvonicFab>
+                    <av:AvonicRefresher Name="Refresher" IonRefresh="OnRefresh">
+                        <av:AvonicRefresherContent />
+                    </av:AvonicRefresher>
+                    <av:AvonicFab Horizontal="End" Vertical="Bottom">
+                        <av:AvonicFabButton Name="AddButton" Click="OnAdd" AutomationProperties.Name="Add a task">
+                            <av:AvonicIcon IconName="add" />
+                        </av:AvonicFabButton>
+                    </av:AvonicFab>
                 </Panel>
-            </c:AvonicContent.FixedContent>
+            </av:AvonicContent.FixedContent>
 
             <StackPanel>
-                <c:AvonicList Name="List" ItemsSource="{Binding Visible}">
+                <av:AvonicList Name="List" ItemsSource="{Binding Visible}">
                     <!-- Makes the rows near the screen only, as they scroll into view; without it every task has its row from the
                          start, however long the list. CacheLength is how far past the screen it makes them, half a screen each
                          way, so that Tab always has a next row to go to. The panel keeps its rows in the order it made them, so
                          once a long list has been scrolled up, Tab goes through them in that order, not the list's. -->
-                    <c:AvonicList.ItemsPanel>
+                    <av:AvonicList.ItemsPanel>
                         <ItemsPanelTemplate>
                             <VirtualizingStackPanel CacheLength="0.5" />
                         </ItemsPanelTemplate>
-                    </c:AvonicList.ItemsPanel>
-                    <c:AvonicList.ItemTemplate>
+                    </av:AvonicList.ItemsPanel>
+                    <av:AvonicList.ItemTemplate>
                         <DataTemplate x:DataType="vm:TodoViewModel">
-                            <c:AvonicItemSliding>
-                                <c:AvonicItem Button="True" Click="OnOpen">
-                                    <c:AvonicItem.StartContent>
-                                        <c:AvonicCheckbox Checked="{Binding Done}" AutomationProperties.Name="{Binding Title}"
-                                                          PointerPressed="OnCheckboxPressed" />
-                                    </c:AvonicItem.StartContent>
-                                    <c:AvonicLabel Classes="ion-text-nowrap">
+                            <av:AvonicItemSliding>
+                                <av:AvonicItem Button="True" Click="OnOpen">
+                                    <av:AvonicItem.StartContent>
+                                        <av:AvonicCheckbox Checked="{Binding Done}" AutomationProperties.Name="{Binding Title}"
+                                                           PointerPressed="OnCheckboxPressed" />
+                                    </av:AvonicItem.StartContent>
+                                    <av:AvonicLabel Classes="ion-text-nowrap">
                                         <StackPanel>
                                             <TextBlock Classes="h3" Text="{Binding ListTitle}" Classes.done="{Binding Done}" />
                                             <TextBlock Classes="p" Text="{Binding Notes}" IsVisible="{Binding HasNotes}" />
                                         </StackPanel>
-                                    </c:AvonicLabel>
-                                    <c:AvonicItem.EndContent>
-                                        <c:AvonicBadge Color="{Binding PriorityColor}" Content="{Binding PriorityText}" />
-                                    </c:AvonicItem.EndContent>
-                                </c:AvonicItem>
-                                <c:AvonicItemOptions>
-                                    <c:AvonicItemOption Color="danger" Expandable="True" Content="Delete" Click="OnDelete">
-                                        <c:AvonicItemOption.TopContent>
-                                            <c:AvonicIcon IconName="trash" />
-                                        </c:AvonicItemOption.TopContent>
-                                    </c:AvonicItemOption>
-                                </c:AvonicItemOptions>
-                            </c:AvonicItemSliding>
+                                    </av:AvonicLabel>
+                                    <av:AvonicItem.EndContent>
+                                        <av:AvonicBadge Color="{Binding PriorityColor}" Content="{Binding PriorityText}" />
+                                    </av:AvonicItem.EndContent>
+                                </av:AvonicItem>
+                                <av:AvonicItemOptions>
+                                    <av:AvonicItemOption Color="danger" Expandable="True" Content="Delete" Click="OnDelete">
+                                        <av:AvonicItemOption.TopContent>
+                                            <av:AvonicIcon IconName="trash" />
+                                        </av:AvonicItemOption.TopContent>
+                                    </av:AvonicItemOption>
+                                </av:AvonicItemOptions>
+                            </av:AvonicItemSliding>
                         </DataTemplate>
-                    </c:AvonicList.ItemTemplate>
-                </c:AvonicList>
+                    </av:AvonicList.ItemTemplate>
+                </av:AvonicList>
                 <TextBlock Classes="empty" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
             </StackPanel>
-        </c:AvonicContent>
+        </av:AvonicContent>
     </Grid>
 
 </UserControl>

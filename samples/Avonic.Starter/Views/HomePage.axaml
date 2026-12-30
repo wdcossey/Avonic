@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:vm="using:Avonic.Starter.ViewModels"
              x:Class="Avonic.Starter.Views.HomePage"
              x:DataType="vm:MainViewModel">
@@ -8,13 +8,13 @@
     <!-- The home tab: a welcome card, the tasks' progress in a second card, and where to start in the code. A page is a header and
          a content, as an Ionic page is. -->
     <Grid RowDefinitions="Auto,*">
-        <c:AvonicHeader>
-            <c:AvonicToolbar>
-                <c:AvonicTitle Content="Home" />
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
+        <av:AvonicHeader>
+            <av:AvonicToolbar>
+                <av:AvonicTitle Content="Home" />
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
 
-        <c:AvonicContent Grid.Row="1">
+        <av:AvonicContent Grid.Row="1">
             <StackPanel>
                 <!-- A list's items keep clear of a phone's camera and its bar in landscape by themselves; cards, as Ionic's, don't. -->
                 <DockPanel>
@@ -22,101 +22,101 @@
                     <Border DockPanel.Dock="Right" Width="{DynamicResource Avonic.SafeAreaRight}" />
                     <!-- CSS collapses the margins between cards to 10, and Avalonia adds them up to 20. -->
                     <StackPanel Spacing="-10">
-                        <c:AvonicCard>
+                        <av:AvonicCard>
                             <StackPanel>
-                                <c:AvonicCardHeader>
+                                <av:AvonicCardHeader>
                                     <StackPanel>
-                                        <c:AvonicCardSubtitle Content="Avonic Starter" />
-                                        <c:AvonicCardTitle Content="Welcome" />
+                                        <av:AvonicCardSubtitle Content="Avonic Starter" />
+                                        <av:AvonicCardTitle Content="Welcome" />
                                     </StackPanel>
-                                </c:AvonicCardHeader>
-                                <c:AvonicCardContent Content="A small app made with Avonic, Ionic's components for Avalonia. Copy it, rename it and make it yours: every page is in Views/, and the settings show how to theme it." />
+                                </av:AvonicCardHeader>
+                                <av:AvonicCardContent Content="A small app made with Avonic, Ionic's components for Avalonia. Copy it, rename it and make it yours: every page is in Views/, and the settings show how to theme it." />
                                 <StackPanel Orientation="Horizontal" Margin="8,0,8,8">
-                                    <c:AvonicButton Fill="Clear" Content="Settings" Click="OnSettings">
-                                        <c:AvonicButton.StartContent>
-                                            <c:AvonicIcon IconName="color-palette-outline" />
-                                        </c:AvonicButton.StartContent>
-                                    </c:AvonicButton>
-                                    <c:AvonicButton Fill="Clear" Content="Components" Click="OnRepository">
-                                        <c:AvonicButton.StartContent>
-                                            <c:AvonicIcon IconName="logo-github" />
-                                        </c:AvonicButton.StartContent>
-                                    </c:AvonicButton>
+                                    <av:AvonicButton Fill="Clear" Content="Settings" Click="OnSettings">
+                                        <av:AvonicButton.StartContent>
+                                            <av:AvonicIcon IconName="color-palette-outline" />
+                                        </av:AvonicButton.StartContent>
+                                    </av:AvonicButton>
+                                    <av:AvonicButton Fill="Clear" Content="Components" Click="OnRepository">
+                                        <av:AvonicButton.StartContent>
+                                            <av:AvonicIcon IconName="logo-github" />
+                                        </av:AvonicButton.StartContent>
+                                    </av:AvonicButton>
                                 </StackPanel>
                             </StackPanel>
-                        </c:AvonicCard>
+                        </av:AvonicCard>
 
-                        <c:AvonicCard>
+                        <av:AvonicCard>
                             <StackPanel>
-                                <c:AvonicCardHeader>
+                                <av:AvonicCardHeader>
                                     <StackPanel>
-                                        <c:AvonicCardSubtitle Content="Today" />
-                                        <c:AvonicCardTitle Content="Your tasks" />
+                                        <av:AvonicCardSubtitle Content="Today" />
+                                        <av:AvonicCardTitle Content="Your tasks" />
                                     </StackPanel>
-                                </c:AvonicCardHeader>
-                                <c:AvonicCardContent>
+                                </av:AvonicCardHeader>
+                                <av:AvonicCardContent>
                                     <StackPanel Spacing="12">
                                         <TextBlock Text="{Binding Tasks.Summary}" />
-                                        <c:AvonicProgressBar Value="{Binding Tasks.Progress}" />
+                                        <av:AvonicProgressBar Value="{Binding Tasks.Progress}" />
                                     </StackPanel>
-                                </c:AvonicCardContent>
-                                <c:AvonicButton Fill="Solid" Expand="Block" Content="Open tasks" Margin="16,0,16,16" Click="OnTasks" />
+                                </av:AvonicCardContent>
+                                <av:AvonicButton Fill="Solid" Expand="Block" Content="Open tasks" Margin="16,0,16,16" Click="OnTasks" />
                             </StackPanel>
-                        </c:AvonicCard>
+                        </av:AvonicCard>
                     </StackPanel>
                 </DockPanel>
 
-                <c:AvonicList>
-                    <c:AvonicListHeader>
-                        <c:AvonicLabel Content="Getting started" />
-                    </c:AvonicListHeader>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="layers-outline" Color="primary" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel>
+                <av:AvonicList>
+                    <av:AvonicListHeader>
+                        <av:AvonicLabel Content="Getting started" />
+                    </av:AvonicListHeader>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="layers-outline" Color="primary" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel>
                             <StackPanel>
                                 <TextBlock Classes="h3" Text="Pages" />
                                 <TextBlock Classes="p" Text="Views/: a header, a toolbar and a content each" />
                             </StackPanel>
-                        </c:AvonicLabel>
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="git-branch-outline" Color="primary" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel>
+                        </av:AvonicLabel>
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="git-branch-outline" Color="primary" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel>
                             <StackPanel>
                                 <TextBlock Classes="h3" Text="View models" />
                                 <TextBlock Classes="p" Text="ViewModels/: bound both ways to Avonic's controls" />
                             </StackPanel>
-                        </c:AvonicLabel>
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="color-palette-outline" Color="primary" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel>
+                        </av:AvonicLabel>
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="color-palette-outline" Color="primary" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel>
                             <StackPanel>
                                 <TextBlock Classes="h3" Text="Theme" />
                                 <TextBlock Classes="p" Text="Services/ThemeService.cs: dark palette and primary colour" />
                             </StackPanel>
-                        </c:AvonicLabel>
-                    </c:AvonicItem>
-                    <c:AvonicItem Lines="None">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="save-outline" Color="primary" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel>
+                        </av:AvonicLabel>
+                    </av:AvonicItem>
+                    <av:AvonicItem Lines="None">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="save-outline" Color="primary" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel>
                             <StackPanel>
                                 <TextBlock Classes="h3" Text="Saving" />
                                 <TextBlock Classes="p" Text="Services/JsonStore.cs: settings and tasks as JSON" />
                             </StackPanel>
-                        </c:AvonicLabel>
-                    </c:AvonicItem>
-                </c:AvonicList>
+                        </av:AvonicLabel>
+                    </av:AvonicItem>
+                </av:AvonicList>
             </StackPanel>
-        </c:AvonicContent>
+        </av:AvonicContent>
     </Grid>
 
 </UserControl>

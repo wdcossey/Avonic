@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.SampleShell"
              Background="White">
 
@@ -11,7 +11,7 @@
             <DockPanel Height="55" VerticalAlignment="Center" Margin="8,0">
                 <Button Name="BackButton" DockPanel.Dock="Left" IsVisible="False" Click="OnBack"
                         AutomationProperties.Name="Back" VerticalAlignment="Center">
-                    <c:AvonicIcon IconName="arrow-back-sharp" FontSize="24" />
+                    <av:AvonicIcon IconName="arrow-back-sharp" FontSize="24" />
                 </Button>
                 <TextBlock Name="PageTitle" Text="Avonic" FontSize="20" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="8,0" />

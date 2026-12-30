@@ -15,25 +15,25 @@ after load reaches it. Already so before Ionic 9; pinned by `AttributeForwarding
 raises no change of the name ([Avalonia issues](../../infra/avalonia-issues.md)).
 
 ```xml
-<c:AvonicTabs IonTabsDidChange="OnTabChanged">
+<av:AvonicTabs IonTabsDidChange="OnTabChanged">
     <Panel>
-        <c:AvonicTab Tab="home"><local:HomePage /></c:AvonicTab>
-        <c:AvonicTab Tab="radio" Component="{x:Type local:RadioPage}" />
+        <av:AvonicTab Tab="home"><local:HomePage /></av:AvonicTab>
+        <av:AvonicTab Tab="radio" Component="{x:Type local:RadioPage}" />
     </Panel>
-    <c:AvonicTabs.BottomContent>
-        <c:AvonicTabBar>
-            <c:AvonicTabButton Tab="home">
-                <c:AvonicIcon IconName="home" />
-                <c:AvonicLabel Content="Home" />
-            </c:AvonicTabButton>
-            <c:AvonicTabButton Tab="radio">
-                <c:AvonicIcon IconName="radio" />
-                <c:AvonicLabel Content="Radio" />
-                <c:AvonicBadge Content="6" />
-            </c:AvonicTabButton>
-        </c:AvonicTabBar>
-    </c:AvonicTabs.BottomContent>
-</c:AvonicTabs>
+    <av:AvonicTabs.BottomContent>
+        <av:AvonicTabBar>
+            <av:AvonicTabButton Tab="home">
+                <av:AvonicIcon IconName="home" />
+                <av:AvonicLabel Content="Home" />
+            </av:AvonicTabButton>
+            <av:AvonicTabButton Tab="radio">
+                <av:AvonicIcon IconName="radio" />
+                <av:AvonicLabel Content="Radio" />
+                <av:AvonicBadge Content="6" />
+            </av:AvonicTabButton>
+        </av:AvonicTabBar>
+    </av:AvonicTabs.BottomContent>
+</av:AvonicTabs>
 ```
 
 ## How it fits together
@@ -62,8 +62,8 @@ raises no change of the name ([Avalonia issues](../../infra/avalonia-issues.md))
 Either way the page is made when the tab is first shown, and kept while the tab is hidden:
 
 ```xml
-<c:AvonicTab Tab="home" Component="{Binding Home}" />
-<c:AvonicTab Tab="home" Content="{Binding Home}" />
+<av:AvonicTab Tab="home" Component="{Binding Home}" />
+<av:AvonicTab Tab="home" Content="{Binding Home}" />
 ```
 
 with a template in the app's `DataTemplates`, `<DataTemplate x:DataType="vm:HomeViewModel"><local:HomePage /></DataTemplate>`, or a

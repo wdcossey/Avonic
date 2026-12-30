@@ -17,32 +17,32 @@ The menu and the main content are its items, the menu first, as in Ionic. `Conte
 items; the menu's `ContentId` names it too:
 
 ```xml
-<c:AvonicSplitPane ContentId="MainContent" When="md">
-    <c:AvonicMenu ContentId="MainContent">
-        <c:AvonicContent>
-            <c:AvonicList>
-                <c:AvonicMenuToggle>
-                    <c:AvonicItem Button="True" Content="Inbox" />
-                </c:AvonicMenuToggle>
-            </c:AvonicList>
-        </c:AvonicContent>
-    </c:AvonicMenu>
+<av:AvonicSplitPane ContentId="MainContent" When="md">
+    <av:AvonicMenu ContentId="MainContent">
+        <av:AvonicContent>
+            <av:AvonicList>
+                <av:AvonicMenuToggle>
+                    <av:AvonicItem Button="True" Content="Inbox" />
+                </av:AvonicMenuToggle>
+            </av:AvonicList>
+        </av:AvonicContent>
+    </av:AvonicMenu>
 
     <DockPanel Name="MainContent">
-        <c:AvonicHeader DockPanel.Dock="Top">
-            <c:AvonicToolbar>
-                <c:AvonicToolbar.StartContent>
-                    <c:AvonicButtons>
+        <av:AvonicHeader DockPanel.Dock="Top">
+            <av:AvonicToolbar>
+                <av:AvonicToolbar.StartContent>
+                    <av:AvonicButtons>
                         <!-- Hidden while the side shows, as its menu can't open then. -->
-                        <c:AvonicMenuButton />
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.StartContent>
-                <c:AvonicTitle Content="Page" />
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
-        <c:AvonicContent />
+                        <av:AvonicMenuButton />
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.StartContent>
+                <av:AvonicTitle Content="Page" />
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
+        <av:AvonicContent />
     </DockPanel>
-</c:AvonicSplitPane>
+</av:AvonicSplitPane>
 ```
 
 `When` takes `True` or `False`, a shortcut (`xs`, `sm`, `md`, `lg`, `xl`, the grid's breakpoints, or `never`) or a CSS media query

@@ -13,15 +13,15 @@ choose: an [`AvonicAlert`](../ion-alert/README.md), an [`AvonicActionSheet`](../
 ## Usage
 
 ```xml
-<c:AvonicItem>
-    <c:AvonicSelect Label="Fruit" Placeholder="Pick one" Interface="Popover" IonChange="OnFruit">
-        <c:AvonicSelectOption Value="apple">Apple</c:AvonicSelectOption>
-        <c:AvonicSelectOption Value="banana" Description="Yellow and long">Banana</c:AvonicSelectOption>
-        <c:AvonicSelectOption Value="cherry" IsEnabled="False">Cherry</c:AvonicSelectOption>
-    </c:AvonicSelect>
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicSelect Label="Fruit" Placeholder="Pick one" Interface="Popover" IonChange="OnFruit">
+        <av:AvonicSelectOption Value="apple">Apple</av:AvonicSelectOption>
+        <av:AvonicSelectOption Value="banana" Description="Yellow and long">Banana</av:AvonicSelectOption>
+        <av:AvonicSelectOption Value="cherry" IsEnabled="False">Cherry</av:AvonicSelectOption>
+    </av:AvonicSelect>
+</av:AvonicItem>
 
-<c:AvonicSelect Label="Toppings" LabelPlacement="Floating" Fill="Outline" Multiple="True" />
+<av:AvonicSelect Label="Toppings" LabelPlacement="Floating" Fill="Outline" Multiple="True" />
 ```
 
 Options from a view model's collection are [`ItemsSource`](#options-from-data).
@@ -205,13 +205,13 @@ the item's `Resources` while the class is on. Its entries are `StaticResource`s 
 `ItemsSource`, with an `ItemTemplate` whose root is an `AvonicSelectOption` ([the other groups](../../infra/groups-from-data/README.md)):
 
 ```xml
-<c:AvonicSelect Label="Country" ItemsSource="{Binding Countries}" Value="{Binding CountryCode}">
-    <c:AvonicSelect.ItemTemplate>
+<av:AvonicSelect Label="Country" ItemsSource="{Binding Countries}" Value="{Binding CountryCode}">
+    <av:AvonicSelect.ItemTemplate>
         <DataTemplate>
-            <c:AvonicSelectOption Value="{Binding Code}" Content="{Binding Name}" IsEnabled="{Binding ShipsTo}" />
+            <av:AvonicSelectOption Value="{Binding Code}" Content="{Binding Name}" IsEnabled="{Binding ShipsTo}" />
         </DataTemplate>
-    </c:AvonicSelect.ItemTemplate>
-</c:AvonicSelect>
+    </av:AvonicSelect.ItemTemplate>
+</av:AvonicSelect>
 ```
 
 ```csharp
@@ -224,7 +224,7 @@ public string? CountryCode { get; set; }    // raise PropertyChanged too, if the
 Or with no template, where the value is the item itself, and `DisplayMemberBinding` its text (without one, the item's `ToString()`):
 
 ```xml
-<c:AvonicSelect Label="Country" ItemsSource="{Binding Countries}" DisplayMemberBinding="{Binding Name}" Value="{Binding Country}" />
+<av:AvonicSelect Label="Country" ItemsSource="{Binding Countries}" DisplayMemberBinding="{Binding Name}" Value="{Binding Country}" />
 ```
 
 - **The collection is followed** if it's an `INotifyCollectionChanged`, also while an interface is open, and so are an item's own changes

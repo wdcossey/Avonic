@@ -11,12 +11,12 @@ A box `1em` square showing one SVG, in the current text colour, or, with no SVG,
 ## Usage
 
 ```xml
-xmlns:c="using:Avonic.Components.Controls"
+xmlns:av="https://github.com/wdcossey/Avonic"
 
-<c:AvonicIcon IconName="heart" />
-<c:AvonicIcon IconName="search-sharp" Size="Large" />
-<c:AvonicIcon IconName="alert-circle" Color="danger" FontSize="24" />
-<c:AvonicIcon Src="avares://MyApp/Assets/logo.svg" />
+<av:AvonicIcon IconName="heart" />
+<av:AvonicIcon IconName="search-sharp" Size="Large" />
+<av:AvonicIcon IconName="alert-circle" Color="danger" FontSize="24" />
+<av:AvonicIcon Src="avares://MyApp/Assets/logo.svg" />
 ```
 
 **Note `IconName`, not `Name`.** `Name` is Avalonia's own element name, so Ionic's `name` prop can't use it.
@@ -104,9 +104,9 @@ With no SVG, the icon shows its `Content`, Ionic's default slot (ionicons 8.1.0)
 Material Symbols, which the app supplies.
 
 ```xml
-<c:AvonicIcon FontSize="24">
+<av:AvonicIcon FontSize="24">
     <TextBlock FontFamily="avares://MyApp/Assets#Material Symbols Outlined" Text="home" />
-</c:AvonicIcon>
+</av:AvonicIcon>
 ```
 
 The content is centred in the `1em` box, and a wider one overflows both sides, unclipped. It's at the icon's size,

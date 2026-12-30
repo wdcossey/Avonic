@@ -1,30 +1,30 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:vm="using:AVONIC_PAGE_NAMESPACE.ViewModels"
              x:Class="AVONIC_PAGE_NAMESPACE.Views.AVONIC_PAGE_CLASSPage"
              x:DataType="vm:AVONIC_PAGE_CLASSViewModel">
 
     <Grid RowDefinitions="Auto,*">
-        <c:AvonicHeader>
-            <c:AvonicToolbar>
-                <c:AvonicToolbar.StartContent>
-                    <c:AvonicButtons>
+        <av:AvonicHeader>
+            <av:AvonicToolbar>
+                <av:AvonicToolbar.StartContent>
+                    <av:AvonicButtons>
                         <!-- Shown once the page is pushed on an AvonicNav. -->
-                        <c:AvonicBackButton />
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.StartContent>
-                <c:AvonicTitle Content="{Binding Title}" />
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
+                        <av:AvonicBackButton />
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.StartContent>
+                <av:AvonicTitle Content="{Binding Title}" />
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
 
-        <c:AvonicContent Grid.Row="1">
-            <c:AvonicList>
-                <c:AvonicItem Lines="None">
-                    <c:AvonicLabel Content="{Binding Title}" />
-                </c:AvonicItem>
-            </c:AvonicList>
-        </c:AvonicContent>
+        <av:AvonicContent Grid.Row="1">
+            <av:AvonicList>
+                <av:AvonicItem Lines="None">
+                    <av:AvonicLabel Content="{Binding Title}" />
+                </av:AvonicItem>
+            </av:AvonicList>
+        </av:AvonicContent>
     </Grid>
 
 </UserControl>

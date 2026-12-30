@@ -1,40 +1,40 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.RangePage">
 
     <!-- The same ranges as the reference render at the top of docs/components/ion-range/COMPARISON.md, then one that reports
          its events. -->
-    <c:AvonicContent>
+    <av:AvonicContent>
         <StackPanel>
-            <c:AvonicList>
-                <c:AvonicItem><c:AvonicRange Label="Label" Value="40" /></c:AvonicItem>
-                <c:AvonicItem><c:AvonicRange Value="0" /></c:AvonicItem>
-                <c:AvonicItem><c:AvonicRange Label="Pin" Pin="True" Value="60" /></c:AvonicItem>
-                <c:AvonicItem><c:AvonicRange Label="Stacked" LabelPlacement="Stacked" Value="30" /></c:AvonicItem>
-                <c:AvonicItem><c:AvonicRange Label="A fixed label that wraps" LabelPlacement="Fixed" Value="50" /></c:AvonicItem>
-                <c:AvonicItem><c:AvonicRange Label="End" LabelPlacement="End" Value="70" /></c:AvonicItem>
-                <c:AvonicItem><c:AvonicRange DualKnobs="True" Value="20,80" /></c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicRange Snaps="True" Step="10" Value="50">
-                        <c:AvonicRange.StartContent><c:AvonicIcon IconName="sunny-outline" /></c:AvonicRange.StartContent>
-                        <c:AvonicRange.EndContent><c:AvonicIcon IconName="sunny" /></c:AvonicRange.EndContent>
-                    </c:AvonicRange>
-                </c:AvonicItem>
-                <c:AvonicItem><c:AvonicRange ActiveBarStart="50" Value="20" Color="danger" /></c:AvonicItem>
-                <c:AvonicItem><c:AvonicRange IsEnabled="False" Value="40" /></c:AvonicItem>
-                <c:AvonicItem><c:AvonicRange Value="40" StartContent="Low" EndContent="High" /></c:AvonicItem>
-            </c:AvonicList>
-            <c:AvonicRange Value="25" />
-            <c:AvonicItem FlowDirection="RightToLeft"><c:AvonicRange Label="RTL" Value="25" /></c:AvonicItem>
+            <av:AvonicList>
+                <av:AvonicItem><av:AvonicRange Label="Label" Value="40" /></av:AvonicItem>
+                <av:AvonicItem><av:AvonicRange Value="0" /></av:AvonicItem>
+                <av:AvonicItem><av:AvonicRange Label="Pin" Pin="True" Value="60" /></av:AvonicItem>
+                <av:AvonicItem><av:AvonicRange Label="Stacked" LabelPlacement="Stacked" Value="30" /></av:AvonicItem>
+                <av:AvonicItem><av:AvonicRange Label="A fixed label that wraps" LabelPlacement="Fixed" Value="50" /></av:AvonicItem>
+                <av:AvonicItem><av:AvonicRange Label="End" LabelPlacement="End" Value="70" /></av:AvonicItem>
+                <av:AvonicItem><av:AvonicRange DualKnobs="True" Value="20,80" /></av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicRange Snaps="True" Step="10" Value="50">
+                        <av:AvonicRange.StartContent><av:AvonicIcon IconName="sunny-outline" /></av:AvonicRange.StartContent>
+                        <av:AvonicRange.EndContent><av:AvonicIcon IconName="sunny" /></av:AvonicRange.EndContent>
+                    </av:AvonicRange>
+                </av:AvonicItem>
+                <av:AvonicItem><av:AvonicRange ActiveBarStart="50" Value="20" Color="danger" /></av:AvonicItem>
+                <av:AvonicItem><av:AvonicRange IsEnabled="False" Value="40" /></av:AvonicItem>
+                <av:AvonicItem><av:AvonicRange Value="40" StartContent="Low" EndContent="High" /></av:AvonicItem>
+            </av:AvonicList>
+            <av:AvonicRange Value="25" />
+            <av:AvonicItem FlowDirection="RightToLeft"><av:AvonicRange Label="RTL" Value="25" /></av:AvonicItem>
 
-            <c:AvonicListHeader Content="Events" />
-            <c:AvonicItem>
-                <c:AvonicRange Name="Playground" Label="Pin, snaps" Pin="True" Snaps="True" Step="5" Value="50"
-                               IonInput="OnInput" IonChange="OnChange" />
-            </c:AvonicItem>
-            <c:AvonicItem><TextBlock Name="Report" Text="Drag, tap or use the arrow keys" /></c:AvonicItem>
-            <c:AvonicItem><c:AvonicRange Label="Dual, pin" DualKnobs="True" Pin="True" Value="30,70" /></c:AvonicItem>
+            <av:AvonicListHeader Content="Events" />
+            <av:AvonicItem>
+                <av:AvonicRange Name="Playground" Label="Pin, snaps" Pin="True" Snaps="True" Step="5" Value="50"
+                                IonInput="OnInput" IonChange="OnChange" />
+            </av:AvonicItem>
+            <av:AvonicItem><TextBlock Name="Report" Text="Drag, tap or use the arrow keys" /></av:AvonicItem>
+            <av:AvonicItem><av:AvonicRange Label="Dual, pin" DualKnobs="True" Pin="True" Value="30,70" /></av:AvonicItem>
         </StackPanel>
-    </c:AvonicContent>
+    </av:AvonicContent>
 </UserControl>

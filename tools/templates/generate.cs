@@ -61,14 +61,14 @@ Edit[] edits =
         "Title = \"Read the README\", Notes = \"What's where in the code, and how to add a page.\"", Only: "avonic-app"),
     // The settings are a tab's root in the starter, and a page pushed on the home page's nav in the blank app.
     new("Avonic.Starter/Views/SettingsPage.axaml",
-        "                <c:AvonicTitle Content=\"Settings\" />\n",
+        "                <av:AvonicTitle Content=\"Settings\" />\n",
         """
-                        <c:AvonicToolbar.StartContent>
-                            <c:AvonicButtons>
-                                <c:AvonicBackButton />
-                            </c:AvonicButtons>
-                        </c:AvonicToolbar.StartContent>
-                        <c:AvonicTitle Content="Settings" />
+                        <av:AvonicToolbar.StartContent>
+                            <av:AvonicButtons>
+                                <av:AvonicBackButton />
+                            </av:AvonicButtons>
+                        </av:AvonicToolbar.StartContent>
+                        <av:AvonicTitle Content="Settings" />
 
         """, Only: "avonic-blank"),
     new("Avonic.Starter/Views/SettingsPage.axaml", "The settings, the root of the settings tab's nav: lists", "The settings, pushed by the home page: lists", Only: "avonic-blank"),

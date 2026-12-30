@@ -10,19 +10,19 @@ The reference is Ionic 9.0.11. **Since Ionic 9.0.0**, `ion-radio`'s `value` refl
 has no attributes, and `Value` is a property an app reads (#207).
 
 ```xml
-<c:AvonicList>
-    <c:AvonicRadioGroup Value="banana" HelperText="Pick one" IonChange="OnFruitChange">
-        <c:AvonicListHeader>
-            <c:AvonicLabel Content="Fruit" />
-        </c:AvonicListHeader>
-        <c:AvonicItem>
-            <c:AvonicRadio Value="apple" Content="Apple" />
-        </c:AvonicItem>
-        <c:AvonicItem>
-            <c:AvonicRadio Value="banana" Content="Banana" />
-        </c:AvonicItem>
-    </c:AvonicRadioGroup>
-</c:AvonicList>
+<av:AvonicList>
+    <av:AvonicRadioGroup Value="banana" HelperText="Pick one" IonChange="OnFruitChange">
+        <av:AvonicListHeader>
+            <av:AvonicLabel Content="Fruit" />
+        </av:AvonicListHeader>
+        <av:AvonicItem>
+            <av:AvonicRadio Value="apple" Content="Apple" />
+        </av:AvonicItem>
+        <av:AvonicItem>
+            <av:AvonicRadio Value="banana" Content="Banana" />
+        </av:AvonicItem>
+    </av:AvonicRadioGroup>
+</av:AvonicList>
 ```
 
 ## API

@@ -15,19 +15,19 @@ comparison with real Ionic is in [COMPARISON.md](COMPARISON.md). It follows Ioni
 
 ```xml
 <!-- A calendar and a time; a choice is the value at once. -->
-<c:AvonicDatetime Value="{Binding When}" IonChange="OnWhenChanged" />
+<av:AvonicDatetime Value="{Binding When}" IonChange="OnWhenChanged" />
 
 <!-- A date, waiting for Done, with a header and Clear. -->
-<c:AvonicDatetime Presentation="Date" ShowDefaultTitle="True" ShowDefaultButtons="True" ShowClearButton="True"
-                  Min="2023-01-01" Max="2023-12-31" MinuteValues="0,15,30,45" Color="danger" />
+<av:AvonicDatetime Presentation="Date" ShowDefaultTitle="True" ShowDefaultButtons="True" ShowClearButton="True"
+                   Min="2023-01-01" Max="2023-12-31" MinuteValues="0,15,30,45" Color="danger" />
 
 <!-- Wheels, in Japanese (the year first). -->
-<c:AvonicDatetime Presentation="Date" PreferWheel="True" Locale="ja-JP" />
+<av:AvonicDatetime Presentation="Date" PreferWheel="True" Locale="ja-JP" />
 
 <!-- In a popover, whose Done closes it with the role "datetime-confirm". -->
-<c:AvonicPopover Trigger="Open" KeepContentsMounted="True">
-    <c:AvonicDatetime ShowDefaultButtons="True" />
-</c:AvonicPopover>
+<av:AvonicPopover Trigger="Open" KeepContentsMounted="True">
+    <av:AvonicDatetime ShowDefaultButtons="True" />
+</av:AvonicPopover>
 ```
 
 ```csharp
@@ -48,8 +48,8 @@ don't read back as dates. A `DatetimeValue?` or an `object` gets the `DatetimeVa
 `DateTime`, a `DateOnly` or a `TimeOnly`, nullable or not.
 
 ```xml
-<c:AvonicDatetime Value="{Binding When}" Min="{Binding From}" />
-<c:AvonicDatetime Presentation="Time" Value="{Binding At}" />
+<av:AvonicDatetime Value="{Binding When}" Min="{Binding From}" />
+<av:AvonicDatetime Presentation="Time" Value="{Binding At}" />
 ```
 
 ```csharp
@@ -239,7 +239,7 @@ the header and the date column in some locales (`6月15日木` for Chromium's `6
   AvonicConfig.DatetimeCalendarRendering = DatetimeCalendarRendering.SingleGrid; // at start-up
   ```
   ```xml
-  <c:AvonicDatetime CalendarRendering="SingleGrid" />
+  <av:AvonicDatetime CalendarRendering="SingleGrid" />
   ```
 
   The theme's `PART_CalendarGrid`, a `DatetimeCalendarMonth`, is the grid; the `:calendar-single-grid` pseudoclass hides the scroller

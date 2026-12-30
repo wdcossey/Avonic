@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:vm="using:Avonic.Starter.ViewModels"
              x:Class="Avonic.Starter.Views.TaskPage"
              x:DataType="vm:TodoViewModel">
@@ -9,64 +9,64 @@
          bound both ways, so an edit here shows in the list at once, and is saved. The back button pops it, as do Android's back
          and a swipe from the left edge. -->
     <Grid RowDefinitions="Auto,*">
-        <c:AvonicHeader>
-            <c:AvonicToolbar>
-                <c:AvonicToolbar.StartContent>
-                    <c:AvonicButtons>
-                        <c:AvonicBackButton />
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.StartContent>
-                <c:AvonicTitle Content="Task" />
-                <c:AvonicToolbar.EndContent>
-                    <c:AvonicButtons>
-                        <c:AvonicButton Name="DeleteButton" Click="OnDelete" AutomationProperties.Name="Delete">
-                            <c:AvonicButton.IconOnlyContent>
-                                <c:AvonicIcon IconName="trash-outline" />
-                            </c:AvonicButton.IconOnlyContent>
-                        </c:AvonicButton>
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.EndContent>
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
+        <av:AvonicHeader>
+            <av:AvonicToolbar>
+                <av:AvonicToolbar.StartContent>
+                    <av:AvonicButtons>
+                        <av:AvonicBackButton />
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.StartContent>
+                <av:AvonicTitle Content="Task" />
+                <av:AvonicToolbar.EndContent>
+                    <av:AvonicButtons>
+                        <av:AvonicButton Name="DeleteButton" Click="OnDelete" AutomationProperties.Name="Delete">
+                            <av:AvonicButton.IconOnlyContent>
+                                <av:AvonicIcon IconName="trash-outline" />
+                            </av:AvonicButton.IconOnlyContent>
+                        </av:AvonicButton>
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.EndContent>
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
 
-        <c:AvonicContent Grid.Row="1">
+        <av:AvonicContent Grid.Row="1">
             <StackPanel>
-                <c:AvonicList>
-                    <c:AvonicItem>
-                        <c:AvonicInput Label="Title" LabelPlacement="Stacked" Value="{Binding Title}" Maxlength="60" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicTextarea Label="Notes" LabelPlacement="Stacked" AutoGrow="True" Placeholder="Add notes"
-                                          Value="{Binding Notes}" />
-                    </c:AvonicItem>
-                </c:AvonicList>
+                <av:AvonicList>
+                    <av:AvonicItem>
+                        <av:AvonicInput Label="Title" LabelPlacement="Stacked" Value="{Binding Title}" Maxlength="60" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicTextarea Label="Notes" LabelPlacement="Stacked" AutoGrow="True" Placeholder="Add notes"
+                                           Value="{Binding Notes}" />
+                    </av:AvonicItem>
+                </av:AvonicList>
 
-                <c:AvonicList>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="checkmark-circle-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicToggle Content="Done" Checked="{Binding Done}" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="flag-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicSelect Label="Priority" Interface="ActionSheet" Value="{Binding PriorityKey}">
-                            <c:AvonicSelectOption Value="low">Low</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="normal">Normal</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="high">High</c:AvonicSelectOption>
-                        </c:AvonicSelect>
-                    </c:AvonicItem>
-                    <c:AvonicItem Lines="None">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="time-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel Content="{Binding CreatedText}" />
-                    </c:AvonicItem>
-                </c:AvonicList>
+                <av:AvonicList>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="checkmark-circle-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicToggle Content="Done" Checked="{Binding Done}" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="flag-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicSelect Label="Priority" Interface="ActionSheet" Value="{Binding PriorityKey}">
+                            <av:AvonicSelectOption Value="low">Low</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="normal">Normal</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="high">High</av:AvonicSelectOption>
+                        </av:AvonicSelect>
+                    </av:AvonicItem>
+                    <av:AvonicItem Lines="None">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="time-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel Content="{Binding CreatedText}" />
+                    </av:AvonicItem>
+                </av:AvonicList>
             </StackPanel>
-        </c:AvonicContent>
+        </av:AvonicContent>
     </Grid>
 
 </UserControl>

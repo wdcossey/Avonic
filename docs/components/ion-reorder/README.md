@@ -7,20 +7,20 @@ down by a handle in them; the order changes when the app calls `Complete()`, usu
 default, which hides its handles. Plan: [PLAN.md](PLAN.md); comparison: [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicContent>
-    <c:AvonicList>
-        <c:AvonicReorderGroup Disabled="False" IonReorderEnd="OnReorderEnd">
-            <c:AvonicItem>
-                <c:AvonicLabel Content="Item 1" />
-                <c:AvonicItem.EndContent><c:AvonicReorder /></c:AvonicItem.EndContent>
-            </c:AvonicItem>
+<av:AvonicContent>
+    <av:AvonicList>
+        <av:AvonicReorderGroup Disabled="False" IonReorderEnd="OnReorderEnd">
+            <av:AvonicItem>
+                <av:AvonicLabel Content="Item 1" />
+                <av:AvonicItem.EndContent><av:AvonicReorder /></av:AvonicItem.EndContent>
+            </av:AvonicItem>
             <!-- A handle around an item drags it from anywhere -->
-            <c:AvonicReorder>
-                <c:AvonicItem><c:AvonicLabel Content="Item 2" /></c:AvonicItem>
-            </c:AvonicReorder>
-        </c:AvonicReorderGroup>
-    </c:AvonicList>
-</c:AvonicContent>
+            <av:AvonicReorder>
+                <av:AvonicItem><av:AvonicLabel Content="Item 2" /></av:AvonicItem>
+            </av:AvonicReorder>
+        </av:AvonicReorderGroup>
+    </av:AvonicList>
+</av:AvonicContent>
 ```
 
 ```csharp
@@ -82,7 +82,7 @@ A virtualising panel isn't supported, as the drag reads every child.
 
 | Key | Value | Ionic |
 |---|---|---|
-| `Avonic.ReorderGroup.SelectedBoxShadow` | `0 0 10px rgba(0, 0, 0, 0.4)`, through `{b:CssShadow}` | `.reorder-selected { box-shadow: 0 0 10px rgba(0,0,0,.4) }` |
+| `Avonic.ReorderGroup.SelectedBoxShadow` | `0 0 10px rgba(0, 0, 0, 0.4)`, through `{av:CssShadow}` | `.reorder-selected { box-shadow: 0 0 10px rgba(0,0,0,.4) }` |
 
 Neither has CSS variables. The shadow is on `PART_Lift` in `Controls/AvonicReorderGroup.axaml`, at 0.8, as CSS fades it with the
 child. The handle's 31 px and 0.3 are literals in `Controls/AvonicReorder.axaml`; the lifted item's 0.8 is in the item's own theme,

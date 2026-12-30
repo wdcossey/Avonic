@@ -8,31 +8,31 @@ with an [`AvonicListHeader`](../ion-list-header/README.md), [`AvonicItemDivider`
 with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicList Lines="Full">
-    <c:AvonicListHeader Content="Settings" />
-    <c:AvonicItem Content="Takes the list's lines" />
-    <c:AvonicItem Content="Its own lines win" Lines="None" />
-</c:AvonicList>
+<av:AvonicList Lines="Full">
+    <av:AvonicListHeader Content="Settings" />
+    <av:AvonicItem Content="Takes the list's lines" />
+    <av:AvonicItem Content="Its own lines win" Lines="None" />
+</av:AvonicList>
 
-<c:AvonicList Inset="True">
-    <c:AvonicItem Button="True" Detail="True" Content="Rounded, with a margin" />
-    <c:AvonicItem Content="The last item has no border" />
-</c:AvonicList>
+<av:AvonicList Inset="True">
+    <av:AvonicItem Button="True" Detail="True" Content="Rounded, with a margin" />
+    <av:AvonicItem Content="The last item has no border" />
+</av:AvonicList>
 
 <!-- A long list. It doesn't scroll by itself, so it goes in what does. -->
 <ScrollViewer>
-    <c:AvonicList ItemsSource="{Binding People}">
-        <c:AvonicList.ItemsPanel>
+    <av:AvonicList ItemsSource="{Binding People}">
+        <av:AvonicList.ItemsPanel>
             <ItemsPanelTemplate>
                 <VirtualizingStackPanel />
             </ItemsPanelTemplate>
-        </c:AvonicList.ItemsPanel>
-        <c:AvonicList.ItemTemplate>
+        </av:AvonicList.ItemsPanel>
+        <av:AvonicList.ItemTemplate>
             <DataTemplate>
-                <c:AvonicItem Content="{Binding Name}" />
+                <av:AvonicItem Content="{Binding Name}" />
             </DataTemplate>
-        </c:AvonicList.ItemTemplate>
-    </c:AvonicList>
+        </av:AvonicList.ItemTemplate>
+    </av:AvonicList>
 </ScrollViewer>
 ```
 

@@ -1,6 +1,6 @@
 <ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:av="https://github.com/wdcossey/Avonic"
                        xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
                        x:Class="Avonic.Sample.Pages.KitchenSink.ProgressSection"
                        Title="Progress and loading">
@@ -11,78 +11,78 @@
         <StackPanel Margin="16" Spacing="16">
             <TextBlock Text="Spinners" />
             <WrapPanel ItemSpacing="12" LineSpacing="12">
-                <c:AvonicSpinner SpinnerName="Bubbles" />
-                <c:AvonicSpinner SpinnerName="Circles" />
-                <c:AvonicSpinner SpinnerName="Circular" />
-                <c:AvonicSpinner SpinnerName="Crescent" />
-                <c:AvonicSpinner SpinnerName="Dots" />
-                <c:AvonicSpinner SpinnerName="Lines" />
-                <c:AvonicSpinner SpinnerName="LinesSmall" />
-                <c:AvonicSpinner SpinnerName="LinesSharp" />
-                <c:AvonicSpinner SpinnerName="LinesSharpSmall" />
+                <av:AvonicSpinner SpinnerName="Bubbles" />
+                <av:AvonicSpinner SpinnerName="Circles" />
+                <av:AvonicSpinner SpinnerName="Circular" />
+                <av:AvonicSpinner SpinnerName="Crescent" />
+                <av:AvonicSpinner SpinnerName="Dots" />
+                <av:AvonicSpinner SpinnerName="Lines" />
+                <av:AvonicSpinner SpinnerName="LinesSmall" />
+                <av:AvonicSpinner SpinnerName="LinesSharp" />
+                <av:AvonicSpinner SpinnerName="LinesSharpSmall" />
             </WrapPanel>
             <WrapPanel ItemSpacing="12" LineSpacing="12">
-                <c:AvonicSpinner Color="primary" />
-                <c:AvonicSpinner Color="secondary" SpinnerName="Crescent" />
-                <c:AvonicSpinner Color="success" SpinnerName="Dots" />
-                <c:AvonicSpinner Color="danger" SpinnerName="Lines" />
+                <av:AvonicSpinner Color="primary" />
+                <av:AvonicSpinner Color="secondary" SpinnerName="Crescent" />
+                <av:AvonicSpinner Color="success" SpinnerName="Dots" />
+                <av:AvonicSpinner Color="danger" SpinnerName="Lines" />
             </WrapPanel>
 
             <TextBlock Text="Progress bars" />
-            <c:AvonicProgressBar Value="0.25" />
-            <c:AvonicProgressBar Value="0.3" Buffer="0.6" />
-            <c:AvonicProgressBar Type="Indeterminate" />
-            <c:AvonicProgressBar Value="0.5" Color="success" />
-            <c:AvonicProgressBar Value="0.5" Buffer="0.75" Color="danger" />
-            <c:AvonicProgressBar Type="Indeterminate" Color="warning" />
+            <av:AvonicProgressBar Value="0.25" />
+            <av:AvonicProgressBar Value="0.3" Buffer="0.6" />
+            <av:AvonicProgressBar Type="Indeterminate" />
+            <av:AvonicProgressBar Value="0.5" Color="success" />
+            <av:AvonicProgressBar Value="0.5" Buffer="0.75" Color="danger" />
+            <av:AvonicProgressBar Type="Indeterminate" Color="warning" />
 
             <TextBlock Text="Skeleton text" />
             <StackPanel>
-                <c:AvonicSkeletonText />
-                <c:AvonicSkeletonText Width="200" HorizontalAlignment="Left" />
-                <c:AvonicSkeletonText Animated="True" Width="120" HorizontalAlignment="Left" />
+                <av:AvonicSkeletonText />
+                <av:AvonicSkeletonText Width="200" HorizontalAlignment="Left" />
+                <av:AvonicSkeletonText Animated="True" Width="120" HorizontalAlignment="Left" />
             </StackPanel>
         </StackPanel>
 
-        <c:AvonicList>
-            <c:AvonicListHeader>
-                <c:AvonicSkeletonText Animated="True" Width="80" HorizontalAlignment="Left" />
-            </c:AvonicListHeader>
-            <c:AvonicItem>
-                <c:AvonicItem.StartContent>
-                    <c:AvonicThumbnail>
-                        <c:AvonicSkeletonText Animated="True" />
-                    </c:AvonicThumbnail>
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel>
+        <av:AvonicList>
+            <av:AvonicListHeader>
+                <av:AvonicSkeletonText Animated="True" Width="80" HorizontalAlignment="Left" />
+            </av:AvonicListHeader>
+            <av:AvonicItem>
+                <av:AvonicItem.StartContent>
+                    <av:AvonicThumbnail>
+                        <av:AvonicSkeletonText Animated="True" />
+                    </av:AvonicThumbnail>
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel>
                     <StackPanel>
-                        <c:AvonicSkeletonText Animated="True" Width="200" HorizontalAlignment="Left" />
-                        <c:AvonicSkeletonText Animated="True" Width="150" HorizontalAlignment="Left" />
-                        <c:AvonicSkeletonText Animated="True" Width="80" HorizontalAlignment="Left" />
+                        <av:AvonicSkeletonText Animated="True" Width="200" HorizontalAlignment="Left" />
+                        <av:AvonicSkeletonText Animated="True" Width="150" HorizontalAlignment="Left" />
+                        <av:AvonicSkeletonText Animated="True" Width="80" HorizontalAlignment="Left" />
                     </StackPanel>
-                </c:AvonicLabel>
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicItem.StartContent>
-                    <c:AvonicAvatar>
-                        <c:AvonicSkeletonText Animated="True" />
-                    </c:AvonicAvatar>
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel>
-                    <c:AvonicSkeletonText Animated="True" />
-                </c:AvonicLabel>
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicItem.StartContent>
-                    <c:AvonicAvatar>
-                        <c:AvonicSkeletonText />
-                    </c:AvonicAvatar>
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel>
-                    <c:AvonicSkeletonText Width="150" HorizontalAlignment="Left" />
-                </c:AvonicLabel>
-            </c:AvonicItem>
-        </c:AvonicList>
+                </av:AvonicLabel>
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicItem.StartContent>
+                    <av:AvonicAvatar>
+                        <av:AvonicSkeletonText Animated="True" />
+                    </av:AvonicAvatar>
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel>
+                    <av:AvonicSkeletonText Animated="True" />
+                </av:AvonicLabel>
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicItem.StartContent>
+                    <av:AvonicAvatar>
+                        <av:AvonicSkeletonText />
+                    </av:AvonicAvatar>
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel>
+                    <av:AvonicSkeletonText Width="150" HorizontalAlignment="Left" />
+                </av:AvonicLabel>
+            </av:AvonicItem>
+        </av:AvonicList>
     </StackPanel>
 
 </ks:KitchenSinkSection>

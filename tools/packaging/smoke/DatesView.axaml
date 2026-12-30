@@ -1,14 +1,14 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:local="using:Smoke"
              x:Class="Smoke.DatesView"
              x:DataType="local:DatesModel">
 
     <!-- A view model's dates, bound as an app binds them (docs/components/ion-datetime/README.md). -->
     <StackPanel>
-        <c:AvonicDatetime Name="When" Value="{Binding When}" Min="{Binding From}" />
-        <c:AvonicDatetime Name="At" Presentation="Time" Value="{Binding At}" />
+        <av:AvonicDatetime Name="When" Value="{Binding When}" Min="{Binding From}" />
+        <av:AvonicDatetime Name="At" Presentation="Time" Value="{Binding At}" />
     </StackPanel>
 
 </UserControl>

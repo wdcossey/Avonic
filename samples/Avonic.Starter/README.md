@@ -158,6 +158,9 @@ Avonic.Starter.Android/    MainActivity and the Application class; the font is A
    <PackageReference Include="Avonic.Fonts.Roboto" Version="0.0.1-alpha" />
    ```
 
+   0.0.1-alpha doesn't have the XAML namespace the views use. Until the next release is on nuget.org, write `using:Avonic.Themes` in
+   place of `https://github.com/wdcossey/Avonic` in `App.axaml`, and `using:Avonic.Components.Controls` in the other `.axaml` files.
+
    `Avonic.Fonts.Roboto` is Roboto, md's font, for the desktop head alone, which maps it with `WithRoboto()` ([PACKAGE.md](../../docs/infra/packaging/PACKAGE.md#roboto)).
    Leave it out, and the `WithRoboto()` call, to use the system's font. The Android head has neither, as Roboto is Android's system
    font: with it, the APK is 1.3 MB larger. Add both there too for the same Roboto on a phone whose maker has replaced it.

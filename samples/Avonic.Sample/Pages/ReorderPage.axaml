@@ -1,55 +1,55 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ReorderPage">
 
     <!-- In a content, so that a drag near its top or bottom scrolls it -->
-    <c:AvonicContent>
+    <av:AvonicContent>
         <StackPanel>
-            <c:AvonicItem>
-                <c:AvonicToggle Name="Enabled" Checked="True" Content="Reorder enabled" />
-            </c:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicToggle Name="Enabled" Checked="True" Content="Reorder enabled" />
+            </av:AvonicItem>
             <TextBlock Name="Status" Margin="16,8" Text="Drag a handle." />
 
-            <c:AvonicListHeader><c:AvonicLabel Content="Handles at the end, completed in ionReorderEnd" /></c:AvonicListHeader>
-            <c:AvonicList>
-                <c:AvonicReorderGroup Name="Group"
-                                      Disabled="{Binding !#Enabled.Checked}"
-                                      IonReorderEnd="OnReorderEnd" />
-            </c:AvonicList>
+            <av:AvonicListHeader><av:AvonicLabel Content="Handles at the end, completed in ionReorderEnd" /></av:AvonicListHeader>
+            <av:AvonicList>
+                <av:AvonicReorderGroup Name="Group"
+                                       Disabled="{Binding !#Enabled.Checked}"
+                                       IonReorderEnd="OnReorderEnd" />
+            </av:AvonicList>
 
-            <c:AvonicListHeader><c:AvonicLabel Content="Each item wrapped in its handle" /></c:AvonicListHeader>
-            <c:AvonicList>
-                <c:AvonicReorderGroup Disabled="{Binding !#Enabled.Checked}" IonReorderEnd="OnReorderEnd">
-                    <c:AvonicReorder>
-                        <c:AvonicItem><c:AvonicLabel Content="Drag me from anywhere" /></c:AvonicItem>
-                    </c:AvonicReorder>
-                    <c:AvonicReorder>
-                        <c:AvonicItem><c:AvonicLabel Content="Or me" /></c:AvonicItem>
-                    </c:AvonicReorder>
-                    <c:AvonicReorder>
-                        <c:AvonicItem><c:AvonicLabel Content="Or me" /></c:AvonicItem>
-                    </c:AvonicReorder>
-                </c:AvonicReorderGroup>
-            </c:AvonicList>
+            <av:AvonicListHeader><av:AvonicLabel Content="Each item wrapped in its handle" /></av:AvonicListHeader>
+            <av:AvonicList>
+                <av:AvonicReorderGroup Disabled="{Binding !#Enabled.Checked}" IonReorderEnd="OnReorderEnd">
+                    <av:AvonicReorder>
+                        <av:AvonicItem><av:AvonicLabel Content="Drag me from anywhere" /></av:AvonicItem>
+                    </av:AvonicReorder>
+                    <av:AvonicReorder>
+                        <av:AvonicItem><av:AvonicLabel Content="Or me" /></av:AvonicItem>
+                    </av:AvonicReorder>
+                    <av:AvonicReorder>
+                        <av:AvonicItem><av:AvonicLabel Content="Or me" /></av:AvonicItem>
+                    </av:AvonicReorder>
+                </av:AvonicReorderGroup>
+            </av:AvonicList>
 
-            <c:AvonicListHeader><c:AvonicLabel Content="A custom handle, and complete(false)" /></c:AvonicListHeader>
-            <c:AvonicList>
-                <c:AvonicReorderGroup Disabled="{Binding !#Enabled.Checked}" IonReorderEnd="OnReorderEndCancel">
-                    <c:AvonicItem>
-                        <c:AvonicLabel Content="Goes back where it was" />
-                        <c:AvonicItem.EndContent>
-                            <c:AvonicReorder><c:AvonicIcon IconName="pizza" /></c:AvonicReorder>
-                        </c:AvonicItem.EndContent>
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicLabel Content="So does this one" />
-                        <c:AvonicItem.EndContent>
-                            <c:AvonicReorder><c:AvonicIcon IconName="pizza" /></c:AvonicReorder>
-                        </c:AvonicItem.EndContent>
-                    </c:AvonicItem>
-                </c:AvonicReorderGroup>
-            </c:AvonicList>
+            <av:AvonicListHeader><av:AvonicLabel Content="A custom handle, and complete(false)" /></av:AvonicListHeader>
+            <av:AvonicList>
+                <av:AvonicReorderGroup Disabled="{Binding !#Enabled.Checked}" IonReorderEnd="OnReorderEndCancel">
+                    <av:AvonicItem>
+                        <av:AvonicLabel Content="Goes back where it was" />
+                        <av:AvonicItem.EndContent>
+                            <av:AvonicReorder><av:AvonicIcon IconName="pizza" /></av:AvonicReorder>
+                        </av:AvonicItem.EndContent>
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicLabel Content="So does this one" />
+                        <av:AvonicItem.EndContent>
+                            <av:AvonicReorder><av:AvonicIcon IconName="pizza" /></av:AvonicReorder>
+                        </av:AvonicItem.EndContent>
+                    </av:AvonicItem>
+                </av:AvonicReorderGroup>
+            </av:AvonicList>
         </StackPanel>
-    </c:AvonicContent>
+    </av:AvonicContent>
 </UserControl>

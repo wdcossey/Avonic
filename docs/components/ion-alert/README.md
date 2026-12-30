@@ -31,13 +31,13 @@ var color = (data as AlertDismissData)?.Values;      // "blue", or the radio pic
 In a page, opened by a trigger or `IsOpen`:
 
 ```xml
-<c:AvonicButton Name="Open" Content="Open" />
-<c:AvonicAlert Trigger="Open" Header="Alert" SubHeader="Important message" Message="This is an alert!">
-    <c:AvonicAlert.Buttons>
-        <c:AlertButton Text="Cancel" Role="cancel" />
-        <c:AlertButton Text="OK" Role="confirm" />
-    </c:AvonicAlert.Buttons>
-</c:AvonicAlert>
+<av:AvonicButton Name="Open" Content="Open" />
+<av:AvonicAlert Trigger="Open" Header="Alert" SubHeader="Important message" Message="This is an alert!">
+    <av:AvonicAlert.Buttons>
+        <av:AlertButton Text="Cancel" Role="cancel" />
+        <av:AlertButton Text="OK" Role="confirm" />
+    </av:AvonicAlert.Buttons>
+</av:AvonicAlert>
 ```
 
 A button's `Handler` is given the values: return `false` to keep the alert open, or a dictionary to put beside `values` in the

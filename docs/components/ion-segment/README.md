@@ -16,19 +16,19 @@ the host is the focusable element, so there's nothing to move: `TabIndex` and `I
 ([#207](https://github.com/wdcossey/Avonic/issues/207)).
 
 ```xml
-<c:AvonicSegment Value="photos" IonChange="OnSegmentChange">
-    <c:AvonicSegmentButton Value="photos" ContentId="photos">
-        <c:AvonicLabel Content="Photos" />
-    </c:AvonicSegmentButton>
-    <c:AvonicSegmentButton Value="music" ContentId="music">
-        <c:AvonicLabel Content="Music" />
-        <c:AvonicIcon IconName="musical-notes" />
-    </c:AvonicSegmentButton>
-</c:AvonicSegment>
-<c:AvonicSegmentView Height="200">
-    <c:AvonicSegmentContent Name="photos">…</c:AvonicSegmentContent>
-    <c:AvonicSegmentContent Name="music">…</c:AvonicSegmentContent>
-</c:AvonicSegmentView>
+<av:AvonicSegment Value="photos" IonChange="OnSegmentChange">
+    <av:AvonicSegmentButton Value="photos" ContentId="photos">
+        <av:AvonicLabel Content="Photos" />
+    </av:AvonicSegmentButton>
+    <av:AvonicSegmentButton Value="music" ContentId="music">
+        <av:AvonicLabel Content="Music" />
+        <av:AvonicIcon IconName="musical-notes" />
+    </av:AvonicSegmentButton>
+</av:AvonicSegment>
+<av:AvonicSegmentView Height="200">
+    <av:AvonicSegmentContent Name="photos">…</av:AvonicSegmentContent>
+    <av:AvonicSegmentContent Name="music">…</av:AvonicSegmentContent>
+</av:AvonicSegmentView>
 ```
 
 ## API

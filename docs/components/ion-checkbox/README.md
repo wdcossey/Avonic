@@ -6,15 +6,15 @@ Status: done · [#20](https://github.com/wdcossey/Avonic/issues/20)
 The design and evidence are in [PLAN.md](PLAN.md), and the comparison with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicCheckbox Content="Remember me" Checked="{Binding Remember}" />
+<av:AvonicCheckbox Content="Remember me" Checked="{Binding Remember}" />
 
-<c:AvonicCheckbox Content="I agree to the terms" LabelPlacement="End" Justify="Start"
-                  HelperText="Required to continue" ErrorText="You have to agree" Required="True"
-                  IonChange="OnTermsChange" />
+<av:AvonicCheckbox Content="I agree to the terms" LabelPlacement="End" Justify="Start"
+                   HelperText="Required to continue" ErrorText="You have to agree" Required="True"
+                   IonChange="OnTermsChange" />
 
-<c:AvonicItem>
-    <c:AvonicCheckbox Content="In an item" />
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicCheckbox Content="In an item" />
+</av:AvonicItem>
 ```
 
 An app marks a field `ion-touched` and `ion-invalid` with style classes, as an Ionic form does, and the error text then replaces the

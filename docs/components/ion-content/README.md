@@ -14,17 +14,17 @@ as in Ionic. Put it in a `*` row, or give it a height.
     <!-- A ZIndex above 0 keeps these on top when the content is Fullscreen. -->
     <Border ZIndex="10" Height="56" />
 
-    <c:AvonicContent Grid.Row="1" Fullscreen="True" ScrollEvents="True" IonScroll="OnScroll">
+    <av:AvonicContent Grid.Row="1" Fullscreen="True" ScrollEvents="True" IonScroll="OnScroll">
         <StackPanel>
-            <c:AvonicItem Content="A row" />
-            <c:AvonicItem Content="Another row" />
+            <av:AvonicItem Content="A row" />
+            <av:AvonicItem Content="Another row" />
         </StackPanel>
 
-        <c:AvonicContent.FixedContent>
+        <av:AvonicContent.FixedContent>
             <Button Content="Stays put" Margin="0,0,16,16"
                     HorizontalAlignment="Right" VerticalAlignment="Bottom" />
-        </c:AvonicContent.FixedContent>
-    </c:AvonicContent>
+        </av:AvonicContent.FixedContent>
+    </av:AvonicContent>
 
     <Border Grid.Row="2" ZIndex="10" Height="40" />
 </Grid>
@@ -210,7 +210,7 @@ property: the numbers and the reasons are in [PLAN.md](PLAN.md#keyboard-scrollin
   edge (the left in RTL) and along the bottom, **taking the width**, as Chromium's does: a content 390 wide has 375 for its content.
 
   ```xml
-  <c:AvonicContent ScrollBars="True">…</c:AvonicContent>
+  <av:AvonicContent ScrollBars="True">…</av:AvonicContent>
   ```
 
   ```csharp

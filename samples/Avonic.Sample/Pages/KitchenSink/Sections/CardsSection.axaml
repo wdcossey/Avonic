@@ -1,6 +1,6 @@
 <ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:av="https://github.com/wdcossey/Avonic"
                        xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
                        x:Class="Avonic.Sample.Pages.KitchenSink.CardsSection"
                        Title="Cards and media">
@@ -26,114 +26,114 @@
     <!-- ion-card, ion-avatar, ion-thumbnail, ion-img, ion-icon. Ionic's markup for the same: tools/kitchen-sink/sections/cards.html. -->
     <StackPanel>
         <!-- A card with a header and content -->
-        <c:AvonicCard>
+        <av:AvonicCard>
             <StackPanel>
-                <c:AvonicCardHeader>
+                <av:AvonicCardHeader>
                     <StackPanel>
-                        <c:AvonicCardTitle Content="Card title" />
-                        <c:AvonicCardSubtitle Content="Card subtitle" />
+                        <av:AvonicCardTitle Content="Card title" />
+                        <av:AvonicCardSubtitle Content="Card subtitle" />
                     </StackPanel>
-                </c:AvonicCardHeader>
-                <c:AvonicCardContent Content="A short description in the card's content, long enough to wrap onto a second line." />
+                </av:AvonicCardHeader>
+                <av:AvonicCardContent Content="A short description in the card's content, long enough to wrap onto a second line." />
             </StackPanel>
-        </c:AvonicCard>
+        </av:AvonicCard>
 
         <!-- A picture on top -->
-        <c:AvonicCard>
+        <av:AvonicCard>
             <StackPanel>
                 <Image Source="{StaticResource Picture}" Stretch="Uniform" />
-                <c:AvonicCardHeader>
+                <av:AvonicCardHeader>
                     <StackPanel>
-                        <c:AvonicCardTitle Content="A picture on top" />
-                        <c:AvonicCardSubtitle Content="As wide as the card" />
+                        <av:AvonicCardTitle Content="A picture on top" />
+                        <av:AvonicCardSubtitle Content="As wide as the card" />
                     </StackPanel>
-                </c:AvonicCardHeader>
-                <c:AvonicCardContent Content="The content under it." />
+                </av:AvonicCardHeader>
+                <av:AvonicCardContent Content="The content under it." />
             </StackPanel>
-        </c:AvonicCard>
+        </av:AvonicCard>
 
         <!-- A button card -->
-        <c:AvonicCard Button="True">
-            <c:AvonicCardContent Content="A button card: tap it for the ripple." />
-        </c:AvonicCard>
+        <av:AvonicCard Button="True">
+            <av:AvonicCardContent Content="A button card: tap it for the ripple." />
+        </av:AvonicCard>
 
         <!-- A coloured card -->
-        <c:AvonicCard Color="primary">
+        <av:AvonicCard Color="primary">
             <StackPanel>
-                <c:AvonicCardHeader>
+                <av:AvonicCardHeader>
                     <StackPanel>
-                        <c:AvonicCardTitle Content="A primary card" />
-                        <c:AvonicCardSubtitle Content="Its text takes the contrast" />
+                        <av:AvonicCardTitle Content="A primary card" />
+                        <av:AvonicCardSubtitle Content="Its text takes the contrast" />
                     </StackPanel>
-                </c:AvonicCardHeader>
-                <c:AvonicCardContent Content="And so does the content." />
+                </av:AvonicCardHeader>
+                <av:AvonicCardContent Content="And so does the content." />
             </StackPanel>
-        </c:AvonicCard>
+        </av:AvonicCard>
 
         <!-- ion-avatar and ion-thumbnail, each with an image and with an ion-img -->
         <StackPanel Orientation="Horizontal" Margin="16,8" Spacing="16">
-            <c:AvonicAvatar VerticalAlignment="Top">
+            <av:AvonicAvatar VerticalAlignment="Top">
                 <Image Source="{StaticResource Picture}" />
-            </c:AvonicAvatar>
-            <c:AvonicThumbnail VerticalAlignment="Top">
+            </av:AvonicAvatar>
+            <av:AvonicThumbnail VerticalAlignment="Top">
                 <Image Source="{StaticResource Picture}" />
-            </c:AvonicThumbnail>
-            <c:AvonicAvatar VerticalAlignment="Top">
-                <c:AvonicImg Src="{StaticResource PictureUri}" Alt="A picture" />
-            </c:AvonicAvatar>
-            <c:AvonicThumbnail VerticalAlignment="Top">
-                <c:AvonicImg Src="{StaticResource PictureUri}" Alt="A picture" />
-            </c:AvonicThumbnail>
+            </av:AvonicThumbnail>
+            <av:AvonicAvatar VerticalAlignment="Top">
+                <av:AvonicImg Src="{StaticResource PictureUri}" Alt="A picture" />
+            </av:AvonicAvatar>
+            <av:AvonicThumbnail VerticalAlignment="Top">
+                <av:AvonicImg Src="{StaticResource PictureUri}" Alt="A picture" />
+            </av:AvonicThumbnail>
         </StackPanel>
 
         <!-- In items -->
-        <c:AvonicList>
-            <c:AvonicItem>
-                <c:AvonicItem.StartContent>
-                    <c:AvonicAvatar>
+        <av:AvonicList>
+            <av:AvonicItem>
+                <av:AvonicItem.StartContent>
+                    <av:AvonicAvatar>
                         <Image Source="{StaticResource Picture}" />
-                    </c:AvonicAvatar>
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel Content="An avatar at the start" />
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicItem.StartContent>
-                    <c:AvonicThumbnail>
+                    </av:AvonicAvatar>
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel Content="An avatar at the start" />
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicItem.StartContent>
+                    <av:AvonicThumbnail>
                         <Image Source="{StaticResource Picture}" />
-                    </c:AvonicThumbnail>
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel Content="A thumbnail at the start" />
-            </c:AvonicItem>
-        </c:AvonicList>
+                    </av:AvonicThumbnail>
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel Content="A thumbnail at the start" />
+            </av:AvonicItem>
+        </av:AvonicList>
 
         <!-- ion-img alone, 120 × 80, so that the section is as tall before it loads as after -->
-        <c:AvonicImg Src="{StaticResource PictureUri}" Alt="A picture" Width="120" Height="80" HorizontalAlignment="Left" Margin="16,8" />
+        <av:AvonicImg Src="{StaticResource PictureUri}" Alt="A picture" Width="120" Height="80" HorizontalAlignment="Left" Margin="16,8" />
 
         <!-- ion-icon: names, sizes and colours -->
         <StackPanel Margin="16,8" Spacing="16">
             <StackPanel Orientation="Horizontal" Spacing="16">
-                <c:AvonicIcon IconName="heart" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="heart-outline" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="heart-sharp" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="home" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="settings-outline" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="logo-github" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="arrow-forward" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="heart" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="heart-outline" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="heart-sharp" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="home" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="settings-outline" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="logo-github" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="arrow-forward" VerticalAlignment="Center" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="16">
-                <c:AvonicIcon IconName="star" Size="Small" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="star" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="star" Size="Large" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="star" FontSize="48" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="star" Size="Small" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="star" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="star" Size="Large" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="star" FontSize="48" VerticalAlignment="Center" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="16">
-                <c:AvonicIcon IconName="ellipse" Color="primary" Size="Large" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="ellipse" Color="secondary" Size="Large" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="ellipse" Color="tertiary" Size="Large" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="ellipse" Color="success" Size="Large" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="ellipse" Color="warning" Size="Large" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="ellipse" Color="danger" Size="Large" VerticalAlignment="Center" />
-                <c:AvonicIcon IconName="ellipse" Color="dark" Size="Large" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="ellipse" Color="primary" Size="Large" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="ellipse" Color="secondary" Size="Large" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="ellipse" Color="tertiary" Size="Large" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="ellipse" Color="success" Size="Large" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="ellipse" Color="warning" Size="Large" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="ellipse" Color="danger" Size="Large" VerticalAlignment="Center" />
+                <av:AvonicIcon IconName="ellipse" Color="dark" Size="Large" VerticalAlignment="Center" />
             </StackPanel>
         </StackPanel>
     </StackPanel>

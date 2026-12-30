@@ -8,14 +8,14 @@ calls `Complete()`. The content shows a spinner, and a line of text if it has on
 comparison: [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicContent>
+<av:AvonicContent>
     <StackPanel>
         <ItemsControl ItemsSource="{Binding Items}" />
-        <c:AvonicInfiniteScroll IonInfinite="OnInfinite">
-            <c:AvonicInfiniteScrollContent LoadingText="Loading more data…" />
-        </c:AvonicInfiniteScroll>
+        <av:AvonicInfiniteScroll IonInfinite="OnInfinite">
+            <av:AvonicInfiniteScrollContent LoadingText="Loading more data…" />
+        </av:AvonicInfiniteScroll>
     </StackPanel>
-</c:AvonicContent>
+</av:AvonicContent>
 ```
 
 ```csharp

@@ -1,77 +1,77 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ItemSlidingPage">
 
-    <c:AvonicContent>
+    <av:AvonicContent>
         <StackPanel>
-            <c:AvonicList Name="List">
-                <c:AvonicItemSliding>
-                    <c:AvonicItemOptions Side="Start">
-                        <c:AvonicItemOption Color="success" Content="Archive" Click="OnOption" />
-                    </c:AvonicItemOptions>
-                    <c:AvonicItem>
-                        <c:AvonicLabel Content="Options on both sides" />
-                    </c:AvonicItem>
-                    <c:AvonicItemOptions IonSwipe="OnSwipe">
-                        <c:AvonicItemOption Content="Favorite" Click="OnOption" />
-                        <c:AvonicItemOption Color="danger" Expandable="True" Content="Delete" Click="OnOption" />
-                    </c:AvonicItemOptions>
-                </c:AvonicItemSliding>
-                <c:AvonicItemSliding>
-                    <c:AvonicItem>
-                        <c:AvonicLabel Content="Icons" />
-                    </c:AvonicItem>
-                    <c:AvonicItemOptions>
-                        <c:AvonicItemOption Color="tertiary" Click="OnOption">
-                            <c:AvonicItemOption.IconOnlyContent>
-                                <c:AvonicIcon IconName="pin" />
-                            </c:AvonicItemOption.IconOnlyContent>
-                        </c:AvonicItemOption>
-                        <c:AvonicItemOption Color="warning" Content="Star" Click="OnOption">
-                            <c:AvonicItemOption.TopContent>
-                                <c:AvonicIcon IconName="star" />
-                            </c:AvonicItemOption.TopContent>
-                        </c:AvonicItemOption>
-                        <c:AvonicItemOption Color="medium" Content="Off" IsEnabled="False">
-                            <c:AvonicItemOption.StartContent>
-                                <c:AvonicIcon IconName="trash" />
-                            </c:AvonicItemOption.StartContent>
-                        </c:AvonicItemOption>
-                    </c:AvonicItemOptions>
-                </c:AvonicItemSliding>
-                <c:AvonicItemSliding Name="Methods">
-                    <c:AvonicItem>
-                        <c:AvonicLabel Content="Opened by the buttons below" />
-                    </c:AvonicItem>
-                    <c:AvonicItemOptions Side="Start">
-                        <c:AvonicItemOption Color="secondary" Content="Start" Click="OnOption" />
-                    </c:AvonicItemOptions>
-                    <c:AvonicItemOptions>
-                        <c:AvonicItemOption Color="secondary" Content="End" Click="OnOption" />
-                    </c:AvonicItemOptions>
-                </c:AvonicItemSliding>
-                <c:AvonicItemSliding Disabled="True">
+            <av:AvonicList Name="List">
+                <av:AvonicItemSliding>
+                    <av:AvonicItemOptions Side="Start">
+                        <av:AvonicItemOption Color="success" Content="Archive" Click="OnOption" />
+                    </av:AvonicItemOptions>
+                    <av:AvonicItem>
+                        <av:AvonicLabel Content="Options on both sides" />
+                    </av:AvonicItem>
+                    <av:AvonicItemOptions IonSwipe="OnSwipe">
+                        <av:AvonicItemOption Content="Favorite" Click="OnOption" />
+                        <av:AvonicItemOption Color="danger" Expandable="True" Content="Delete" Click="OnOption" />
+                    </av:AvonicItemOptions>
+                </av:AvonicItemSliding>
+                <av:AvonicItemSliding>
+                    <av:AvonicItem>
+                        <av:AvonicLabel Content="Icons" />
+                    </av:AvonicItem>
+                    <av:AvonicItemOptions>
+                        <av:AvonicItemOption Color="tertiary" Click="OnOption">
+                            <av:AvonicItemOption.IconOnlyContent>
+                                <av:AvonicIcon IconName="pin" />
+                            </av:AvonicItemOption.IconOnlyContent>
+                        </av:AvonicItemOption>
+                        <av:AvonicItemOption Color="warning" Content="Star" Click="OnOption">
+                            <av:AvonicItemOption.TopContent>
+                                <av:AvonicIcon IconName="star" />
+                            </av:AvonicItemOption.TopContent>
+                        </av:AvonicItemOption>
+                        <av:AvonicItemOption Color="medium" Content="Off" IsEnabled="False">
+                            <av:AvonicItemOption.StartContent>
+                                <av:AvonicIcon IconName="trash" />
+                            </av:AvonicItemOption.StartContent>
+                        </av:AvonicItemOption>
+                    </av:AvonicItemOptions>
+                </av:AvonicItemSliding>
+                <av:AvonicItemSliding Name="Methods">
+                    <av:AvonicItem>
+                        <av:AvonicLabel Content="Opened by the buttons below" />
+                    </av:AvonicItem>
+                    <av:AvonicItemOptions Side="Start">
+                        <av:AvonicItemOption Color="secondary" Content="Start" Click="OnOption" />
+                    </av:AvonicItemOptions>
+                    <av:AvonicItemOptions>
+                        <av:AvonicItemOption Color="secondary" Content="End" Click="OnOption" />
+                    </av:AvonicItemOptions>
+                </av:AvonicItemSliding>
+                <av:AvonicItemSliding Disabled="True">
                     <!-- Disabled stops the sliding only: the item still clicks -->
-                    <c:AvonicItem Button="True" Click="OnDisabledItem">
-                        <c:AvonicLabel Content="Disabled" />
-                    </c:AvonicItem>
-                    <c:AvonicItemOptions>
-                        <c:AvonicItemOption Content="Never" />
-                    </c:AvonicItemOptions>
-                </c:AvonicItemSliding>
-            </c:AvonicList>
+                    <av:AvonicItem Button="True" Click="OnDisabledItem">
+                        <av:AvonicLabel Content="Disabled" />
+                    </av:AvonicItem>
+                    <av:AvonicItemOptions>
+                        <av:AvonicItemOption Content="Never" />
+                    </av:AvonicItemOptions>
+                </av:AvonicItemSliding>
+            </av:AvonicList>
 
             <WrapPanel Margin="8">
-                <c:AvonicButton Content="Open start" Click="OnOpenStart" />
-                <c:AvonicButton Content="Open end" Click="OnOpenEnd" />
-                <c:AvonicButton Content="Close opened" Click="OnCloseOpened" />
+                <av:AvonicButton Content="Open start" Click="OnOpenStart" />
+                <av:AvonicButton Content="Open end" Click="OnOpenEnd" />
+                <av:AvonicButton Content="Close opened" Click="OnCloseOpened" />
             </WrapPanel>
             <TextBlock Name="Log" Margin="16,8" Text="Swipe an item sideways." />
 
             <!-- Enough rows for the content to scroll, so that a drag up a sliding item scrolls it -->
-            <c:AvonicListHeader><c:AvonicLabel Content="More rows, so that the page scrolls" /></c:AvonicListHeader>
-            <c:AvonicList Name="More" />
+            <av:AvonicListHeader><av:AvonicLabel Content="More rows, so that the page scrolls" /></av:AvonicListHeader>
+            <av:AvonicList Name="More" />
         </StackPanel>
-    </c:AvonicContent>
+    </av:AvonicContent>
 </UserControl>

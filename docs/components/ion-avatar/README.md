@@ -7,18 +7,18 @@ Status: done · [#16](https://github.com/wdcossey/Avonic/issues/16)
 [PLAN.md](../ion-badge/PLAN.md) and a [COMPARISON.md](../ion-badge/COMPARISON.md).
 
 ```xml
-<c:AvonicItem>
-    <c:AvonicItem.StartContent>
-        <c:AvonicAvatar>
+<av:AvonicItem>
+    <av:AvonicItem.StartContent>
+        <av:AvonicAvatar>
             <Image Source="avares://MyApp/Assets/person.png" />
-        </c:AvonicAvatar>
-    </c:AvonicItem.StartContent>
-    <c:AvonicLabel Content="Ada Lovelace" />
-</c:AvonicItem>
+        </av:AvonicAvatar>
+    </av:AvonicItem.StartContent>
+    <av:AvonicLabel Content="Ada Lovelace" />
+</av:AvonicItem>
 
-<c:AvonicAvatar Background="{DynamicResource Avonic.Color.PrimaryBrush}">
+<av:AvonicAvatar Background="{DynamicResource Avonic.Color.PrimaryBrush}">
     <TextBlock Text="AL" HorizontalAlignment="Center" VerticalAlignment="Center" />
-</c:AvonicAvatar>
+</av:AvonicAvatar>
 ```
 
 ## API

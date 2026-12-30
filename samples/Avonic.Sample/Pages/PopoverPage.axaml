@@ -1,86 +1,86 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.PopoverPage">
 
     <!-- ion-popover: a menu with a submenu opened by a click, one opened by hovering, one at a right click or a long press, the
          sides and the cover size, and one made in code. Each is moved to the overlay layer while it's presented, and back after. -->
-    <c:AvonicContent>
+    <av:AvonicContent>
         <StackPanel>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Name="Status" Text="Open one, then pick an item, tap the backdrop, or press Escape" TextWrapping="Wrap" />
-                </c:AvonicLabel>
-            </c:AvonicItem>
+                </av:AvonicLabel>
+            </av:AvonicItem>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="A menu, with a submenu" />
-            </c:AvonicListHeader>
-            <c:AvonicButton Name="OpenMenu" Content="Open the menu" HorizontalAlignment="Left" Margin="16,8,16,0" />
+            </av:AvonicListHeader>
+            <av:AvonicButton Name="OpenMenu" Content="Open the menu" HorizontalAlignment="Left" Margin="16,8,16,0" />
             <!-- The arrow keys move through its items; ArrowRight on More opens the submenu, ArrowLeft closes it. -->
-            <c:AvonicPopover Name="MenuPopover" Trigger="OpenMenu" DismissOnSelect="True">
+            <av:AvonicPopover Name="MenuPopover" Trigger="OpenMenu" DismissOnSelect="True">
                 <StackPanel>
-                    <c:AvonicList>
-                        <c:AvonicItem Name="MenuCopy" Button="True" Detail="False" Content="Copy" />
-                        <c:AvonicItem Name="MenuPaste" Button="True" Detail="False" Content="Paste" />
-                        <c:AvonicItem Name="MenuMore" Button="True" Detail="True" Content="More" />
-                        <c:AvonicItem Button="True" Detail="False" Content="Delete" IsEnabled="False" />
-                    </c:AvonicList>
-                    <c:AvonicPopover Name="SubmenuPopover" Trigger="MenuMore" Side="End" DismissOnSelect="True">
-                        <c:AvonicList>
-                            <c:AvonicItem Name="SubmenuShare" Button="True" Detail="False" Content="Share" />
-                            <c:AvonicItem Name="SubmenuPrint" Button="True" Detail="False" Content="Print" />
-                        </c:AvonicList>
-                    </c:AvonicPopover>
+                    <av:AvonicList>
+                        <av:AvonicItem Name="MenuCopy" Button="True" Detail="False" Content="Copy" />
+                        <av:AvonicItem Name="MenuPaste" Button="True" Detail="False" Content="Paste" />
+                        <av:AvonicItem Name="MenuMore" Button="True" Detail="True" Content="More" />
+                        <av:AvonicItem Button="True" Detail="False" Content="Delete" IsEnabled="False" />
+                    </av:AvonicList>
+                    <av:AvonicPopover Name="SubmenuPopover" Trigger="MenuMore" Side="End" DismissOnSelect="True">
+                        <av:AvonicList>
+                            <av:AvonicItem Name="SubmenuShare" Button="True" Detail="False" Content="Share" />
+                            <av:AvonicItem Name="SubmenuPrint" Button="True" Detail="False" Content="Print" />
+                        </av:AvonicList>
+                    </av:AvonicPopover>
                 </StackPanel>
-            </c:AvonicPopover>
+            </av:AvonicPopover>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="Hover" />
-            </c:AvonicListHeader>
-            <c:AvonicButton Name="HoverTrigger" Content="Hover over me" HorizontalAlignment="Left" Margin="16,8,16,0" />
-            <c:AvonicPopover Name="HoverPopover" Trigger="HoverTrigger" TriggerAction="Hover">
-                <c:AvonicContent Padding="16">
+            </av:AvonicListHeader>
+            <av:AvonicButton Name="HoverTrigger" Content="Hover over me" HorizontalAlignment="Left" Margin="16,8,16,0" />
+            <av:AvonicPopover Name="HoverPopover" Trigger="HoverTrigger" TriggerAction="Hover">
+                <av:AvonicContent Padding="16">
                     <TextBlock Text="Opened by hovering for 100 ms" TextWrapping="Wrap" />
-                </c:AvonicContent>
-            </c:AvonicPopover>
+                </av:AvonicContent>
+            </av:AvonicPopover>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="Context menu, at the pointer" />
-            </c:AvonicListHeader>
+            </av:AvonicListHeader>
             <Border Name="ContextArea" Height="96" Margin="16,8" CornerRadius="4" Background="#E0E0E0">
                 <TextBlock Text="Right-click or long-press here" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
-            <c:AvonicPopover Name="ContextPopover" Trigger="ContextArea" TriggerAction="ContextMenu" Reference="Event" DismissOnSelect="True">
-                <c:AvonicList>
-                    <c:AvonicItem Button="True" Detail="False" Content="Cut" />
-                    <c:AvonicItem Button="True" Detail="False" Content="Copy" />
-                </c:AvonicList>
-            </c:AvonicPopover>
+            <av:AvonicPopover Name="ContextPopover" Trigger="ContextArea" TriggerAction="ContextMenu" Reference="Event" DismissOnSelect="True">
+                <av:AvonicList>
+                    <av:AvonicItem Button="True" Detail="False" Content="Cut" />
+                    <av:AvonicItem Button="True" Detail="False" Content="Copy" />
+                </av:AvonicList>
+            </av:AvonicPopover>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="Sides and size" />
-            </c:AvonicListHeader>
+            </av:AvonicListHeader>
             <WrapPanel Margin="14,4">
-                <c:AvonicButton Name="AboveTrigger" Content="Above, centred" />
-                <c:AvonicButton Name="CoverTrigger" Content="As wide as this button" />
+                <av:AvonicButton Name="AboveTrigger" Content="Above, centred" />
+                <av:AvonicButton Name="CoverTrigger" Content="As wide as this button" />
             </WrapPanel>
-            <c:AvonicPopover Trigger="AboveTrigger" Side="Top" Alignment="Center">
-                <c:AvonicContent Padding="16">
+            <av:AvonicPopover Trigger="AboveTrigger" Side="Top" Alignment="Center">
+                <av:AvonicContent Padding="16">
                     <TextBlock Text="Above its trigger, centred on it" TextWrapping="Wrap" />
-                </c:AvonicContent>
-            </c:AvonicPopover>
-            <c:AvonicPopover Trigger="CoverTrigger" Size="Cover">
-                <c:AvonicContent Padding="16">
+                </av:AvonicContent>
+            </av:AvonicPopover>
+            <av:AvonicPopover Trigger="CoverTrigger" Size="Cover">
+                <av:AvonicContent Padding="16">
                     <TextBlock Text="As wide as the button" TextWrapping="Wrap" />
-                </c:AvonicContent>
-            </c:AvonicPopover>
+                </av:AvonicContent>
+            </av:AvonicPopover>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="In code" />
-            </c:AvonicListHeader>
-            <c:AvonicButton Name="OpenInCode" Content="Present one in code" HorizontalAlignment="Left" Margin="16,8,16,16" />
+            </av:AvonicListHeader>
+            <av:AvonicButton Name="OpenInCode" Content="Present one in code" HorizontalAlignment="Left" Margin="16,8,16,16" />
         </StackPanel>
-    </c:AvonicContent>
+    </av:AvonicContent>
 
 </UserControl>

@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:av="https://github.com/wdcossey/Avonic"
+                    xmlns:root="using:Avonic.Components"
+                    xmlns:a="using:Avonic.Components.Animation"
+                    xmlns:b="using:Avonic.Components.Behaviors"
+                    xmlns:c="using:Avonic.Components.Controls"
+                    xmlns:themes="using:Avonic.Themes">
+
+    <!-- A type of each namespace under Avonic's one address, by the address and by the namespace itself: both have to compile, in
+         one file, as an app that has `using:` today keeps it. -->
+    <Border x:Key="Avonic.Components" Tag="{x:Type av:AvonicComponentsStyles}" DataContext="{x:Type root:AvonicComponentsStyles}" />
+    <Border x:Key="Avonic.Components.Animation" Tag="{x:Type av:AvonicAnimation}" DataContext="{x:Type a:AvonicAnimation}" />
+    <Border x:Key="Avonic.Components.Behaviors" Tag="{x:Type av:Activatable}" DataContext="{x:Type b:Activatable}" />
+    <Border x:Key="Avonic.Components.Controls" Tag="{x:Type av:AvonicButton}" DataContext="{x:Type c:AvonicButton}" />
+    <Border x:Key="Avonic.Themes" Tag="{x:Type av:AvonicTheme}" DataContext="{x:Type themes:AvonicTheme}" />
+
+    <!-- And what an app writes: elements, an attached property, markup extensions and a selector. -->
+    <Border x:Key="Page" BoxShadow="{av:CssShadow '0 0 10px red'}" Tag="{av:CubicBezier 0.4, 0, 0.2, 1}" av:FlexRow.Flex="2">
+        <Border.Styles>
+            <Style Selector="av|AvonicNote">
+                <Setter Property="Tag" Value="styled" />
+            </Style>
+        </Border.Styles>
+        <StackPanel>
+            <av:AvonicNote />
+            <c:AvonicNote />
+        </StackPanel>
+    </Border>
+
+</ResourceDictionary>

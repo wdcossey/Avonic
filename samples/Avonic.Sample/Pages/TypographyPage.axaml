@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.TypographyPage">
 
     <!-- Ionic's typography.css, merged here only, so that no other page changes. An app merges it once, in its own
@@ -13,7 +13,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <c:AvonicContent>
+    <av:AvonicContent>
         <StackPanel>
             <StackPanel Margin="16,0">
                 <TextBlock Classes="h1" Text="Heading 1" />
@@ -25,33 +25,33 @@
                 <TextBlock Classes="p" Text="A paragraph" />
             </StackPanel>
 
-            <c:AvonicItemDivider>
+            <av:AvonicItemDivider>
                 <TextBlock Classes="h1" Text="h1 in a divider" />
-            </c:AvonicItemDivider>
-            <c:AvonicItemDivider>
+            </av:AvonicItemDivider>
+            <av:AvonicItemDivider>
                 <TextBlock Classes="h3" Text="h3 in a divider" />
-            </c:AvonicItemDivider>
+            </av:AvonicItemDivider>
 
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <StackPanel>
                         <TextBlock Classes="h1" Text="h1 in a label" />
                         <TextBlock Classes="h3" Text="h3 in a label" />
                         <TextBlock Classes="p" Text="p in a label" />
                     </StackPanel>
-                </c:AvonicLabel>
-            </c:AvonicItem>
+                </av:AvonicLabel>
+            </av:AvonicItem>
 
-            <c:AvonicCard>
-                <c:AvonicCardContent>
+            <av:AvonicCard>
+                <av:AvonicCardContent>
                     <StackPanel>
                         <TextBlock Classes="h1" Text="h1 in a card" />
                         <TextBlock Classes="h2" Text="h2 in a card" />
                         <TextBlock Classes="p" Text="p in a card" />
                     </StackPanel>
-                </c:AvonicCardContent>
-            </c:AvonicCard>
+                </av:AvonicCardContent>
+            </av:AvonicCard>
         </StackPanel>
-    </c:AvonicContent>
+    </av:AvonicContent>
 
 </UserControl>

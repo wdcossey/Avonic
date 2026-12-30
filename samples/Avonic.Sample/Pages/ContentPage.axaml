@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ContentPage">
 
     <!-- A page: what's around the content is plain until ion-header and ion-footer exist. Their ZIndex is what
@@ -17,14 +17,14 @@
             </WrapPanel>
         </Border>
 
-        <c:AvonicContent Name="Main" Grid.Row="1" ScrollEvents="True"
-                         IonScrollStart="OnScrollStart" IonScroll="OnScroll" IonScrollEnd="OnScrollEnd">
+        <av:AvonicContent Name="Main" Grid.Row="1" ScrollEvents="True"
+                          IonScrollStart="OnScrollStart" IonScroll="OnScroll" IonScrollEnd="OnScrollEnd">
             <StackPanel Name="Rows" />
-            <c:AvonicContent.FixedContent>
+            <av:AvonicContent.FixedContent>
                 <Button Content="Fixed" Margin="0,0,16,16"
                         HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="OnFixed" />
-            </c:AvonicContent.FixedContent>
-        </c:AvonicContent>
+            </av:AvonicContent.FixedContent>
+        </av:AvonicContent>
 
         <Border Grid.Row="2" ZIndex="10" Background="#660054E9" Padding="8">
             <TextBlock Name="Status" Text="Scroll, or tap a row and use the keys, to see the events" />

@@ -7,14 +7,14 @@ Status: done · [#16](https://github.com/wdcossey/Avonic/issues/16)
 [PLAN.md](../ion-badge/PLAN.md) and a [COMPARISON.md](../ion-badge/COMPARISON.md).
 
 ```xml
-<c:AvonicItem>
-    <c:AvonicItem.StartContent>
-        <c:AvonicThumbnail>
+<av:AvonicItem>
+    <av:AvonicItem.StartContent>
+        <av:AvonicThumbnail>
             <Image Source="avares://MyApp/Assets/photo.png" />
-        </c:AvonicThumbnail>
-    </c:AvonicItem.StartContent>
-    <c:AvonicLabel Content="A photo" />
-</c:AvonicItem>
+        </av:AvonicThumbnail>
+    </av:AvonicItem.StartContent>
+    <av:AvonicLabel Content="A photo" />
+</av:AvonicItem>
 ```
 
 ## API

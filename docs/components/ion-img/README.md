@@ -19,12 +19,12 @@ Avonic changes for 9. It isn't moved to the browser's `<img loading="lazy">`, wh
 `ionImgWillLoad`, and Chromium starts loading at a distance from the viewport of its own choosing.
 
 ```xml
-<c:AvonicImg Src="https://example.com/photo.jpg" Alt="The view from the top" IonImgDidLoad="OnLoaded" />
-<c:AvonicImg Src="avares://MyApp/Assets/photo.png" Alt="An app's own asset" />
+<av:AvonicImg Src="https://example.com/photo.jpg" Alt="The view from the top" IonImgDidLoad="OnLoaded" />
+<av:AvonicImg Src="avares://MyApp/Assets/photo.png" Alt="An app's own asset" />
 
-<c:AvonicAvatar>
-    <c:AvonicImg Src="https://example.com/face.jpg" Alt="Her picture" />
-</c:AvonicAvatar>
+<av:AvonicAvatar>
+    <av:AvonicImg Src="https://example.com/face.jpg" Alt="Her picture" />
+</av:AvonicAvatar>
 ```
 
 ## API
@@ -84,8 +84,8 @@ Avonic ships its own drawing and no other artwork for this, so a different icon 
 style in the app, which beats the theme. For example, ionicons' `alert-circle`, from `node_modules/ionicons/dist/svg/alert-circle.svg`:
 
 ```xml
-<Style Selector="c|AvonicImg /template/ Path.broken-image"
-       xmlns:c="using:Avonic.Components.Controls">
+<Style Selector="av|AvonicImg /template/ Path.broken-image"
+       xmlns:av="https://github.com/wdcossey/Avonic">
   <Setter Property="Data" Value="M256 48C141.31 48 48 141.31 48 256s93.31 208 208 208 208-93.31 208-208S370.69 48 256 48m0 319.91a20 20 0 1 1 20-20 20 20 0 0 1-20 20m21.72-201.15-5.74 122a16 16 0 0 1-32 0l-5.74-121.94v-.05a21.74 21.74 0 1 1 43.44 0Z" />
   <Setter Property="Fill" Value="{DynamicResource Avonic.Img.BrokenImageBrush}" />
   <Setter Property="Stroke" Value="{x:Null}" />

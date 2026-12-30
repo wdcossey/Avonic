@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.InfiniteScrollPage"
              FontSize="16">
 
@@ -14,14 +14,14 @@
             </WrapPanel>
         </Border>
 
-        <c:AvonicContent Grid.Row="1">
+        <av:AvonicContent Grid.Row="1">
             <StackPanel>
                 <StackPanel Name="Rows" />
-                <c:AvonicInfiniteScroll Name="Infinite" IonInfinite="OnInfinite">
-                    <c:AvonicInfiniteScrollContent LoadingText="Loading more data…" />
-                </c:AvonicInfiniteScroll>
+                <av:AvonicInfiniteScroll Name="Infinite" IonInfinite="OnInfinite">
+                    <av:AvonicInfiniteScrollContent LoadingText="Loading more data…" />
+                </av:AvonicInfiniteScroll>
             </StackPanel>
-        </c:AvonicContent>
+        </av:AvonicContent>
 
         <Border Grid.Row="2" Background="#660054E9" Padding="8">
             <TextBlock Name="Status" Text="Scroll to the end to load more" />
