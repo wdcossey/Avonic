@@ -43,8 +43,8 @@ src/Avonic.Components/   controls: behaviour, properties, events, structure — 
                          (docs/infra/color-system/README.md), Css (var(), em, padding, transforms; NormalLine), CssLength,
                          Subscriptions (disposed as one), BorderRadius, CssBoxShadow (docs/infra/box-shadow/README.md),
                          HiddenChainWatcher, StyleValue, PropertiesByName, KeepFocus, ReportException (an app's handler that throws is logged,
-                         and the control carries on), ListLike (a choice written back as the app's own list type); the mapping rules
-                         say what the others are for
+                         and the control carries on), ListLike (a choice written back as the app's own list type), ComponentBuilder
+                         (a page from any form of component, for the nav and the tab); the mapping rules say what the others are for
   Gestures/              Ionic's utils/gesture: Gesture.Create, GestureController (docs/infra/gesture/README.md)
   Overlays/              Ionic's utils/overlays: AvonicOverlay, OverlayTrigger, InlinePlacement, an OverlayLayer per TopLevel (on
                          Android without one, the activity's), OverlayHandler, OverlayAttributes, OverlayHost.FollowApp (#301)
@@ -72,6 +72,8 @@ tests/Avonic.Components.Tests/   Avalonia.Headless (Skia) + xUnit v3 behaviour t
                                  ManualRenderTimer composes a frame only on a forced tick, by reflection into Avalonia
                                  12.1.4: check it on an upgrade (docs/infra/avalonia-issues.md); Harness/ tests both;
                                  Performance/ holds the style budget
+tests/Avonic.AppTests/   the examples of docs/testing-your-app.md, with Avonic's public API only; PageTests compares the page's
+                         code blocks with them
 samples/Avonic.Sample/   the sample library its heads share: SampleShell, one [SamplePage] per control, a device page, the showcase
                          (Pages/ShowcasePage.axaml, Pages/Showcase/; the README's pictures), the kitchen sink (Pages/KitchenSink/),
                          page costs (Diagnostics/, -p:AvonicPerf=true; docs/infra/performance/README.md)
@@ -104,6 +106,8 @@ tools/                   described in tools/README.md:
 docs/                    PROCESS, ROADMAP, decisions, per-component plan/comparison/docs; infra/swarm-brief.md
                          for a batch of agents; infra/ionic-base/ for the Ionic version; infra/packaging/;
                          infra/accessibility/ for Avalonia's automation and Ionic's role and aria-*;
+                         infra/groups-from-data/ for which groups a view model's list can fill, tested by tests/…/Groups/;
+                         testing-your-app.md for an app's own headless tests;
                          infra/avalonia-issues.md and infra/ionic-issues.md for what to report, which only the maintainer files
 PREVIEW.md, docs/preview/   the showcase and every sample page, from PreviewCaptureTests with AVONIC_PREVIEW_DIR set;
                          a roll-up regenerates them
@@ -178,7 +182,7 @@ and CI's build-test job use it.
 | `ion-action-sheet` | `AvonicActionSheet` (+ `ActionSheetButton`, `ActionSheetNativeButton`) | done — [docs](docs/components/ion-action-sheet/README.md) |
 | `ion-modal` | `AvonicModal` (+ `ModalWrapper`, `ModalPanel`, `ModalCanDismiss`, `ModalHandle`, `ModalPagePanel`, `ModalSheet`) | done — [docs](docs/components/ion-modal/README.md) |
 | `ion-popover` | `AvonicPopover` (+ `PopoverEvent`, `PopoverPanel`) | done — [docs](docs/components/ion-popover/README.md) |
-| `ion-select`, `ion-select-option`, `ion-select-modal` | `AvonicSelect`, `AvonicSelectOption`, `AvonicSelectModal` (+ `AvonicSelectPopover`, Ionic's internal `ion-select-popover`; `SelectOverlayOption`) | done — [docs](docs/components/ion-select/README.md) |
+| `ion-select`, `ion-select-option`, `ion-select-modal` | `AvonicSelect`, `AvonicSelectOption`, `AvonicSelectModal` (+ `AvonicSelectPopover`, Ionic's internal `ion-select-popover`; `SelectOverlayOption`; `ItemsSource`, an extension) | done — [docs](docs/components/ion-select/README.md) |
 | `ion-toast` | `AvonicToast` (+ `ToastButton`, `ToastNativeButton`) | done — [docs](docs/components/ion-toast/README.md) |
 | `ion-loading` | `AvonicLoading` (with the alert's `AlertPanel`, `AlertClasses`) | done — [docs](docs/components/ion-loading/README.md) |
 | `ion-menu`, `ion-menu-button`, `ion-menu-toggle` | `AvonicMenu`, `AvonicMenuButton`, `AvonicMenuToggle` (+ `MenuController`, `MenuPanel`, `MenuRootPanel`) | done — [docs](docs/components/ion-menu/README.md) |
@@ -229,6 +233,7 @@ in the published npm package — do not look for `.tsx` or `.scss` files.
 | `@Method() foo()` | `Foo()`; `Promise<T>` → `T` unless truly async | `close()` → `Close()` |
 | default slot | `Content` | |
 | A default slot for many children that the component lays out or manages (its `.js` reads its children, or its CSS lays them out as a row, a stack or a wrap), whether `core.json` lists the slot or not | `Items` | `ion-list` → `AvonicList.Items`, `ion-row` → `AvonicRow.Items`; a slot for text or one thing (`ion-label`, `ion-card-content`) stays `Content` |
+| A framework's loop over a component's data-only children (`*ngFor` on `ion-select-option`), whose host isn't an `ItemsControl` | An extension with `ItemsControl`'s names and rules: `ItemsSource` through `ItemsSourceView` (weak, UI thread), `ItemTemplate` whose root is the child, `DisplayMemberBinding`; `Items` has the children made, and refuses changes; what a set throws is logged too, as a binding drops it | `AvonicSelect` |
 | named slot `foo` | `FooContent` (+ `FooContentTemplate`) | `icon-only` → `IconOnlyContent` |
 | `part="foo"` | template element `PART_Foo` | `native` → `PART_Native` |
 | host class from a prop | pseudoclass `:<prop>-<value>` | `button-solid` → `:fill-solid` |
@@ -351,7 +356,7 @@ in the published npm package — do not look for `.tsx` or `.scss` files.
 | `role="checkbox"`, `aria-checked="mixed"` | A peer with `IToggleProvider`: `On`, `Off`, `Indeterminate`; `Toggle` is a click | `AvonicCheckbox` |
 | `aria-required`, `aria-describedby` | `AutomationProperties.IsRequiredForForm` at style priority; the peer's `GetHelpTextCore`, raising `HelpTextProperty` when it changes. A text field sets `IsRequiredForForm`, `HelpText` and `Name` on its native `TextBox` through `NativeFieldAutomation`, bound in the field's constructor, before its styles, so an app's style wins; a plain `TextBox` in an app's template is bound when found, after its styles, which then lose | `AvonicCheckbox`; `AvonicInput`, `AvonicTextarea` |
 | `ion-touched`, `ion-invalid`, set by the app | Style classes of the same name, followed through `Classes.CollectionChanged` | `AvonicCheckbox` |
-| A binding's validation errors (no Ionic member) | `enableDataValidation: true` on the value property, and `Behaviors/ValidationErrors`: `Follow` in the static constructor (class handlers, which see an `ErrorConverter`'s errors, not the raw ones), `ShownText`, and `HelpText` in the peer, as Avalonia's default hands on the raw errors. The themes' `.ion-touched.ion-invalid` rules also match Avalonia's `:error`; no class is added, and the template isn't wrapped in `DataValidationErrors`, which draws a second text. `ShownErrorText`, read-only, where a template shows it: `ErrorText`, or where it's null or empty the first error's, an exception's `Message`. For a password or a code, `ShownText`'s `masked: true`, asked again when `Type` changes: a failed conversion then gives no text, as Avalonia's quotes what was typed | `AvonicInput`, `AvonicSelect`; `AvonicInputOtp`, with no text; `AvonicRange`, with no look (#379) |
+| A binding's validation errors (no Ionic member) | `enableDataValidation: true` on the value property, and `Behaviors/ValidationErrors`: `Follow` in the static constructor (class handlers, which see an `ErrorConverter`'s errors, not the raw ones), `ShownText`, and `HelpText` in the peer, as Avalonia's default hands on the raw errors. The themes' `.ion-touched.ion-invalid` rules also match Avalonia's `:error`; no class is added, and the template isn't wrapped in `DataValidationErrors`, which draws a second text. `ShownErrorText`, read-only, where a template shows it: `ErrorText`, or where it's null or empty the first error's, an exception's `Message`. For a password or a code, `ShownText`'s `masked: true`, asked again when `Type` changes: a failed conversion then gives no text, as Avalonia's quotes what was typed | `AvonicInput`, `AvonicSelect`; `AvonicInputOtp`, with no text; `AvonicSearchbar`, a ring and an icon, as Ionic has no look for it (#454); `AvonicRange`, with no look (#379) |
 | `[slot=start]` on the host, read by its own CSS | `:slot-start`, `:slot-end`, from the name of the presenter it's in | `AvonicCheckbox` |
 | A CSS transition in the theme, not run by a first style | The theme's `Transitions` under `:drawn`, set from the control's first frame | `AvonicCheckbox` |
 | `labelPlacement`, `justify`, `alignment` on a form control | `LabelledControlPanel` as `PART_Wrapper`, enums by name (`FromControl`) | `AvonicCheckbox` |
@@ -410,7 +415,7 @@ in the published npm package — do not look for `.tsx` or `.scss` files.
 | `::after` focus indicator on `.ion-focused` | `PART_Focus`, shown by `:ion-focused`; negative margins; host `ClipToBounds` off | `AvonicCheckbox` |
 | `Intl.DateTimeFormat`, `Intl.RelativeTimeFormat` (a locale's names, order, digits, hour cycle) | .NET's `CultureInfo` through `Controls/Datetime/DatetimeIntl`, internal: the locale's pattern that has the fields asked for, the others dropped with their literals, each field written by Avonic (hour cycles `h11`/`h24`, narrow days from `ShortestDayNames`, native digits where `DigitSubstitution` isn't `None`); `locale="default"` is `CultureInfo.CurrentCulture`; what differs from Chromium listed in `DatetimeIntlTests.Gaps` | `AvonicDatetime` ([docs](docs/components/ion-datetime/README.md)) |
 | An ISO 8601 date string | Parsed by Ionic's regex: wall clock as written, zone dropped and not written back; no `DateTime` | `AvonicDatetime.Value` |
-| `string \| string[]` | A struct: `TypeConverter` from text, implicit from both; `ToString()` Ionic's joined form | `DatetimeValue` |
+| `string \| string[]` | A struct: `TypeConverter` from text, a list, and `DateTime`, `DateOnly` and `TimeOnly` by their digits, implicit from each; `ToString()` Ionic's joined form. A value the bound type can't hold comes back from `ConvertTo` unconverted, as a reflection binding doesn't catch a converter's exception | `DatetimeValue`: `AvonicDatetime`'s `Value`, `Min`, `Max` |
 | A host's variable passed to a child's (`--wheel-highlight-background`) | Copied while set into the child's `Resources` under its key; not a nested `/template/` selector | `AvonicDatetime`'s wheels |
 | A block host, `width: auto` with `max-width` | `MaxWidth`, `HorizontalAlignment="Left"`, measured to the whole line | `AvonicDatetime`'s `size="fixed"` |
 | `scroll-snap-align: none` on a page | Left out of the snap points; a swipe to it snaps back | `DatetimeCalendarBodyPanel` |
@@ -418,7 +423,7 @@ in the published npm package — do not look for `.tsx` or `.scss` files.
 | An animation builder's inline style set first | A local value on the part, set by the `Md*Animation` builder; the animation beats it; it stays after dismiss | `AvonicToast` |
 | `white-space: var(--white-space)` | A string key read by `ToastContent.WhiteSpaceText`, `.WhiteSpaceWrapping` | `AvonicToast`'s message |
 | A `tabindex="0"` part in a `tabindex="-1"` host, which Chromium skips | A tab stop (`docs/infra/ionic-issues.md`) | `AvonicToast`'s buttons |
-| A component to build (`NavComponent`: a tag name, an element, a framework's function, a `ViewController`) | `object?` with Avalonia's forms, in order: a `Control` as it is; a `Type` of control, made when it's needed; a `Func<Control>`, called then; the container's own view type; anything else a view model, built by `FindDataTemplate` from the control (an app's view locator), with the object as its `DataContext` | `AvonicNav`'s pages, `AvonicNavLink.Component` (#130) |
+| A component to build (`NavComponent`: a tag name, an element, a framework's function, a `ViewController`) | `object?` with Avalonia's forms, in order: a `Control` as it is; a `Type` of control, made when it's needed; a `Func<Control>`, called then; the container's own view type; anything else a view model, built by `FindDataTemplate` from the control (an app's view locator), with the object as its `DataContext` | `AvonicNav`'s pages, `AvonicNavLink.Component` (#130), `AvonicTab.Component` (#456), through `Behaviors/ComponentBuilder` |
 | `componentProps` (`Object.assign(el, props)` before the element is attached) | `IReadOnlyDictionary<string, object?>`, each key the built control's Avalonia property in camelCase or PascalCase, else its public settable CLR property (reflection: trimming can strip one the app never uses), a string converted as XAML would, before it's added; what it can't set ignored and logged (`Behaviors/PropertiesByName`, as `interfaceOptions`) | `AvonicNav`'s `NavProps` |
 | Lifecycle events on a child a container made | `Direct` routed events on the container's type, raised on the child; `Add<Name>Handler` helpers | `AvonicNav.IonViewWillEnterEvent` |
 | `opacity` animated on overlapping parts | `AnimationGroupOpacity.IsEnabled`: a group `OpacityMask` | `AvonicNav`'s pages |
