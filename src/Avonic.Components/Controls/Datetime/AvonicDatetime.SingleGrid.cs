@@ -348,7 +348,7 @@ public partial class AvonicDatetime
     }
 
     /// <summary>Ionic's <c>datetime-ready</c>, for the grid: laid out and shown, so a fade can be seen.</summary>
-    private bool IsGridReady => _calendarGrid is { Bounds.Width: > 0 } && IsEffectivelyVisible;
+    private bool IsGridReady => _calendarGrid is { Bounds.Width: > 0 } && IsShown;
 
     private void OnCalendarRenderingChanged()
     {

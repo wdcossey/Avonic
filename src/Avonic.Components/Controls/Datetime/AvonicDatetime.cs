@@ -268,8 +268,9 @@ public partial class AvonicDatetime : TemplatedControl, IItemControl
     /// <see cref="Multiple"/> is <see langword="true"/>.
     /// </summary>
     /// <remarks>
-    /// Null is no value. Two-way by default, as the user changes it. A zone (<c>Z</c>, <c>+05:30</c>) is read and dropped: the wall
-    /// clock as written is the value, and what the datetime writes has no zone. A view model's <see cref="DateTime"/>,
+    /// Null is no value: set by the app, it clears the selection, as <see cref="Reset"/> does. Two-way by default, as the user
+    /// changes it. A zone (<c>Z</c>, <c>+05:30</c>) is read and dropped: the wall clock as written is the value, and what the
+    /// datetime writes has no zone. A view model's <see cref="DateTime"/>,
     /// <see cref="DateOnly"/> or <see cref="TimeOnly"/> binds too, by its digits: what the user picks is of the
     /// <see cref="DateTimeKind.Unspecified"/> kind, with no seconds. A <see cref="DateTimeOffset"/> doesn't.
     /// </remarks>

@@ -27,6 +27,7 @@ public partial class AvonicDatetime
     private int[]? _hourValues;
     private int[]? _minuteValues;
     private bool _hasUnconfirmedSelection;
+    private bool _writingValue;
     private bool _showMonthAndYear;
     private bool _isTimePopoverOpen;
     private DatetimeParts? _forceRenderDate;
@@ -180,7 +181,16 @@ public partial class AvonicDatetime
     /// <summary>Ionic's <c>setValue</c>: the value, and <c>ionChange</c>, every time.</summary>
     private void SetValue(DatetimeValue? value)
     {
-        SetCurrentValue(ValueProperty, value);
+        _writingValue = true;
+        try
+        {
+            SetCurrentValue(ValueProperty, value);
+        }
+        finally
+        {
+            _writingValue = false;
+        }
+
         ReportException.Raise(this, new DatetimeChangeEventArgs(IonChangeEvent, value));
     }
 
@@ -293,10 +303,18 @@ public partial class AvonicDatetime
         var didChangeMonth = (target.Month is not null && target.Month != _working.Month) || (target.Year is not null && target.Year != _working.Year);
         if (IsGridStyle && didChangeMonth && IsCalendarReady && !_showMonthAndYear && animated)
         {
+            // The change of month brings only the date: Ionic leaves the old value's time in the working parts, from which the time
+            // wheel makes its hours (docs/infra/ionic-issues.md).
+            _working = _working with { Hour = target.Hour, Minute = target.Minute, AmPm = ampm };
             AnimateToDate(target);
         }
         else
         {
+            if (_forceRenderDate is not null || didChangeMonth || !hasValue)
+            {
+                CancelMonthScroll();
+            }
+
             // A time alone has no month for the grid to show (Ionic draws "Invalid Date" there): the default parts' month shows.
             _working = new DatetimeParts(target.Month ?? _default.Month, target.Year is null ? _default.Day : target.Day, target.Year ?? _default.Year,
                 target.Hour, target.Minute, ampm);
@@ -324,11 +342,13 @@ public partial class AvonicDatetime
         }
 
         await done.Task;
-        if (_forceDateScrolling == done)
+        if (_forceDateScrolling != done)
         {
-            _forceDateScrolling = null;
+            // Dropped, or another value's month is on its way since.
+            return;
         }
 
+        _forceDateScrolling = null;
         _forceRenderDate = null;
         Render();
     }
@@ -509,7 +529,10 @@ public partial class AvonicDatetime
         if (change.Property == ValueProperty)
         {
             var value = change.GetNewValue<DatetimeValue?>();
-            if (value is not null)
+            // Not Ionic's, whose valueChanged leaves null's old day selected: the app's null clears the selection, as Reset() does
+            // (#470). The datetime's own null, written with nothing selected, moves nothing; nor does the empty list a binding may
+            // answer it with.
+            if (!_writingValue || value is { HasValue: true } || _active.Count > 0)
             {
                 ProcessValue(value);
             }

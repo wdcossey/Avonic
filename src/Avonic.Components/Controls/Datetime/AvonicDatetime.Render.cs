@@ -55,7 +55,13 @@ public partial class AvonicDatetime
     internal AvonicPopover? TimePopover => _timePopover;
 
     /// <summary>Ionic's <c>datetime-ready</c> for the grid: the calendar is laid out, so it can scroll (or, as a single grid, fade).</summary>
-    private bool IsCalendarReady => UsesSingleGrid ? IsGridReady : _calendarBody is { Viewport.Width: > 0 } && IsEffectivelyVisible;
+    private bool IsCalendarReady => UsesSingleGrid ? IsGridReady : _calendarBody is { Viewport.Width: > 0 } && IsShown;
+
+    /// <summary>
+    /// Visible, and in a window: a control taken out of it keeps its size and is still <see cref="Visual.IsEffectivelyVisible"/>, as
+    /// this one is in a modal between two presents, or as a binding gives it its value again on its way back into a page.
+    /// </summary>
+    private bool IsShown => IsEffectivelyVisible && TopLevel.GetTopLevel(this) is not null;
 
     /// <inheritdoc/>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -570,6 +576,7 @@ public partial class AvonicDatetime
         if (day.IsAdjacent)
         {
             var shown = _working;
+            var removesLast = Multiple && day.IsActive && _active.All(p => DatetimeUtils.IsSameDay(p, reference));
             // Ionic blurs, sets the active parts and confirms at once, past the default buttons. Avonic selects the day as any other
             // (ADR 0005, docs/infra/ionic-issues.md), then shows its month.
             if (Multiple)
@@ -579,6 +586,14 @@ public partial class AvonicDatetime
             else
             {
                 SetActiveParts(activePart.With(reference) with { IsAdjacentDay = false });
+            }
+
+            if (!removesLast && _active.Count == 0)
+            {
+                // The app answered the pick with no value, or Reset(), which shows today's month: from the month that was shown, too.
+                _working = shown;
+                ProcessValue(null);
+                return;
             }
 
             // The scroll starts from the month that was shown, as Ionic's leaves the working parts to it.
@@ -645,6 +660,26 @@ public partial class AvonicDatetime
 
         EnsureNeighbourDays(0);
         _smooth.To(0, AvonicConfig.Animated);
+    }
+
+    /// <summary>
+    /// The calendar's scroll dropped, and the month shown back in the middle: a scroll on its way would leave that month as it rests.
+    /// One to a value's month, for a value in the month shown after it (null, and then a date again); and a button's too, for a month
+    /// shown at once and for no value, which shows today's. A fling's own movement isn't stopped.
+    /// </summary>
+    private void CancelMonthScroll()
+    {
+        if (UsesSingleGrid || _calendarBody is not { } body)
+        {
+            return;
+        }
+
+        _smooth?.Stop();
+        _forceRenderDate = null;
+        var done = _forceDateScrolling;
+        _forceDateScrolling = null;
+        done?.TrySetResult();
+        body.Offset = new Vector(body.Viewport.Width, 0);
     }
 
     /// <summary>With no calendar to scroll, a forced month is the working month at once.</summary>

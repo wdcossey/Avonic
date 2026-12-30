@@ -195,6 +195,50 @@ when the parts weren't clamped would fix both.
 **Avonic** cuts the day only when the date wasn't clamped (`ValidateParts_Keeps_A_Date_Clamped_To_Max_Whole`), and its parts are
 values, so max can't move. Fairly sure, from the code.
 
+## `ion-datetime`: two values set quickly can end on the first one's month
+
+**Measured in Ionic 9.0.11, md, headless Chromium (#470), and the cause read in `datetime.js`.** A minimal page:
+
+```html
+<ion-datetime presentation="date" value="2023-03-10"></ion-datetime>
+<script>
+  const datetime = document.querySelector('ion-datetime');
+  setTimeout(() => {
+    datetime.value = '2023-06-20';
+    setTimeout(() => datetime.value = '2023-03-12', 20);
+  }, 1000);
+</script>
+```
+
+It ends showing June with nothing selected in it, and its value is March 12 (the same with 1, 20, 40 and 60 ms between the two).
+
+The first value's `animateToDate` scrolls to June, and `workingParts` stays March until the scroll rests. The second value's month is
+then the working month, so `processValue` sets the working parts at once and leaves the scroll and `forceRenderDate` as they are, and
+the scroll ends in June.
+
+**Avonic** drops the scroll, and the value's month stays (`DatetimeClearedValueTests`). Null and then a date does it too, as Avonic's
+null goes to today's month.
+
+## `ion-datetime`: after a value in another month, the time wheel's hours are the old value's half of the day
+
+**Measured in Ionic 9.0.11, md, headless Chromium (#470), and the cause read in `datetime.js`.** A minimal page:
+
+```html
+<ion-datetime value="2023-03-10T13:47:00"></ion-datetime>
+<script>
+  setTimeout(() => document.querySelector('ion-datetime').value = '2023-06-20T09:00:00', 1000);
+</script>
+```
+
+The time button then opens a wheel whose hours are 12 to 23, with the value 9, so none is chosen, beside AM. A value in the same month
+(`2023-03-20T09:00:00`) gives 0 to 11. An empty value (`''`), and so `reset()` and Clear, which take the same path, does it too when
+the old time was in the other half of the day.
+
+`animateToDate` moves only the month, day and year of `workingParts`, as the scroll rests, and `getTimeColumnsData` makes the hours
+from `workingParts`, while the chosen hour is the active part's.
+
+**Avonic** gives the working parts the value's time as the scroll starts (`DatetimeClearedValueTests`).
+
 ## `ion-datetime-button`: the `month` and `year` presentations are formatted by `formatOptions.time`
 
 **Measured in Ionic 9.0.11, md, headless Chromium (#79), and read in `datetime-button.js`.** A minimal page:

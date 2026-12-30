@@ -489,22 +489,6 @@ public class DatetimeDatesTests
         }
     });
 
-    /// <summary><c>valueChanged</c> calls <c>processValue</c> only for a value: what was selected stays shown until <c>reset()</c>.</summary>
-    [AvaloniaFact]
-    public void Null_From_The_Model_Is_No_Value_But_Leaves_The_Day_Shown_Until_Reset() => Run((scene, clock) =>
-    {
-        var model = new Model<DateTime?>(June15);
-        var datetime = Show(scene, clock, Bound(model, true));
-        model.When = null;
-        Settle(clock, 100);
-        Assert.Null(datetime.Value);
-        Assert.True(Day(datetime, 15).IsActive);
-        datetime.Reset();
-        Settle(clock, 100);
-        Assert.DoesNotContain(datetime.CalendarMonths!.Months[1].Days, day => day.IsActive);
-        Assert.Null(model.When);
-    });
-
     /// <summary>What <c>min</c> took before it took dates: text of any precision, and nothing at all, which isn't warned about.</summary>
     [AvaloniaFact]
     public void Min_And_Max_Still_Take_Ionics_Strings() => Run((scene, clock) =>
