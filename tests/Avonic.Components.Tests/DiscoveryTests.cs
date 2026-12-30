@@ -163,16 +163,8 @@ public partial class DiscoveryTests
 
     // A project's files are one dictionary at build (#350), so a {StaticResource} finds a key of another file of the project in it,
     // before the app's own value, where each file on its own let the app's win. A reference to another file's key is a
-    // DynamicResource, which looks from the control, and so finds the app's first. But for these: an alias in a template's
-    // Resources to a brush, which as a brush of its own following the Color key with a DynamicResource kept the datetime alive
-    // after it left (AvonicDatetimeSingleGridTests). They still follow an app's Color key; an app's own brush for the key doesn't
-    // reach them.
-    private static readonly string[] StaticAcrossFiles =
-    [
-        "src/Avonic.Themes/Controls/AvonicDatetime.axaml: Avonic.TextColorStep350Brush",
-        "src/Avonic.Themes/Controls/AvonicDatetime.axaml: Avonic.Color.PrimaryBrush",
-    ];
-
+    // DynamicResource, which looks from the control, and so finds the app's first, in the control's theme variant, where a
+    // StaticResource outside the theme dictionaries finds the default variant's (#390). A part's alias to one is a ResourceAlias.
     [AvaloniaFact]
     public void No_StaticResource_Names_A_Key_Of_Another_File_Of_Its_Project()
     {
@@ -194,7 +186,7 @@ public partial class DiscoveryTests
             }
         }
 
-        Assert.Equal(StaticAcrossFiles, crossing);
+        Assert.Empty(crossing);
     }
 
     // The stub input's native text box, through a key of NativeTextField.axaml: an app's own theme for it wins.

@@ -127,6 +127,33 @@ its first lookup took 49 to 54 ms against main's 57 to 60 ms. The cost is in siz
 loaded by URI, which makes `Avonic.Themes.dll` 1.24 MB against 0.81 MB and `Avonic.Components.dll` 1.87 MB against 1.76 MB (Release,
 net10.0).
 
+### The theme variant's dictionaries
+
+Since [#390](https://github.com/wdcossey/Avonic/issues/390) the theme's token files are in two theme dictionaries, light and dark
+([colour system](../color-system/README.md#how-it-follows-the-variant)), so a lookup that reaches the theme asks a second dictionary,
+and a dark one a third. On the desktop, Release, headless Skia, net10.0: six processes of each, alternated, on a quiet machine (a
+load of 1.1 to 1.7 on 8 cores). Medians, with the lowest and highest; a lookup is the best of 9 rounds of 100,000. **A phone hasn't been measured.**
+
+| Light | main at 560269a7 | This |
+|---|---:|---:|
+| A key that isn't there | 0.18 µs (0.18 to 0.18) | 0.21 µs (0.20 to 0.21) |
+| `typeof(Border)` | 0.14 µs (0.14 to 0.15) | 0.16 µs (0.16 to 0.17) |
+| `Avonic.Color.PrimaryBrush` | 0.10 µs (0.09 to 0.10) | 0.13 µs (0.12 to 0.14) |
+| `Avonic.Item.Background` | 0.09 µs (0.09 to 0.09) | 0.13 µs (0.12 to 0.13) |
+| 62 pages opened once each, in a new process | 1,816 ms | 1,832 ms (+0.9%) |
+| The same pages again | 862 ms | 870 ms (+0.8%) |
+| 5,000 plain elements attached and laid out | 67 ms (62 to 88) | 69 ms (62 to 100) |
+| Building the theme and its first lookup, in a new process | 2.1 ms, 162 KB | 2.3 ms, 289 KB |
+| Dark on or off, on the kitchen sink | 7 ms (5 to 13), 1.4 MB | 29 ms (28 to 67), 4.4 MB |
+| `Avonic.Themes.dll` | 1.24 MB | 1.31 MB |
+
+- **Pages** cost about 1% more in light: the total's only a little outside the noise (a process's pages came to 2,627 to 2,765 ms on main, and
+  2,671 to 2,715 ms here), but 41 to 54 of the 62 were slower, by whichever quantile. In dark, against main with the palette merged by the app, there's no
+  difference: 866 and 868 ms. Allocation is the same, within 0.03% in all.
+- **The lookups account for about half of it:** 95,081 of them reach the theme in opening the pages once, 4 ms at 0.042 µs.
+- **The switch costs four times main's,** which merged the palette and changed no variant. This changes the application's, which each control
+  hears of, and each looks its keys up again. It's once for a change of theme, not for a page.
+
 ## Scrolling a virtualised list
 
 Measured for [#68](https://github.com/wdcossey/Avonic/issues/68), by hand, in counts from Avalonia's diagnostics, as times

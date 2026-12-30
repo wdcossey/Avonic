@@ -12,6 +12,7 @@ registrations. The table in `CLAUDE.md` is handled separately, by a
 |---|---|---|
 | `src/Avonic.Components/Controls/<Name>/<Name>.axaml` | `AvonicComponentsStyles` | `Controls/**/*.axaml` glob |
 | `src/Avonic.Themes/Tokens/<Name>.axaml` | `AvonicTheme` | `Tokens/**/*.axaml` glob, except `Tokens/Palettes/` |
+| `src/Avonic.Themes/Tokens/Palettes/<Variant>.axaml` | `AvonicTheme`, as that theme variant | `Tokens/Palettes/*.axaml` glob, `AvonicPaletteXaml` |
 | `src/Avonic.Themes/Controls/<Name>.axaml` | `AvonicTheme` | `Controls/**/*.axaml` glob |
 | `src/Avonic.Themes/Styles/<Name>.axaml` | `AvonicTheme` | `Styles/**/*.axaml` glob |
 | `samples/Avonic.Sample/Pages/<Name>Page.axaml` | The sample's index | `[SamplePage]` on the page class |
@@ -49,9 +50,9 @@ The index sorts by `Order`, then by title. A page with no `Order` sorts last. Th
 - **A `{StaticResource}` names only a key of its own file.** It looks in the dictionary it was built in
   first, which is now the project's one dictionary, so a key of another file would be found there before
   an app's own value for it. For another file's key, use `{DynamicResource}`, which looks from the control
-  and finds the app's first. `DiscoveryTests` fails otherwise, but for two aliases to a brush in the
-  datetime's template, which it lists with the reason: a brush of their own following the Color key kept the
-  datetime alive after it left, so an app's own brush for those keys doesn't reach them (its Color key does).
+  and finds the app's first, in the control's theme variant. `DiscoveryTests` fails otherwise. For a part's
+  alias to another file's brush, use `b:ResourceAlias.Keys`: a brush of the part's own following the Color key
+  keeps the control alive after it left (#258).
 - **Keys are unique within a project**, per theme variant: two files with the same key make the project's
   one dictionary throw when it's built, naming the key, so every test that installs the theme fails, and
   `DiscoveryTests` names the key too.
@@ -81,6 +82,10 @@ incremental:
   it's one dictionary when the app runs. `AvonicComponentsStyles` and `AvonicTheme` each merge their
   project's one into their `Resources`. Each file is still compiled on its own as well, so it can be loaded
   by URI.
+
+  With an `AvonicPaletteXaml` item, the `Tokens/` files are in its `ThemeDictionaries` instead: once as `Default`, and once for each palette, under the palette's own
+  values, with the file's name as the variant's. `Controls/` stays outside them
+  ([why](../color-system/README.md#how-it-follows-the-variant)).
 
 The file's root is a `Styles` (`x:Class="…DiscoveredResources"`), with the dictionary as its `Resources`,
 because the compiler merges only into a dictionary whose type is `ResourceDictionary` itself, never a class

@@ -3,8 +3,8 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
-using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avonic.Components.Behaviors;
 using Avonic.Components.Controls;
 
@@ -12,17 +12,14 @@ namespace Avonic.Sample.Pages.KitchenSink;
 
 /// <summary>
 /// Every component on one page, in its usual states, to look through for what's off (#293). The toolbar turns on the dark
-/// palette, right to left, and a colour for every component that takes one.
+/// variant, right to left, and a colour for every component that takes one.
 /// </summary>
 [SamplePage("kitchen sink", Order = 1)]
 public partial class KitchenSinkPage : UserControl
 {
-    // Merged into the application's resources while it's on, as an app does (the theme doesn't merge it itself), so that what
-    // opens in an overlay turns dark too.
-    private static readonly ResourceInclude DarkPalette = new(new Uri("avares://Avonic.Sample/"))
-    {
-        Source = new Uri("avares://Avonic.Themes/Tokens/Palettes/Dark.axaml"),
-    };
+    // The application's variant before the dark switch, while that's on. The application's, not this page's, so that what opens in
+    // an overlay from code turns dark too.
+    private (ThemeVariant? Requested, bool On) _before;
 
     // The components the colour picker has set: only those whose section gives them no colour of their own, and "none" clears
     // only these.
@@ -60,17 +57,23 @@ public partial class KitchenSinkPage : UserControl
     }
 
     private void OnDarkClick(object? sender, RoutedEventArgs e) =>
-        SetDark(!(Application.Current?.Resources.MergedDictionaries.Contains(DarkPalette) ?? false));
+        SetDark(!_before.On);
 
     private void SetDark(bool dark)
     {
-        if (Application.Current is not { } app)
+        if (Application.Current is not { } app || dark == _before.On)
             return;
-        var merged = app.Resources.MergedDictionaries;
-        if (dark && !merged.Contains(DarkPalette))
-            merged.Add(DarkPalette);
-        else if (!dark)
-            merged.Remove(DarkPalette);
+        if (dark)
+        {
+            _before = (app.RequestedThemeVariant, true);
+            app.RequestedThemeVariant = ThemeVariant.Dark;
+        }
+        else
+        {
+            app.RequestedThemeVariant = _before.Requested;
+            _before = default;
+        }
+
         SetOn(DarkButton, dark);
     }
 

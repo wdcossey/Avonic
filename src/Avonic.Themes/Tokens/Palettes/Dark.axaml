@@ -3,12 +3,12 @@
 
     <!--
         Ionic's dark palette for md, from css/palettes/dark.always.css (@ionic/core 9.0.11).
-        Not merged by AvonicTheme, because it would replace the light values. Merge it yourself:
+        AvonicTheme has it as its Dark theme variant, over a copy of the other Tokens/ files (Directory.Build.targets): with
+        RequestedThemeVariant="Dark", nothing else is needed. To have it whatever the variant is, merge it in the app's resources:
 
             <ResourceInclude Source="avares://Avonic.Themes/Tokens/Palettes/Dark.axaml" />
 
-        The brushes in Colors.axaml and Global.axaml follow these Color keys, so only the keys that
-        change are here.
+        The brushes in the other files follow these Color keys, so only the keys that change are here.
     -->
 
     <!-- primary -->

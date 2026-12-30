@@ -2,9 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
-using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Controls;
@@ -217,7 +217,7 @@ public class PreviewCaptureTests
         Assert.Equal(screen is "home" ? "home" : screen is "settings" ? "settings" : "tasks", view.AppTabs.GetSelected());
         if (screen == "colour")
         {
-            Assert.Equal(global::Avonic.Starter.Services.AccentPalette.Find("purple").Dark == ((ISolidColorBrush)Application.Current!.FindResource("Avonic.Color.PrimaryBrush")!).Color, dark);
+            Assert.Equal(global::Avonic.Starter.Services.AccentPalette.Find("purple").Dark == ((ISolidColorBrush)Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "Avonic.Color.PrimaryBrush")!).Color, dark);
         }
 
         if (screen == "task")
@@ -235,22 +235,16 @@ public class PreviewCaptureTests
     });
 
     /// <summary>
-    /// Runs <paramref name="test"/> with the sample's two themes, the dark palette if asked, and a test clock, so that what runs
+    /// Runs <paramref name="test"/> with the sample's two themes, in the dark variant if asked, and a test clock, so that what runs
     /// on Avonic's clock is at a known time in every frame.
     /// </summary>
     internal static void Staged(bool dark, Action<TestClock> test)
     {
         var app = Application.Current!;
         var simple = new Avalonia.Themes.Simple.SimpleTheme();
-        var palette = new ResourceInclude(new Uri("avares://Avonic.Themes/"))
-        {
-            Source = new Uri("avares://Avonic.Themes/Tokens/Palettes/Dark.axaml"),
-        };
+        var requested = app.RequestedThemeVariant;
         app.Styles.Insert(0, simple);
-        if (dark)
-        {
-            app.Resources.MergedDictionaries.Add(palette);
-        }
+        app.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
 
         try
         {
@@ -262,7 +256,7 @@ public class PreviewCaptureTests
         }
         finally
         {
-            app.Resources.MergedDictionaries.Remove(palette);
+            app.RequestedThemeVariant = requested;
             app.Styles.Remove(simple);
             Dispatcher.UIThread.RunJobs();
         }
@@ -284,7 +278,7 @@ public class PreviewCaptureTests
     /// </summary>
     internal static void Settle(Scene scene, TestClock clock, Pictures pictures)
     {
-        scene.Window.Background = Application.Current!.FindResource("Avonic.BackgroundColorBrush") as IBrush;
+        scene.Window.Background = Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "Avonic.BackgroundColorBrush") as IBrush;
         var settled = DateTime.UtcNow + TransitionsEnd;
         var until = DateTime.UtcNow.AddSeconds(10);
         for (var frame = 0; frame < 60 || DateTime.UtcNow < settled || (pictures.Loading && DateTime.UtcNow < until); frame++)

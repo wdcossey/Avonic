@@ -4,6 +4,8 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avonic.Components.Controls;
@@ -356,6 +358,27 @@ public class SampleShellTests
         {
             DevicePage.MakeBenchmark = make;
         }
+    });
+
+    /// <summary>
+    /// The shell follows the theme variant, which the kitchen sink's dark switch changes: its title is light on dark then, and its
+    /// light colours are as they were (#390).
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(false, "#ffffff", "#f8f8f8")]
+    [InlineData(true, "#121212", "#1f1f1f")]
+    public void The_Shell_Can_Be_Read_In_Either_Variant(bool dark, string background, string header) => InstalledTheme.Run(_ =>
+    {
+        using var stage = new Stage();
+        stage.Window.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        Settle();
+
+        static Color Of(IBrush? brush) => Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
+        static int Lightness(Color c) => (c.R + c.G + c.B) / 3;
+        var headerColor = Of(stage.Shell.FindControl<Border>("Header")!.Background);
+        Assert.Equal(Color.Parse(background), Of(stage.Shell.Background));
+        Assert.Equal(Color.Parse(header), headerColor);
+        Assert.True(Math.Abs(Lightness(Of(stage.Shell.FindControl<TextBlock>("PageTitle")!.Foreground)) - Lightness(headerColor)) > 128);
     });
 
     /// <summary>The test clock a millisecond at a time, so that an overlay's animation runs to its end.</summary>

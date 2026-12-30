@@ -16,7 +16,8 @@ namespace Avonic.Components.Tests;
 /// #350: each project's discovered dictionaries are one dictionary, merged at build (Directory.Build.targets), so that a lookup asks
 /// one dictionary per project and not 199; and the theme's <c>Styles/</c> files, which have no resources, aren't asked at all. The
 /// one dictionary must answer every key as the files merged one by one did, in both variants, under the dark palette an app merges
-/// itself and under an app's own value, brushes that follow a colour key included.
+/// itself and under an app's own value, brushes that follow a colour key included. The dark variant (#390) answers as the files did
+/// under that palette.
 /// </summary>
 public class ThemeResourcesTests
 {
@@ -30,7 +31,8 @@ public class ThemeResourcesTests
     private static readonly Color AppRed = Color.FromRgb(0xFE, 0, 0);
 
     // What made a lookup slow: one merged dictionary per file. A miss asks every dictionary a lookup through the theme can reach: the
-    // theme's own and the stubs' own, each with its project's one dictionary merged in, which holds every key of the project's files.
+    // theme's own and the stubs' own, each with its project's one dictionary merged in, which holds every key of the project's files,
+    // the tokens' in its theme dictionaries: one for the default variant, and for dark the palette with the tokens under it.
     [AvaloniaFact]
     public void A_Lookup_Through_The_Theme_Reaches_One_Dictionary_Per_Project()
     {
@@ -41,9 +43,20 @@ public class ThemeResourcesTests
         var flat = dictionaries.Where(d => d.Count > 0).ToList();
         Assert.Equal(2, flat.Count);
         Assert.All(flat, d => Assert.Empty(d.MergedDictionaries));
-        AssertKeys(FileKeys(ThemesBase, ThemesFiles()), flat[0]);
+        AssertKeys(FileKeys(ThemesBase, ThemesFiles().Where(path => !IsToken(path))), flat[0]);
         AssertKeys(FileKeys(ComponentsBase, ComponentsManifest.Paths), flat[1]);
         Assert.Same(flat[0], Assert.Single(theme.Resources.MergedDictionaries));
+
+        var tokens = FileKeys(ThemesBase, ThemesFiles().Where(IsToken));
+        Assert.Equal(2, flat[0].ThemeDictionaries.Count);
+        var light = Assert.IsType<ResourceDictionary>(flat[0].ThemeDictionaries[ThemeVariant.Default]);
+        Assert.Empty(light.MergedDictionaries);
+        AssertKeys(tokens, light);
+        var dark = Assert.IsType<ResourceDictionary>(flat[0].ThemeDictionaries[ThemeVariant.Dark]);
+        Assert.True(FileKeys(ThemesBase, ["Tokens/Palettes/Dark.axaml"]).SetEquals(dark.Keys));
+        var under = Assert.IsType<ResourceDictionary>(Assert.Single(dark.MergedDictionaries));
+        Assert.Empty(under.MergedDictionaries);
+        AssertKeys(tokens, under);
     }
 
     [AvaloniaFact]
@@ -84,13 +97,14 @@ public class ThemeResourcesTests
     }
 
     [AvaloniaFact]
-    public void The_One_Dictionary_Resolves_Every_Key_As_The_Files_Did_In_Both_Variants()
+    public void The_One_Dictionary_Resolves_Every_Key_As_The_Files_Did_And_Dark_As_Under_The_Palette()
     {
-        var reference = Resolve(Reference, dark: false, appPrimary: null);
-        var theme = Resolve(() => new AvonicTheme(), dark: false, appPrimary: null);
+        var reference = PerVariant(appPrimary: null);
 
         Assert.True(reference.Count > 1600, $"{reference.Count} keys and variants");
-        AssertSame(reference, theme);
+        AssertSame(reference, Resolve(() => new AvonicTheme(), dark: false, appPrimary: null));
+        // Whatever the application's own variant is: it's the reader's that counts.
+        AssertSame(reference, Resolve(() => new AvonicTheme(), dark: false, appPrimary: null, ThemeVariant.Dark));
     }
 
     // The includes the prototype took out of the merged list lost their owner, and every brush that follows a colour key in
@@ -108,7 +122,7 @@ public class ThemeResourcesTests
     [AvaloniaFact]
     public void An_Apps_Own_Value_Still_Wins_Over_The_Theme()
     {
-        var reference = Resolve(Reference, dark: false, appPrimary: AppRed);
+        var reference = PerVariant(AppRed);
         var theme = Resolve(() => new AvonicTheme(), dark: false, appPrimary: AppRed);
 
         AssertSame(reference, theme);
@@ -116,14 +130,22 @@ public class ThemeResourcesTests
         Assert.Equal("brush #fffe0000 1", theme[("Avonic.Color.PrimaryBrush", ThemeVariant.Dark)]);
     }
 
+    /// <summary>What the files answered: light's values without the palette, and dark's under it, as an app merged it.</summary>
+    private static Dictionary<(string Key, ThemeVariant Variant), string> PerVariant(Color? appPrimary) =>
+        Resolve(Reference, dark: false, appPrimary).Where(pair => pair.Key.Variant == ThemeVariant.Light)
+            .Concat(Resolve(Reference, dark: true, appPrimary).Where(pair => pair.Key.Variant == ThemeVariant.Dark))
+            .ToDictionary();
+
     private static void AssertKeys(HashSet<object> expected, ResourceDictionary dictionary)
     {
-        Assert.True(expected.Count > 100, $"{expected.Count} keys");
+        Assert.True(expected.Count > 50, $"{expected.Count} keys");
         Assert.True(expected.SetEquals(dictionary.Keys), $"{expected.Count} keys in the files, {dictionary.Count} in the dictionary");
     }
 
     private static IEnumerable<string> ThemesFiles() =>
         ThemesManifest.Paths.Where(path => !path.StartsWith("Styles/", StringComparison.Ordinal));
+
+    private static bool IsToken(string path) => path.StartsWith("Tokens/", StringComparison.Ordinal);
 
     private static ResourceInclude Include(Uri baseUri, string path) => new(baseUri) { Source = new Uri(baseUri, path) };
 
@@ -216,9 +238,11 @@ public class ThemeResourcesTests
     /// Every key of the discovered files resolved from a control four levels down in a window, in each variant, described by value,
     /// with <paramref name="theme"/> installed in the app.
     /// </summary>
-    private static Dictionary<(string Key, ThemeVariant Variant), string> Resolve(Func<Styles> theme, bool dark, Color? appPrimary)
+    private static Dictionary<(string Key, ThemeVariant Variant), string> Resolve(Func<Styles> theme, bool dark, Color? appPrimary, ThemeVariant? variant = null)
     {
         var app = Application.Current!;
+        var requested = app.RequestedThemeVariant;
+        app.RequestedThemeVariant = variant ?? ThemeVariant.Light;
         var installed = theme();
         var palette = Include(ThemesBase, "Tokens/Palettes/Dark.axaml");
         app.Styles.Add(installed);
@@ -241,12 +265,12 @@ public class ThemeResourcesTests
         try
         {
             var values = new Dictionary<(string, ThemeVariant), object?>();
-            foreach (var variant in Variants)
+            foreach (var reader in Variants)
             {
                 foreach (var key in keys)
                 {
-                    deep.TryFindResource(key, variant, out var value);
-                    values[(key, variant)] = value;
+                    deep.TryFindResource(key, reader, out var value);
+                    values[(key, reader)] = value;
                 }
             }
 
@@ -260,6 +284,7 @@ public class ThemeResourcesTests
             app.Styles.Remove(installed);
             app.Resources.MergedDictionaries.Remove(palette);
             app.Resources.Remove("Avonic.Color.Primary");
+            app.RequestedThemeVariant = requested;
             Dispatcher.UIThread.RunJobs();
         }
     }

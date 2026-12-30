@@ -50,11 +50,11 @@ public class KitchenSinkPageTests
     });
 
     [AvaloniaFact]
-    public void The_dark_switch_merges_the_dark_palette_while_the_page_is_shown() => InstalledTheme.Run(_ =>
+    public void The_dark_switch_turns_the_app_dark_while_the_page_is_shown() => InstalledTheme.Run(_ =>
     {
         var page = new KitchenSinkPage();
         var scene = new Scene(page);
-        IBrush? Background() => page.FindResource("Avonic.BackgroundColorBrush") as IBrush;
+        IBrush? Background() => page.FindResource(page.ActualThemeVariant, "Avonic.BackgroundColorBrush") as IBrush;
         static bool Dark(IBrush? brush) => brush is ISolidColorBrush { Color: var c } && (c.R + c.G + c.B) / 3 < 128;
         Assert.False(Dark(Background()));
 
@@ -66,7 +66,7 @@ public class KitchenSinkPageTests
 
         Click(page.FindControl<AvonicButton>("DarkButton")!);
         scene.Dispose();
-        Assert.False(Dark(Application.Current!.FindResource("Avonic.BackgroundColorBrush") as IBrush));
+        Assert.False(Dark(Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "Avonic.BackgroundColorBrush") as IBrush));
     });
 
     [AvaloniaFact]

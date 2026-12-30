@@ -75,6 +75,10 @@ public static class Program
             toggle.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "PART_Focus"));
         Check("the theme's colour keys resolve",
             Application.Current!.TryGetResource("Avonic.Color.Primary", null, out var primary) && primary is Avalonia.Media.Color);
+        // The dark variant's palette, and a brush of it, which a trimmed app must keep (#390).
+        Check("the theme's dark variant is Ionic's dark palette",
+            Application.Current!.TryGetResource("Avonic.Color.PrimaryBrush", Avalonia.Styling.ThemeVariant.Dark, out var dark) &&
+            dark is ISolidColorBrush { Color: var darkPrimary } && darkPrimary == Color.Parse("#4D8DFF"));
         Check("the item has a size", item.Bounds is { Width: > 0, Height: > 0 });
         Check("the checked toggle draws in the primary colour", HasInk(frame, toggle, window, primaryBlue: true));
         Check("the icon draws (ionicons, embedded)", HasInk(frame, icon, window, primaryBlue: false));

@@ -57,15 +57,19 @@ public class StarterViewModelTests
     });
 
     /// <summary>
-    /// Only the theme and the primary colour change the application's resources: the other settings leave them alone, so a toggle's
-    /// slide isn't restarted by them (#331).
+    /// Only the primary colour changes the application's resources, and the theme its variant: the other settings leave them alone,
+    /// so a toggle's slide isn't restarted by them (#331).
     /// </summary>
     [AvaloniaFact]
-    public void Only_The_Theme_And_The_Colour_Change_The_Resources() => StarterStage.Run(theme =>
+    public void Only_The_Colour_Changes_The_Resources_And_The_Theme_The_Variant() => StarterStage.Run(theme =>
     {
         using var data = new StarterTestData();
         var settings = new SettingsViewModel(data.Store, theme);
 
+        var variant = Application.Current!.ActualThemeVariant;
+        var variants = 0;
+        void Count(object? sender, EventArgs e) => variants++;
+        Application.Current.ActualThemeVariantChanged += Count;
         Assert.Equal(0, StarterStage.ResourceChanges(() =>
         {
             settings.Animated = false;
@@ -73,8 +77,11 @@ public class StarterViewModelTests
             settings.ConfirmDelete = false;
             settings.Reset(); // Every setting back, the theme and the colour as they were.
         }));
+        Application.Current.ActualThemeVariantChanged -= Count;
+        Assert.Equal((0, variant), (variants, Application.Current.ActualThemeVariant));
         Assert.Equal(1, StarterStage.ResourceChanges(() => settings.PrimaryColor = "green"));
-        Assert.Equal(1, StarterStage.ResourceChanges(() => settings.Theme = "dark"));
+        Assert.Equal(0, StarterStage.ResourceChanges(() => settings.Theme = "dark"));
+        Assert.True(theme.IsDark);
     });
 
     /// <summary>A swatch's command selects it: the primary changes, and only it is ticked.</summary>

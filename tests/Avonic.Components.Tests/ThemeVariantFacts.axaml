@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- For ThemeVariantFactsTests: a brush outside the theme dictionaries, one in each, and what a StaticResource finds. -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <Color x:Key="Fact.Color">#111111</Color>
+            <SolidColorBrush x:Key="Fact.BrushInEach" Color="{DynamicResource Fact.Color}" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="Fact.Color">#EEEEEE</Color>
+            <SolidColorBrush x:Key="Fact.BrushInEach" Color="{DynamicResource Fact.Color}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <SolidColorBrush x:Key="Fact.BrushOutside" Color="{DynamicResource Fact.Color}" />
+    <SolidColorBrush x:Key="Fact.BrushOutsideStatic" Color="{StaticResource Fact.Color}" />
+
+    <ControlTheme x:Key="Fact.Theme" TargetType="ContentControl">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{StaticResource Fact.BrushInEach}" BorderBrush="{DynamicResource Fact.BrushInEach}">
+                    <Border.Resources>
+                        <StaticResource x:Key="Fact.Alias" ResourceKey="Fact.BrushInEach" />
+                    </Border.Resources>
+                    <Decorator />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>

@@ -2,12 +2,29 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:Avonic.Components.Controls"
              x:Class="Avonic.Sample.SampleShell"
-             Background="White">
+             Background="{DynamicResource Avonic.BackgroundColorBrush}">
+
+    <!-- The header's own colours, a value for each theme variant: the kitchen sink turns the app dark. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="Sample.HeaderBackground" Color="#F8F8F8" />
+                    <SolidColorBrush x:Key="Sample.HeaderBorder" Color="#E0E0E0" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="Sample.HeaderBackground" Color="#1F1F1F" />
+                    <SolidColorBrush x:Key="Sample.HeaderBorder" Color="#363636" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
     <!-- The sample in a window on desktop, and as the main view on a phone. The header and page list are plain Avalonia until
          ion-toolbar and ion-list are used here; each Avonic control gets one page under Pages/. -->
     <DockPanel>
-        <Border Name="Header" DockPanel.Dock="Top" Background="#F8F8F8" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+        <Border Name="Header" DockPanel.Dock="Top" Background="{DynamicResource Sample.HeaderBackground}"
+                BorderBrush="{DynamicResource Sample.HeaderBorder}" BorderThickness="0,0,0,1">
             <DockPanel Height="55" VerticalAlignment="Center" Margin="8,0">
                 <Button Name="BackButton" DockPanel.Dock="Left" IsVisible="False" Click="OnBack"
                         AutomationProperties.Name="Back" VerticalAlignment="Center">

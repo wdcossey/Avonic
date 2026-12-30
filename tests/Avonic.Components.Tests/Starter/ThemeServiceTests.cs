@@ -13,10 +13,10 @@ namespace Avonic.Components.Tests.Starter;
 public class ThemeServiceTests
 {
     private static Color Brush(string key) =>
-        ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
+        ((ISolidColorBrush)Application.Current!.FindResource(Application.Current!.ActualThemeVariant, key)!).Color;
 
     [AvaloniaFact]
-    public void Dark_Merges_The_Palette_And_Light_Takes_It_Out() => StarterStage.Run(theme =>
+    public void Dark_Turns_The_Palette_On_And_Light_Turns_It_Off() => StarterStage.Run(theme =>
     {
         theme.Apply(ThemeMode.Dark, "blue");
 
@@ -71,15 +71,16 @@ public class ThemeServiceTests
     });
 
     /// <summary>
-    /// A change of resources goes through every control in the app, so a switch of theme or colour makes one, with the palette and
-    /// the colour in it, and a switch to what's there already makes none (#399).
+    /// A change of resources goes through every control in the app, so a switch of colour makes one, with every key of it, and a
+    /// switch of theme, or to what's there already, makes none: the variant changes instead (#399, #390).
     /// </summary>
     [AvaloniaFact]
     public void A_Switch_Changes_The_Resources_Once() => StarterStage.Run(theme =>
     {
         theme.Apply(ThemeMode.Light, "blue");
 
-        Assert.Equal(1, StarterStage.ResourceChanges(() => theme.Apply(ThemeMode.Dark, "blue")));
+        Assert.Equal(0, StarterStage.ResourceChanges(() => theme.Apply(ThemeMode.Dark, "blue")));
+        Assert.Equal(Color.Parse("#121212"), Brush("Avonic.BackgroundColorBrush"));
         Assert.Equal(0, StarterStage.ResourceChanges(() => theme.Apply(ThemeMode.Dark, "blue")));
         Assert.Equal(1, StarterStage.ResourceChanges(() => theme.Apply(ThemeMode.Dark, "pink")));
         // Both at once.
@@ -88,7 +89,7 @@ public class ThemeServiceTests
         Assert.Equal(Colors.White, Brush("Avonic.BackgroundColorBrush"));
 
         // The system's variant changing, as System leaves it to.
-        Assert.Equal(1, StarterStage.ResourceChanges(() => Application.Current!.RequestedThemeVariant = ThemeVariant.Dark));
+        Assert.Equal(0, StarterStage.ResourceChanges(() => Application.Current!.RequestedThemeVariant = ThemeVariant.Dark));
         Assert.Equal(AccentPalette.Find("green").Dark, Brush("Avonic.Color.PrimaryBrush"));
     });
 
@@ -109,20 +110,23 @@ public class ThemeServiceTests
         Assert.Equal(light, Shown());
     });
 
-    /// <summary>The colours can be taken out of the resources and put back, the palette's own brushes with them.</summary>
+    /// <summary>The colour is there for both variants at once, for a scope of the other one, and can be taken out and put back.</summary>
     [AvaloniaFact]
-    public void The_Colours_Can_Be_Taken_Out_And_Put_Back() => StarterStage.Run(_ =>
+    public void The_Colour_Has_A_Value_For_Each_Variant_And_Can_Be_Taken_Out() => StarterStage.Run(theme =>
     {
-        var merged = Application.Current!.Resources.MergedDictionaries;
-        var colors = new ThemeColors();
-        colors.Show(AccentPalette.Find("pink"), dark: true);
+        var app = Application.Current!;
+        var pink = AccentPalette.Find("pink");
+        Color Primary(ThemeVariant variant) => (Color)app.FindResource(variant, "Avonic.Color.Primary")!;
+        theme.Apply(ThemeMode.Light, "pink");
+        Assert.Equal((pink.Light, pink.Dark), (Primary(ThemeVariant.Light), Primary(ThemeVariant.Dark)));
 
-        merged.Add(colors);
+        var merged = app.Resources.MergedDictionaries;
+        var colors = Assert.Single(merged.OfType<ThemeColors>());
         merged.Remove(colors);
-        Assert.False(StarterStage.DarkPaletteOn);
+        var ionic = AccentPalette.Find("blue");
+        Assert.Equal((ionic.Light, ionic.Dark), (Primary(ThemeVariant.Light), Primary(ThemeVariant.Dark)));
 
         merged.Add(colors);
-        Assert.Equal(AccentPalette.Find("pink").Dark, Brush("Avonic.Color.PrimaryBrush"));
-        Assert.Equal(Color.Parse("#363636"), Brush("Avonic.Toolbar.Md.BorderColorBrush"));
+        Assert.Equal((pink.Light, pink.Dark), (Primary(ThemeVariant.Light), Primary(ThemeVariant.Dark)));
     });
 }

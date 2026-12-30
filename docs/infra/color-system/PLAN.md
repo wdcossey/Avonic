@@ -127,10 +127,10 @@ still works. The cost is that `favorite-shade`, for a custom `favorite`, finds t
 |---|---|---|
 | `Tokens/Colors.axaml` | Nine colours × base, contrast, shade, tint | Automatically |
 | `Tokens/Global.axaml` | Global tokens below | Automatically |
-| `Tokens/Palettes/Dark.axaml` | The dark values | By the consumer. Excluded from discovery |
+| `Tokens/Palettes/Dark.axaml` | The dark values | In the `Dark` theme dictionary since [#390](README.md#how-it-follows-the-variant); until then by the consumer |
 
 The dark palette lives under `Tokens/` so it stays within Rule 5 (hex only in `Tokens/`), and is
-excluded from the glob because merging it automatically would replace the light values.
+excluded from the glob because merging it beside the light values would replace them.
 
 **Types.** A literal colour is a `Color` key plus a `…Brush` key whose `Color` is a
 `{DynamicResource}` on the first, so overriding the `Color` updates both. A token that falls back to
@@ -192,8 +192,9 @@ overridden for a subtree reaches `ColorPalette`, which looks up from the element
 In Ionic, a default that reads `--ion-color-primary` changes within that subtree. Here, a control with no
 `Color` that defaults to `{DynamicResource Avonic.Color.PrimaryBrush}` doesn't.
 
-For the same reason, the dark palette has to be merged at the application, as the README says. Merged on a
-window, `ColorPalette` values would go dark and the `…Brush` keys wouldn't.
+For the same reason, the dark palette merged by an app has to be merged at the application. Merged on a
+window, `ColorPalette` values would go dark and the `…Brush` keys wouldn't. The theme variant has no such limit: each variant has
+brushes of its own ([README](README.md#how-it-follows-the-variant)).
 
 A subtree can override the brush as well. Fixing this properly means resolving brushes per element in each
 control's theme, which isn't worth the cost until a control needs it.
@@ -210,7 +211,7 @@ control's theme, which isn't worth the cost until a control needs it.
 | `--ion-default-font`, `--ion-dynamic-font` | Internals behind `--ion-font-family` for ios and md | Not planned |
 | `--ion-padding`, `--ion-margin` | Only used by the `.ion-padding` utility classes, which Avonic doesn't have | Not planned |
 | Bundling Roboto | Avalonia falls back to the system font. A packaging decision rather than a token | Not planned here |
-| Theme-variant switching | The issue says not to wire it | Later |
+| Theme-variant switching | The issue says not to wire it | Done in [#390](https://github.com/wdcossey/Avonic/issues/390) |
 
 ## Tests
 
@@ -221,7 +222,7 @@ control's theme, which isn't worth the cost until a control needs it.
 | Dark keys equal `dark.always.css` `:root` and `:root.md` | Same, for dark |
 | Light ramps match the formula, the `:root.ios` ramps and the md fallbacks | A wrong ramp value |
 | Each `…Brush` follows its `Color`, including a live override | Brushes that ignore an override |
-| Dark isn't merged by `AvonicTheme`; merged by a consumer it takes effect live | Dark replacing light, or not applying |
+| Dark is only `AvonicTheme`'s dark variant's; merged by a consumer it takes effect live | Dark replacing light, or not applying |
 | Every row in "Measured behaviour", one test each, with a rendered template for the inherited cases | Not matching Ionic, including a control painting an ancestor's colour |
 | Changing and clearing `Color`; moving an element between scopes | Stale values or lost subscriptions |
 | A control using `AddOwner`, with a real `ControlTheme` covering `Base`, `Contrast`, `TemplateBinding` and `WithAlpha` | The documented template pattern not working |

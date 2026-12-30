@@ -8,7 +8,8 @@ namespace Avonic.Themes;
 /// <summary>
 /// The Avonic theme: a recreation of Ionic's <c>md</c> mode. Add to <c>Application.Styles</c>.
 /// It layers the styled templates and resource keys over <see cref="AvonicComponentsStyles"/>,
-/// so consumers never need to add the component stubs separately.
+/// so consumers never need to add the component stubs separately. It follows Avalonia's theme variant: Ionic's dark palette in
+/// <c>ThemeVariant.Dark</c>, on the application, a window or a <c>ThemeVariantScope</c>, and light in any other.
 /// </summary>
 /// <example>
 /// <code>
@@ -55,7 +56,7 @@ public class AvonicTheme : Styles
     /// <summary>
     /// A <c>&lt;Styles&gt;</c> file of this assembly, loaded by URI, which Avalonia does through the assembly's compiled XAML loader,
     /// found by reflection (<c>AvaloniaXamlLoader.Load</c>): a trimmed app keeps it, and every file it builds, through the
-    /// <see cref="DynamicDependencyAttribute"/>, which also keeps the files an app merges itself by URI (<c>Tokens/Palettes/Dark.axaml</c>,
+    /// <see cref="DynamicDependencyAttribute"/>, which also keeps the files an app can merge itself by URI (<c>Tokens/Palettes/Dark.axaml</c>,
     /// <c>Css/Typography.axaml</c>) (docs/infra/packaging/README.md, "Trimming and AOT").
     /// </summary>
     [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods, XamlLoaderType, "Avonic.Themes")]
