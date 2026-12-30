@@ -306,8 +306,9 @@ _ = alert.Present(TopLevel.GetTopLevel(this)!);
 
 An overlay that is in the page's XAML finds its window itself, so `Present()`, `IsOpen` and `Trigger` work.
 
-**Your `App`'s own start-up code runs in the tests too.** If `OnFrameworkInitializationCompleted` reads or saves the user's data, as an app
-made with `avonic-app` does, the tests read and save it as well. With no `ApplicationLifetime`, stop there:
+**Your `App`'s own start-up code runs in the tests too.** If `OnFrameworkInitializationCompleted` reads or saves the user's data, the tests
+read and save it as well. With no `ApplicationLifetime`, stop there. The starter does, and so does an app made from it with `avonic-app` or
+`avonic-blank`; one made before these lines were added needs them:
 
 ```csharp
 if (ApplicationLifetime is null)

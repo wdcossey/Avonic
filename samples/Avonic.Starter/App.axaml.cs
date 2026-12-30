@@ -14,6 +14,13 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // No lifetime: a headless test has started the app. It shows its own windows, and mustn't read or save the user's data.
+        if (ApplicationLifetime is null)
+        {
+            base.OnFrameworkInitializationCompleted();
+            return;
+        }
+
         // Android's back leaves the app when nothing in it takes the press (an open overlay, a menu, a page to go back to).
         AvonicConfig.HandleUnclaimedBack = false;
 
