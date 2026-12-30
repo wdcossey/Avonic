@@ -62,8 +62,8 @@ public TimeOnly? At { get; set; }
   show the user's.
 - **A pick gives `DateTimeKind.Unspecified`, and `:00` seconds.** `ToUniversalTime()` reads `Unspecified` as local time. A date your
   code sets keeps its `Kind` and fractions: the datetime doesn't write it back.
-- **Use `DateTime?` for "none".** An unset `DateTime` is the year 1, and is shown as that; clearing one is a validation error. Set
-  back to null in code, the value is gone but its day stays selected, as in Ionic: call `Reset()` too.
+- **Use `DateTime?` for "none".** An unset `DateTime` is the year 1, and is shown as that; clearing one is a validation error.
+  Set back to null by your code, nothing is selected (Extensions).
 - **A `DateOnly` goes with `Presentation="Date"`, a `TimeOnly` with `Time`.** Each holds only its half of what's picked.
 - **As `Max`, a `DateOnly` allows its whole day, and a `DateTime` stops at its time**: `DateTime.Today` allows only 0:00 today.
 - **A `TimeOnly` as `Min` or `Max` isn't a limit for every day**: as Ionic reads `min="09:00"`, it's that time on January 1 of this year
@@ -247,6 +247,11 @@ the header and the date column in some locales (`6月15日木` for Chromium's `6
 
 - **Dates as values** ([#455](https://github.com/wdcossey/Avonic/issues/455); Ionic's are strings only): `Value`, `Min` and `Max` take a
   `DateTime`, a `DateOnly` or a `TimeOnly`, from a binding and in C#; see [Usage](#usage).
+- **`Value` set to null clears the selection** ([#470](https://github.com/wdcossey/Avonic/issues/470)), by a binding or in code: nothing
+  is selected, a pick waiting for Done is dropped, and the calendar goes to today's month and the wheels to today, as after `Reset()`.
+  In Ionic the old day stays selected, and Done writes it back. When `Value` is null already, setting it to null changes nothing: call
+  `Reset()` to drop a pick waiting for Done. What the datetime writes itself is as Ionic's: in a calendar, Done with nothing
+  selected, or the last of several dates taken away, gives null and leaves the month.
 - **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). `Value` takes part in
   Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, a setter that throws, or a value that can't
   be converted to the property's type. The datetime keeps the user's value when the model rejects it.

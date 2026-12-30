@@ -195,6 +195,30 @@ when the parts weren't clamped would fix both.
 **Avonic** cuts the day only when the date wasn't clamped (`ValidateParts_Keeps_A_Date_Clamped_To_Max_Whole`), and its parts are
 values, so max can't move. Fairly sure, from the code.
 
+## `ion-datetime`: two values set quickly can end on the first one's month
+
+**Measured in Ionic 9.0.11, md, headless Chromium (#470), and the cause read in `datetime.js`.** A minimal page:
+
+```html
+<ion-datetime presentation="date" value="2023-03-10"></ion-datetime>
+<script>
+  const datetime = document.querySelector('ion-datetime');
+  setTimeout(() => {
+    datetime.value = '2023-06-20';
+    setTimeout(() => datetime.value = '2023-03-12', 20);
+  }, 1000);
+</script>
+```
+
+It ends showing June with nothing selected in it, and its value is March 12 (the same with 1, 20, 40 and 60 ms between the two).
+
+The first value's `animateToDate` scrolls to June, and `workingParts` stays March until the scroll rests. The second value's month is
+then the working month, so `processValue` sets the working parts at once and leaves the scroll and `forceRenderDate` as they are, and
+the scroll ends in June.
+
+**Avonic** drops the scroll, and the value's month stays (`DatetimeClearedValueTests`). Null and then a date does it too, as Avonic's
+null goes to today's month.
+
 ## `ion-datetime-button`: the `month` and `year` presentations are formatted by `formatOptions.time`
 
 **Measured in Ionic 9.0.11, md, headless Chromium (#79), and read in `datetime-button.js`.** A minimal page:

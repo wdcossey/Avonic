@@ -93,7 +93,7 @@ not measured):
 | # | Behaviour | Result |
 |---|---|---|
 | B1 | Working, active, default and today parts | match (the utilities ported one for one; `DatetimeUtilsTests`) |
-| B2 | A value in code: its month, its day, no `ionChange`; an unparsable one changes nothing; a list shows its last date's month | match (`valueProgrammatic`, `multipleValue`) |
+| B2 | A value in code: its month, its day, no `ionChange`; an unparsable one changes nothing; a list shows its last date's month | match (`valueProgrammatic`, `multipleValue`); null is **deliberate**, below |
 | B3 | Time zones dropped, the wall clock kept | match (read from `parseDate`; Avonic parses with Ionic's own regex) |
 | B4 | The value written; no value takes today's time | match (`clickDayNoValue`: `2023-06-22T10:00:00`) |
 | B5 | A selection confirms at once without buttons, again on the same day; nothing when read-only | match (`clickDay`, `readonly`) |
@@ -135,6 +135,18 @@ A month before year 1 or after 9999, beside a value at either end, has no days, 
 
 `ionFocus` and `ionBlur` come once as focus enters and leaves the datetime, not as it moves between its parts (`keyboard`: one of
 each); the inner buttons' own stop at the datetime. Match.
+
+**`Value` set to null (#470), a deliberate difference**, the maintainer's decision: Ionic's `valueChanged` calls `processValue` only for a
+value that isn't null, so the old day stays selected, and `confirm()` then writes it back (measured in 9.0.11: March 10, null, the
+10th still selected, `confirm()`, March 10 again; the same for `undefined`, and for a list with `multiple`). A view model's null is meant to be no date, so Avonic clears the selection as `reset()` does, and shows today's month, as `reset()` and Clear do, and as
+Ionic does for `''` and `[]` (measured). Before and after, headless: the 15th set to null, today the 20th.
+
+![](compare/null-before-after.png)
+
+- `confirm()` with nothing selected writes null in both, and the month stays (measured: the last of several dates tapped away). An empty list that a binding answers that null with (a
+  view model that keeps its list from being null) leaves it too; set by an `ionChange` handler, it goes to today's month, as Ionic's code does.
+- A date in the month shown, while the calendar still scrolls to another value's month or to today's, drops the scroll and stays:
+  **deliberate** ([ADR 0005](../../decisions/0005-dont-copy-an-ionic-bug.md)), as Ionic ends on the other month; `docs/infra/ionic-issues.md`.
 
 **Dates as values (#455), Avonic's own**: Ionic's `value`, `min` and `max` are strings, and Avonic's also take a view model's
 `DateTime`, `DateOnly` and `TimeOnly`, read and written as the string of their digits, so everything above holds for them. Text is
