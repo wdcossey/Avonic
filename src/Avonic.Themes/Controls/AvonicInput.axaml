@@ -556,11 +556,10 @@
 
         <Style Selector="^ /template/ TextBox#PART_NativeInput">
             <Setter Property="CaretBrush" Value="{Binding $parent[c:AvonicInput].HighlightBrush}" />
-            <!-- Selected text: the colour of the caret when focused (a known colour's base, or highlight-color-focused), at
-                 Avonic.TextSelectionOpacity; see Tokens/Global.axaml -->
+            <!-- Selected text: the colour of the caret when focused (highlight-color-focused, or, in the rule below, a known
+                 colour's base), at Avonic.TextSelectionOpacity; see Tokens/Global.axaml -->
             <Setter Property="SelectionBrush">
                 <MultiBinding Converter="{x:Static b:Css.RgbaVar}">
-                    <Binding Path="$parent[c:AvonicInput].(b:ColorPalette.Base)" />
                     <DynamicResource ResourceKey="Avonic.Input.HighlightColorFocused" />
                     <DynamicResource ResourceKey="Avonic.Color.PrimaryBrush" />
                     <DynamicResource ResourceKey="Avonic.TextSelectionOpacity" />
@@ -575,6 +574,16 @@
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="{a:CubicBezier 0.4, 0, 0.2, 1}" />
                 </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:ion-color /template/ TextBox#PART_NativeInput">
+            <Setter Property="SelectionBrush">
+                <MultiBinding Converter="{x:Static b:Css.RgbaVar}">
+                    <Binding Path="$parent[c:AvonicInput].(b:ColorPalette.Base)" />
+                    <DynamicResource ResourceKey="Avonic.Input.HighlightColorFocused" />
+                    <DynamicResource ResourceKey="Avonic.Color.PrimaryBrush" />
+                    <DynamicResource ResourceKey="Avonic.TextSelectionOpacity" />
+                </MultiBinding>
             </Setter>
         </Style>
         <!-- Stacked and floating: Ionic 9 drops the 1 px above the input, and the outline's 6 px around it, and .native-wrapper's
