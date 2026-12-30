@@ -1,10 +1,7 @@
-using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Media;
-using Avalonia.VisualTree;
 using Avonic.Components.Behaviors;
 
 namespace Avonic.Components.Controls;
@@ -71,13 +68,7 @@ public sealed class ViewController
             return;
         }
 
-        var page = Build(nav, Component);
-        if (page.Parent is not null || page.GetVisualParent() is not null)
-        {
-            // A DOM element would move; an Avalonia control has one parent, so it has to leave the other first.
-            throw new InvalidOperationException("The page is already in the tree: remove it from its parent, or pop it, first.");
-        }
-
+        var page = ComponentBuilder.Build(nav, Component);
         page.Classes.Add("ion-page");
         page.Classes.Add(InvisibleClass);
         NavProps.Apply(page, Params);
@@ -85,34 +76,6 @@ public sealed class ViewController
         Bind(page);
         State = StateAttached;
         nav.AddPage(page);
-    }
-
-    /// <summary>The page forms, in order: a control, a <see cref="Type"/>, a factory, then anything else through a data template.</summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "A page's Type comes as an object, which can't carry an annotation: a " +
-        "trimmed app keeps its constructor, or gives a Func<Control>, as docs/components/ion-nav/README.md says.")]
-    private static Control Build(AvonicNav nav, object component)
-    {
-        switch (component)
-        {
-            case Control control:
-                return control;
-            case Type type when typeof(Control).IsAssignableFrom(type):
-                return (Control)(Activator.CreateInstance(type)
-                    ?? throw new InvalidOperationException($"{type} could not be made."));
-            case Func<Control> factory:
-                return factory() ?? throw new InvalidOperationException("A page factory returned null.");
-            case Type type:
-                throw new InvalidOperationException($"A page Type is a Control's, not {type}.");
-            default:
-                // The framework's delegate: Avalonia's data templates, the nav's, its ancestors' and the application's.
-                var template = nav.FindDataTemplate(component)
-                    ?? throw new InvalidOperationException(
-                        $"framework delegate is missing: no data template builds a page for {component.GetType()}.");
-                var page = template.Build(component)
-                    ?? throw new InvalidOperationException($"The data template for {component.GetType()} built nothing.");
-                page.DataContext = component;
-                return page;
-        }
     }
 
     private void Bind(Control page)

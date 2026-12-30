@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -24,8 +23,9 @@ public class AvonicTab : ContentControl
         AvaloniaProperty.Register<AvonicTab, string?>(nameof(Tab));
 
     /// <summary>
-    /// Ionic <c>component</c>: what the tab shows, built the first time it's shown, which is Ionic's lazy loading. A
-    /// <see cref="Control"/>, or a <see cref="System.Type"/> of one with a parameterless constructor.
+    /// Ionic <c>component</c>: what the tab shows, built the first time it's shown, which is Ionic's lazy loading, and kept. The forms
+    /// an <see cref="AvonicNav"/>'s page has: a <see cref="Control"/>, a <see cref="System.Type"/> of one, a
+    /// <see cref="Func{TResult}"/> of one, or a view model.
     /// </summary>
     public static readonly StyledProperty<object?> ComponentProperty =
         AvaloniaProperty.Register<AvonicTab, object?>(nameof(Component));
@@ -36,11 +36,20 @@ public class AvonicTab : ContentControl
 
     private bool _isActive;
     private bool _checkedComponent;
+    private bool _loaded;
+    private bool _waitsForTree;
     private readonly StyleValue<bool> _hidden = new();
 
     static AvonicTab()
     {
-        ComponentProperty.Changed.AddClassHandler<AvonicTab>((tab, _) => tab.UpdatePageClass());
+        ComponentProperty.Changed.AddClassHandler<AvonicTab>((tab, _) =>
+        {
+            tab.UpdatePageClass();
+
+            // The first tab is selected before it joins the logical tree, where its bindings get their DataContext, so its component
+            // can come once it's active.
+            tab.PrepareIfActive();
+        });
 
         // .ion-page has no overflow rule (measured: visible), so a fullscreen AvonicContent in a tab reaches behind the tab bar,
         // which is drawn over it. A TemplatedControl clips by default.
@@ -74,8 +83,10 @@ public class AvonicTab : ContentControl
 
     /// <summary>The component to display inside of the tab.</summary>
     /// <remarks>
-    /// A <see cref="Control"/>, or a <see cref="System.Type"/> of one with a parameterless constructor, built the first time the
-    /// tab is shown, which is Ionic's lazy loading.
+    /// A <see cref="Control"/>; a <see cref="System.Type"/> of one with a parameterless constructor; a <see cref="Func{TResult}"/> of
+    /// <see cref="Control"/>; or anything else, a view model, which the data template found from the tab builds, with the object as
+    /// the page's <see cref="StyledElement.DataContext"/>. It's built the first time the tab is shown, which is Ionic's lazy loading,
+    /// or when it comes, if the tab is already shown, as a binding's can. It's built once: a later value changes nothing.
     /// </remarks>
     public object? Component
     {
@@ -87,26 +98,29 @@ public class AvonicTab : ContentControl
     public bool IsActive
     {
         get => _isActive;
-        internal set
-        {
-            if (SetAndRaise(IsActiveProperty, ref _isActive, value))
-            {
-                // changeActive: the component is built when the tab becomes active.
-                if (value)
-                {
-                    PrepareLazyLoaded();
-                }
+        internal set => SetIsActive(value, prepare: true);
+    }
 
-                UpdateHidden();
+    private void SetIsActive(bool value, bool prepare)
+    {
+        if (SetAndRaise(IsActiveProperty, ref _isActive, value))
+        {
+            // changeActive: the component is built when the tab becomes active.
+            if (value && prepare)
+            {
+                PrepareLazyLoaded();
             }
+
+            UpdateHidden();
         }
     }
 
     /// <summary>Ionic <c>setActive()</c>: builds the component and shows the tab. It hides no other tab, as Ionic's doesn't.</summary>
     public void SetActive()
     {
+        // Built before IsActive is heard of; and one that failed isn't tried twice in one call.
         PrepareLazyLoaded();
-        IsActive = true;
+        SetIsActive(true, prepare: false);
     }
 
     /// <inheritdoc/>
@@ -115,6 +129,20 @@ public class AvonicTab : ContentControl
         base.OnAttachedToLogicalTree(e);
 
         CheckComponent();
+
+        // componentWillLoad: an active tab's component is built, if it waited for this. One that failed waits for the next activation.
+        if (_waitsForTree)
+        {
+            PrepareIfActive();
+        }
+    }
+
+    private void PrepareIfActive()
+    {
+        if (_isActive)
+        {
+            PrepareLazyLoaded();
+        }
     }
 
     /// <summary>
@@ -141,34 +169,36 @@ public class AvonicTab : ContentControl
     }
 
     /// <summary>
-    /// <c>prepareLazyLoaded</c>: the component is built once, the first time, as it then is the content, and given class <c>ion-page</c>, as
-    /// <c>attachComponent</c> gives it. A tab with content keeps it, as a <see cref="ContentControl"/> holds one, and the component
-    /// isn't built, as it would never show.
+    /// <c>prepareLazyLoaded</c>: the component is built once, and given class <c>ion-page</c>, as <c>attachComponent</c> gives it; one
+    /// that failed is tried again the next time. A tab with content keeps it, as a <see cref="ContentControl"/> holds one, and the
+    /// component isn't built, as it would never show. A view model waits for the tree, where its data template is.
     /// </summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "A component's Type comes as an object, which can't carry an annotation: " +
-        "a trimmed app keeps its constructor, as docs/components/ion-tabs/README.md says.")]
     private void PrepareLazyLoaded()
     {
         CheckComponent();
-        if (Component is null || Content is not null)
+        _waitsForTree = false;
+        if (_loaded || Component is not { } component || Content is not null)
         {
             return;
         }
 
+        if (ComponentBuilder.NeedsTemplate(component) && !((ILogical)this).IsAttachedToLogicalTree)
+        {
+            _waitsForTree = true;
+            return;
+        }
+
+        // loadPromise, set first: a component whose construction selects its own tab is built once too.
+        _loaded = true;
         try
         {
-            var control = Component switch
-            {
-                Control instance => instance,
-                Type type => (Control)Activator.CreateInstance(type)!,
-                _ => throw new InvalidOperationException($"A component is a Control or a Type of one, not {Component.GetType()}."),
-            };
-
-            control.Classes.Add("ion-page");
-            SetCurrentValue(ContentProperty, control);
+            var page = ComponentBuilder.Build(this, component);
+            page.Classes.Add("ion-page");
+            SetCurrentValue(ContentProperty, page);
         }
         catch (Exception exception)
         {
+            _loaded = false;
             Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(this, "[ion-tab] - Exception in prepareLazyLoaded: {Exception}", exception);
         }
     }

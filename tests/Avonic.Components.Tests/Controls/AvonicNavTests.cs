@@ -931,6 +931,27 @@ public class AvonicNavTests
         Assert.IsType<PageThree>(view.Element);
     }
 
+    // A view locator that keeps one view for each type: a push it can't make leaves the page that shows as it was (#456).
+    [AvaloniaFact]
+    public void N3_A_view_that_is_in_the_stack_already_keeps_its_view_model()
+    {
+        var view = new TestPage("detail");
+        using var stage = new Stage(nav =>
+        {
+            nav.Root = new TestPage("one");
+            nav.DataTemplates.Add(new FuncDataTemplate<DetailViewModel>((_, _) => view));
+        });
+        stage.Done(Task.FromResult(true));
+        var shown = new DetailViewModel("Shown");
+        stage.Done(stage.Nav.Push(shown));
+
+        var push = stage.Nav.Push(new DetailViewModel("Next"));
+        stage.After(100);
+
+        Assert.True(push.IsFaulted);
+        Assert.Same(shown, view.DataContext);
+    }
+
     [AvaloniaFact]
     public void N3_A_page_inherits_the_navs_DataContext_unless_its_form_sets_one()
     {
