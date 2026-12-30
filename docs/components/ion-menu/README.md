@@ -19,36 +19,36 @@ menu's name scope when the menu is attached:
 
 ```xml
 <Grid>
-    <c:AvonicMenu MenuId="main-menu" ContentId="MainContent">
+    <av:AvonicMenu MenuId="main-menu" ContentId="MainContent">
         <DockPanel>
-            <c:AvonicHeader DockPanel.Dock="Top">
-                <c:AvonicToolbar>
-                    <c:AvonicTitle Content="Menu" />
-                </c:AvonicToolbar>
-            </c:AvonicHeader>
-            <c:AvonicContent>
-                <c:AvonicList>
+            <av:AvonicHeader DockPanel.Dock="Top">
+                <av:AvonicToolbar>
+                    <av:AvonicTitle Content="Menu" />
+                </av:AvonicToolbar>
+            </av:AvonicHeader>
+            <av:AvonicContent>
+                <av:AvonicList>
                     <!-- A toggle closes the menu when anything in it is clicked. -->
-                    <c:AvonicMenuToggle>
-                        <c:AvonicItem Button="True" Content="Inbox" />
-                    </c:AvonicMenuToggle>
-                </c:AvonicList>
-            </c:AvonicContent>
+                    <av:AvonicMenuToggle>
+                        <av:AvonicItem Button="True" Content="Inbox" />
+                    </av:AvonicMenuToggle>
+                </av:AvonicList>
+            </av:AvonicContent>
         </DockPanel>
-    </c:AvonicMenu>
+    </av:AvonicMenu>
 
     <DockPanel Name="MainContent">
-        <c:AvonicHeader DockPanel.Dock="Top">
-            <c:AvonicToolbar>
-                <c:AvonicToolbar.StartContent>
-                    <c:AvonicButtons>
-                        <c:AvonicMenuButton />
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.StartContent>
-                <c:AvonicTitle Content="Page" />
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
-        <c:AvonicContent />
+        <av:AvonicHeader DockPanel.Dock="Top">
+            <av:AvonicToolbar>
+                <av:AvonicToolbar.StartContent>
+                    <av:AvonicButtons>
+                        <av:AvonicMenuButton />
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.StartContent>
+                <av:AvonicTitle Content="Page" />
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
+        <av:AvonicContent />
     </DockPanel>
 </Grid>
 ```

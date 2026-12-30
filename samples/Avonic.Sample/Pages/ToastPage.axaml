@@ -1,58 +1,58 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ToastPage">
 
     <!-- ion-toast: one declared in the page and opened by its trigger, one by IsOpen that a swipe dismisses, and toasts made in code:
          at the top with an icon-only button, in the middle, in a colour, and one that goes by itself. None blocks the page: the
          status line says what each was dismissed with. -->
-    <c:AvonicContent>
+    <av:AvonicContent>
         <StackPanel>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Name="ToastStatus" Text="Show one, then pick a button, swipe it, or wait" TextWrapping="Wrap" />
-                </c:AvonicLabel>
-            </c:AvonicItem>
+                </av:AvonicLabel>
+            </av:AvonicItem>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="In the page, with a trigger" />
-            </c:AvonicListHeader>
-            <c:AvonicButton Name="ShowBottomToast" Content="Show the bottom toast" Margin="16,8,16,0" />
-            <c:AvonicToast Name="BottomToast" Trigger="ShowBottomToast" Header="Saved" Message="The photo is in your library."
-                           Icon="checkmark-circle">
-                <c:AvonicToast.Buttons>
-                    <c:ToastButton Text="Undo save" />
-                    <c:ToastButton Text="Hide toast" Role="cancel" />
-                </c:AvonicToast.Buttons>
-            </c:AvonicToast>
+            </av:AvonicListHeader>
+            <av:AvonicButton Name="ShowBottomToast" Content="Show the bottom toast" Margin="16,8,16,0" />
+            <av:AvonicToast Name="BottomToast" Trigger="ShowBottomToast" Header="Saved" Message="The photo is in your library."
+                            Icon="checkmark-circle">
+                <av:AvonicToast.Buttons>
+                    <av:ToastButton Text="Undo save" />
+                    <av:ToastButton Text="Hide toast" Role="cancel" />
+                </av:AvonicToast.Buttons>
+            </av:AvonicToast>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="Made in code" />
-            </c:AvonicListHeader>
+            </av:AvonicListHeader>
             <StackPanel Margin="14,8" Spacing="8">
-                <c:AvonicButton Name="ShowTopToast" Content="Show a top toast" />
-                <c:AvonicButton Name="ShowMiddleToast" Content="Show a middle toast" />
-                <c:AvonicButton Name="ShowDangerToast" Content="Show a danger toast" />
-                <c:AvonicButton Name="ShowTimedToast" Content="Show a toast for two seconds" />
+                <av:AvonicButton Name="ShowTopToast" Content="Show a top toast" />
+                <av:AvonicButton Name="ShowMiddleToast" Content="Show a middle toast" />
+                <av:AvonicButton Name="ShowDangerToast" Content="Show a danger toast" />
+                <av:AvonicButton Name="ShowTimedToast" Content="Show a toast for two seconds" />
             </StackPanel>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="IsOpen, stacked, swipe down to dismiss" />
-            </c:AvonicListHeader>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            </av:AvonicListHeader>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Text="Swipeable toast" />
-                </c:AvonicLabel>
-                <c:AvonicItem.EndContent>
-                    <c:AvonicToggle Name="SwipeToastToggle" AutomationProperties.Name="Swipeable toast open" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicToast Name="SwipeToast" Layout="Stacked" ToastSwipeGesture="Vertical"
-                           Message="A stacked toast: its button has a line of its own. Swipe it down to dismiss it.">
-                <c:AvonicToast.Buttons>
-                    <c:ToastButton Text="Got it, thanks" Role="cancel" />
-                </c:AvonicToast.Buttons>
-            </c:AvonicToast>
+                </av:AvonicLabel>
+                <av:AvonicItem.EndContent>
+                    <av:AvonicToggle Name="SwipeToastToggle" AutomationProperties.Name="Swipeable toast open" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicToast Name="SwipeToast" Layout="Stacked" ToastSwipeGesture="Vertical"
+                            Message="A stacked toast: its button has a line of its own. Swipe it down to dismiss it.">
+                <av:AvonicToast.Buttons>
+                    <av:ToastButton Text="Got it, thanks" Role="cancel" />
+                </av:AvonicToast.Buttons>
+            </av:AvonicToast>
         </StackPanel>
-    </c:AvonicContent>
+    </av:AvonicContent>
 </UserControl>

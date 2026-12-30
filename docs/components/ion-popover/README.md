@@ -16,21 +16,21 @@ Inline, opened by its trigger, which by default is a click on the control of tha
 
 ```xml
 <StackPanel>
-    <c:AvonicButton Name="OpenMenu" Content="Open the menu" />
-    <c:AvonicPopover Trigger="OpenMenu" DismissOnSelect="True">
+    <av:AvonicButton Name="OpenMenu" Content="Open the menu" />
+    <av:AvonicPopover Trigger="OpenMenu" DismissOnSelect="True">
         <StackPanel>
-            <c:AvonicList>
-                <c:AvonicItem Button="True" Detail="False" Content="Copy" />
-                <c:AvonicItem Name="More" Button="True" Detail="True" Content="More" />
-            </c:AvonicList>
+            <av:AvonicList>
+                <av:AvonicItem Button="True" Detail="False" Content="Copy" />
+                <av:AvonicItem Name="More" Button="True" Detail="True" Content="More" />
+            </av:AvonicList>
             <!-- A submenu: a popover in another's content, with no backdrop of its own. -->
-            <c:AvonicPopover Trigger="More" Side="End" DismissOnSelect="True">
-                <c:AvonicList>
-                    <c:AvonicItem Button="True" Detail="False" Content="Share" />
-                </c:AvonicList>
-            </c:AvonicPopover>
+            <av:AvonicPopover Trigger="More" Side="End" DismissOnSelect="True">
+                <av:AvonicList>
+                    <av:AvonicItem Button="True" Detail="False" Content="Share" />
+                </av:AvonicList>
+            </av:AvonicPopover>
         </StackPanel>
-    </c:AvonicPopover>
+    </av:AvonicPopover>
 </StackPanel>
 ```
 

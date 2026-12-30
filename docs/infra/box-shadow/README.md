@@ -5,10 +5,10 @@ Status: done · [#139](https://github.com/wdcossey/Avonic/issues/139)
 A theme token, or an app's resource, holds Ionic's CSS `box-shadow` exactly as the `.md.css` has it, read by one converter:
 
 ```xml
-<!-- xmlns:b="using:Avonic.Components.Behaviors" -->
-<b:CssShadow x:Key="Avonic.Card.BoxShadow">0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12)</b:CssShadow>
+<!-- xmlns:av="https://github.com/wdcossey/Avonic" -->
+<av:CssShadow x:Key="Avonic.Card.BoxShadow">0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12)</av:CssShadow>
 
-<Setter Property="BoxShadow" Value="{b:CssShadow '0 0 10px rgba(0, 0, 0, 0.4)'}" />
+<Setter Property="BoxShadow" Value="{av:CssShadow '0 0 10px rgba(0, 0, 0, 0.4)'}" />
 ```
 
 The resource is the `BoxShadows`, not the extension. In code, `CssBoxShadow.Parse(css)` gives the same, and `CssBoxShadow.Blur(b)`

@@ -14,27 +14,27 @@ clicked. It's the navigation contract `ion-back-button` (#47) builds on. Plan: [
 ## Usage
 
 ```xml
-<c:AvonicNav Root="{x:Type pages:InboxPage}">
-    <c:AvonicNav.DataTemplates>
+<av:AvonicNav Root="{x:Type pages:InboxPage}">
+    <av:AvonicNav.DataTemplates>
         <!-- A view model pushed on the nav gets its page from a data template, with the view model as its DataContext. -->
         <DataTemplate DataType="vm:SettingsViewModel">
             <pages:SettingsPage />
         </DataTemplate>
-    </c:AvonicNav.DataTemplates>
-</c:AvonicNav>
+    </av:AvonicNav.DataTemplates>
+</av:AvonicNav>
 ```
 
 On a page:
 
 ```xml
-<c:AvonicNavLink Component="{x:Type pages:MessagePage}">
-    <c:AvonicItem Button="True" Detail="True">
-        <c:AvonicLabel Content="Open the message" />
-    </c:AvonicItem>
-</c:AvonicNavLink>
-<c:AvonicNavLink RouterDirection="Back">
-    <c:AvonicButton Content="Back to the inbox" />
-</c:AvonicNavLink>
+<av:AvonicNavLink Component="{x:Type pages:MessagePage}">
+    <av:AvonicItem Button="True" Detail="True">
+        <av:AvonicLabel Content="Open the message" />
+    </av:AvonicItem>
+</av:AvonicNavLink>
+<av:AvonicNavLink RouterDirection="Back">
+    <av:AvonicButton Content="Back to the inbox" />
+</av:AvonicNavLink>
 ```
 
 In code:

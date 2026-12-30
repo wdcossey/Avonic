@@ -14,17 +14,17 @@ In a page the nav builds, in its header's toolbar, as Ionic writes it:
 
 ```xml
 <DockPanel>
-    <c:AvonicHeader DockPanel.Dock="Top">
-        <c:AvonicToolbar>
-            <c:AvonicToolbar.StartContent>
-                <c:AvonicButtons>
-                    <c:AvonicBackButton />
-                </c:AvonicButtons>
-            </c:AvonicToolbar.StartContent>
-            <c:AvonicTitle Content="Message" />
-        </c:AvonicToolbar>
-    </c:AvonicHeader>
-    <c:AvonicContent>…</c:AvonicContent>
+    <av:AvonicHeader DockPanel.Dock="Top">
+        <av:AvonicToolbar>
+            <av:AvonicToolbar.StartContent>
+                <av:AvonicButtons>
+                    <av:AvonicBackButton />
+                </av:AvonicButtons>
+            </av:AvonicToolbar.StartContent>
+            <av:AvonicTitle Content="Message" />
+        </av:AvonicToolbar>
+    </av:AvonicHeader>
+    <av:AvonicContent>…</av:AvonicContent>
 </DockPanel>
 ```
 

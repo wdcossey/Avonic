@@ -134,11 +134,11 @@ button and a list:
 
 ```xml
 <StackPanel>
-    <c:AvonicSearchbar Name="Search" Debounce="250" IonInput="OnSearch" />
-    <c:AvonicInput Name="NewTask" Label="New task" />
-    <c:AvonicButton Name="Add" Content="Add" Click="OnAdd" />
-    <c:AvonicButton Name="Clear" Content="Clear" Click="OnClear" />
-    <c:AvonicList Name="Tasks" />
+    <av:AvonicSearchbar Name="Search" Debounce="250" IonInput="OnSearch" />
+    <av:AvonicInput Name="NewTask" Label="New task" />
+    <av:AvonicButton Name="Add" Content="Add" Click="OnAdd" />
+    <av:AvonicButton Name="Clear" Content="Clear" Click="OnClear" />
+    <av:AvonicList Name="Tasks" />
 </StackPanel>
 ```
 

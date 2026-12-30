@@ -1,81 +1,81 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.BreadcrumbsPage">
 
     <ScrollViewer>
         <StackPanel>
-            <c:AvonicListHeader Content="Links" />
-            <c:AvonicBreadcrumbs Name="Trail" />
+            <av:AvonicListHeader Content="Links" />
+            <av:AvonicBreadcrumbs Name="Trail" />
             <TextBlock Name="Showing" Margin="16,4" />
 
-            <c:AvonicListHeader Content="Collapsed" />
-            <c:AvonicBreadcrumbs Name="Collapsed" MaxItems="4" IonCollapsedClick="OnCollapsedClick">
-                <c:AvonicBreadcrumb Href="#home" Content="Home" />
-                <c:AvonicBreadcrumb Href="#electronics" Content="Electronics" />
-                <c:AvonicBreadcrumb Href="#photography" Content="Photography" />
-                <c:AvonicBreadcrumb Href="#cameras" Content="Cameras" />
-                <c:AvonicBreadcrumb Href="#film" Content="Film" />
-                <c:AvonicBreadcrumb Content="35 mm" />
-            </c:AvonicBreadcrumbs>
+            <av:AvonicListHeader Content="Collapsed" />
+            <av:AvonicBreadcrumbs Name="Collapsed" MaxItems="4" IonCollapsedClick="OnCollapsedClick">
+                <av:AvonicBreadcrumb Href="#home" Content="Home" />
+                <av:AvonicBreadcrumb Href="#electronics" Content="Electronics" />
+                <av:AvonicBreadcrumb Href="#photography" Content="Photography" />
+                <av:AvonicBreadcrumb Href="#cameras" Content="Cameras" />
+                <av:AvonicBreadcrumb Href="#film" Content="Film" />
+                <av:AvonicBreadcrumb Content="35 mm" />
+            </av:AvonicBreadcrumbs>
             <!-- An app would open an ion-popover listing them, which Avonic doesn't have yet. -->
             <TextBlock Name="Hidden" Margin="16,4" TextWrapping="Wrap" />
 
-            <c:AvonicListHeader Content="Icons and separators" />
-            <c:AvonicBreadcrumbs>
-                <c:AvonicBreadcrumb Content="Home">
-                    <c:AvonicBreadcrumb.StartContent>
-                        <c:AvonicIcon IconName="home" />
-                    </c:AvonicBreadcrumb.StartContent>
-                </c:AvonicBreadcrumb>
-                <c:AvonicBreadcrumb Content="Files">
-                    <c:AvonicBreadcrumb.EndContent>
-                        <c:AvonicIcon IconName="folder" />
-                    </c:AvonicBreadcrumb.EndContent>
-                </c:AvonicBreadcrumb>
-                <c:AvonicBreadcrumb Content="Report" />
-            </c:AvonicBreadcrumbs>
-            <c:AvonicBreadcrumbs>
-                <c:AvonicBreadcrumb Content="Custom">
-                    <c:AvonicBreadcrumb.SeparatorContent>
-                        <c:AvonicIcon IconName="arrow-forward" />
-                    </c:AvonicBreadcrumb.SeparatorContent>
-                </c:AvonicBreadcrumb>
-                <c:AvonicBreadcrumb Content="Separators">
-                    <c:AvonicBreadcrumb.SeparatorContent>
-                        <c:AvonicIcon IconName="arrow-forward" />
-                    </c:AvonicBreadcrumb.SeparatorContent>
-                </c:AvonicBreadcrumb>
-                <c:AvonicBreadcrumb Content="End" />
-            </c:AvonicBreadcrumbs>
+            <av:AvonicListHeader Content="Icons and separators" />
+            <av:AvonicBreadcrumbs>
+                <av:AvonicBreadcrumb Content="Home">
+                    <av:AvonicBreadcrumb.StartContent>
+                        <av:AvonicIcon IconName="home" />
+                    </av:AvonicBreadcrumb.StartContent>
+                </av:AvonicBreadcrumb>
+                <av:AvonicBreadcrumb Content="Files">
+                    <av:AvonicBreadcrumb.EndContent>
+                        <av:AvonicIcon IconName="folder" />
+                    </av:AvonicBreadcrumb.EndContent>
+                </av:AvonicBreadcrumb>
+                <av:AvonicBreadcrumb Content="Report" />
+            </av:AvonicBreadcrumbs>
+            <av:AvonicBreadcrumbs>
+                <av:AvonicBreadcrumb Content="Custom">
+                    <av:AvonicBreadcrumb.SeparatorContent>
+                        <av:AvonicIcon IconName="arrow-forward" />
+                    </av:AvonicBreadcrumb.SeparatorContent>
+                </av:AvonicBreadcrumb>
+                <av:AvonicBreadcrumb Content="Separators">
+                    <av:AvonicBreadcrumb.SeparatorContent>
+                        <av:AvonicIcon IconName="arrow-forward" />
+                    </av:AvonicBreadcrumb.SeparatorContent>
+                </av:AvonicBreadcrumb>
+                <av:AvonicBreadcrumb Content="End" />
+            </av:AvonicBreadcrumbs>
 
-            <c:AvonicListHeader Content="Colours and states" />
-            <c:AvonicBreadcrumbs Color="primary">
-                <c:AvonicBreadcrumb Href="#home" Content="Home" />
-                <c:AvonicBreadcrumb Href="#electronics" Content="Electronics" />
-                <c:AvonicBreadcrumb Content="Primary" />
-            </c:AvonicBreadcrumbs>
-            <c:AvonicBreadcrumbs>
-                <c:AvonicBreadcrumb Href="#danger" Color="danger" Content="Danger" />
-                <c:AvonicBreadcrumb Href="#disabled" IsEnabled="False" Content="Disabled" />
-                <c:AvonicBreadcrumb Active="True" Content="Active" />
-                <c:AvonicBreadcrumb Content="Last" />
-            </c:AvonicBreadcrumbs>
+            <av:AvonicListHeader Content="Colours and states" />
+            <av:AvonicBreadcrumbs Color="primary">
+                <av:AvonicBreadcrumb Href="#home" Content="Home" />
+                <av:AvonicBreadcrumb Href="#electronics" Content="Electronics" />
+                <av:AvonicBreadcrumb Content="Primary" />
+            </av:AvonicBreadcrumbs>
+            <av:AvonicBreadcrumbs>
+                <av:AvonicBreadcrumb Href="#danger" Color="danger" Content="Danger" />
+                <av:AvonicBreadcrumb Href="#disabled" IsEnabled="False" Content="Disabled" />
+                <av:AvonicBreadcrumb Active="True" Content="Active" />
+                <av:AvonicBreadcrumb Content="Last" />
+            </av:AvonicBreadcrumbs>
 
-            <c:AvonicListHeader Content="In a toolbar" />
-            <c:AvonicToolbar>
-                <c:AvonicBreadcrumbs>
-                    <c:AvonicBreadcrumb Href="#home" Content="Home" />
-                    <c:AvonicBreadcrumb Content="In a toolbar" />
-                </c:AvonicBreadcrumbs>
-            </c:AvonicToolbar>
-            <c:AvonicToolbar Color="primary">
-                <c:AvonicBreadcrumbs MaxItems="2">
-                    <c:AvonicBreadcrumb Href="#home" Content="Home" />
-                    <c:AvonicBreadcrumb Href="#hidden" Content="Hidden" />
-                    <c:AvonicBreadcrumb Content="Primary toolbar" />
-                </c:AvonicBreadcrumbs>
-            </c:AvonicToolbar>
+            <av:AvonicListHeader Content="In a toolbar" />
+            <av:AvonicToolbar>
+                <av:AvonicBreadcrumbs>
+                    <av:AvonicBreadcrumb Href="#home" Content="Home" />
+                    <av:AvonicBreadcrumb Content="In a toolbar" />
+                </av:AvonicBreadcrumbs>
+            </av:AvonicToolbar>
+            <av:AvonicToolbar Color="primary">
+                <av:AvonicBreadcrumbs MaxItems="2">
+                    <av:AvonicBreadcrumb Href="#home" Content="Home" />
+                    <av:AvonicBreadcrumb Href="#hidden" Content="Hidden" />
+                    <av:AvonicBreadcrumb Content="Primary toolbar" />
+                </av:AvonicBreadcrumbs>
+            </av:AvonicToolbar>
         </StackPanel>
     </ScrollViewer>
 

@@ -159,8 +159,10 @@ dotnet add package Avonic --prerelease
 dotnet add package Avalonia.Themes.Simple --version <version>
 ```
 
-Then put `<SimpleTheme />`, in place of the `<FluentTheme />` Avalonia's template has, and `<themes:AvonicTheme />` in the app's
-styles, and its view in an `AvonicApp`: [Getting started](docs/infra/packaging/PACKAGE.md#getting-started), the page nuget.org
+Then put `<SimpleTheme />`, in place of the `<FluentTheme />` Avalonia's template has, and `<av:AvonicTheme />` in the app's
+styles, with `xmlns:av="https://github.com/wdcossey/Avonic"`, the one XAML namespace for everything in Avonic (0.0.1-alpha, the
+only version on nuget.org so far, doesn't have it: `using:Avonic.Themes` and `using:Avonic.Components.Controls` there), and its view
+in an `AvonicApp`: [Getting started](docs/infra/packaging/PACKAGE.md#getting-started), the page nuget.org
 shows, has the code, with Android's Back, the dark palette and Roboto.
 
 **A radio group, a segment, tabs or another group filled from a view model's list:**

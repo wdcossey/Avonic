@@ -8,17 +8,17 @@ inside one acts as it does in an item. The design and evidence are in [PLAN.md](
 [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicList>
-    <c:AvonicItemGroup>
-        <c:AvonicItemDivider Content="Fruit" />
-        <c:AvonicItem Content="Apple" />
-        <c:AvonicItem Content="Pear" />
-    </c:AvonicItemGroup>
-    <c:AvonicItemGroup>
-        <c:AvonicItemDivider Content="Vegetables" />
-        <c:AvonicItem Content="Leek" />
-    </c:AvonicItemGroup>
-</c:AvonicList>
+<av:AvonicList>
+    <av:AvonicItemGroup>
+        <av:AvonicItemDivider Content="Fruit" />
+        <av:AvonicItem Content="Apple" />
+        <av:AvonicItem Content="Pear" />
+    </av:AvonicItemGroup>
+    <av:AvonicItemGroup>
+        <av:AvonicItemDivider Content="Vegetables" />
+        <av:AvonicItem Content="Leek" />
+    </av:AvonicItemGroup>
+</av:AvonicList>
 ```
 
 ## API

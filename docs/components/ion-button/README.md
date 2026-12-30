@@ -14,30 +14,30 @@ so there's nothing to move: `TabIndex` and `IsTabStop` on the control are what T
 (#207). Like a stock `Button`'s, the peer raises no change of the name ([Avalonia issues](../../infra/avalonia-issues.md)).
 
 ```xml
-<c:AvonicButton Content="Save" Click="OnSave" />
-<c:AvonicButton Content="Save" Command="{Binding Save}" CommandParameter="{Binding Draft}" />
+<av:AvonicButton Content="Save" Click="OnSave" />
+<av:AvonicButton Content="Save" Command="{Binding Save}" CommandParameter="{Binding Draft}" />
 
-<c:AvonicButton Content="Delete" Color="danger" Fill="Outline" Shape="Round" />
-<c:AvonicButton Content="Continue" Expand="Block" Size="Large" Strong="True" />
+<av:AvonicButton Content="Delete" Color="danger" Fill="Outline" Shape="Round" />
+<av:AvonicButton Content="Continue" Expand="Block" Size="Large" Strong="True" />
 
-<c:AvonicButton Content="Favourite">
-    <c:AvonicButton.StartContent>
-        <c:AvonicIcon IconName="heart" />
-    </c:AvonicButton.StartContent>
-</c:AvonicButton>
+<av:AvonicButton Content="Favourite">
+    <av:AvonicButton.StartContent>
+        <av:AvonicIcon IconName="heart" />
+    </av:AvonicButton.StartContent>
+</av:AvonicButton>
 
 <!-- With no text, say what it does. -->
-<c:AvonicButton AutomationProperties.Name="Favourite">
-    <c:AvonicButton.IconOnlyContent>
-        <c:AvonicIcon IconName="heart" />
-    </c:AvonicButton.IconOnlyContent>
-</c:AvonicButton>
+<av:AvonicButton AutomationProperties.Name="Favourite">
+    <av:AvonicButton.IconOnlyContent>
+        <av:AvonicIcon IconName="heart" />
+    </av:AvonicButton.IconOnlyContent>
+</av:AvonicButton>
 
-<c:AvonicItem Content="Small, because it's in an item">
-    <c:AvonicItem.EndContent>
-        <c:AvonicButton Content="Edit" />
-    </c:AvonicItem.EndContent>
-</c:AvonicItem>
+<av:AvonicItem Content="Small, because it's in an item">
+    <av:AvonicItem.EndContent>
+        <av:AvonicButton Content="Edit" />
+    </av:AvonicItem.EndContent>
+</av:AvonicItem>
 ```
 
 Avalonia has no inline flow, so a row of buttons is a horizontal `StackPanel` or a `WrapPanel`.
@@ -109,7 +109,7 @@ class, as a variable set from outside does. A known `Color` still beats `Backgro
 | [x] | `--border-radius` | `Avonic.Button.BorderRadius` | `CornerRadius` | 4. Round 999. Full and not round is 0, which beats it |
 | [ ] | `--border-style` | — | | Not applicable: Avalonia's `Border` only draws solid |
 | [x] | `--border-width` | `Avonic.Button.BorderWidth` | `Thickness` | Outline: 2. Only read on outline |
-| [x] | `--box-shadow` | `Avonic.Button.BoxShadow` | `BoxShadows`: write CSS through `{b:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | Solid: 2 dp, 8 dp while pressed |
+| [x] | `--box-shadow` | `Avonic.Button.BoxShadow` | `BoxShadows`: write CSS through `{av:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | Solid: 2 dp, 8 dp while pressed |
 | [x] | `--color` | `Avonic.Button.Color` | brush | Solid: primary contrast. Outline, clear: primary. Default: inherits |
 | [x] | `--color-activated` | `Avonic.Button.ColorActivated` | brush | Follows `Color` |
 | [x] | `--color-focused` | `Avonic.Button.ColorFocused` | brush | Follows `Color` |

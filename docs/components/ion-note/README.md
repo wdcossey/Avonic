@@ -7,14 +7,14 @@ Status: done · [#8](https://github.com/wdcossey/Avonic/issues/8)
 Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicNote Content="A note on its own" />
+<av:AvonicNote Content="A note on its own" />
 
-<c:AvonicItem>
-    <c:AvonicLabel Content="Inbox" />
-    <c:AvonicItem.EndContent>
-        <c:AvonicNote Color="danger" Content="12 unread" />
-    </c:AvonicItem.EndContent>
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicLabel Content="Inbox" />
+    <av:AvonicItem.EndContent>
+        <av:AvonicNote Color="danger" Content="12 unread" />
+    </av:AvonicItem.EndContent>
+</av:AvonicItem>
 ```
 
 ## API

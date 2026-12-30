@@ -46,40 +46,41 @@ In `App.axaml`, the base theme, in place of the `<FluentTheme />` Avalonia's tem
 
 ```xml
 <Application xmlns="https://github.com/avaloniaui"
-             xmlns:themes="using:Avonic.Themes"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              RequestedThemeVariant="Light" ...>
     <Application.Styles>
         <SimpleTheme />
-        <themes:AvonicTheme />
+        <av:AvonicTheme />
     </Application.Styles>
 </Application>
 ```
 
-The controls are in `Avonic.Components.Controls`. An `AvonicApp`, Ionic's `ion-app`, goes around the whole view, once in each
+`https://github.com/wdcossey/Avonic` is the one XAML namespace for the theme, the controls and what a style of your own uses. The
+.NET namespaces work too (`using:Avonic.Components.Controls`), and are what C# uses. An `AvonicApp`, Ionic's `ion-app`, goes around the whole view, once in each
 window:
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:c="using:Avonic.Components.Controls" ...>
-    <c:AvonicApp>
+             xmlns:av="https://github.com/wdcossey/Avonic" ...>
+    <av:AvonicApp>
         <DockPanel>
-            <c:AvonicHeader DockPanel.Dock="Top">
-                <c:AvonicToolbar>
-                    <c:AvonicTitle Content="Settings" />
-                </c:AvonicToolbar>
-            </c:AvonicHeader>
-            <c:AvonicContent>
-                <c:AvonicList>
-                    <c:AvonicItem>
-                        <c:AvonicLabel Content="Notifications" />
-                        <c:AvonicItem.EndContent>
-                            <c:AvonicToggle Checked="True" />
-                        </c:AvonicItem.EndContent>
-                    </c:AvonicItem>
-                </c:AvonicList>
-            </c:AvonicContent>
+            <av:AvonicHeader DockPanel.Dock="Top">
+                <av:AvonicToolbar>
+                    <av:AvonicTitle Content="Settings" />
+                </av:AvonicToolbar>
+            </av:AvonicHeader>
+            <av:AvonicContent>
+                <av:AvonicList>
+                    <av:AvonicItem>
+                        <av:AvonicLabel Content="Notifications" />
+                        <av:AvonicItem.EndContent>
+                            <av:AvonicToggle Checked="True" />
+                        </av:AvonicItem.EndContent>
+                    </av:AvonicItem>
+                </av:AvonicList>
+            </av:AvonicContent>
         </DockPanel>
-    </c:AvonicApp>
+    </av:AvonicApp>
 </UserControl>
 ```
 
@@ -94,7 +95,7 @@ window:
   `Resources`.
 - **`FluentTheme`** as the base theme isn't tested by the project. Tried once, headless: a page of common controls, an alert, a
   modal, a toast and a select drew the same as with `SimpleTheme`.
-- **`Avonic.Components` alone,** with a theme of your own: add `<AvonicComponentsStyles />` (in `Avonic.Components`) to the app's
+- **`Avonic.Components` alone,** with a theme of your own: add `<av:AvonicComponentsStyles />` to the app's
   styles before it, for the controls' plain templates. `AvonicTheme` adds it itself.
 
 The [starter app](https://github.com/wdcossey/Avonic/tree/main/samples/Avonic.Starter) is a whole app to copy, for desktop and

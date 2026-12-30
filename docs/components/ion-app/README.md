@@ -7,12 +7,12 @@ hardware back button, the keyboard's events, the input shims and the safe area, 
 [PLAN.md](PLAN.md); comparison: [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicApp>
+<av:AvonicApp>
     <DockPanel>
-        <c:AvonicHeader DockPanel.Dock="Top">…</c:AvonicHeader>
-        <c:AvonicContent>…</c:AvonicContent>
+        <av:AvonicHeader DockPanel.Dock="Top">…</av:AvonicHeader>
+        <av:AvonicContent>…</av:AvonicContent>
     </DockPanel>
-</c:AvonicApp>
+</av:AvonicApp>
 ```
 
 **No control needs it.** Every control works without it, and back still dismisses an overlay, closes a menu and pops a nav. What

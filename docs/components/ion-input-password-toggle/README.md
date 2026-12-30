@@ -7,11 +7,11 @@ between `Password` and `Text`, and its icon between `eye` and `eye-off`. It's bu
 and the comparison are in [ion-input](../ion-input/README.md); its own Ionic frame is in [`ref/`](ref/).
 
 ```xml
-<c:AvonicInput Label="Password" Type="Password">
-    <c:AvonicInput.EndContent>
-        <c:AvonicInputPasswordToggle Color="medium" />
-    </c:AvonicInput.EndContent>
-</c:AvonicInput>
+<av:AvonicInput Label="Password" Type="Password">
+    <av:AvonicInput.EndContent>
+        <av:AvonicInputPasswordToggle Color="medium" />
+    </av:AvonicInput.EndContent>
+</av:AvonicInput>
 ```
 
 ## API

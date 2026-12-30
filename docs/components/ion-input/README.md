@@ -8,18 +8,18 @@ goes in the end slot to show or hide a password. The design and evidence are in 
 Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicItem>
-    <c:AvonicInput Label="Email" Type="Email" Placeholder="you@example.com" />
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicInput Label="Email" Type="Email" Placeholder="you@example.com" />
+</av:AvonicItem>
 
-<c:AvonicInput Fill="Outline" Label="Name" LabelPlacement="Floating" HelperText="As on your card"
-               Counter="True" Maxlength="40" ClearInput="True" IonChange="OnNameChange" />
+<av:AvonicInput Fill="Outline" Label="Name" LabelPlacement="Floating" HelperText="As on your card"
+                Counter="True" Maxlength="40" ClearInput="True" IonChange="OnNameChange" />
 
-<c:AvonicInput Label="Password" Type="Password">
-    <c:AvonicInput.EndContent>
-        <c:AvonicInputPasswordToggle />
-    </c:AvonicInput.EndContent>
-</c:AvonicInput>
+<av:AvonicInput Label="Password" Type="Password">
+    <av:AvonicInput.EndContent>
+        <av:AvonicInputPasswordToggle />
+    </av:AvonicInput.EndContent>
+</av:AvonicInput>
 ```
 
 **Changed in the Ionic 9 migration** ([#203](https://github.com/wdcossey/Avonic/issues/203)): `Autocorrect` is a `bool`, `false`

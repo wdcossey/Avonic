@@ -1,57 +1,57 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
              x:Class="Avonic.Sample.Pages.KitchenSink.KitchenSinkPage">
 
     <!-- Every component on one page, in its usual states, to look through for what's off (#293). Each section is a control of
          its own under Sections/, so that it can be captured alone; tools/kitchen-sink/ holds the same sections in Ionic. -->
     <!-- In an AvonicApp, as an Ionic page is in ion-app, which gives text the browser's 16 px. -->
-    <c:AvonicApp>
+    <av:AvonicApp>
         <DockPanel>
-            <c:AvonicHeader DockPanel.Dock="Top">
-                <c:AvonicToolbar>
-                    <c:AvonicToolbar.StartContent>
-                        <c:AvonicButtons>
-                            <c:AvonicButton Name="DarkButton" Click="OnDarkClick" AutomationProperties.Name="Dark palette">
-                                <c:AvonicButton.StartContent>
-                                    <c:AvonicIcon IconName="moon-outline" />
-                                </c:AvonicButton.StartContent>
+            <av:AvonicHeader DockPanel.Dock="Top">
+                <av:AvonicToolbar>
+                    <av:AvonicToolbar.StartContent>
+                        <av:AvonicButtons>
+                            <av:AvonicButton Name="DarkButton" Click="OnDarkClick" AutomationProperties.Name="Dark palette">
+                                <av:AvonicButton.StartContent>
+                                    <av:AvonicIcon IconName="moon-outline" />
+                                </av:AvonicButton.StartContent>
                                 Dark
-                            </c:AvonicButton>
-                            <c:AvonicButton Name="RtlButton" Click="OnRtlClick" AutomationProperties.Name="Right to left">
-                                <c:AvonicButton.StartContent>
-                                    <c:AvonicIcon IconName="swap-horizontal-outline" />
-                                </c:AvonicButton.StartContent>
+                            </av:AvonicButton>
+                            <av:AvonicButton Name="RtlButton" Click="OnRtlClick" AutomationProperties.Name="Right to left">
+                                <av:AvonicButton.StartContent>
+                                    <av:AvonicIcon IconName="swap-horizontal-outline" />
+                                </av:AvonicButton.StartContent>
                                 RTL
-                            </c:AvonicButton>
-                        </c:AvonicButtons>
-                    </c:AvonicToolbar.StartContent>
-                    <c:AvonicToolbar.EndContent>
-                        <c:AvonicSelect Name="ColorSelect" Interface="Popover" Label="color" Value="none" Width="150"
-                                        AutomationProperties.Name="Color">
-                            <c:AvonicSelectOption Value="none">none</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="primary">primary</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="secondary">secondary</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="tertiary">tertiary</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="success">success</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="warning">warning</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="danger">danger</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="light">light</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="medium">medium</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="dark">dark</c:AvonicSelectOption>
-                        </c:AvonicSelect>
-                    </c:AvonicToolbar.EndContent>
-                </c:AvonicToolbar>
-                <c:AvonicToolbar>
+                            </av:AvonicButton>
+                        </av:AvonicButtons>
+                    </av:AvonicToolbar.StartContent>
+                    <av:AvonicToolbar.EndContent>
+                        <av:AvonicSelect Name="ColorSelect" Interface="Popover" Label="color" Value="none" Width="150"
+                                         AutomationProperties.Name="Color">
+                            <av:AvonicSelectOption Value="none">none</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="primary">primary</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="secondary">secondary</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="tertiary">tertiary</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="success">success</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="warning">warning</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="danger">danger</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="light">light</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="medium">medium</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="dark">dark</av:AvonicSelectOption>
+                        </av:AvonicSelect>
+                    </av:AvonicToolbar.EndContent>
+                </av:AvonicToolbar>
+                <av:AvonicToolbar>
                     <!-- The jump list: a chip for each section, made from the sections below. -->
                     <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
                         <StackPanel Name="JumpList" Orientation="Horizontal" Margin="8,0" />
                     </ScrollViewer>
-                </c:AvonicToolbar>
-            </c:AvonicHeader>
+                </av:AvonicToolbar>
+            </av:AvonicHeader>
 
-            <c:AvonicContent Name="PageContent">
+            <av:AvonicContent Name="PageContent">
                 <!-- A heading goes before each section from its Title, in code. -->
                 <StackPanel Name="Sections" Margin="0,0,0,32">
                     <ks:TextSection />
@@ -63,8 +63,8 @@
                     <ks:LayoutSection />
                     <ks:OverlaysSection />
                 </StackPanel>
-            </c:AvonicContent>
+            </av:AvonicContent>
         </DockPanel>
-    </c:AvonicApp>
+    </av:AvonicApp>
 
 </UserControl>

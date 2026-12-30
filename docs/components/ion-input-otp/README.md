@@ -12,11 +12,11 @@ reads the boxes from `Value` again, so a shorter one cuts `Value`, with no event
 (behaviour 22). Before, the boxes kept their values and `Value` stayed as it was.
 
 ```xml
-<c:AvonicInputOtp Length="6" Separators="3" IonComplete="OnCodeComplete">
+<av:AvonicInputOtp Length="6" Separators="3" IonComplete="OnCodeComplete">
     Didn't get a code? Resend
-</c:AvonicInputOtp>
+</av:AvonicInputOtp>
 
-<c:AvonicInputOtp Fill="Solid" Shape="Soft" Size="Small" Type="Text" Value="{Binding Code}" />
+<av:AvonicInputOtp Fill="Solid" Shape="Soft" Size="Small" Type="Text" Value="{Binding Code}" />
 ```
 
 The app can mark it, as in Ionic: add the style classes `ion-touched` and `ion-invalid` (`AvonicInputOtp.TouchedClass`,

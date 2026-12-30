@@ -7,10 +7,10 @@ when that isn't known, two bars sliding across. The design and evidence are in [
 Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicProgressBar Value="0.4" />
-<c:AvonicProgressBar Value="0.3" Buffer="0.6" />
-<c:AvonicProgressBar Type="Indeterminate" Color="danger" />
-<c:AvonicProgressBar Value="0.4" Reversed="True" />
+<av:AvonicProgressBar Value="0.4" />
+<av:AvonicProgressBar Value="0.3" Buffer="0.6" />
+<av:AvonicProgressBar Type="Indeterminate" Color="danger" />
+<av:AvonicProgressBar Value="0.4" Reversed="True" />
 ```
 
 ## API

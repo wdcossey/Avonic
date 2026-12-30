@@ -16,31 +16,31 @@ pinned by `AttributeForwardingTests` (#207). Like a stock `Button`'s, the peer r
 issues](../../infra/avalonia-issues.md)).
 
 ```xml
-<c:AvonicCard>
+<av:AvonicCard>
     <StackPanel>
-        <c:AvonicCardHeader>
+        <av:AvonicCardHeader>
             <StackPanel>
-                <c:AvonicCardTitle Content="Title" />
-                <c:AvonicCardSubtitle Content="Subtitle" />
+                <av:AvonicCardTitle Content="Title" />
+                <av:AvonicCardSubtitle Content="Subtitle" />
             </StackPanel>
-        </c:AvonicCardHeader>
-        <c:AvonicCardContent Content="Text wraps, and the card grows to fit it." />
+        </av:AvonicCardHeader>
+        <av:AvonicCardContent Content="Text wraps, and the card grows to fit it." />
     </StackPanel>
-</c:AvonicCard>
+</av:AvonicCard>
 
-<c:AvonicCard Button="True" Click="OnCardClick" Color="danger">
-    <c:AvonicCardContent>
+<av:AvonicCard Button="True" Click="OnCardClick" Color="danger">
+    <av:AvonicCardContent>
         <StackPanel>
             <TextBlock Classes="h2" Text="Heading" />
             <TextBlock Classes="p" Text="Paragraph" />
         </StackPanel>
-    </c:AvonicCardContent>
-</c:AvonicCard>
+    </av:AvonicCardContent>
+</av:AvonicCard>
 
 <!-- CSS collapses the margins between cards to 10. Avalonia adds them up to 20, so take the difference off. -->
 <StackPanel Spacing="-10">
-    <c:AvonicCard Content="One" />
-    <c:AvonicCard Content="Two" />
+    <av:AvonicCard Content="One" />
+    <av:AvonicCard Content="Two" />
 </StackPanel>
 ```
 
@@ -93,7 +93,7 @@ over its own `Color`. A coloured header keeps its background. This is Ionic's `.
 | `--ion-card-background` | `Avonic.CardBackgroundBrush` | brush | Unset → `Avonic.ItemBackgroundBrush` |
 | `--ion-card-color` | `Avonic.CardColorBrush` | brush | Follows `Avonic.TextColorStep450` |
 | `ion-card` `--ion-safe-area-left`, `--ion-safe-area-right` | `Avonic.SafeAreaLeft`, `Avonic.SafeAreaRight` | `double` | 0 for the card and what's inside it, from the resources of a `Styles` the card adds to its own `Styles`, read after its `Resources`, so an app's own key there wins, and a dictionary the app sets as the card's `Resources` doesn't lose them. `Avonic.SafeAreaTop` and `Avonic.SafeAreaBottom` pass through |
-| none: `box-shadow` | `Avonic.Card.BoxShadow` | `BoxShadows`: write CSS through `{b:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | CSS's three layers. See [COMPARISON.md](COMPARISON.md) for how they draw above 1× |
+| none: `box-shadow` | `Avonic.Card.BoxShadow` | `BoxShadows`: write CSS through `{av:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | CSS's three layers. See [COMPARISON.md](COMPARISON.md) for how they draw above 1× |
 
 `Background` and `CornerRadius` are the card's own properties, and `Foreground` is what CSS calls `color`, so all can be
 set directly.

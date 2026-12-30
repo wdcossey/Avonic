@@ -1,105 +1,105 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.RadioPage">
 
     <ScrollViewer>
         <StackPanel>
-            <c:AvonicList>
-                <c:AvonicRadioGroup Name="Fruit" Value="banana" HelperText="Pick one" IonChange="OnFruitChange">
-                    <c:AvonicListHeader>
-                        <c:AvonicLabel Content="Fruit" />
-                    </c:AvonicListHeader>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="apple" Content="Apple" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="banana" Content="Banana" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="cherry" Content="Cherry (disabled)" IsEnabled="False" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="date" Content="Date" Color="danger" />
-                    </c:AvonicItem>
-                </c:AvonicRadioGroup>
-            </c:AvonicList>
+            <av:AvonicList>
+                <av:AvonicRadioGroup Name="Fruit" Value="banana" HelperText="Pick one" IonChange="OnFruitChange">
+                    <av:AvonicListHeader>
+                        <av:AvonicLabel Content="Fruit" />
+                    </av:AvonicListHeader>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="apple" Content="Apple" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="banana" Content="Banana" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="cherry" Content="Cherry (disabled)" IsEnabled="False" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="date" Content="Date" Color="danger" />
+                    </av:AvonicItem>
+                </av:AvonicRadioGroup>
+            </av:AvonicList>
             <TextBlock Name="FruitChoice" Margin="16,0" Text="ionChange: none yet" />
 
-            <c:AvonicList>
-                <c:AvonicRadioGroup AllowEmptySelection="True" HelperText="Allow empty selection: tap the checked one to clear it">
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="1" Content="Label at the end" LabelPlacement="End" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="2" Content="A fixed label that is far too long" LabelPlacement="Fixed" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="3" Content="Stacked" LabelPlacement="Stacked" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="4" Content="Stacked, at the start" LabelPlacement="Stacked" Alignment="Start" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="5" Content="Justify start" Justify="Start" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="6" Content="Justify end" Justify="End" />
-                    </c:AvonicItem>
-                </c:AvonicRadioGroup>
-            </c:AvonicList>
+            <av:AvonicList>
+                <av:AvonicRadioGroup AllowEmptySelection="True" HelperText="Allow empty selection: tap the checked one to clear it">
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="1" Content="Label at the end" LabelPlacement="End" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="2" Content="A fixed label that is far too long" LabelPlacement="Fixed" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="3" Content="Stacked" LabelPlacement="Stacked" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="4" Content="Stacked, at the start" LabelPlacement="Stacked" Alignment="Start" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="5" Content="Justify start" Justify="Start" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="6" Content="Justify end" Justify="End" />
+                    </av:AvonicItem>
+                </av:AvonicRadioGroup>
+            </av:AvonicList>
 
-            <c:AvonicList>
-                <c:AvonicRadioGroup Name="Validated" HelperText="Choose a size" ErrorText="A size is required">
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="s" Content="Small" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="l" Content="Large" />
-                    </c:AvonicItem>
-                </c:AvonicRadioGroup>
-            </c:AvonicList>
-            <c:AvonicButton Margin="16,0" Content="Validate" Click="OnValidate" />
+            <av:AvonicList>
+                <av:AvonicRadioGroup Name="Validated" HelperText="Choose a size" ErrorText="A size is required">
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="s" Content="Small" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="l" Content="Large" />
+                    </av:AvonicItem>
+                </av:AvonicRadioGroup>
+            </av:AvonicList>
+            <av:AvonicButton Margin="16,0" Content="Validate" Click="OnValidate" />
 
-            <c:AvonicRadioGroup Value="b" Margin="16">
+            <av:AvonicRadioGroup Value="b" Margin="16">
                 <StackPanel Orientation="Horizontal" Spacing="16">
-                    <c:AvonicRadio Value="a" VerticalAlignment="Center" />
-                    <c:AvonicRadio Value="b" VerticalAlignment="Center" />
-                    <c:AvonicRadio Value="c" Color="success" VerticalAlignment="Center" />
-                    <c:AvonicRadio Value="d" Content="Alone in a row" VerticalAlignment="Center" />
+                    <av:AvonicRadio Value="a" VerticalAlignment="Center" />
+                    <av:AvonicRadio Value="b" VerticalAlignment="Center" />
+                    <av:AvonicRadio Value="c" Color="success" VerticalAlignment="Center" />
+                    <av:AvonicRadio Value="d" Content="Alone in a row" VerticalAlignment="Center" />
                 </StackPanel>
-            </c:AvonicRadioGroup>
+            </av:AvonicRadioGroup>
 
-            <c:AvonicList FlowDirection="RightToLeft">
-                <c:AvonicRadioGroup Value="r">
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="r" Content="Right to left" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="s" Content="Right to left, at the end" LabelPlacement="End" />
-                    </c:AvonicItem>
-                </c:AvonicRadioGroup>
-            </c:AvonicList>
+            <av:AvonicList FlowDirection="RightToLeft">
+                <av:AvonicRadioGroup Value="r">
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="r" Content="Right to left" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="s" Content="Right to left, at the end" LabelPlacement="End" />
+                    </av:AvonicItem>
+                </av:AvonicRadioGroup>
+            </av:AvonicList>
 
             <!-- Tab, then the arrows: a single-input item draws the row's focus; in a multi-input or a clickable item the radio
                  draws its own circle. -->
             <TextBlock Margin="16,8,16,0" Text="Keyboard focus: Tab, then the arrows" />
-            <c:AvonicList>
-                <c:AvonicRadioGroup Value="single">
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="single" Content="Single input: the item shows focus" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicRadio Value="multi" Content="Multi-input: the radio's circle" />
-                        <c:AvonicItem.EndContent>
-                            <c:AvonicCheckbox />
-                        </c:AvonicItem.EndContent>
-                    </c:AvonicItem>
-                    <c:AvonicItem Button="True">
-                        <c:AvonicRadio Value="clickable" Content="Clickable item: both show focus" />
-                    </c:AvonicItem>
-                </c:AvonicRadioGroup>
-            </c:AvonicList>
+            <av:AvonicList>
+                <av:AvonicRadioGroup Value="single">
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="single" Content="Single input: the item shows focus" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicRadio Value="multi" Content="Multi-input: the radio's circle" />
+                        <av:AvonicItem.EndContent>
+                            <av:AvonicCheckbox />
+                        </av:AvonicItem.EndContent>
+                    </av:AvonicItem>
+                    <av:AvonicItem Button="True">
+                        <av:AvonicRadio Value="clickable" Content="Clickable item: both show focus" />
+                    </av:AvonicItem>
+                </av:AvonicRadioGroup>
+            </av:AvonicList>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

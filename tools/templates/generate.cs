@@ -61,14 +61,14 @@ Edit[] edits =
         "Title = \"Read the README\", Notes = \"What's where in the code, and how to add a page.\"", Only: "avonic-app"),
     // The settings are a tab's root in the starter, and a page pushed on the home page's nav in the blank app.
     new("Avonic.Starter/Views/SettingsPage.axaml",
-        "                <c:AvonicTitle Content=\"Settings\" />\n",
+        "                <av:AvonicTitle Content=\"Settings\" />\n",
         """
-                        <c:AvonicToolbar.StartContent>
-                            <c:AvonicButtons>
-                                <c:AvonicBackButton />
-                            </c:AvonicButtons>
-                        </c:AvonicToolbar.StartContent>
-                        <c:AvonicTitle Content="Settings" />
+                        <av:AvonicToolbar.StartContent>
+                            <av:AvonicButtons>
+                                <av:AvonicBackButton />
+                            </av:AvonicButtons>
+                        </av:AvonicToolbar.StartContent>
+                        <av:AvonicTitle Content="Settings" />
 
         """, Only: "avonic-blank"),
     new("Avonic.Starter/Views/SettingsPage.axaml", "The settings, the root of the settings tab's nav: lists", "The settings, pushed by the home page: lists", Only: "avonic-blank"),
@@ -316,7 +316,7 @@ static void Check(string text, string name, Template template)
             throw new Stop($"{name}: {template.ShortName} would say `{found.Value}`, which is the sample's or this repository's: {line.Trim()}\n" +
                 "Reword it in the starter, put it between `#if (repo)` and `#endif`, or give generate.cs an edit for it.");
         // Task, .NET's, is always the type; the app's tasks are in words, or in TodoItem's and TasksPage's names.
-        if (template.Overlay is not null && Regex.Match(read, @"\btasks?\b|Todo|Tasks|TaskPage|TaskActions|NewTask") is { Success: true } task && !read.Contains("Threading.Tasks", StringComparison.Ordinal))
+        if (template.Overlay is not null && Regex.Match(read, @"\btasks?\av|Todo|Tasks|TaskPage|TaskActions|NewTask") is { Success: true } task && !read.Contains("Threading.Tasks", StringComparison.Ordinal))
             throw new Stop($"{name}: {template.ShortName}, which has no tasks, would say `{task.Value}`: {line.Trim()}\n" +
                 "Put it between `#if (app)` and `#endif` in the starter, or list the file in generate.cs's notInBlank.");
     }

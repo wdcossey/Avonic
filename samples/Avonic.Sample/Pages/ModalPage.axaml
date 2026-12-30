@@ -1,135 +1,135 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ModalPage">
 
     <!-- ion-modal: inline modals, opened by a trigger and by IsOpen, a sheet, and one made in code. Each is moved to the overlay
          layer while it's presented, and back after. -->
-    <c:AvonicContent>
+    <av:AvonicContent>
         <StackPanel>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Name="Status" Text="Open one, then close it, tap the backdrop, or press Escape or Back" TextWrapping="Wrap" />
-                </c:AvonicLabel>
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+                </av:AvonicLabel>
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Name="NestedStatus" Text="The nested modal hasn't been dismissed" TextWrapping="Wrap" />
-                </c:AvonicLabel>
-            </c:AvonicItem>
+                </av:AvonicLabel>
+            </av:AvonicItem>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="Inline, with a trigger" />
-            </c:AvonicListHeader>
-            <c:AvonicButton Name="OpenModal" Content="Open the modal" Margin="16,8,16,0" />
-            <c:AvonicModal Name="TriggerModal" Trigger="OpenModal">
+            </av:AvonicListHeader>
+            <av:AvonicButton Name="OpenModal" Content="Open the modal" Margin="16,8,16,0" />
+            <av:AvonicModal Name="TriggerModal" Trigger="OpenModal">
                 <Grid RowDefinitions="Auto,*">
-                    <c:AvonicHeader>
-                        <c:AvonicToolbar>
-                            <c:AvonicTitle Content="Modal" />
-                            <c:AvonicToolbar.EndContent>
-                                <c:AvonicButtons>
-                                    <c:AvonicButton Content="Close" Click="OnCloseTrigger" />
-                                </c:AvonicButtons>
-                            </c:AvonicToolbar.EndContent>
-                        </c:AvonicToolbar>
-                    </c:AvonicHeader>
-                    <c:AvonicContent Grid.Row="1" Padding="16">
+                    <av:AvonicHeader>
+                        <av:AvonicToolbar>
+                            <av:AvonicTitle Content="Modal" />
+                            <av:AvonicToolbar.EndContent>
+                                <av:AvonicButtons>
+                                    <av:AvonicButton Content="Close" Click="OnCloseTrigger" />
+                                </av:AvonicButtons>
+                            </av:AvonicToolbar.EndContent>
+                        </av:AvonicToolbar>
+                    </av:AvonicHeader>
+                    <av:AvonicContent Grid.Row="1" Padding="16">
                         <StackPanel Spacing="12">
                             <TextBlock Text="Full screen on a phone, 600 by 600 on a tablet. Tab stays inside." TextWrapping="Wrap" />
                             <TextBox PlaceholderText="Type here" />
-                            <c:AvonicButton Content="Open a nested modal" Click="OnOpenNested" />
-                            <c:AvonicModal Name="NestedModal">
+                            <av:AvonicButton Content="Open a nested modal" Click="OnOpenNested" />
+                            <av:AvonicModal Name="NestedModal">
                                 <Grid RowDefinitions="Auto,*">
-                                    <c:AvonicHeader>
-                                        <c:AvonicToolbar>
-                                            <c:AvonicTitle Content="Nested" />
-                                        </c:AvonicToolbar>
-                                    </c:AvonicHeader>
-                                    <c:AvonicContent Grid.Row="1" Padding="16">
+                                    <av:AvonicHeader>
+                                        <av:AvonicToolbar>
+                                            <av:AvonicTitle Content="Nested" />
+                                        </av:AvonicToolbar>
+                                    </av:AvonicHeader>
+                                    <av:AvonicContent Grid.Row="1" Padding="16">
                                         <StackPanel Spacing="12">
                                             <TextBlock Text="Closing the modal under this one closes this one too, with the role parent-dismissed."
                                                        TextWrapping="Wrap" />
                                             <!-- The modal under this one is covered, so its own Close can't be reached from here. -->
-                                            <c:AvonicButton Content="Close the modal under this one" Click="OnCloseTrigger" />
+                                            <av:AvonicButton Content="Close the modal under this one" Click="OnCloseTrigger" />
                                         </StackPanel>
-                                    </c:AvonicContent>
+                                    </av:AvonicContent>
                                 </Grid>
-                            </c:AvonicModal>
+                            </av:AvonicModal>
                         </StackPanel>
-                    </c:AvonicContent>
+                    </av:AvonicContent>
                 </Grid>
-            </c:AvonicModal>
+            </av:AvonicModal>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="IsOpen, and CanDismiss" />
-            </c:AvonicListHeader>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            </av:AvonicListHeader>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Text="IsOpen" />
-                </c:AvonicLabel>
-                <c:AvonicItem.EndContent>
-                    <c:AvonicToggle Name="IsOpenToggle" AutomationProperties.Name="IsOpen" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
+                </av:AvonicLabel>
+                <av:AvonicItem.EndContent>
+                    <av:AvonicToggle Name="IsOpenToggle" AutomationProperties.Name="IsOpen" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
             <!-- A dialog of its own size: 320 wide, as tall as its content. -->
-            <c:AvonicModal Name="GuardedModal">
-                <c:AvonicModal.Resources>
+            <av:AvonicModal Name="GuardedModal">
+                <av:AvonicModal.Resources>
                     <x:String x:Key="Avonic.Modal.Width">320</x:String>
                     <x:String x:Key="Avonic.Modal.Height">auto</x:String>
                     <x:Double x:Key="Avonic.Modal.BorderRadius">8</x:Double>
-                </c:AvonicModal.Resources>
+                </av:AvonicModal.Resources>
                 <StackPanel Margin="16" Spacing="12">
                     <TextBlock Text="CanDismiss asks first" FontSize="20" FontWeight="Medium" />
                     <TextBlock Text="With the box unticked, nothing closes it but the button, through the handler role." TextWrapping="Wrap" />
                     <CheckBox Name="AllowClose" Content="Can be dismissed" HorizontalAlignment="Left" />
-                    <c:AvonicButton Content="Close anyway" Click="OnCloseGuarded" />
+                    <av:AvonicButton Content="Close anyway" Click="OnCloseGuarded" />
                 </StackPanel>
-            </c:AvonicModal>
+            </av:AvonicModal>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="A sheet" />
-            </c:AvonicListHeader>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            </av:AvonicListHeader>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Name="SheetStatus" Text="The sheet is closed" />
-                </c:AvonicLabel>
-            </c:AvonicItem>
-            <c:AvonicButton Name="OpenSheet" Content="Open the sheet" Margin="16,8,16,0" />
+                </av:AvonicLabel>
+            </av:AvonicItem>
+            <av:AvonicButton Name="OpenSheet" Content="Open the sheet" Margin="16,8,16,0" />
             <!-- Drag it by its handle or header, or its content below the top breakpoint; press the handle to cycle; drag it down
                  and away. -->
-            <c:AvonicModal Name="SheetModal" Trigger="OpenSheet" Breakpoints="0, 0.25, 0.5, 0.75, 1" InitialBreakpoint="0.5">
+            <av:AvonicModal Name="SheetModal" Trigger="OpenSheet" Breakpoints="0, 0.25, 0.5, 0.75, 1" InitialBreakpoint="0.5">
                 <DockPanel>
-                    <c:AvonicHeader DockPanel.Dock="Top">
-                        <c:AvonicToolbar>
-                            <c:AvonicTitle Content="Sheet" />
-                        </c:AvonicToolbar>
-                    </c:AvonicHeader>
-                    <c:AvonicContent>
+                    <av:AvonicHeader DockPanel.Dock="Top">
+                        <av:AvonicToolbar>
+                            <av:AvonicTitle Content="Sheet" />
+                        </av:AvonicToolbar>
+                    </av:AvonicHeader>
+                    <av:AvonicContent>
                         <StackPanel Name="SheetRows" />
-                    </c:AvonicContent>
+                    </av:AvonicContent>
                 </DockPanel>
-            </c:AvonicModal>
-            <c:AvonicButton Name="OpenSheetOverPage" Content="Open a sheet over the page" Margin="16,8,16,0" />
+            </av:AvonicModal>
+            <av:AvonicButton Name="OpenSheetOverPage" Content="Open a sheet over the page" Margin="16,8,16,0" />
             <!-- The page behind takes input at 0.25 and 0.5, as the backdrop shows only above BackdropBreakpoint; its content
                  scrolls at every breakpoint. -->
-            <c:AvonicModal Name="PageSheetModal" Trigger="OpenSheetOverPage" Breakpoints="0.25, 0.5, 0.75" InitialBreakpoint="0.25"
-                           BackdropBreakpoint="0.5" ExpandToScroll="False" HandleBehavior="None">
-                <c:AvonicContent Padding="16">
+            <av:AvonicModal Name="PageSheetModal" Trigger="OpenSheetOverPage" Breakpoints="0.25, 0.5, 0.75" InitialBreakpoint="0.25"
+                            BackdropBreakpoint="0.5" ExpandToScroll="False" HandleBehavior="None">
+                <av:AvonicContent Padding="16">
                     <StackPanel Spacing="12">
                         <TextBlock Text="Over the page" FontSize="20" FontWeight="Medium" />
                         <TextBlock Text="Below 0.75 the page behind still takes taps and focus. Drag it up to darken it."
                                    TextWrapping="Wrap" />
-                        <c:AvonicButton Content="Close the sheet" Click="OnClosePageSheet" />
+                        <av:AvonicButton Content="Close the sheet" Click="OnClosePageSheet" />
                     </StackPanel>
-                </c:AvonicContent>
-            </c:AvonicModal>
+                </av:AvonicContent>
+            </av:AvonicModal>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="Made in code" />
-            </c:AvonicListHeader>
-            <c:AvonicButton Name="OpenInCode" Content="Present a modal from code" Margin="16,8,16,16" />
+            </av:AvonicListHeader>
+            <av:AvonicButton Name="OpenInCode" Content="Present a modal from code" Margin="16,8,16,16" />
         </StackPanel>
-    </c:AvonicContent>
+    </av:AvonicContent>
 
 </UserControl>

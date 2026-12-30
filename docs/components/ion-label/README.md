@@ -7,30 +7,30 @@ margins and sizes for headings and paragraphs, and can sit above the item's cont
 evidence are in [PLAN.md](PLAN.md), and the comparison with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicItem>
-    <c:AvonicLabel Content="A row" />
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicLabel Content="A row" />
+</av:AvonicItem>
 
-<c:AvonicItem>
-    <c:AvonicLabel Color="danger" Classes="ion-text-nowrap" Content="Red, on one line, with an ellipsis" />
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicLabel Color="danger" Classes="ion-text-nowrap" Content="Red, on one line, with an ellipsis" />
+</av:AvonicItem>
 
-<c:AvonicItem>
-    <c:AvonicLabel>
+<av:AvonicItem>
+    <av:AvonicLabel>
         <StackPanel>
             <TextBlock Classes="h2" Text="Title" />
             <TextBlock Classes="p" Text="Detail" />
         </StackPanel>
-    </c:AvonicLabel>
-</c:AvonicItem>
+    </av:AvonicLabel>
+</av:AvonicItem>
 
 <!-- A stacked label over something else: the star row is what Ionic's flex: 1 does. -->
-<c:AvonicItem>
+<av:AvonicItem>
     <Grid RowDefinitions="*,Auto">
-        <c:AvonicLabel Position="Stacked" Content="Name" />
+        <av:AvonicLabel Position="Stacked" Content="Name" />
         <TextBox Grid.Row="1" />
     </Grid>
-</c:AvonicItem>
+</av:AvonicItem>
 ```
 
 ## API

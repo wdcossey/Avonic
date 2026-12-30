@@ -1,51 +1,51 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.OverlaysPage">
 
     <!-- The overlay system (#5) and ion-backdrop. The overlays here are a test vehicle, SampleOverlay below, until the real
          ones (alert, action sheet, loading, modal, popover, toast) come: a backdrop with a box on it. -->
-    <c:AvonicContent>
+    <av:AvonicContent>
         <StackPanel>
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="ion-backdrop on its own" />
-            </c:AvonicListHeader>
+            </av:AvonicListHeader>
             <Panel Height="96" Margin="16,8" Background="{DynamicResource Avonic.BackgroundColorBrush}">
                 <TextBlock Name="BackdropStatus" Margin="12" Text="Tap the backdrop" />
                 <!-- At an overlay's opacity, so that it can be seen. -->
-                <c:AvonicBackdrop Name="Standalone" Opacity="{DynamicResource Avonic.BackdropOpacity}" />
+                <av:AvonicBackdrop Name="Standalone" Opacity="{DynamicResource Avonic.BackdropOpacity}" />
             </Panel>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Text="Tappable" />
-                </c:AvonicLabel>
-                <c:AvonicItem.EndContent>
+                </av:AvonicLabel>
+                <av:AvonicItem.EndContent>
                     <CheckBox Name="Tappable" IsChecked="True" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Text="Visible" />
-                </c:AvonicLabel>
-                <c:AvonicItem.EndContent>
+                </av:AvonicLabel>
+                <av:AvonicItem.EndContent>
                     <CheckBox Name="Visible" IsChecked="True" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
 
-            <c:AvonicListHeader>
+            <av:AvonicListHeader>
                 <TextBlock Text="Overlays" />
-            </c:AvonicListHeader>
-            <c:AvonicItem>
-                <c:AvonicLabel>
+            </av:AvonicListHeader>
+            <av:AvonicItem>
+                <av:AvonicLabel>
                     <TextBlock Name="Status" Text="Present one, then tap the backdrop, press Escape or Back, or Tab" TextWrapping="Wrap" />
-                </c:AvonicLabel>
-            </c:AvonicItem>
-            <c:AvonicButton Name="Present" Content="Present an overlay" Margin="16,8,16,0" />
-            <c:AvonicButton Name="PresentLocked" Content="Present one the backdrop can't dismiss" Margin="16,8,16,0" />
-            <c:AvonicButton Name="PresentStill" Content="Present one with no animation" Margin="16,8,16,0" />
+                </av:AvonicLabel>
+            </av:AvonicItem>
+            <av:AvonicButton Name="Present" Content="Present an overlay" Margin="16,8,16,0" />
+            <av:AvonicButton Name="PresentLocked" Content="Present one the backdrop can't dismiss" Margin="16,8,16,0" />
+            <av:AvonicButton Name="PresentStill" Content="Present one with no animation" Margin="16,8,16,0" />
             <!-- Present() with no TopLevel: the app's lifetime finds it, a window on desktop and the main view on a phone (#66). -->
-            <c:AvonicButton Name="PresentFromApp" Content="Present one through the app" Margin="16,8,16,0" />
+            <av:AvonicButton Name="PresentFromApp" Content="Present one through the app" Margin="16,8,16,0" />
         </StackPanel>
-    </c:AvonicContent>
+    </av:AvonicContent>
 
 </UserControl>

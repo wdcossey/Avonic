@@ -1,6 +1,6 @@
 <ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:av="https://github.com/wdcossey/Avonic"
                        xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
                        x:Class="Avonic.Sample.Pages.KitchenSink.ButtonsSection"
                        Title="Buttons and chips">
@@ -26,185 +26,185 @@
         <StackPanel Margin="12,8">
             <!-- Fills -->
             <WrapPanel>
-                <c:AvonicButton Content="Solid" />
-                <c:AvonicButton Fill="Outline" Content="Outline" />
-                <c:AvonicButton Fill="Clear" Content="Clear" />
+                <av:AvonicButton Content="Solid" />
+                <av:AvonicButton Fill="Outline" Content="Outline" />
+                <av:AvonicButton Fill="Clear" Content="Clear" />
             </WrapPanel>
             <!-- Sizes -->
             <WrapPanel>
-                <c:AvonicButton Size="Small" Content="Small" />
-                <c:AvonicButton Size="Default" Content="Default" />
-                <c:AvonicButton Size="Large" Content="Large" />
+                <av:AvonicButton Size="Small" Content="Small" />
+                <av:AvonicButton Size="Default" Content="Default" />
+                <av:AvonicButton Size="Large" Content="Large" />
             </WrapPanel>
             <!-- Shape, strong, disabled -->
             <WrapPanel>
-                <c:AvonicButton Shape="Round" Content="Round" />
-                <c:AvonicButton Strong="True" Content="Strong" />
-                <c:AvonicButton IsEnabled="False" Content="Disabled" />
+                <av:AvonicButton Shape="Round" Content="Round" />
+                <av:AvonicButton Strong="True" Content="Strong" />
+                <av:AvonicButton IsEnabled="False" Content="Disabled" />
             </WrapPanel>
             <!-- Icons -->
             <WrapPanel>
-                <c:AvonicButton Content="Start">
-                    <c:AvonicButton.StartContent>
-                        <c:AvonicIcon IconName="heart" />
-                    </c:AvonicButton.StartContent>
-                </c:AvonicButton>
-                <c:AvonicButton Fill="Outline" Content="End">
-                    <c:AvonicButton.EndContent>
-                        <c:AvonicIcon IconName="star" />
-                    </c:AvonicButton.EndContent>
-                </c:AvonicButton>
-                <c:AvonicButton>
-                    <c:AvonicButton.IconOnlyContent>
-                        <c:AvonicIcon IconName="heart" />
-                    </c:AvonicButton.IconOnlyContent>
-                </c:AvonicButton>
-                <c:AvonicButton Fill="Clear">
-                    <c:AvonicButton.IconOnlyContent>
-                        <c:AvonicIcon IconName="share-social" />
-                    </c:AvonicButton.IconOnlyContent>
-                </c:AvonicButton>
+                <av:AvonicButton Content="Start">
+                    <av:AvonicButton.StartContent>
+                        <av:AvonicIcon IconName="heart" />
+                    </av:AvonicButton.StartContent>
+                </av:AvonicButton>
+                <av:AvonicButton Fill="Outline" Content="End">
+                    <av:AvonicButton.EndContent>
+                        <av:AvonicIcon IconName="star" />
+                    </av:AvonicButton.EndContent>
+                </av:AvonicButton>
+                <av:AvonicButton>
+                    <av:AvonicButton.IconOnlyContent>
+                        <av:AvonicIcon IconName="heart" />
+                    </av:AvonicButton.IconOnlyContent>
+                </av:AvonicButton>
+                <av:AvonicButton Fill="Clear">
+                    <av:AvonicButton.IconOnlyContent>
+                        <av:AvonicIcon IconName="share-social" />
+                    </av:AvonicButton.IconOnlyContent>
+                </av:AvonicButton>
             </WrapPanel>
             <!-- Colours -->
             <WrapPanel>
-                <c:AvonicButton Color="secondary" Content="Secondary" />
-                <c:AvonicButton Color="danger" Content="Danger" />
-                <c:AvonicButton Color="success" Fill="Outline" Content="Success" />
-                <c:AvonicButton Color="tertiary" Fill="Clear" Content="Tertiary" />
-                <c:AvonicButton Color="dark" Content="Dark" />
+                <av:AvonicButton Color="secondary" Content="Secondary" />
+                <av:AvonicButton Color="danger" Content="Danger" />
+                <av:AvonicButton Color="success" Fill="Outline" Content="Success" />
+                <av:AvonicButton Color="tertiary" Fill="Clear" Content="Tertiary" />
+                <av:AvonicButton Color="dark" Content="Dark" />
             </WrapPanel>
             <!-- Block -->
-            <c:AvonicButton Expand="Block" Content="Block" />
-            <c:AvonicButton Expand="Block" Fill="Outline" Content="Block outline" />
+            <av:AvonicButton Expand="Block" Content="Block" />
+            <av:AvonicButton Expand="Block" Fill="Outline" Content="Block outline" />
         </StackPanel>
 
         <!-- ion-buttons in toolbars, with a back button (shown by its default href) and a menu button (shown with no menu by
              auto-hide off) -->
-        <c:AvonicToolbar>
-            <c:AvonicToolbar.StartContent>
-                <c:AvonicButtons>
-                    <c:AvonicBackButton DefaultHref="/" />
-                </c:AvonicButtons>
-            </c:AvonicToolbar.StartContent>
-            <c:AvonicTitle Content="Back button" />
-            <c:AvonicToolbar.EndContent>
-                <c:AvonicButtons>
-                    <c:AvonicButton>
-                        <c:AvonicButton.IconOnlyContent>
-                            <c:AvonicIcon IconName="search" />
-                        </c:AvonicButton.IconOnlyContent>
-                    </c:AvonicButton>
-                    <c:AvonicButton Content="Edit" />
-                </c:AvonicButtons>
-            </c:AvonicToolbar.EndContent>
-        </c:AvonicToolbar>
-        <c:AvonicToolbar>
-            <c:AvonicToolbar.StartContent>
-                <c:AvonicButtons>
-                    <c:AvonicMenuButton AutoHide="False" />
-                </c:AvonicButtons>
-            </c:AvonicToolbar.StartContent>
-            <c:AvonicTitle Content="Menu button" />
-            <c:AvonicToolbar.EndContent>
-                <c:AvonicButtons>
-                    <c:AvonicButton Fill="Solid" Content="Save" />
-                </c:AvonicButtons>
-            </c:AvonicToolbar.EndContent>
-        </c:AvonicToolbar>
-        <c:AvonicToolbar Color="primary">
-            <c:AvonicToolbar.StartContent>
-                <c:AvonicButtons>
-                    <c:AvonicBackButton DefaultHref="/" Text="Back" />
-                </c:AvonicButtons>
-            </c:AvonicToolbar.StartContent>
-            <c:AvonicTitle Content="Primary toolbar" />
-            <c:AvonicToolbar.EndContent>
-                <c:AvonicButtons>
-                    <c:AvonicButton>
-                        <c:AvonicButton.IconOnlyContent>
-                            <c:AvonicIcon IconName="ellipsis-vertical" />
-                        </c:AvonicButton.IconOnlyContent>
-                    </c:AvonicButton>
-                </c:AvonicButtons>
-            </c:AvonicToolbar.EndContent>
-        </c:AvonicToolbar>
+        <av:AvonicToolbar>
+            <av:AvonicToolbar.StartContent>
+                <av:AvonicButtons>
+                    <av:AvonicBackButton DefaultHref="/" />
+                </av:AvonicButtons>
+            </av:AvonicToolbar.StartContent>
+            <av:AvonicTitle Content="Back button" />
+            <av:AvonicToolbar.EndContent>
+                <av:AvonicButtons>
+                    <av:AvonicButton>
+                        <av:AvonicButton.IconOnlyContent>
+                            <av:AvonicIcon IconName="search" />
+                        </av:AvonicButton.IconOnlyContent>
+                    </av:AvonicButton>
+                    <av:AvonicButton Content="Edit" />
+                </av:AvonicButtons>
+            </av:AvonicToolbar.EndContent>
+        </av:AvonicToolbar>
+        <av:AvonicToolbar>
+            <av:AvonicToolbar.StartContent>
+                <av:AvonicButtons>
+                    <av:AvonicMenuButton AutoHide="False" />
+                </av:AvonicButtons>
+            </av:AvonicToolbar.StartContent>
+            <av:AvonicTitle Content="Menu button" />
+            <av:AvonicToolbar.EndContent>
+                <av:AvonicButtons>
+                    <av:AvonicButton Fill="Solid" Content="Save" />
+                </av:AvonicButtons>
+            </av:AvonicToolbar.EndContent>
+        </av:AvonicToolbar>
+        <av:AvonicToolbar Color="primary">
+            <av:AvonicToolbar.StartContent>
+                <av:AvonicButtons>
+                    <av:AvonicBackButton DefaultHref="/" Text="Back" />
+                </av:AvonicButtons>
+            </av:AvonicToolbar.StartContent>
+            <av:AvonicTitle Content="Primary toolbar" />
+            <av:AvonicToolbar.EndContent>
+                <av:AvonicButtons>
+                    <av:AvonicButton>
+                        <av:AvonicButton.IconOnlyContent>
+                            <av:AvonicIcon IconName="ellipsis-vertical" />
+                        </av:AvonicButton.IconOnlyContent>
+                    </av:AvonicButton>
+                </av:AvonicButtons>
+            </av:AvonicToolbar.EndContent>
+        </av:AvonicToolbar>
 
         <!-- ion-fab-button, inline -->
         <StackPanel Orientation="Horizontal" Margin="16,8" Spacing="16">
-            <c:AvonicFabButton VerticalAlignment="Center">
-                <c:AvonicIcon IconName="add" />
-            </c:AvonicFabButton>
-            <c:AvonicFabButton Size="Small" VerticalAlignment="Center">
-                <c:AvonicIcon IconName="add" />
-            </c:AvonicFabButton>
-            <c:AvonicFabButton Color="secondary" VerticalAlignment="Center">
-                <c:AvonicIcon IconName="pencil" />
-            </c:AvonicFabButton>
-            <c:AvonicFabButton Color="danger" VerticalAlignment="Center">
-                <c:AvonicIcon IconName="trash" />
-            </c:AvonicFabButton>
-            <c:AvonicFabButton IsEnabled="False" VerticalAlignment="Center">
-                <c:AvonicIcon IconName="heart" />
-            </c:AvonicFabButton>
+            <av:AvonicFabButton VerticalAlignment="Center">
+                <av:AvonicIcon IconName="add" />
+            </av:AvonicFabButton>
+            <av:AvonicFabButton Size="Small" VerticalAlignment="Center">
+                <av:AvonicIcon IconName="add" />
+            </av:AvonicFabButton>
+            <av:AvonicFabButton Color="secondary" VerticalAlignment="Center">
+                <av:AvonicIcon IconName="pencil" />
+            </av:AvonicFabButton>
+            <av:AvonicFabButton Color="danger" VerticalAlignment="Center">
+                <av:AvonicIcon IconName="trash" />
+            </av:AvonicFabButton>
+            <av:AvonicFabButton IsEnabled="False" VerticalAlignment="Center">
+                <av:AvonicIcon IconName="heart" />
+            </av:AvonicFabButton>
         </StackPanel>
         <!-- ion-fab with its list closed, in a box as tall as its button, as a fab is absolutely placed and takes no room -->
         <Panel Height="56" Margin="16,8">
-            <c:AvonicFab>
-                <c:AvonicFabButton>
-                    <c:AvonicIcon IconName="share-social" />
-                </c:AvonicFabButton>
-                <c:AvonicFabList Side="End">
-                    <c:AvonicFabButton>
-                        <c:AvonicIcon IconName="logo-github" />
-                    </c:AvonicFabButton>
-                    <c:AvonicFabButton>
-                        <c:AvonicIcon IconName="mail" />
-                    </c:AvonicFabButton>
-                </c:AvonicFabList>
-            </c:AvonicFab>
+            <av:AvonicFab>
+                <av:AvonicFabButton>
+                    <av:AvonicIcon IconName="share-social" />
+                </av:AvonicFabButton>
+                <av:AvonicFabList Side="End">
+                    <av:AvonicFabButton>
+                        <av:AvonicIcon IconName="logo-github" />
+                    </av:AvonicFabButton>
+                    <av:AvonicFabButton>
+                        <av:AvonicIcon IconName="mail" />
+                    </av:AvonicFabButton>
+                </av:AvonicFabList>
+            </av:AvonicFab>
         </Panel>
 
         <!-- ion-chip -->
         <StackPanel Margin="12,8">
             <WrapPanel>
-                <c:AvonicChip>
-                    <c:AvonicLabel Content="Default" />
-                </c:AvonicChip>
-                <c:AvonicChip Outline="True">
-                    <c:AvonicLabel Content="Outline" />
-                </c:AvonicChip>
-                <c:AvonicChip IsEnabled="False">
-                    <c:AvonicLabel Content="Disabled" />
-                </c:AvonicChip>
+                <av:AvonicChip>
+                    <av:AvonicLabel Content="Default" />
+                </av:AvonicChip>
+                <av:AvonicChip Outline="True">
+                    <av:AvonicLabel Content="Outline" />
+                </av:AvonicChip>
+                <av:AvonicChip IsEnabled="False">
+                    <av:AvonicLabel Content="Disabled" />
+                </av:AvonicChip>
             </WrapPanel>
             <WrapPanel>
-                <c:AvonicChip>
-                    <c:AvonicIcon IconName="pin" />
-                    <c:AvonicLabel Content="Icon" />
-                </c:AvonicChip>
-                <c:AvonicChip>
-                    <c:AvonicAvatar>
+                <av:AvonicChip>
+                    <av:AvonicIcon IconName="pin" />
+                    <av:AvonicLabel Content="Icon" />
+                </av:AvonicChip>
+                <av:AvonicChip>
+                    <av:AvonicAvatar>
                         <Image Source="{StaticResource Picture}" />
-                    </c:AvonicAvatar>
-                    <c:AvonicLabel Content="Avatar" />
-                </c:AvonicChip>
-                <c:AvonicChip>
-                    <c:AvonicLabel Content="Close" />
-                    <c:AvonicIcon IconName="close-circle" />
-                </c:AvonicChip>
+                    </av:AvonicAvatar>
+                    <av:AvonicLabel Content="Avatar" />
+                </av:AvonicChip>
+                <av:AvonicChip>
+                    <av:AvonicLabel Content="Close" />
+                    <av:AvonicIcon IconName="close-circle" />
+                </av:AvonicChip>
             </WrapPanel>
             <WrapPanel>
-                <c:AvonicChip Color="primary">
-                    <c:AvonicLabel Content="Primary" />
-                </c:AvonicChip>
-                <c:AvonicChip Color="success" Outline="True">
-                    <c:AvonicIcon IconName="checkmark-circle" />
-                    <c:AvonicLabel Content="Success" />
-                </c:AvonicChip>
-                <c:AvonicChip Color="danger">
-                    <c:AvonicIcon IconName="heart" />
-                    <c:AvonicLabel Content="Danger" />
-                </c:AvonicChip>
+                <av:AvonicChip Color="primary">
+                    <av:AvonicLabel Content="Primary" />
+                </av:AvonicChip>
+                <av:AvonicChip Color="success" Outline="True">
+                    <av:AvonicIcon IconName="checkmark-circle" />
+                    <av:AvonicLabel Content="Success" />
+                </av:AvonicChip>
+                <av:AvonicChip Color="danger">
+                    <av:AvonicIcon IconName="heart" />
+                    <av:AvonicLabel Content="Danger" />
+                </av:AvonicChip>
             </WrapPanel>
         </StackPanel>
     </StackPanel>

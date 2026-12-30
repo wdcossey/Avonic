@@ -74,7 +74,7 @@ to a temporary folder outside the repository, with `global.json` and a `nuget.co
 `artifacts/packages/` and the rest from nuget.org, and an empty package cache of its own, so neither the repository's props nor
 a package of the same version from an earlier run can stand in. It runs the app once for each framework the packages target, each
 run headed by its framework, passing it as `SmokeFramework`, so each lib folder is installed in an app of its framework. The app
-sets up the theme and Roboto as `PACKAGE.md` says, shows its page, in an `AvonicApp`, and an icon in a headless Skia
+sets up the theme and Roboto as `PACKAGE.md` says, its XAML through [the one address](#the-xaml-namespace), shows its page, in an `AvonicApp`, and an icon in a headless Skia
 window, and checks:
 
 - each library is its build for the app's framework, as NuGet would give an app the nearest older lib folder if its own were
@@ -114,6 +114,21 @@ net9.0 gets the net8.0 build, and only the check of its framework fails (checked
 `pack.cs` on every pull request and every push to `main`, so a package that loses one of them fails the build. A pull request packs its head commit, not GitHub's merge commit, so the packages kept as the
 job's artifact name a commit Source Link can reach. The tests run on net10.0 only: the net8.0, net9.0 and net11.0 builds are started
 by this smoke run and nothing else, a known gap.
+
+## The XAML namespace
+
+`xmlns:av="https://github.com/wdcossey/Avonic"` is Avonic's one address in XAML (#459), from the release after 0.0.1-alpha, so that an
+app's XAML survives a type moving to another .NET namespace. Each library's `XmlnsDefinitions.cs` says what's under it: `Avonic.Components`,
+its `Controls`, `Behaviors` and `Animation`, and `Avonic.Themes`. The `using:` forms work beside it, in one file too, and the libraries'
+own XAML keeps them. The sample, the starter and its templates, the smoke app and the docs an app copies from use the address, always as `av`.
+
+- **It can't change, nor lose a namespace,** without breaking every app that uses it. It's case-sensitive.
+- **`Gestures`, `Overlays` and `Avonic.Fonts` aren't under it,** as XAML has no use for them. Adding one later breaks nothing.
+- **No two types under it can share a name, across the packages, internal ones too.** The XAML compiler takes the first it finds, with no
+  warning. Tried with small assemblies on Avalonia 12.1.4: the app got the other type; with the two in different assemblies and an
+  `x:Name`, it crashed as it started (`Expected control 'T' to be …`); and where the first found was internal, it crashed with a
+  `MethodAccessException`, or didn't build with an `x:Name`. `XamlAddressTests` fails on such a pair, and holds the rest of this list. So a second theme
+  package can't have an `AvonicTheme` of its own under this address.
 
 ## Trimming and AOT
 

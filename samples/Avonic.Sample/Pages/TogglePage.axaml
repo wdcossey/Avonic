@@ -1,85 +1,85 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.TogglePage">
 
     <ScrollViewer>
         <StackPanel>
-            <c:AvonicList>
-                <c:AvonicItem>
-                    <c:AvonicToggle Name="WifiToggle" Content="Wi-Fi" Value="wifi" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="Checked" Checked="True" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="Danger" Checked="True" Color="danger" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="Disabled" IsEnabled="False" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="Checked and disabled" Checked="True" IsEnabled="False" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="Label at the end" LabelPlacement="End" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="A fixed label that is far too long" LabelPlacement="Fixed" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="Stacked" LabelPlacement="Stacked" Alignment="Start" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="On/off labels" EnableOnOffLabels="True" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="Helper text" HelperText="Turn it on to clear the error below" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicToggle Name="RequiredToggle"
-                                    Classes="ion-touched ion-invalid"
-                                    Content="Accept the terms"
-                                    HelperText="Thanks"
-                                    ErrorText="This has to be on"
-                                    IonChange="OnRequiredChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicLabel Content="In the end slot" />
-                    <c:AvonicItem.EndContent>
-                        <c:AvonicToggle IonChange="OnIonChange" />
-                    </c:AvonicItem.EndContent>
-                </c:AvonicItem>
-                <c:AvonicItem FlowDirection="RightToLeft">
-                    <c:AvonicToggle Content="RTL" IonChange="OnIonChange" />
-                </c:AvonicItem>
-            </c:AvonicList>
+            <av:AvonicList>
+                <av:AvonicItem>
+                    <av:AvonicToggle Name="WifiToggle" Content="Wi-Fi" Value="wifi" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="Checked" Checked="True" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="Danger" Checked="True" Color="danger" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="Disabled" IsEnabled="False" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="Checked and disabled" Checked="True" IsEnabled="False" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="Label at the end" LabelPlacement="End" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="A fixed label that is far too long" LabelPlacement="Fixed" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="Stacked" LabelPlacement="Stacked" Alignment="Start" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="On/off labels" EnableOnOffLabels="True" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="Helper text" HelperText="Turn it on to clear the error below" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicToggle Name="RequiredToggle"
+                                     Classes="ion-touched ion-invalid"
+                                     Content="Accept the terms"
+                                     HelperText="Thanks"
+                                     ErrorText="This has to be on"
+                                     IonChange="OnRequiredChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicLabel Content="In the end slot" />
+                    <av:AvonicItem.EndContent>
+                        <av:AvonicToggle IonChange="OnIonChange" />
+                    </av:AvonicItem.EndContent>
+                </av:AvonicItem>
+                <av:AvonicItem FlowDirection="RightToLeft">
+                    <av:AvonicToggle Content="RTL" IonChange="OnIonChange" />
+                </av:AvonicItem>
+            </av:AvonicList>
 
             <StackPanel Margin="16,8" Spacing="8">
-                <c:AvonicToggle Content="Justify start" Justify="Start" IonChange="OnIonChange" />
-                <c:AvonicToggle Content="Justify end" Justify="End" IonChange="OnIonChange" />
-                <c:AvonicToggle Content="Justify space-between" Justify="SpaceBetween" IonChange="OnIonChange" />
-                <c:AvonicToggle IonChange="OnIonChange" />
+                <av:AvonicToggle Content="Justify start" Justify="Start" IonChange="OnIonChange" />
+                <av:AvonicToggle Content="Justify end" Justify="End" IonChange="OnIonChange" />
+                <av:AvonicToggle Content="Justify space-between" Justify="SpaceBetween" IonChange="OnIonChange" />
+                <av:AvonicToggle IonChange="OnIonChange" />
                 <TextBlock Name="Changes" Text="Flip a toggle, or drag its track" />
             </StackPanel>
 
             <!-- Tab through these: in a single-input item the item draws the row's focus; in a multi-input or a clickable item
                  the toggle draws its circle behind the handle too. -->
             <TextBlock Margin="16,8,16,0" Text="Keyboard focus: Tab through these" />
-            <c:AvonicList>
-                <c:AvonicItem>
-                    <c:AvonicToggle Content="Single input: the item shows focus" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem>
-                    <c:AvonicItem.StartContent>
-                        <c:AvonicCheckbox />
-                    </c:AvonicItem.StartContent>
-                    <c:AvonicToggle Content="Multi-input: a circle too" IonChange="OnIonChange" />
-                </c:AvonicItem>
-                <c:AvonicItem Button="True">
-                    <c:AvonicToggle Content="Clickable item: a circle too" Checked="True" IonChange="OnIonChange" />
-                </c:AvonicItem>
-            </c:AvonicList>
+            <av:AvonicList>
+                <av:AvonicItem>
+                    <av:AvonicToggle Content="Single input: the item shows focus" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem>
+                    <av:AvonicItem.StartContent>
+                        <av:AvonicCheckbox />
+                    </av:AvonicItem.StartContent>
+                    <av:AvonicToggle Content="Multi-input: a circle too" IonChange="OnIonChange" />
+                </av:AvonicItem>
+                <av:AvonicItem Button="True">
+                    <av:AvonicToggle Content="Clickable item: a circle too" Checked="True" IonChange="OnIonChange" />
+                </av:AvonicItem>
+            </av:AvonicList>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

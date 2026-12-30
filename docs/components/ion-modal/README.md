@@ -16,22 +16,22 @@ Inline, opened by a trigger, or by `IsOpen`:
 
 ```xml
 <StackPanel>
-    <c:AvonicButton Name="Open" Content="Open" />
-    <c:AvonicModal Name="Modal" Trigger="Open">
+    <av:AvonicButton Name="Open" Content="Open" />
+    <av:AvonicModal Name="Modal" Trigger="Open">
         <Grid RowDefinitions="Auto,*">
-            <c:AvonicHeader>
-                <c:AvonicToolbar>
-                    <c:AvonicTitle Content="Modal" />
-                    <c:AvonicToolbar.EndContent>
-                        <c:AvonicButtons>
-                            <c:AvonicButton Content="Close" Click="OnClose" />
-                        </c:AvonicButtons>
-                    </c:AvonicToolbar.EndContent>
-                </c:AvonicToolbar>
-            </c:AvonicHeader>
-            <c:AvonicContent Grid.Row="1">…</c:AvonicContent>
+            <av:AvonicHeader>
+                <av:AvonicToolbar>
+                    <av:AvonicTitle Content="Modal" />
+                    <av:AvonicToolbar.EndContent>
+                        <av:AvonicButtons>
+                            <av:AvonicButton Content="Close" Click="OnClose" />
+                        </av:AvonicButtons>
+                    </av:AvonicToolbar.EndContent>
+                </av:AvonicToolbar>
+            </av:AvonicHeader>
+            <av:AvonicContent Grid.Row="1">…</av:AvonicContent>
         </Grid>
-    </c:AvonicModal>
+    </av:AvonicModal>
 </StackPanel>
 ```
 
@@ -61,13 +61,13 @@ handle. The user drags it between breakpoints, by its handle, its header, or its
 handle to go to the next; and drags it down and away if 0 is a breakpoint.
 
 ```xml
-<c:AvonicModal Trigger="Open" Breakpoints="0, 0.25, 0.5, 0.75, 1" InitialBreakpoint="0.5"
-               IonBreakpointDidChange="OnBreakpoint">
+<av:AvonicModal Trigger="Open" Breakpoints="0, 0.25, 0.5, 0.75, 1" InitialBreakpoint="0.5"
+                IonBreakpointDidChange="OnBreakpoint">
     <DockPanel>
-        <c:AvonicHeader DockPanel.Dock="Top">…</c:AvonicHeader>
-        <c:AvonicContent>…</c:AvonicContent>
+        <av:AvonicHeader DockPanel.Dock="Top">…</av:AvonicHeader>
+        <av:AvonicContent>…</av:AvonicContent>
     </DockPanel>
-</c:AvonicModal>
+</av:AvonicModal>
 ```
 
 ```csharp

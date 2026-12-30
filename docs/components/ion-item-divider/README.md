@@ -6,30 +6,30 @@ Status: done · [#9](https://github.com/wdcossey/Avonic/issues/9)
 scrolling. The design and evidence are in [PLAN.md](PLAN.md), and the comparison with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicItemDivider Content="Section" />
+<av:AvonicItemDivider Content="Section" />
 
-<c:AvonicItemDivider Color="primary">
-    <c:AvonicItemDivider.StartContent>
-        <c:AvonicIcon IconName="heart" />
-    </c:AvonicItemDivider.StartContent>
-    <c:AvonicLabel Content="With icons" />
-    <c:AvonicItemDivider.EndContent>
-        <c:AvonicIcon IconName="star" />
-    </c:AvonicItemDivider.EndContent>
-</c:AvonicItemDivider>
+<av:AvonicItemDivider Color="primary">
+    <av:AvonicItemDivider.StartContent>
+        <av:AvonicIcon IconName="heart" />
+    </av:AvonicItemDivider.StartContent>
+    <av:AvonicLabel Content="With icons" />
+    <av:AvonicItemDivider.EndContent>
+        <av:AvonicIcon IconName="star" />
+    </av:AvonicItemDivider.EndContent>
+</av:AvonicItemDivider>
 
 <!-- Stays at the top until the end of its group. -->
 <ScrollViewer>
-    <c:AvonicList>
-        <c:AvonicItemGroup>
-            <c:AvonicItemDivider Sticky="True" Content="A" />
-            <c:AvonicItem Content="Anna" />
-        </c:AvonicItemGroup>
-        <c:AvonicItemGroup>
-            <c:AvonicItemDivider Sticky="True" Content="B" />
-            <c:AvonicItem Content="Ben" />
-        </c:AvonicItemGroup>
-    </c:AvonicList>
+    <av:AvonicList>
+        <av:AvonicItemGroup>
+            <av:AvonicItemDivider Sticky="True" Content="A" />
+            <av:AvonicItem Content="Anna" />
+        </av:AvonicItemGroup>
+        <av:AvonicItemGroup>
+            <av:AvonicItemDivider Sticky="True" Content="B" />
+            <av:AvonicItem Content="Ben" />
+        </av:AvonicItemGroup>
+    </av:AvonicList>
 </ScrollViewer>
 ```
 

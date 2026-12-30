@@ -1,6 +1,6 @@
 <ks:KitchenSinkSection xmlns="https://github.com/avaloniaui"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                       xmlns:c="using:Avonic.Components.Controls"
+                       xmlns:av="https://github.com/wdcossey/Avonic"
                        xmlns:ks="using:Avonic.Sample.Pages.KitchenSink"
                        x:Class="Avonic.Sample.Pages.KitchenSink.LayoutSection"
                        Title="Layout and navigation">
@@ -9,136 +9,136 @@
          same: tools/kitchen-sink/sections/layout.html. The header, the footer and the tab bar are standalone here, out of a page and
          of ion-tabs. -->
     <StackPanel>
-        <c:AvonicListHeader Content="Grid" />
-        <c:AvonicGrid>
+        <av:AvonicListHeader Content="Grid" />
+        <av:AvonicGrid>
             <!-- Ionic's own demo style for a grid, so the columns show: the same in layout.html. -->
-            <c:AvonicGrid.Styles>
-                <Style Selector="c|AvonicCol">
+            <av:AvonicGrid.Styles>
+                <Style Selector="av|AvonicCol">
                     <Setter Property="Background" Value="#135D54" />
                     <Setter Property="BorderBrush" Value="White" />
                     <Setter Property="BorderThickness" Value="1" />
                     <Setter Property="Foreground" Value="White" />
                     <Setter Property="HorizontalContentAlignment" Value="Center" />
                 </Style>
-            </c:AvonicGrid.Styles>
-            <c:AvonicRow>
-                <c:AvonicCol Content="1 of 3" />
-                <c:AvonicCol Content="2 of 3" />
-                <c:AvonicCol Content="3 of 3" />
-            </c:AvonicRow>
-            <c:AvonicRow>
-                <c:AvonicCol Size="6" Content="size 6" />
-                <c:AvonicCol Content="rest" />
-                <c:AvonicCol Size="3" Content="size 3" />
-            </c:AvonicRow>
-            <c:AvonicRow>
-                <c:AvonicCol Size="3" Offset="3" Content="offset 3" />
-                <c:AvonicCol Size="3" Content="size 3" />
-            </c:AvonicRow>
-            <c:AvonicRow>
-                <c:AvonicCol Size="auto" Content="auto" />
-                <c:AvonicCol Content="rest" />
-            </c:AvonicRow>
-        </c:AvonicGrid>
+            </av:AvonicGrid.Styles>
+            <av:AvonicRow>
+                <av:AvonicCol Content="1 of 3" />
+                <av:AvonicCol Content="2 of 3" />
+                <av:AvonicCol Content="3 of 3" />
+            </av:AvonicRow>
+            <av:AvonicRow>
+                <av:AvonicCol Size="6" Content="size 6" />
+                <av:AvonicCol Content="rest" />
+                <av:AvonicCol Size="3" Content="size 3" />
+            </av:AvonicRow>
+            <av:AvonicRow>
+                <av:AvonicCol Size="3" Offset="3" Content="offset 3" />
+                <av:AvonicCol Size="3" Content="size 3" />
+            </av:AvonicRow>
+            <av:AvonicRow>
+                <av:AvonicCol Size="auto" Content="auto" />
+                <av:AvonicCol Content="rest" />
+            </av:AvonicRow>
+        </av:AvonicGrid>
 
-        <c:AvonicListHeader Content="Accordions" />
-        <c:AvonicAccordionGroup Value="first">
-            <c:AvonicAccordion Value="first">
-                <c:AvonicAccordion.HeaderContent>
-                    <c:AvonicItem><c:AvonicLabel Content="First, expanded" /></c:AvonicItem>
-                </c:AvonicAccordion.HeaderContent>
-                <c:AvonicAccordion.ContentContent>
+        <av:AvonicListHeader Content="Accordions" />
+        <av:AvonicAccordionGroup Value="first">
+            <av:AvonicAccordion Value="first">
+                <av:AvonicAccordion.HeaderContent>
+                    <av:AvonicItem><av:AvonicLabel Content="First, expanded" /></av:AvonicItem>
+                </av:AvonicAccordion.HeaderContent>
+                <av:AvonicAccordion.ContentContent>
                     <TextBlock Margin="16" TextWrapping="Wrap" Text="The first accordion's content." />
-                </c:AvonicAccordion.ContentContent>
-            </c:AvonicAccordion>
-            <c:AvonicAccordion Value="second">
-                <c:AvonicAccordion.HeaderContent>
-                    <c:AvonicItem><c:AvonicLabel Content="Second" /></c:AvonicItem>
-                </c:AvonicAccordion.HeaderContent>
-                <c:AvonicAccordion.ContentContent>
+                </av:AvonicAccordion.ContentContent>
+            </av:AvonicAccordion>
+            <av:AvonicAccordion Value="second">
+                <av:AvonicAccordion.HeaderContent>
+                    <av:AvonicItem><av:AvonicLabel Content="Second" /></av:AvonicItem>
+                </av:AvonicAccordion.HeaderContent>
+                <av:AvonicAccordion.ContentContent>
                     <TextBlock Margin="16" TextWrapping="Wrap" Text="The second accordion's content." />
-                </c:AvonicAccordion.ContentContent>
-            </c:AvonicAccordion>
-            <c:AvonicAccordion Value="third">
-                <c:AvonicAccordion.HeaderContent>
-                    <c:AvonicItem><c:AvonicLabel Content="Third" /></c:AvonicItem>
-                </c:AvonicAccordion.HeaderContent>
-                <c:AvonicAccordion.ContentContent>
+                </av:AvonicAccordion.ContentContent>
+            </av:AvonicAccordion>
+            <av:AvonicAccordion Value="third">
+                <av:AvonicAccordion.HeaderContent>
+                    <av:AvonicItem><av:AvonicLabel Content="Third" /></av:AvonicItem>
+                </av:AvonicAccordion.HeaderContent>
+                <av:AvonicAccordion.ContentContent>
                     <TextBlock Margin="16" TextWrapping="Wrap" Text="The third accordion's content." />
-                </c:AvonicAccordion.ContentContent>
-            </c:AvonicAccordion>
-        </c:AvonicAccordionGroup>
+                </av:AvonicAccordion.ContentContent>
+            </av:AvonicAccordion>
+        </av:AvonicAccordionGroup>
 
-        <c:AvonicListHeader Content="Breadcrumbs" />
-        <c:AvonicBreadcrumbs>
-            <c:AvonicBreadcrumb Href="#home" Content="Home" />
-            <c:AvonicBreadcrumb Href="#electronics" Content="Electronics" />
-            <c:AvonicBreadcrumb Content="Cameras" />
-        </c:AvonicBreadcrumbs>
-        <c:AvonicBreadcrumbs>
-            <c:AvonicBreadcrumb Href="#home" Content="Home">
-                <c:AvonicBreadcrumb.StartContent>
-                    <c:AvonicIcon IconName="home" />
-                </c:AvonicBreadcrumb.StartContent>
-            </c:AvonicBreadcrumb>
-            <c:AvonicBreadcrumb Href="#files" Content="Files" />
-            <c:AvonicBreadcrumb Content="Report" />
-        </c:AvonicBreadcrumbs>
+        <av:AvonicListHeader Content="Breadcrumbs" />
+        <av:AvonicBreadcrumbs>
+            <av:AvonicBreadcrumb Href="#home" Content="Home" />
+            <av:AvonicBreadcrumb Href="#electronics" Content="Electronics" />
+            <av:AvonicBreadcrumb Content="Cameras" />
+        </av:AvonicBreadcrumbs>
+        <av:AvonicBreadcrumbs>
+            <av:AvonicBreadcrumb Href="#home" Content="Home">
+                <av:AvonicBreadcrumb.StartContent>
+                    <av:AvonicIcon IconName="home" />
+                </av:AvonicBreadcrumb.StartContent>
+            </av:AvonicBreadcrumb>
+            <av:AvonicBreadcrumb Href="#files" Content="Files" />
+            <av:AvonicBreadcrumb Content="Report" />
+        </av:AvonicBreadcrumbs>
 
-        <c:AvonicListHeader Content="Header, toolbars and footer" />
-        <c:AvonicHeader>
-            <c:AvonicToolbar>
-                <c:AvonicToolbar.StartContent>
-                    <c:AvonicButtons>
-                        <c:AvonicButton>
-                            <c:AvonicButton.IconOnlyContent>
-                                <c:AvonicIcon IconName="menu" />
-                            </c:AvonicButton.IconOnlyContent>
-                        </c:AvonicButton>
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.StartContent>
-                <c:AvonicTitle Content="Title" />
-                <c:AvonicToolbar.EndContent>
-                    <c:AvonicButtons>
-                        <c:AvonicButton Content="Edit" />
-                        <c:AvonicButton>
-                            <c:AvonicButton.IconOnlyContent>
-                                <c:AvonicIcon IconName="search" />
-                            </c:AvonicButton.IconOnlyContent>
-                        </c:AvonicButton>
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.EndContent>
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
+        <av:AvonicListHeader Content="Header, toolbars and footer" />
+        <av:AvonicHeader>
+            <av:AvonicToolbar>
+                <av:AvonicToolbar.StartContent>
+                    <av:AvonicButtons>
+                        <av:AvonicButton>
+                            <av:AvonicButton.IconOnlyContent>
+                                <av:AvonicIcon IconName="menu" />
+                            </av:AvonicButton.IconOnlyContent>
+                        </av:AvonicButton>
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.StartContent>
+                <av:AvonicTitle Content="Title" />
+                <av:AvonicToolbar.EndContent>
+                    <av:AvonicButtons>
+                        <av:AvonicButton Content="Edit" />
+                        <av:AvonicButton>
+                            <av:AvonicButton.IconOnlyContent>
+                                <av:AvonicIcon IconName="search" />
+                            </av:AvonicButton.IconOnlyContent>
+                        </av:AvonicButton>
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.EndContent>
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
         <StackPanel Margin="0,16" Spacing="16">
-            <c:AvonicToolbar Color="primary">
-                <c:AvonicTitle Content="Primary" />
-                <c:AvonicToolbar.EndContent>
-                    <c:AvonicButtons>
-                        <c:AvonicButton>
-                            <c:AvonicButton.IconOnlyContent>
-                                <c:AvonicIcon IconName="star" />
-                            </c:AvonicButton.IconOnlyContent>
-                        </c:AvonicButton>
-                    </c:AvonicButtons>
-                </c:AvonicToolbar.EndContent>
-            </c:AvonicToolbar>
-            <c:AvonicToolbar>
-                <c:AvonicSearchbar />
-            </c:AvonicToolbar>
+            <av:AvonicToolbar Color="primary">
+                <av:AvonicTitle Content="Primary" />
+                <av:AvonicToolbar.EndContent>
+                    <av:AvonicButtons>
+                        <av:AvonicButton>
+                            <av:AvonicButton.IconOnlyContent>
+                                <av:AvonicIcon IconName="star" />
+                            </av:AvonicButton.IconOnlyContent>
+                        </av:AvonicButton>
+                    </av:AvonicButtons>
+                </av:AvonicToolbar.EndContent>
+            </av:AvonicToolbar>
+            <av:AvonicToolbar>
+                <av:AvonicSearchbar />
+            </av:AvonicToolbar>
         </StackPanel>
-        <c:AvonicFooter>
-            <c:AvonicToolbar>
-                <c:AvonicTitle Content="Footer" />
-            </c:AvonicToolbar>
-        </c:AvonicFooter>
+        <av:AvonicFooter>
+            <av:AvonicToolbar>
+                <av:AvonicTitle Content="Footer" />
+            </av:AvonicToolbar>
+        </av:AvonicFooter>
 
-        <c:AvonicListHeader Content="Tab bar" />
-        <c:AvonicTabBar SelectedTab="home">
-            <c:AvonicTabButton Tab="home"><c:AvonicIcon IconName="home" /><c:AvonicLabel Content="Home" /></c:AvonicTabButton>
-            <c:AvonicTabButton Tab="favourites"><c:AvonicIcon IconName="heart" /><c:AvonicLabel Content="Favourites" /></c:AvonicTabButton>
-            <c:AvonicTabButton Tab="settings"><c:AvonicIcon IconName="settings" /><c:AvonicLabel Content="Settings" /></c:AvonicTabButton>
-        </c:AvonicTabBar>
+        <av:AvonicListHeader Content="Tab bar" />
+        <av:AvonicTabBar SelectedTab="home">
+            <av:AvonicTabButton Tab="home"><av:AvonicIcon IconName="home" /><av:AvonicLabel Content="Home" /></av:AvonicTabButton>
+            <av:AvonicTabButton Tab="favourites"><av:AvonicIcon IconName="heart" /><av:AvonicLabel Content="Favourites" /></av:AvonicTabButton>
+            <av:AvonicTabButton Tab="settings"><av:AvonicIcon IconName="settings" /><av:AvonicLabel Content="Settings" /></av:AvonicTabButton>
+        </av:AvonicTabBar>
     </StackPanel>
 
 </ks:KitchenSinkSection>

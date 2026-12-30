@@ -15,21 +15,21 @@ pinned by `AttributeForwardingTests` (#207). Like a stock `Button`'s, the peer r
 issues](../../infra/avalonia-issues.md)).
 
 ```xml
-<c:AvonicContent>
-    <c:AvonicContent.FixedContent>
-        <c:AvonicFab Horizontal="End" Vertical="Bottom">
-            <c:AvonicFabButton>
-                <c:AvonicIcon IconName="add" />
-            </c:AvonicFabButton>
-            <c:AvonicFabList Side="Top">
-                <c:AvonicFabButton Click="OnShare">
-                    <c:AvonicIcon IconName="share" />
-                </c:AvonicFabButton>
-                <c:AvonicFabButton Content="A" />
-            </c:AvonicFabList>
-        </c:AvonicFab>
-    </c:AvonicContent.FixedContent>
-</c:AvonicContent>
+<av:AvonicContent>
+    <av:AvonicContent.FixedContent>
+        <av:AvonicFab Horizontal="End" Vertical="Bottom">
+            <av:AvonicFabButton>
+                <av:AvonicIcon IconName="add" />
+            </av:AvonicFabButton>
+            <av:AvonicFabList Side="Top">
+                <av:AvonicFabButton Click="OnShare">
+                    <av:AvonicIcon IconName="share" />
+                </av:AvonicFabButton>
+                <av:AvonicFabButton Content="A" />
+            </av:AvonicFabList>
+        </av:AvonicFab>
+    </av:AvonicContent.FixedContent>
+</av:AvonicContent>
 ```
 
 A tap on the main button opens the lists, and a tap on any button in them closes the fab. A fab with no list doesn't open.
@@ -95,7 +95,7 @@ focus.
 | [x] | `--border-radius` | `Avonic.FabButton.BorderRadius` | `CornerRadius`, number or CSS string | `50%` |
 | [ ] | `--border-style` | — | | Not applicable: Avalonia's `Border` only draws solid |
 | [x] | `--border-width` | `Avonic.FabButton.BorderWidth` | `Thickness` | 0 |
-| [x] | `--box-shadow` | `Avonic.FabButton.BoxShadow` | `BoxShadows`: write CSS through `{b:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | 6 dp; 12 dp pressed |
+| [x] | `--box-shadow` | `Avonic.FabButton.BoxShadow` | `BoxShadows`: write CSS through `{av:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | 6 dp; 12 dp pressed |
 | [x] | `--close-icon-font-size` | `Avonic.FabButton.CloseIconFontSize` | `double` | 24 |
 | [x] | `--color` | `Avonic.FabButton.Color` | brush | Primary contrast; in a list, `rgba(text, 0.54)` |
 | [x] | `--color-activated` | `Avonic.FabButton.ColorActivated` | brush | Follows `Color` |

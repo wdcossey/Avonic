@@ -10,33 +10,33 @@ buttons in it flat and toolbar-sized. The design and evidence are in [PLAN.md](P
 
 ```xml
 <Grid RowDefinitions="Auto,*,Auto">
-    <c:AvonicHeader>
-        <c:AvonicToolbar>
-            <c:AvonicToolbar.StartContent>
-                <c:AvonicButtons>
-                    <c:AvonicButton>
-                        <c:AvonicButton.IconOnlyContent>
-                            <c:AvonicIcon IconName="menu" />
-                        </c:AvonicButton.IconOnlyContent>
-                    </c:AvonicButton>
-                </c:AvonicButtons>
-            </c:AvonicToolbar.StartContent>
-            <c:AvonicTitle Content="Inbox" />
-            <c:AvonicToolbar.EndContent>
-                <c:AvonicButtons>
-                    <c:AvonicButton Content="Edit" Click="OnEditClick" />
-                </c:AvonicButtons>
-            </c:AvonicToolbar.EndContent>
-        </c:AvonicToolbar>
-    </c:AvonicHeader>
+    <av:AvonicHeader>
+        <av:AvonicToolbar>
+            <av:AvonicToolbar.StartContent>
+                <av:AvonicButtons>
+                    <av:AvonicButton>
+                        <av:AvonicButton.IconOnlyContent>
+                            <av:AvonicIcon IconName="menu" />
+                        </av:AvonicButton.IconOnlyContent>
+                    </av:AvonicButton>
+                </av:AvonicButtons>
+            </av:AvonicToolbar.StartContent>
+            <av:AvonicTitle Content="Inbox" />
+            <av:AvonicToolbar.EndContent>
+                <av:AvonicButtons>
+                    <av:AvonicButton Content="Edit" Click="OnEditClick" />
+                </av:AvonicButtons>
+            </av:AvonicToolbar.EndContent>
+        </av:AvonicToolbar>
+    </av:AvonicHeader>
 
-    <c:AvonicContent Grid.Row="1">…</c:AvonicContent>
+    <av:AvonicContent Grid.Row="1">…</av:AvonicContent>
 
-    <c:AvonicFooter Grid.Row="2">
-        <c:AvonicToolbar Color="primary">
-            <c:AvonicTitle Content="Footer" Size="Small" />
-        </c:AvonicToolbar>
-    </c:AvonicFooter>
+    <av:AvonicFooter Grid.Row="2">
+        <av:AvonicToolbar Color="primary">
+            <av:AvonicTitle Content="Footer" Size="Small" />
+        </av:AvonicToolbar>
+    </av:AvonicFooter>
 </Grid>
 ```
 
@@ -113,7 +113,7 @@ As in Ionic, these are set whether or not md has a rule on them, so a rule an ap
 | `--ion-toolbar-background` | `Avonic.ToolbarBackgroundBrush` | brush | `Avonic.BackgroundColor`, white, in `Tokens/Global.axaml`; `#1F1F1F` in the dark palette. Set in the light palette too, where Ionic leaves it unset: see the known gaps |
 | `--ion-toolbar-color` | `Avonic.ToolbarColorBrush` | brush | Unset. When set, a button in an uncoloured toolbar takes it too |
 | `--ion-toolbar-border-color` | `Avonic.ToolbarBorderColorBrush` | brush | Unset |
-| none: the header's and footer's `box-shadow` | `Avonic.Header.BoxShadow`, `Avonic.Footer.BoxShadow` | `BoxShadows`: write CSS through `{b:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | md's three layers |
+| none: the header's and footer's `box-shadow` | `Avonic.Header.BoxShadow`, `Avonic.Footer.BoxShadow` | `BoxShadows`: write CSS through `{av:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | md's three layers |
 | none: `ion-buttons`' button radius | `Avonic.Buttons.Md.ButtonBorderRadius`, `…IconOnly` | `CornerRadius` | 2, and 24 for a clear icon-only button |
 
 `Background`, `Foreground` and `BorderBrush` are the toolbar's own properties, which the theme fills from these keys, so they can be

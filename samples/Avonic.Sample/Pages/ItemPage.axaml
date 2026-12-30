@@ -1,80 +1,80 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.ItemPage">
 
     <ScrollViewer>
         <StackPanel>
-            <c:AvonicItem Content="Default lines" />
-            <c:AvonicItem Content="Lines inset" Lines="Inset" />
-            <c:AvonicItem Content="Lines full" Lines="Full" />
-            <c:AvonicItem Content="Lines none" Lines="None" />
+            <av:AvonicItem Content="Default lines" />
+            <av:AvonicItem Content="Lines inset" Lines="Inset" />
+            <av:AvonicItem Content="Lines full" Lines="Full" />
+            <av:AvonicItem Content="Lines none" Lines="None" />
 
-            <c:AvonicItem Button="True" Click="OnItemClick">
+            <av:AvonicItem Button="True" Click="OnItemClick">
                 <TextBlock x:Name="ClickCount" Text="Button: tap me" />
-            </c:AvonicItem>
-            <c:AvonicItem Content="Button with detail" Button="True" Detail="True" Click="OnItemClick" />
-            <c:AvonicItem Content="Custom detail icon" Detail="True" DetailIcon="heart" />
+            </av:AvonicItem>
+            <av:AvonicItem Content="Button with detail" Button="True" Detail="True" Click="OnItemClick" />
+            <av:AvonicItem Content="Custom detail icon" Detail="True" DetailIcon="heart" />
 
-            <c:AvonicItem Content="Icons in slots">
-                <c:AvonicItem.StartContent>
-                    <c:AvonicIcon IconName="heart" />
-                </c:AvonicItem.StartContent>
-                <c:AvonicItem.EndContent>
-                    <c:AvonicIcon IconName="star" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
+            <av:AvonicItem Content="Icons in slots">
+                <av:AvonicItem.StartContent>
+                    <av:AvonicIcon IconName="heart" />
+                </av:AvonicItem.StartContent>
+                <av:AvonicItem.EndContent>
+                    <av:AvonicIcon IconName="star" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
 
-            <c:AvonicItem Content="A long line of text wraps onto the next line, and the item grows to fit it" />
+            <av:AvonicItem Content="A long line of text wraps onto the next line, and the item grows to fit it" />
 
-            <c:AvonicItem>
-                <c:AvonicItem.StartContent>
-                    <c:AvonicLabel Content="A label in the start slot takes half the row" />
-                </c:AvonicItem.StartContent>
-                <c:AvonicLabel Content="And the rest" />
-            </c:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicItem.StartContent>
+                    <av:AvonicLabel Content="A label in the start slot takes half the row" />
+                </av:AvonicItem.StartContent>
+                <av:AvonicLabel Content="And the rest" />
+            </av:AvonicItem>
 
-            <c:AvonicItem Detail="True">
-                <c:AvonicItem.StartContent>
-                    <c:AvonicIcon IconName="star" />
-                </c:AvonicItem.StartContent>
-                <c:AvonicItem.EndContent>
-                    <c:AvonicLabel Content="A long label in the end slot wraps, and leaves nothing for a label in the default slot" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
+            <av:AvonicItem Detail="True">
+                <av:AvonicItem.StartContent>
+                    <av:AvonicIcon IconName="star" />
+                </av:AvonicItem.StartContent>
+                <av:AvonicItem.EndContent>
+                    <av:AvonicLabel Content="A long label in the end slot wraps, and leaves nothing for a label in the default slot" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
 
-            <c:AvonicItem Button="True" Click="OnItemClick">
-                <c:AvonicLabel Content="A button in a button row" />
-                <c:AvonicItem.EndContent>
-                    <c:AvonicButton Content="Inside" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
+            <av:AvonicItem Button="True" Click="OnItemClick">
+                <av:AvonicLabel Content="A button in a button row" />
+                <av:AvonicItem.EndContent>
+                    <av:AvonicButton Content="Inside" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
 
-            <c:AvonicItem>
-                <c:AvonicLabel Content="A short label" />
-                <c:AvonicItem.EndContent>
-                    <c:AvonicNote Content="A note stays at the top" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicLabel Content="A short label" />
+                <av:AvonicItem.EndContent>
+                    <av:AvonicNote Content="A note stays at the top" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
 
-            <c:AvonicItem Content="Primary" Color="primary" />
-            <c:AvonicItem Content="Danger button" Color="danger" Button="True" Detail="True">
-                <c:AvonicItem.StartContent>
-                    <c:AvonicIcon IconName="heart" />
-                </c:AvonicItem.StartContent>
-            </c:AvonicItem>
-            <c:AvonicItem Content="Success" Color="success" Lines="Full" />
+            <av:AvonicItem Content="Primary" Color="primary" />
+            <av:AvonicItem Content="Danger button" Color="danger" Button="True" Detail="True">
+                <av:AvonicItem.StartContent>
+                    <av:AvonicIcon IconName="heart" />
+                </av:AvonicItem.StartContent>
+            </av:AvonicItem>
+            <av:AvonicItem Content="Success" Color="success" Lines="Full" />
 
-            <c:AvonicItem Content="Disabled" Button="True" IsEnabled="False" />
+            <av:AvonicItem Content="Disabled" Button="True" IsEnabled="False" />
 
-            <c:AvonicItem Content="Right to left" Detail="True" FlowDirection="RightToLeft">
-                <c:AvonicItem.StartContent>
-                    <c:AvonicIcon IconName="heart" />
-                </c:AvonicItem.StartContent>
-                <c:AvonicItem.EndContent>
-                    <c:AvonicIcon IconName="star" />
-                </c:AvonicItem.EndContent>
-            </c:AvonicItem>
+            <av:AvonicItem Content="Right to left" Detail="True" FlowDirection="RightToLeft">
+                <av:AvonicItem.StartContent>
+                    <av:AvonicIcon IconName="heart" />
+                </av:AvonicItem.StartContent>
+                <av:AvonicItem.EndContent>
+                    <av:AvonicIcon IconName="star" />
+                </av:AvonicItem.EndContent>
+            </av:AvonicItem>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -1,12 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="MyApp.TasksPage">
     <StackPanel>
-        <c:AvonicSearchbar Name="Search" Debounce="250" IonInput="OnSearch" />
-        <c:AvonicInput Name="NewTask" Label="New task" />
-        <c:AvonicButton Name="Add" Content="Add" Click="OnAdd" />
-        <c:AvonicButton Name="Clear" Content="Clear" Click="OnClear" />
-        <c:AvonicList Name="Tasks" />
+        <av:AvonicSearchbar Name="Search" Debounce="250" IonInput="OnSearch" />
+        <av:AvonicInput Name="NewTask" Label="New task" />
+        <av:AvonicButton Name="Add" Content="Add" Click="OnAdd" />
+        <av:AvonicButton Name="Clear" Content="Clear" Click="OnClear" />
+        <av:AvonicList Name="Tasks" />
     </StackPanel>
 </UserControl>

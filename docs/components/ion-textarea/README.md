@@ -13,14 +13,14 @@ so 1 and 2 rows look the same. Floating and stacked take 20 above and 6 below. T
 floating label moves back over the start slot. This page describes Ionic 9.0.11.
 
 ```xml
-<c:AvonicItem>
-    <c:AvonicTextarea Label="Notes" Placeholder="Anything else?" />
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicTextarea Label="Notes" Placeholder="Anything else?" />
+</av:AvonicItem>
 
-<c:AvonicTextarea Fill="Outline" Label="Comment" LabelPlacement="Floating" AutoGrow="True"
-                  HelperText="Be kind" Counter="True" Maxlength="200" IonChange="OnCommentChange" />
+<av:AvonicTextarea Fill="Outline" Label="Comment" LabelPlacement="Floating" AutoGrow="True"
+                   HelperText="Be kind" Counter="True" Maxlength="200" IonChange="OnCommentChange" />
 
-<c:AvonicTextarea Label="Log" Rows="6" Wrap="Off" Readonly="True" />
+<av:AvonicTextarea Label="Log" Rows="6" Wrap="Off" Readonly="True" />
 ```
 
 The app can mark it, as in Ionic: add the style classes `ion-touched` and `ion-invalid` (`AvonicTextarea.TouchedClass`,

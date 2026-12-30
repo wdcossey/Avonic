@@ -1,66 +1,66 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.SegmentPage">
 
     <ScrollViewer>
         <StackPanel Spacing="12">
-            <c:AvonicSegment Name="Basic" Value="friends">
-                <c:AvonicSegmentButton Value="friends"><c:AvonicLabel Content="Friends" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="enemies"><c:AvonicLabel Content="Enemies" /></c:AvonicSegmentButton>
-            </c:AvonicSegment>
+            <av:AvonicSegment Name="Basic" Value="friends">
+                <av:AvonicSegmentButton Value="friends"><av:AvonicLabel Content="Friends" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="enemies"><av:AvonicLabel Content="Enemies" /></av:AvonicSegmentButton>
+            </av:AvonicSegment>
             <TextBlock Name="Changed" Margin="16,0" Text="Tap or drag the indicator" />
 
-            <c:AvonicSegment Value="call" Color="danger">
-                <c:AvonicSegmentButton Value="call"><c:AvonicLabel Content="Call" /><c:AvonicIcon IconName="call" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="heart"><c:AvonicLabel Content="Heart" /><c:AvonicIcon IconName="heart" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="pin"><c:AvonicLabel Content="Pin" /><c:AvonicIcon IconName="pin" /></c:AvonicSegmentButton>
-            </c:AvonicSegment>
+            <av:AvonicSegment Value="call" Color="danger">
+                <av:AvonicSegmentButton Value="call"><av:AvonicLabel Content="Call" /><av:AvonicIcon IconName="call" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="heart"><av:AvonicLabel Content="Heart" /><av:AvonicIcon IconName="heart" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="pin"><av:AvonicLabel Content="Pin" /><av:AvonicIcon IconName="pin" /></av:AvonicSegmentButton>
+            </av:AvonicSegment>
 
-            <c:AvonicSegment Value="wifi" SelectOnFocus="True">
-                <c:AvonicSegmentButton Value="wifi" Layout="IconStart"><c:AvonicLabel Content="Wi-Fi" /><c:AvonicIcon IconName="wifi" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="bluetooth" Layout="IconEnd"><c:AvonicLabel Content="Bluetooth" /><c:AvonicIcon IconName="bluetooth" /></c:AvonicSegmentButton>
-            </c:AvonicSegment>
+            <av:AvonicSegment Value="wifi" SelectOnFocus="True">
+                <av:AvonicSegmentButton Value="wifi" Layout="IconStart"><av:AvonicLabel Content="Wi-Fi" /><av:AvonicIcon IconName="wifi" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="bluetooth" Layout="IconEnd"><av:AvonicLabel Content="Bluetooth" /><av:AvonicIcon IconName="bluetooth" /></av:AvonicSegmentButton>
+            </av:AvonicSegment>
 
-            <c:AvonicSegment Value="one">
-                <c:AvonicSegmentButton Value="one"><c:AvonicLabel Content="One" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="two" IsEnabled="False"><c:AvonicLabel Content="Two" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="three"><c:AvonicLabel Content="Three" /></c:AvonicSegmentButton>
-            </c:AvonicSegment>
+            <av:AvonicSegment Value="one">
+                <av:AvonicSegmentButton Value="one"><av:AvonicLabel Content="One" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="two" IsEnabled="False"><av:AvonicLabel Content="Two" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="three"><av:AvonicLabel Content="Three" /></av:AvonicSegmentButton>
+            </av:AvonicSegment>
 
-            <c:AvonicSegment Value="s4" Scrollable="True">
-                <c:AvonicSegmentButton Value="s1"><c:AvonicLabel Content="First" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="s2"><c:AvonicLabel Content="Second" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="s3"><c:AvonicLabel Content="Third" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="s4"><c:AvonicLabel Content="Fourth" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="s5"><c:AvonicLabel Content="Fifth" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="s6"><c:AvonicLabel Content="Sixth" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="s7"><c:AvonicLabel Content="Seventh" /></c:AvonicSegmentButton>
-            </c:AvonicSegment>
+            <av:AvonicSegment Value="s4" Scrollable="True">
+                <av:AvonicSegmentButton Value="s1"><av:AvonicLabel Content="First" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="s2"><av:AvonicLabel Content="Second" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="s3"><av:AvonicLabel Content="Third" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="s4"><av:AvonicLabel Content="Fourth" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="s5"><av:AvonicLabel Content="Fifth" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="s6"><av:AvonicLabel Content="Sixth" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="s7"><av:AvonicLabel Content="Seventh" /></av:AvonicSegmentButton>
+            </av:AvonicSegment>
 
-            <c:AvonicToolbar Color="primary">
-                <c:AvonicSegment Value="inbox">
-                    <c:AvonicSegmentButton Value="inbox"><c:AvonicLabel Content="Inbox" /></c:AvonicSegmentButton>
-                    <c:AvonicSegmentButton Value="sent"><c:AvonicLabel Content="Sent" /></c:AvonicSegmentButton>
-                </c:AvonicSegment>
-            </c:AvonicToolbar>
+            <av:AvonicToolbar Color="primary">
+                <av:AvonicSegment Value="inbox">
+                    <av:AvonicSegmentButton Value="inbox"><av:AvonicLabel Content="Inbox" /></av:AvonicSegmentButton>
+                    <av:AvonicSegmentButton Value="sent"><av:AvonicLabel Content="Sent" /></av:AvonicSegmentButton>
+                </av:AvonicSegment>
+            </av:AvonicToolbar>
 
-            <c:AvonicSegment Value="photos">
-                <c:AvonicSegmentButton Value="photos" ContentId="photos"><c:AvonicLabel Content="Photos" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="music" ContentId="music"><c:AvonicLabel Content="Music" /></c:AvonicSegmentButton>
-                <c:AvonicSegmentButton Value="files" ContentId="files"><c:AvonicLabel Content="Files" /></c:AvonicSegmentButton>
-            </c:AvonicSegment>
-            <c:AvonicSegmentView Height="160">
-                <c:AvonicSegmentContent Name="photos">
+            <av:AvonicSegment Value="photos">
+                <av:AvonicSegmentButton Value="photos" ContentId="photos"><av:AvonicLabel Content="Photos" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="music" ContentId="music"><av:AvonicLabel Content="Music" /></av:AvonicSegmentButton>
+                <av:AvonicSegmentButton Value="files" ContentId="files"><av:AvonicLabel Content="Files" /></av:AvonicSegmentButton>
+            </av:AvonicSegment>
+            <av:AvonicSegmentView Height="160">
+                <av:AvonicSegmentContent Name="photos">
                     <TextBlock Margin="16" Text="Photos. Swipe sideways, or tap a button above, to page." />
-                </c:AvonicSegmentContent>
-                <c:AvonicSegmentContent Name="music">
+                </av:AvonicSegmentContent>
+                <av:AvonicSegmentContent Name="music">
                     <TextBlock Margin="16" Text="Music." />
-                </c:AvonicSegmentContent>
-                <c:AvonicSegmentContent Name="files">
+                </av:AvonicSegmentContent>
+                <av:AvonicSegmentContent Name="files">
                     <TextBlock Margin="16" Text="Files." />
-                </c:AvonicSegmentContent>
-            </c:AvonicSegmentView>
+                </av:AvonicSegmentContent>
+            </av:AvonicSegmentView>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

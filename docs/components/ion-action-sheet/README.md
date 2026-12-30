@@ -30,13 +30,13 @@ var (data, role) = await sheet.OnDidDismiss();   // "delete", "destructive"; nul
 In a page, opened by a trigger or `IsOpen`:
 
 ```xml
-<c:AvonicButton Name="Open" Content="Open" />
-<c:AvonicActionSheet Trigger="Open" Header="Albums">
-    <c:AvonicActionSheet.Buttons>
-        <c:ActionSheetButton Text="Delete" Role="destructive" Icon="trash" Data="delete" />
-        <c:ActionSheetButton Text="Cancel" Role="cancel" />
-    </c:AvonicActionSheet.Buttons>
-</c:AvonicActionSheet>
+<av:AvonicButton Name="Open" Content="Open" />
+<av:AvonicActionSheet Trigger="Open" Header="Albums">
+    <av:AvonicActionSheet.Buttons>
+        <av:ActionSheetButton Text="Delete" Role="destructive" Icon="trash" Data="delete" />
+        <av:ActionSheetButton Text="Cancel" Role="cancel" />
+    </av:AvonicActionSheet.Buttons>
+</av:AvonicActionSheet>
 ```
 
 A button's `Handler` runs before the dismiss: return `false` (or a `Task` of it) to keep the sheet open; anything else dismisses with

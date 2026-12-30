@@ -6,12 +6,12 @@ Status: done · [#21](https://github.com/wdcossey/Avonic/issues/21)
 and evidence are in [PLAN.md](PLAN.md), and the comparison with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicItem>
-    <c:AvonicToggle Content="Wi-Fi" Checked="{Binding WifiOn}" IonChange="OnWifiChange" />
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicToggle Content="Wi-Fi" Checked="{Binding WifiOn}" IonChange="OnWifiChange" />
+</av:AvonicItem>
 
-<c:AvonicToggle Content="Notifications" LabelPlacement="Stacked" Alignment="Start" Color="success"
-                HelperText="We'll only send what matters" ErrorText="Turn this on to continue" />
+<av:AvonicToggle Content="Notifications" LabelPlacement="Stacked" Alignment="Start" Color="success"
+                 HelperText="We'll only send what matters" ErrorText="Turn this on to continue" />
 ```
 
 ## API
@@ -60,7 +60,7 @@ The default slot is `Content`, the label: a string, or any control. Parts: `PART
 | [x] | `--handle-background` | `Avonic.Toggle.HandleBackground` | brush | White |
 | [x] | `--handle-background-checked` | `Avonic.Toggle.HandleBackgroundChecked` | brush | Primary |
 | [x] | `--handle-border-radius` | `Avonic.Toggle.HandleBorderRadius` | as `BorderRadius` | `50%` |
-| [x] | `--handle-box-shadow` | `Avonic.Toggle.HandleBoxShadow` | `BoxShadows`: write CSS through `{b:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | md's 1 dp elevation |
+| [x] | `--handle-box-shadow` | `Avonic.Toggle.HandleBoxShadow` | `BoxShadows`: write CSS through `{av:CssShadow}` ([box-shadow](../../infra/box-shadow/README.md)) | md's 1 dp elevation |
 | [x] | `--handle-height` | `Avonic.Toggle.HandleHeight` | `double` | 20 |
 | [x] | `--handle-max-height` | `Avonic.Toggle.HandleMaxHeight` | `double` | 20: `calc(100% + 6px)` of md's 14 px track |
 | [x] | `--handle-spacing` | `Avonic.Toggle.HandleSpacing` | `double` | 0, which the focus circle follows too |

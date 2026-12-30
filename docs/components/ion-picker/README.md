@@ -16,17 +16,17 @@ evidence are in [PLAN.md](PLAN.md), and the comparison with real Ionic is in [CO
 > during a scroll commits nothing (9.0.1, 9.0.11).
 
 ```xml
-<c:AvonicPicker>
-    <c:AvonicPickerColumn Value="green" IonChange="OnColumnChange">
-        <c:AvonicPickerColumnOption Value="red" Content="Red" />
-        <c:AvonicPickerColumnOption Value="green" Content="Green" />
-        <c:AvonicPickerColumnOption Value="blue" Content="Blue" IsEnabled="False" />
-    </c:AvonicPickerColumn>
-    <c:AvonicPickerColumn Value="kg" PrefixContent="Weight" SuffixContent="units">
-        <c:AvonicPickerColumnOption Value="kg" Content="kg" />
-        <c:AvonicPickerColumnOption Value="lb" Content="lb" />
-    </c:AvonicPickerColumn>
-</c:AvonicPicker>
+<av:AvonicPicker>
+    <av:AvonicPickerColumn Value="green" IonChange="OnColumnChange">
+        <av:AvonicPickerColumnOption Value="red" Content="Red" />
+        <av:AvonicPickerColumnOption Value="green" Content="Green" />
+        <av:AvonicPickerColumnOption Value="blue" Content="Blue" IsEnabled="False" />
+    </av:AvonicPickerColumn>
+    <av:AvonicPickerColumn Value="kg" PrefixContent="Weight" SuffixContent="units">
+        <av:AvonicPickerColumnOption Value="kg" Content="kg" />
+        <av:AvonicPickerColumnOption Value="lb" Content="lb" />
+    </av:AvonicPickerColumn>
+</av:AvonicPicker>
 ```
 
 ## API

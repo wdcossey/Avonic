@@ -26,14 +26,14 @@ var (_, role) = await toast.OnDidDismiss();           // "timeout", "cancel", "g
 In a page, opened by a trigger or `IsOpen`:
 
 ```xml
-<c:AvonicButton Name="Save" Content="Save" />
-<c:AvonicToast Trigger="Save" Header="Saved" Message="The photo is in your library." Icon="checkmark-circle"
-               Position="Top" ToastSwipeGesture="Vertical">
-    <c:AvonicToast.Buttons>
-        <c:ToastButton Text="Undo" />
-        <c:ToastButton Icon="close" Role="cancel" />
-    </c:AvonicToast.Buttons>
-</c:AvonicToast>
+<av:AvonicButton Name="Save" Content="Save" />
+<av:AvonicToast Trigger="Save" Header="Saved" Message="The photo is in your library." Icon="checkmark-circle"
+                Position="Top" ToastSwipeGesture="Vertical">
+    <av:AvonicToast.Buttons>
+        <av:ToastButton Text="Undo" />
+        <av:ToastButton Icon="close" Role="cancel" />
+    </av:AvonicToast.Buttons>
+</av:AvonicToast>
 ```
 
 `Position` is `Bottom` (the default), `Top` or `Middle`: 8 from the edge and its safe area (`Avonic.SafeAreaTop`,

@@ -3,15 +3,15 @@
 Most of Avonic's groups are `ItemsControl`s, so a view model's list can fill them. **Put `ItemsSource` on the group itself:**
 
 ```xml
-<c:AvonicRadioGroup Value="{Binding Size}" ItemsSource="{Binding Sizes}">
-    <c:AvonicRadioGroup.ItemTemplate>
+<av:AvonicRadioGroup Value="{Binding Size}" ItemsSource="{Binding Sizes}">
+    <av:AvonicRadioGroup.ItemTemplate>
         <DataTemplate x:DataType="vm:SizeOption">
-            <c:AvonicItem>
-                <c:AvonicRadio Value="{Binding Id}" Content="{Binding Name}" />
-            </c:AvonicItem>
+            <av:AvonicItem>
+                <av:AvonicRadio Value="{Binding Id}" Content="{Binding Name}" />
+            </av:AvonicItem>
         </DataTemplate>
-    </c:AvonicRadioGroup.ItemTemplate>
-</c:AvonicRadioGroup>
+    </av:AvonicRadioGroup.ItemTemplate>
+</av:AvonicRadioGroup>
 ```
 
 The other way is a list inside the group: an `ItemsControl` or an `AvonicList` that has the `ItemsSource`. Ionic's own rules for

@@ -1,123 +1,123 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Avonic.Sample.Pages.Showcase.SettingsScreen">
 
     <!-- Settings: the account at the top, then lists under headers, with icons at the start of each item, toggles, a range
          between two icons, a select for the language, notes for the current value, a progress bar, and the chevron of an item
          that opens a page. -->
     <Grid RowDefinitions="Auto,*">
-        <c:AvonicHeader>
-            <c:AvonicToolbar>
-                <c:AvonicTitle Content="Settings" />
-            </c:AvonicToolbar>
-        </c:AvonicHeader>
+        <av:AvonicHeader>
+            <av:AvonicToolbar>
+                <av:AvonicTitle Content="Settings" />
+            </av:AvonicToolbar>
+        </av:AvonicHeader>
 
-        <c:AvonicContent Grid.Row="1">
+        <av:AvonicContent Grid.Row="1">
             <StackPanel>
-                <c:AvonicList>
-                    <c:AvonicItem Button="True" Detail="True">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicAvatar>
-                                <c:AvonicImg Src="avares://Avonic.Sample/Assets/Img/portrait.png" Alt="Alex Morgan" />
-                            </c:AvonicAvatar>
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel>
+                <av:AvonicList>
+                    <av:AvonicItem Button="True" Detail="True">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicAvatar>
+                                <av:AvonicImg Src="avares://Avonic.Sample/Assets/Img/portrait.png" Alt="Alex Morgan" />
+                            </av:AvonicAvatar>
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel>
                             <StackPanel>
                                 <TextBlock Classes="h2" Text="Alex Morgan" />
                                 <TextBlock Classes="p" Text="alex.morgan@example.com" />
                             </StackPanel>
-                        </c:AvonicLabel>
-                    </c:AvonicItem>
-                </c:AvonicList>
+                        </av:AvonicLabel>
+                    </av:AvonicItem>
+                </av:AvonicList>
 
-                <c:AvonicList>
-                    <c:AvonicListHeader>
-                        <c:AvonicLabel Content="Connections" />
-                    </c:AvonicListHeader>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="wifi" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicToggle Content="Wi-Fi" Checked="True" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="bluetooth" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicToggle Content="Bluetooth" Checked="True" />
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="airplane-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicToggle Content="Airplane mode" />
-                    </c:AvonicItem>
-                </c:AvonicList>
+                <av:AvonicList>
+                    <av:AvonicListHeader>
+                        <av:AvonicLabel Content="Connections" />
+                    </av:AvonicListHeader>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="wifi" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicToggle Content="Wi-Fi" Checked="True" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="bluetooth" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicToggle Content="Bluetooth" Checked="True" />
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="airplane-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicToggle Content="Airplane mode" />
+                    </av:AvonicItem>
+                </av:AvonicList>
 
-                <c:AvonicList>
-                    <c:AvonicListHeader>
-                        <c:AvonicLabel Content="Display" />
-                    </c:AvonicListHeader>
-                    <c:AvonicItem>
-                        <c:AvonicRange Label="Brightness" LabelPlacement="Stacked" Value="65">
-                            <c:AvonicRange.StartContent>
-                                <c:AvonicIcon IconName="sunny-outline" />
-                            </c:AvonicRange.StartContent>
-                            <c:AvonicRange.EndContent>
-                                <c:AvonicIcon IconName="sunny" />
-                            </c:AvonicRange.EndContent>
-                        </c:AvonicRange>
-                    </c:AvonicItem>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="language" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicSelect Label="Language" Interface="Popover" Value="en">
-                            <c:AvonicSelectOption Value="en">English</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="fr">Français</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="de">Deutsch</c:AvonicSelectOption>
-                            <c:AvonicSelectOption Value="es">Español</c:AvonicSelectOption>
-                        </c:AvonicSelect>
-                    </c:AvonicItem>
-                    <c:AvonicItem Button="True" Detail="True">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="notifications-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel Content="Notifications" />
-                        <c:AvonicItem.EndContent>
-                            <c:AvonicBadge Color="danger" Content="New" />
-                        </c:AvonicItem.EndContent>
-                    </c:AvonicItem>
-                </c:AvonicList>
+                <av:AvonicList>
+                    <av:AvonicListHeader>
+                        <av:AvonicLabel Content="Display" />
+                    </av:AvonicListHeader>
+                    <av:AvonicItem>
+                        <av:AvonicRange Label="Brightness" LabelPlacement="Stacked" Value="65">
+                            <av:AvonicRange.StartContent>
+                                <av:AvonicIcon IconName="sunny-outline" />
+                            </av:AvonicRange.StartContent>
+                            <av:AvonicRange.EndContent>
+                                <av:AvonicIcon IconName="sunny" />
+                            </av:AvonicRange.EndContent>
+                        </av:AvonicRange>
+                    </av:AvonicItem>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="language" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicSelect Label="Language" Interface="Popover" Value="en">
+                            <av:AvonicSelectOption Value="en">English</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="fr">Français</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="de">Deutsch</av:AvonicSelectOption>
+                            <av:AvonicSelectOption Value="es">Español</av:AvonicSelectOption>
+                        </av:AvonicSelect>
+                    </av:AvonicItem>
+                    <av:AvonicItem Button="True" Detail="True">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="notifications-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel Content="Notifications" />
+                        <av:AvonicItem.EndContent>
+                            <av:AvonicBadge Color="danger" Content="New" />
+                        </av:AvonicItem.EndContent>
+                    </av:AvonicItem>
+                </av:AvonicList>
 
-                <c:AvonicList>
-                    <c:AvonicListHeader>
-                        <c:AvonicLabel Content="Storage" />
-                    </c:AvonicListHeader>
-                    <c:AvonicItem>
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="cloud-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel>
+                <av:AvonicList>
+                    <av:AvonicListHeader>
+                        <av:AvonicLabel Content="Storage" />
+                    </av:AvonicListHeader>
+                    <av:AvonicItem>
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="cloud-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel>
                             <StackPanel Spacing="8">
                                 <TextBlock Text="18.6 GB of 64 GB used" />
-                                <c:AvonicProgressBar Value="0.29" />
+                                <av:AvonicProgressBar Value="0.29" />
                             </StackPanel>
-                        </c:AvonicLabel>
-                    </c:AvonicItem>
-                    <c:AvonicItem Button="True" Detail="True">
-                        <c:AvonicItem.StartContent>
-                            <c:AvonicIcon IconName="information-circle-outline" />
-                        </c:AvonicItem.StartContent>
-                        <c:AvonicLabel Content="About" />
-                        <c:AvonicItem.EndContent>
-                            <c:AvonicNote Content="Version 1.0" />
-                        </c:AvonicItem.EndContent>
-                    </c:AvonicItem>
-                </c:AvonicList>
+                        </av:AvonicLabel>
+                    </av:AvonicItem>
+                    <av:AvonicItem Button="True" Detail="True">
+                        <av:AvonicItem.StartContent>
+                            <av:AvonicIcon IconName="information-circle-outline" />
+                        </av:AvonicItem.StartContent>
+                        <av:AvonicLabel Content="About" />
+                        <av:AvonicItem.EndContent>
+                            <av:AvonicNote Content="Version 1.0" />
+                        </av:AvonicItem.EndContent>
+                    </av:AvonicItem>
+                </av:AvonicList>
             </StackPanel>
-        </c:AvonicContent>
+        </av:AvonicContent>
     </Grid>
 
 </UserControl>

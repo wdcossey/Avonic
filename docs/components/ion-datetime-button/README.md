@@ -12,20 +12,20 @@ comparison with real Ionic is in [COMPARISON.md](COMPARISON.md). It follows Ioni
 
 ```xml
 <!-- The datetime in a modal that keeps its contents mounted, as Ionic's docs show it; the button names it. -->
-<c:AvonicDatetimeButton Datetime="Starts" />
-<c:AvonicModal KeepContentsMounted="True">
-    <c:AvonicDatetime Name="Starts" Value="2023-06-15T13:47:00" ShowDefaultButtons="True" />
-</c:AvonicModal>
+<av:AvonicDatetimeButton Datetime="Starts" />
+<av:AvonicModal KeepContentsMounted="True">
+    <av:AvonicDatetime Name="Starts" Value="2023-06-15T13:47:00" ShowDefaultButtons="True" />
+</av:AvonicModal>
 
 <!-- In a popover, placed under the button tapped; a colour for the active button; text of its own. -->
-<c:AvonicDatetimeButton Datetime="Day" Color="danger">
-    <c:AvonicDatetimeButton.DateTargetContent>
+<av:AvonicDatetimeButton Datetime="Day" Color="danger">
+    <av:AvonicDatetimeButton.DateTargetContent>
         <TextBlock Text="Pick a day" />
-    </c:AvonicDatetimeButton.DateTargetContent>
-</c:AvonicDatetimeButton>
-<c:AvonicPopover KeepContentsMounted="True">
-    <c:AvonicDatetime Name="Day" Presentation="Date" />
-</c:AvonicPopover>
+    </av:AvonicDatetimeButton.DateTargetContent>
+</av:AvonicDatetimeButton>
+<av:AvonicPopover KeepContentsMounted="True">
+    <av:AvonicDatetime Name="Day" Presentation="Date" />
+</av:AvonicPopover>
 ```
 
 `Datetime` is the datetime's `Name`, looked up in the name scopes around the button, nearest first, when the button is first

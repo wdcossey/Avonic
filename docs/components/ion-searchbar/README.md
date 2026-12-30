@@ -7,13 +7,13 @@ button (a back arrow) that takes the search icon's place. The design and evidenc
 with real Ionic is in [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicSearchbar Placeholder="Search" Debounce="300" IonInput="OnSearch" />
+<av:AvonicSearchbar Placeholder="Search" Debounce="300" IonInput="OnSearch" />
 
-<c:AvonicToolbar>
-    <c:AvonicSearchbar ShowCancelButton="Focus" IonCancel="OnCancel" />
-</c:AvonicToolbar>
+<av:AvonicToolbar>
+    <av:AvonicSearchbar ShowCancelButton="Focus" IonCancel="OnCancel" />
+</av:AvonicToolbar>
 
-<c:AvonicSearchbar Color="primary" ShowClearButton="Focus" />
+<av:AvonicSearchbar Color="primary" ShowClearButton="Focus" />
 ```
 
 The reference is Ionic 9.0.11. **Changed in the Ionic 9 migration** ([#203](https://github.com/wdcossey/Avonic/issues/203)):
@@ -75,7 +75,7 @@ Each is in `Tokens/Searchbar.axaml`.
 |---|---|---|
 | [x] | `--background` | `Avonic.Searchbar.Background` |
 | [x] | `--border-radius` | `Avonic.Searchbar.BorderRadius` |
-| [x] | `--box-shadow` | `Avonic.Searchbar.BoxShadow`, CSS through `{b:CssShadow}` |
+| [x] | `--box-shadow` | `Avonic.Searchbar.BoxShadow`, CSS through `{av:CssShadow}` |
 | [x] | `--cancel-button-color` | `Avonic.Searchbar.CancelButtonColor` |
 | [x] | `--clear-button-color` | `Avonic.Searchbar.ClearButtonColor` |
 | [x] | `--color` | `Avonic.Searchbar.Color` |
@@ -144,10 +144,10 @@ validation error's ring). The native field is shared with the input and the text
     `:error` in the selector:
 
     ```xml
-    <Style Selector="c|AvonicSearchbar /template/ c|AvonicIcon#PART_ErrorIcon">
+    <Style Selector="av|AvonicSearchbar /template/ av|AvonicIcon#PART_ErrorIcon">
         <Setter Property="Icon" Value="warning-sharp" />
     </Style>
-    <Style Selector="c|AvonicSearchbar:error /template/ Border#PART_Error">
+    <Style Selector="av|AvonicSearchbar:error /template/ Border#PART_Error">
         <Setter Property="IsVisible" Value="False" />
     </Style>
     ```

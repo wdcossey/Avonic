@@ -1,31 +1,31 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              x:Class="Smoke.MainView">
 
     <!-- The page the package's readme (docs/infra/packaging/PACKAGE.md) shows, in its AvonicApp: keep the two the same. The smoke
          run's own are the names, and the icon, from the packed ionicons, with the StackPanel that holds it under the list. -->
-    <c:AvonicApp>
+    <av:AvonicApp>
         <DockPanel>
-            <c:AvonicHeader DockPanel.Dock="Top">
-                <c:AvonicToolbar>
-                    <c:AvonicTitle Content="Settings" />
-                </c:AvonicToolbar>
-            </c:AvonicHeader>
-            <c:AvonicContent>
+            <av:AvonicHeader DockPanel.Dock="Top">
+                <av:AvonicToolbar>
+                    <av:AvonicTitle Content="Settings" />
+                </av:AvonicToolbar>
+            </av:AvonicHeader>
+            <av:AvonicContent>
                 <StackPanel>
-                    <c:AvonicList>
-                        <c:AvonicItem Name="Item">
-                            <c:AvonicLabel Content="Notifications" />
-                            <c:AvonicItem.EndContent>
-                                <c:AvonicToggle Name="Toggle" Checked="True" />
-                            </c:AvonicItem.EndContent>
-                        </c:AvonicItem>
-                    </c:AvonicList>
-                    <c:AvonicIcon Name="Icon" IconName="heart" FontSize="48" HorizontalAlignment="Left" />
+                    <av:AvonicList>
+                        <av:AvonicItem Name="Item">
+                            <av:AvonicLabel Content="Notifications" />
+                            <av:AvonicItem.EndContent>
+                                <av:AvonicToggle Name="Toggle" Checked="True" />
+                            </av:AvonicItem.EndContent>
+                        </av:AvonicItem>
+                    </av:AvonicList>
+                    <av:AvonicIcon Name="Icon" IconName="heart" FontSize="48" HorizontalAlignment="Left" />
                 </StackPanel>
-            </c:AvonicContent>
+            </av:AvonicContent>
         </DockPanel>
-    </c:AvonicApp>
+    </av:AvonicApp>
 
 </UserControl>

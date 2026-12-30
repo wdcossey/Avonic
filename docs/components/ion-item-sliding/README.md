@@ -19,20 +19,20 @@ pinned by `AttributeForwardingTests` (#207). Like a stock `Button`'s, the peer r
 issues](../../infra/avalonia-issues.md)).
 
 ```xml
-<c:AvonicList>
-    <c:AvonicItemSliding>
-        <c:AvonicItemOptions Side="Start">
-            <c:AvonicItemOption Color="success" Content="Archive" Click="OnArchive" />
-        </c:AvonicItemOptions>
-        <c:AvonicItem>
-            <c:AvonicLabel Content="Swipe me" />
-        </c:AvonicItem>
-        <c:AvonicItemOptions IonSwipe="OnDelete">
-            <c:AvonicItemOption Content="Favorite" Click="OnFavorite" />
-            <c:AvonicItemOption Color="danger" Expandable="True" Content="Delete" Click="OnDelete" />
-        </c:AvonicItemOptions>
-    </c:AvonicItemSliding>
-</c:AvonicList>
+<av:AvonicList>
+    <av:AvonicItemSliding>
+        <av:AvonicItemOptions Side="Start">
+            <av:AvonicItemOption Color="success" Content="Archive" Click="OnArchive" />
+        </av:AvonicItemOptions>
+        <av:AvonicItem>
+            <av:AvonicLabel Content="Swipe me" />
+        </av:AvonicItem>
+        <av:AvonicItemOptions IonSwipe="OnDelete">
+            <av:AvonicItemOption Content="Favorite" Click="OnFavorite" />
+            <av:AvonicItemOption Color="danger" Expandable="True" Content="Delete" Click="OnDelete" />
+        </av:AvonicItemOptions>
+    </av:AvonicItemSliding>
+</av:AvonicList>
 ```
 
 A drag left shows the end options, a drag right the start ones (the other way round in RTL). Released past half their width, or

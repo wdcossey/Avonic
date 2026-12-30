@@ -28,8 +28,8 @@ await new AvonicLoading { Message = "Saving...", Duration = 3000, Spinner = Spin
 In a page, opened by a trigger or `IsOpen` (which a dismiss doesn't set back):
 
 ```xml
-<c:AvonicButton Name="Load" Content="Load" />
-<c:AvonicLoading Trigger="Load" Message="Loading..." Duration="2000" />
+<av:AvonicButton Name="Load" Content="Load" />
+<av:AvonicLoading Trigger="Load" Message="Loading..." Duration="2000" />
 ```
 
 `Spinner` left unset is `AvonicConfig.LoadingSpinner`, else `AvonicConfig.Spinner`, else `Crescent`, read when the loading is first

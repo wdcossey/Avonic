@@ -7,15 +7,15 @@ with [`ion-avatar`](../ion-avatar/README.md) and [`ion-thumbnail`](../ion-thumbn
 [PLAN.md](PLAN.md) and a [COMPARISON.md](COMPARISON.md).
 
 ```xml
-<c:AvonicBadge Content="22" />
-<c:AvonicBadge Color="danger" Content="99+" />
+<av:AvonicBadge Content="22" />
+<av:AvonicBadge Color="danger" Content="99+" />
 
-<c:AvonicItem>
-    <c:AvonicLabel Content="Inbox" />
-    <c:AvonicItem.EndContent>
-        <c:AvonicBadge Content="22" />
-    </c:AvonicItem.EndContent>
-</c:AvonicItem>
+<av:AvonicItem>
+    <av:AvonicLabel Content="Inbox" />
+    <av:AvonicItem.EndContent>
+        <av:AvonicBadge Content="22" />
+    </av:AvonicItem.EndContent>
+</av:AvonicItem>
 ```
 
 ## API

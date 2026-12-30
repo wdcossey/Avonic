@@ -9,7 +9,7 @@ opacity of 0.01; an overlay's enter animation takes it to its backdrop opacity, 
 ```xml
 <Panel>
     <TextBlock Text="Under it" />
-    <c:AvonicBackdrop Tappable="True" IonBackdropTap="OnBackdropTap" />
+    <av:AvonicBackdrop Tappable="True" IonBackdropTap="OnBackdropTap" />
 </Panel>
 ```
 
@@ -54,7 +54,7 @@ pseudoclasses `:backdrop-hide` (transparent) and `:backdrop-no-tappable` (the de
 - **`Visible="False"` hides an app's plain style's background too.** Ionic 9's docs for `visible` say it "does not override a custom
   background set on `ion-backdrop`", and it doesn't: measured on 9.0.11, a page's `ion-backdrop { background: red }` beats
   `:host(.backdrop-hide)`, `rgb(255, 0, 0)` with `visible="false"`. Here the theme's `:backdrop-hide` setter has an activator, so it
-  beats an app's plain `c|AvonicBackdrop` style (measured: transparent). A local `Background` still wins. Ionic 8 behaved the same;
+  beats an app's plain `av|AvonicBackdrop` style (measured: transparent). A local `Background` still wins. Ionic 8 behaved the same;
   only its docs are new (#207).
 - Opacity is blended one level of 255 differently from Chromium (253 against 252 at 0.01, 174 against 173 at 0.32). Measured in
   [COMPARISON.md](COMPARISON.md).

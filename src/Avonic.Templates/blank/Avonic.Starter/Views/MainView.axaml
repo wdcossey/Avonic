@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="using:Avonic.Components.Controls"
+             xmlns:av="https://github.com/wdcossey/Avonic"
              xmlns:v="using:Avonic.Starter.Views"
              xmlns:vm="using:Avonic.Starter.ViewModels"
              x:Class="Avonic.Starter.Views.MainView"
@@ -12,8 +12,8 @@
 
     <!-- The app: ion-app around one nav, whose root is the home page. A page is pushed on it, and popped by its back button,
          Android's back or a swipe from the left edge. -->
-    <c:AvonicApp>
-        <c:AvonicNav Root="{x:Type v:HomePage}" />
-    </c:AvonicApp>
+    <av:AvonicApp>
+        <av:AvonicNav Root="{x:Type v:HomePage}" />
+    </av:AvonicApp>
 
 </UserControl>
