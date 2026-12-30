@@ -44,6 +44,41 @@ dropped: the wall clock as written is the value, and what the datetime writes ha
 each choice is a new list, and null once the last date is removed. A `string` property gets the dates joined with commas, which
 don't read back as dates. A `DatetimeValue?` or an `object` gets the `DatetimeValue`.
 
+**A view model's dates** ([#455](https://github.com/wdcossey/Avonic/issues/455)): `Value`, `Min` and `Max` also bind to a
+`DateTime`, a `DateOnly` or a `TimeOnly`, nullable or not.
+
+```xml
+<c:AvonicDatetime Value="{Binding When}" Min="{Binding From}" />
+<c:AvonicDatetime Presentation="Time" Value="{Binding At}" />
+```
+
+```csharp
+public DateTime? When { get; set; }                       // null at first is nothing selected; a pick is written here
+public DateOnly From { get; set; } = new(2023, 6, 10);
+public TimeOnly? At { get; set; }
+```
+
+- **The digits in the model are the digits shown**, whatever a `DateTime`'s `Kind`: a UTC one shows its UTC time. Convert it first to
+  show the user's.
+- **A pick gives `DateTimeKind.Unspecified`, and `:00` seconds.** `ToUniversalTime()` reads `Unspecified` as local time. A date your
+  code sets keeps its `Kind` and fractions: the datetime doesn't write it back.
+- **Use `DateTime?` for "none".** An unset `DateTime` is the year 1, and is shown as that; clearing one is a validation error. Set
+  back to null in code, the value is gone but its day stays selected, as in Ionic: call `Reset()` too.
+- **A `DateOnly` goes with `Presentation="Date"`, a `TimeOnly` with `Time`.** Each holds only its half of what's picked.
+- **As `Max`, a `DateOnly` allows its whole day, and a `DateTime` stops at its time**: `DateTime.Today` allows only 0:00 today.
+- **A `TimeOnly` as `Min` or `Max` isn't a limit for every day**: as Ionic reads `min="09:00"`, it's that time on January 1 of this year
+  (December 31 for `Max`). To limit the time, use `HourValues`, or a `DateTime` on the value's own day.
+- **A `DateTimeOffset` is refused**: the value has no offset, so a pick would come back with the machine's, a different moment. On
+  `Value` it's a validation error; on `Min` and `Max` there's no limit, and a warning in Avalonia's log. Bind its `DateTime`, and put
+  the offset back yourself.
+- **A value the property can't hold is a validation error, and the model keeps what it had**: `09:30` for a `DateTime`, `2023-06` for a
+  `DateOnly`, an empty string (use null), or several dates.
+- **A `StringFormat` does nothing**: Avalonia applies one only to a property that takes text. Nor is a number read as a year: bind a
+  string (`"2023"`).
+- **Lists of dates aren't converted**: with `Multiple`, bind a list of strings.
+
+In C#, `datetime.Value = DateTime.Now` works too, and so do the other two types. `ToString()` gives the ISO text.
+
 ## Checklist
 
 ### Props
@@ -60,7 +95,7 @@ don't read back as dates. A `DatetimeValue?` or an `object` gets the `DatetimeVa
 | [x] | `hourCycle` | `HourCycle` (`DatetimeHourCycle?`) | `H11`, `H12`, `H23`, `H24`; null is the locale's |
 | [x] | `isDateEnabled` | `IsDateEnabled` (`Func<string, bool>?`) | Given `"2023-06-15"` |
 | [x] | `locale` | `Locale` | A culture name; `"default"` is the current culture. See [Locale](#locale) |
-| [x] | `max`, `min` | `Max`, `Min` | ISO 8601 of any precision |
+| [x] | `max`, `min` | `Max`, `Min` (`DatetimeValue?`) | ISO 8601 of any precision, or a date (Usage) |
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
 | [x] | `multiple` | `Multiple` | |
 | [ ] | `name` | — | Not applicable: an HTML form's hidden input |
@@ -70,7 +105,7 @@ don't read back as dates. A `DatetimeValue?` or an `object` gets the `DatetimeVa
 | [x] | `showAdjacentDays`, `showClearButton`, `showDefaultButtons`, `showDefaultTimeLabel`, `showDefaultTitle` | the same | |
 | [x] | `size` | `Size` (`DatetimeSize`) | `Fixed` (default), `Cover` |
 | [x] | `titleSelectedDatesFormatter` | `TitleSelectedDatesFormatter` (`Func<IReadOnlyList<string>, string>?`) | |
-| [x] | `value` | `Value` (`DatetimeValue?`) | One string or a list; two-way; its `ToString()` is the strings joined by commas |
+| [x] | `value` | `Value` (`DatetimeValue?`) | One string, a list or a date (Usage); two-way; its `ToString()` is the strings joined by commas |
 
 ### Events and methods
 
@@ -210,6 +245,8 @@ the header and the date column in some locales (`6月15日木` for Chromium's `6
   The theme's `PART_CalendarGrid`, a `DatetimeCalendarMonth`, is the grid; the `:calendar-single-grid` pseudoclass hides the scroller
   and shows it. A template without it draws the scrolled calendar.
 
+- **Dates as values** ([#455](https://github.com/wdcossey/Avonic/issues/455); Ionic's are strings only): `Value`, `Min` and `Max` take a
+  `DateTime`, a `DateOnly` or a `TimeOnly`, from a binding and in C#; see [Usage](#usage).
 - **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). `Value` takes part in
   Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, a setter that throws, or a value that can't
   be converted to the property's type. The datetime keeps the user's value when the model rejects it.
@@ -223,6 +260,9 @@ the header and the date column in some locales (`6月15日木` for Chromium's `6
 
 ## Known gaps
 
+- **With `UpdateSourceTrigger=LostFocus`, or `UpdateSource()`, a bound `DateTime` or `TimeOnly` can get older fractions of a second
+  back**: when the model was given the same digits with another fraction. Avalonia doesn't pass on a value that equals the last one, and
+  the datetime's are equal by their digits.
 - **Some locales' short dates and eras differ from Chromium's** (COMPARISON.md's locale table), and "Today" is English outside the 21
   languages measured, as .NET has no `Intl.RelativeTimeFormat`.
 - **The locale's text is the platform's ICU, through .NET**: measured on Windows; Linux's gives some locales' AM and PM in English and

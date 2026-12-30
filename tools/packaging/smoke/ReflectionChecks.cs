@@ -35,6 +35,7 @@ internal static class ReflectionChecks
             Tabs(window, check);
             CompareWith(window, check);
             Handlers(window, check);
+            Dates(window, check);
         }
         finally
         {
@@ -146,6 +147,23 @@ internal static class ReflectionChecks
         // A handler that keeps it open never finishes the dismiss: wait a little for one that doesn't.
         Until(() => dismissed.IsCompleted, TimeSpan.FromMilliseconds(500));
         return (alert, invoke is not null, dismissed);
+    }
+
+    /// <summary>A view model's dates, which a binding converts with the <c>TypeConverter</c> that DatetimeValue names, both ways.</summary>
+    private static void Dates(Window window, Action<string, bool> check)
+    {
+        var model = new DatesModel();
+        var view = new DatesView { DataContext = model };
+        window.Content = view;
+        Pump();
+        var when = view.FindControl<AvonicDatetime>("When")!;
+        var at = view.FindControl<AvonicDatetime>("At")!;
+        check("ion-datetime: a DateTime is its value, and a DateOnly its min",
+            when.Value?.ToString() == "2023-06-15T13:47:00" && when.Min?.ToString() == "2023-06-10");
+        when.SetCurrentValue(AvonicDatetime.ValueProperty, "2023-06-20T09:30:00");
+        at.SetCurrentValue(AvonicDatetime.ValueProperty, "09:30");
+        check("ion-datetime: a value is written back as a DateTime and a TimeOnly",
+            model.When == new DateTime(2023, 6, 20, 9, 30, 0) && model.At == new TimeOnly(9, 30));
     }
 
     private static void Pump()

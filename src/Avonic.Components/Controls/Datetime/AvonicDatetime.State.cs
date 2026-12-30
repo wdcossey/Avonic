@@ -117,9 +117,16 @@ public partial class AvonicDatetime
         EmitStyle();
     }
 
-    private void ProcessMinParts() => _minParts = Min is null ? null : DatetimeUtils.ParseMinParts(Min, _default, this);
+    private void ProcessMinParts() => _minParts = LimitText(Min) is { } min ? DatetimeUtils.ParseMinParts(min, _default, this) : null;
 
-    private void ProcessMaxParts() => _maxParts = Max is null ? null : DatetimeUtils.ParseMaxParts(Max, _default, this);
+    private void ProcessMaxParts() => _maxParts = LimitText(Max) is { } max ? DatetimeUtils.ParseMaxParts(max, _default, this) : null;
+
+    /// <summary>
+    /// Ionic's <c>min</c> or <c>max</c>, a string or <c>undefined</c>. A list, which Ionic's type doesn't allow, is its strings joined,
+    /// which don't parse: no limit, and Ionic's warning.
+    /// </summary>
+    private static string? LimitText(DatetimeValue? limit) =>
+        limit is { } value && (value.IsList || value.Single is not null) ? value.ToString() : null;
 
     /// <summary><c>formatOptionsChanged</c>: <c>checkForPresentationFormatMismatch</c> and <c>warnIfTimeZoneProvided</c>.</summary>
     private void CheckFormatOptions(bool presentationOnly = false)
