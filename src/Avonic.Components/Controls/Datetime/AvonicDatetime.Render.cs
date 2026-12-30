@@ -576,7 +576,7 @@ public partial class AvonicDatetime
         if (day.IsAdjacent)
         {
             var shown = _working;
-            var removesLast = Multiple && day.IsActive && _active.Count == 1;
+            var removesLast = Multiple && day.IsActive && _active.All(p => DatetimeUtils.IsSameDay(p, reference));
             // Ionic blurs, sets the active parts and confirms at once, past the default buttons. Avonic selects the day as any other
             // (ADR 0005, docs/infra/ionic-issues.md), then shows its month.
             if (Multiple)
@@ -590,9 +590,9 @@ public partial class AvonicDatetime
 
             if (!removesLast && _active.Count == 0)
             {
-                // The app answered the pick with no value, which shows today's month: from the month that was shown, too.
+                // The app answered the pick with no value, or Reset(), which shows today's month: from the month that was shown, too.
                 _working = shown;
-                ProcessValue(Value);
+                ProcessValue(null);
                 return;
             }
 

@@ -448,6 +448,35 @@ public class DatetimeClearedValueTests
         Assert.Equal("June 2023", MonthShown(datetime));
     });
 
+    /// <summary>Two times of one day of the next month are taken away together, so that they're the last too.</summary>
+    [AvaloniaFact]
+    public void An_Adjacent_Day_Selected_Twice_Taken_Away_Shows_Its_Month() => Run((scene, clock) =>
+    {
+        var datetime = Show(scene, clock, new AvonicDatetime
+        {
+            Presentation = DatetimePresentation.Date, Multiple = true, ShowAdjacentDays = true, Value = new[] { "2023-04-01T09:00:00", "2023-04-01T17:00:00" },
+        });
+        Click(scene, Part<AvonicButton>(datetime, "PART_PreviousButton"));
+        Settle(clock, 800);
+        Click(scene, datetime.CalendarMonths!.Months[1].Days.First(d => d.IsVisible && d.IsAdjacent && d.Parts.Day == 1));
+        Settle(clock, 800);
+        Assert.Null(datetime.Value);
+        Assert.Equal("April 2023", MonthShown(datetime));
+    });
+
+    /// <summary>An app that answers a pick with <c>reset()</c>, which leaves the value: it stays unselected, in today's month.</summary>
+    [AvaloniaFact]
+    public void An_Adjacent_Pick_Reset_By_The_App_Stays_Unselected() => Run((scene, clock) =>
+    {
+        var datetime = Show(scene, clock, new AvonicDatetime { Presentation = DatetimePresentation.Date, ShowAdjacentDays = true, Value = "2023-06-15" });
+        datetime.IonChange += (_, _) => datetime.Reset();
+        Click(scene, datetime.CalendarMonths!.Months[1].Days.First(d => d.IsVisible && d.IsAdjacent && d.Parts.Day == 1));
+        Settle(clock, 800);
+        Assert.Empty(ActiveDays(datetime));
+        Assert.Equal("June 2023", MonthShown(datetime));
+        Assert.Equal("2023-07-01", datetime.Value.ToString()![..10]);
+    });
+
     /// <summary>
     /// A selected day of the next month taken away: from a month that isn't today's, to today's if the model answers what's left with
     /// null, and to the day's if it was the last, as the null is then the datetime's own.
