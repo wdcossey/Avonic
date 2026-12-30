@@ -273,7 +273,8 @@ clear the first one's.
 **With none,** in a second PR: `AvonicSearchbar`, `AvonicRange`, `AvonicSegment`, `AvonicDatetime` and `AvonicPickerColumn`, all on
 `Value`. Neither `<name>.md.css` nor `<name>.js` reads `ion-invalid`, so no look and no text is made up. They take the errors, have
 Avalonia's `:error` for an app to style, and a screen reader gets the text: from the control's peer, or from what it focuses inside,
-the searchbar's native field and the range's knobs.
+the searchbar's native field and the range's knobs. Since then the searchbar has a look, Avonic's own
+([#454](https://github.com/wdcossey/Avonic/issues/454), [its plan](../ion-searchbar/PLAN.md#the-look-of-a-validation-error)).
 
 | # | Behaviour, of the five with a look |
 |---|---|
@@ -296,7 +297,7 @@ the searchbar's native field and the range's knobs.
 | W17 | The five on a page, for the picture |
 | W18 | A long error wraps, in the group too, whose text had no wrapping of its own |
 
-| # | Behaviour, of the five with no look (the second PR) |
+| # | Behaviour, of the five with no look in Ionic (the second PR) |
 |---|---|
 | X01 | A model's error is on the control at once, `:error`, and its text is the help text, each change of it raised once, and never the raw error an `ErrorConverter` rewords or drops |
 | X02 | A value the model takes and calls wrong stays, with the error; one it accepts clears it |
@@ -308,7 +309,7 @@ the searchbar's native field and the range's knobs.
 | X08 | The app's help text comes first, a tip last |
 | X09 | A password searchbar's failed conversion isn't said, as its text quotes the password |
 | X10 | An app's style for the searchbar's native field wins while it applies, and the error is said when it goes |
-| X11 | The theme gives no look, pixel for pixel, and an app's `:error` style works |
+| X11 | The theme gives no look, pixel for pixel, but on the searchbar since [#454](https://github.com/wdcossey/Avonic/issues/454), and an app's `:error` style works |
 | X12 | A datetime's error isn't on its wheels |
 
 ## Dependencies

@@ -114,6 +114,16 @@
                              Background="{DynamicResource Avonic.Searchbar.Background}"
                              CornerRadius="{DynamicResource Avonic.Searchbar.BorderRadius}"
                              AutomationProperties.Name="search text" />
+                    <!-- A validation error's ring (an extension, #454), over the box, whose corners it has, so that nothing moves.
+                         The rules below show it. -->
+                    <Border Name="PART_Error" IsVisible="False" IsHitTestVisible="False">
+                        <Border.CornerRadius>
+                            <MultiBinding Converter="{x:Static c:AvonicSearchbar.ErrorRadius}">
+                                <Binding Path="#PART_NativeInput.CornerRadius" />
+                                <Binding Path="BorderThickness" RelativeSource="{RelativeSource Self}" />
+                            </MultiBinding>
+                        </Border.CornerRadius>
+                    </Border>
                     <!-- .searchbar-cancel-button: at the start, 9px in, the whole height, 1.5em; transparent -->
                     <Border Name="PART_CancelButton"
                             HorizontalAlignment="Left"
@@ -170,6 +180,15 @@
                                       AutomationProperties.AccessibilityView="Raw"
                                       Icon="{Binding ClearIcon, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static c:FieldConverters.Or}, ConverterParameter=close-sharp}" />
                     </Border>
+                    <!-- A validation error's icon (an extension, #454), where the clear button's is, on its centre: 14px in -->
+                    <c:AvonicIcon Name="PART_ErrorIcon"
+                                  Width="20" Height="20"
+                                  Margin="0,0,14,0"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center"
+                                  IsVisible="False"
+                                  IsHitTestVisible="False"
+                                  AutomationProperties.AccessibilityView="Raw" />
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -219,6 +238,37 @@
         </Style>
         <Style Selector="^:ion-color /template/ Border#PART_CancelButton, ^:ion-color /template/ Border#PART_ClearButton">
             <Setter Property="TextElement.Foreground" Value="{Binding $parent[c:AvonicSearchbar].Foreground}" />
+        </Style>
+
+        <!-- A validation error (an extension, #454: Ionic's searchbar has no look for one, and ignores ion-touched and
+             ion-invalid): a ring and an icon. Their values have no pseudoclass, so that an app's plain style beats them. -->
+        <Style Selector="^ /template/ Border#PART_Error">
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Avonic.Searchbar.Md.InvalidColor}" />
+        </Style>
+        <Style Selector="^ /template/ c|AvonicIcon#PART_ErrorIcon">
+            <Setter Property="Icon" Value="alert-circle-sharp" />
+            <Setter Property="Foreground" Value="{DynamicResource Avonic.Searchbar.Md.InvalidColor}" />
+        </Style>
+        <Style Selector="^:error /template/ Border#PART_Error">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:error /template/ c|AvonicIcon#PART_ErrorIcon">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <!-- Beside the clear button, in the 20px the field's padding leaves between that and the text. Its disc is 416 of 512, so it's
+             about 4px from each. -->
+        <Style Selector="^:has-value:should-show-clear /template/ c|AvonicIcon#PART_ErrorIcon">
+            <Setter Property="Margin" Value="0,0,33,0" />
+        </Style>
+        <!-- In a coloured searchbar, whose field is the colour, its contrast, as the other icons', and the ring in from the box's
+             edge, so that the colour is on both sides of it -->
+        <Style Selector="^:ion-color /template/ Border#PART_Error">
+            <Setter Property="BorderBrush" Value="{Binding $parent[c:AvonicSearchbar].Foreground}" />
+            <Setter Property="Margin" Value="4" />
+        </Style>
+        <Style Selector="^:ion-color /template/ c|AvonicIcon#PART_ErrorIcon">
+            <Setter Property="Foreground" Value="{Binding $parent[c:AvonicSearchbar].Foreground}" />
         </Style>
 
         <!-- :host(.searchbar-disabled): opacity 0.4, as a group -->

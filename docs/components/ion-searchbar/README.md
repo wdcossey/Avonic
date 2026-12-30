@@ -64,7 +64,8 @@ The reference is Ionic 9.0.11. **Changed in the Ionic 9 migration** ([#203](http
 | [x] | `getInputElement()` | `GetInputElement()`: the `TextBox` |
 
 No slots and no parts in Ionic. Template parts: `PART_Container`, `PART_NativeInput`, `PART_CancelButton`, `PART_CancelIcon`,
-`PART_SearchIcon`, `PART_ClearButton`, `PART_ClearIcon`.
+`PART_SearchIcon`, `PART_ClearButton`, `PART_ClearIcon`, and `PART_Error` and `PART_ErrorIcon`, a validation error's ring and icon
+([Extensions](#extensions)).
 
 ### Resource keys
 
@@ -83,6 +84,7 @@ Each is in `Tokens/Searchbar.axaml`.
 | [x] | `--placeholder-font-style` | `Avonic.Searchbar.PlaceholderFontStyle` |
 | [x] | `--placeholder-font-weight` | `Avonic.Searchbar.PlaceholderFontWeight` |
 | [x] | `--placeholder-opacity` | `Avonic.Searchbar.PlaceholderOpacity` |
+| | none: an extension | `Avonic.Searchbar.Md.InvalidColor`: a validation error's ring and icon, `Avonic.Color.Danger` |
 
 ## Behaviours
 
@@ -117,8 +119,8 @@ Each has a test in `AvonicSearchbarTests`, named after its number in [PLAN.md](P
 ## Extensions
 
 Not in Ionic's API, but needed by the theme: the converters `FieldConverters.Or` (md's default icons) and
-`FieldConverters.FlipUnlessDefault` (the default cancel arrow isn't mirrored). The native field is shared with the input and the
-textarea (`Controls/TextField/`).
+`FieldConverters.FlipUnlessDefault` (the default cancel arrow isn't mirrored), and `AvonicSearchbar.ErrorRadius` (the corners of a
+validation error's ring). The native field is shared with the input and the textarea (`Controls/TextField/`).
 
 - **Selected text** (Avonic's, no Ionic member): Ionic leaves `::selection` to the browser, which draws the system's highlight,
   and Avonic's native text box replaces the base theme's, which set one, so the theme draws it: primary, or in a coloured searchbar, whose field is the colour, its contrast, at
@@ -128,8 +130,26 @@ textarea (`Controls/TextField/`).
 - **A binding's validation errors** ([#379](https://github.com/wdcossey/Avonic/issues/379); no Ionic member). `Value` takes part in
   Avalonia's data validation: an error the view model gives through `INotifyDataErrorInfo`, a setter that throws, or a value that can't
   be converted to the property's type. The searchbar keeps the user's value when the model rejects it.
-  - Ionic gives it no invalid look and no error text, so neither does the theme: style Avalonia's `:error` pseudoclass, and put the text
-    beside it, from `DataValidationErrors.GetErrors(searchbar)`, where an exception's `ToString()` has its stack: show its `Message`.
+  - **It has a look** ([#454](https://github.com/wdcossey/Avonic/issues/454)), which Ionic's doesn't: a 2 px ring inside the box's edge
+    and a filled "!" beside the clear button, or in its place while that doesn't show. Nothing moves when it comes or goes. It's red
+    (`Avonic.Color.Danger`); with `Color`, whose box the red can't be read on, it's the colour's contrast, the ring 4 px in.
+    ![With an error, light and dark](compare/error-look.png)
+  - Only an error turns it on, at once: `ion-touched ion-invalid` do nothing, as Ionic's searchbar ignores them. With no binding, use
+    `DataValidationErrors.SetErrors` (below).
+  - It doesn't say what's wrong. The app shows that, from `DataValidationErrors.GetErrors(searchbar)`, where an exception's
+    `ToString()` has its stack: show its `Message`.
+  - To restyle it, set `Avonic.Searchbar.Md.InvalidColor`, or style the parts. A plain style beats the ring's thickness and colour and
+    the icon's picture and colour; with `Color`, the two colours need `:ion-color` in the selector. To turn it off, hide both parts with
+    `:error` in the selector:
+
+    ```xml
+    <Style Selector="c|AvonicSearchbar /template/ c|AvonicIcon#PART_ErrorIcon">
+        <Setter Property="Icon" Value="warning-sharp" />
+    </Style>
+    <Style Selector="c|AvonicSearchbar:error /template/ Border#PART_Error">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    ```
   - A screen reader gets, on the native field, which is what it focuses, the first error's text (an exception's
     `Message`) as its help text, unless the app gives it one. A failed conversion of a
     `type="password"` searchbar gives none, as its text quotes what was typed; the raw errors on the searchbar still have it.

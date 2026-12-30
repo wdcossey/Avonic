@@ -141,6 +141,34 @@ handled, which moves no focus, and has no key action. `onClearInput`'s 64 ms is 
 from Ionic's `onBlur` check, as they come in a different order: a flag for the user's edits and the text at the last commit.
 Enter's change and Escape's clear are default actions: they run after the key's handlers, and not if one handled it.
 
+## The look of a validation error
+
+An extension ([#454](https://github.com/wdcossey/Avonic/issues/454)), chosen by the maintainer from three designs. Neither
+`searchbar.md.css` nor `searchbar.js` reads `ion-invalid`, so there's nothing in Ionic to compare with. What else a binding's error
+does (#379) is in [`ion-input`'s plan](../ion-input/PLAN.md), X01 to X10.
+
+`PART_Error`, a `Border` over the native input with its corners, is the ring, and `PART_ErrorIcon` the icon; both are hidden until
+Avalonia's `:error`. The rules are in the searchbar's own `ControlTheme`, so nothing is added to what every element is checked
+against. The control's only part in it is a converter, `AvonicSearchbar.ErrorRadius`: Avalonia rounds the middle of a border's line,
+not its outer edge, so a ring with the box's own radius is rounder than the box, and specks of the box's white showed at its corners
+in a coloured toolbar (seen in the first capture).
+
+| # | Behaviour |
+|---|---|
+| E01 | A binding's error shows a 2 px ring inside the box's edge and a filled "!", in `Avonic.Color.Danger`; both go with the error |
+| E02 | Nothing moves: the searchbar, a toolbar around it, the box, the text's room and the buttons keep their places |
+| E03 | `ion-touched ion-invalid` don't turn it on, as Ionic's searchbar ignores them |
+| E04 | The icon is beside the clear button while that shows, and on the clear button's centre while it doesn't, at each `ShowClearButton` |
+| E05 | Right to left, the icon and the clear button swap sides |
+| E06 | At each `ShowCancelButton` the ring is clear of the cancel button and the search icon, and the icon stays |
+| E07 | Long text stops before the icon |
+| E08 | With `Color`, the ring and the icon take its contrast and the ring moves 4 px in; in a coloured toolbar, which doesn't colour the box, they stay red |
+| E09 | The dark palette's own red and contrasts |
+| E10 | Disabled, it fades with the rest, at 0.4 |
+| E11 | An app's plain style beats the ring's thickness and colour and the icon's picture and colour, one with `:error` turns it off, one key recolours both, and the ring's corners follow the box's, with none of the box past them |
+| E12 | It takes no click, and the icon is hidden from automation, which gets the text from the native input |
+| E13 | On a page, for the picture |
+
 ## Dependencies
 
 `ion-icon` (#3) and `ion-input` (#24, for the shape of the native input and `KeepFocus`): merged. `ion-item` (#6) and
