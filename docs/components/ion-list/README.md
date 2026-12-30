@@ -46,7 +46,8 @@ with real Ionic is in [COMPARISON.md](COMPARISON.md).
 | [x] | `lines` | `Lines` (`ListLines?`) | `Full`, `Inset`, `None`. An item's own `Lines` beats it |
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
 
-`Items`, `ItemsSource`, `ItemTemplate` and `ItemsPanel` come from `ItemsControl`.
+`Items`, `ItemsSource`, `ItemTemplate` and `ItemsPanel` come from `ItemsControl`. As the list inside another group, it fills some of them
+([groups from data](../../infra/groups-from-data/README.md)).
 
 ### Methods
 

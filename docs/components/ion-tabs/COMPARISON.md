@@ -75,7 +75,7 @@ takes focus, and Tab pressed once) beside Avonic (right: `AvonicTabsCaptureTests
 | A2 | `Component` is built once, at the first activation, as a page | Match, for the forms a nav's page has (`Control`, `Type`, `Func<Control>`, a view model through a data template). **Deliberate difference:** a component that comes once the tab is active is built then, where Ionic, which watches only `active`, shows it at the next activation (seen in Chromium): a binding's value comes after the first tab is selected (#456). With content as well, the content stays and the component isn't built, where Ionic appends both |
 | A3 | `SetActive` shows the tab and hides no other | Match |
 | A4 | A tab is a pane named by its button | Match |
-| B1 | `SelectedTab` marks the buttons from the load on | Match |
+| B1 | `SelectedTab` marks the buttons from the load on | Match. **Deliberate difference:** a button that comes, or gets its `Tab`, after the load is marked too, or unmarked, where Ionic's stays as it is until the next change (seen in Chromium, #457, [Ionic issues](../../infra/ionic-issues.md), [ADR 0005](../../decisions/0005-dont-copy-an-ionic-bug.md)) |
 | B2 | A bar alone selects nothing on a click | Match |
 | B3 | The buttons share the width, 168 at most, their min-content at least, centred | Match |
 | B4 | 56 high in a 1 px border; the top slot; the safe areas | Match |

@@ -61,6 +61,8 @@ leaves deleting the item to the app). Only one sliding item is open at a time: p
 | [x] | `ionSwipe` | `IonSwipe` (`ItemOptionsSwipeEventArgs`: `Side`) | Bubbles |
 | [x] | children | `Items` | The options |
 
+Options from an `ItemsSource` show, but the outer one isn't known ([groups from data](../../infra/groups-from-data/README.md)).
+
 In a list with `Lines="Full"` the options have a 1 px line at the bottom, and end options with `Lines="Inset"`, as Ionic's do.
 
 ## ion-item-option — `AvonicItemOption`

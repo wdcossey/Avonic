@@ -510,6 +510,260 @@ public class AvonicRadioTests
         Assert.False(b.IsTabStop);
     }
 
+    // ── R7: radios that come, go or change after the load (#457) ─────────────────────────────
+
+    // Ionic finds the tab stop at the load and when the group's value changes only, so each of these leaves Tab going past the group,
+    // or to another radio than the checked one: measured in Chromium, docs/infra/ionic-issues.md. By ADR 0005 Avonic doesn't.
+
+    private static string Stops(AvonicRadioGroup group) =>
+        string.Join(",", group.GetVisualDescendants().OfType<AvonicRadio>().Where(radio => radio.IsTabStop).Select(radio => radio.Value));
+
+    /// <summary>Tab from a button before the group: the value of the radio it goes to, or null when it goes past them all.</summary>
+    private static object? TabInto(Scene scene, Button before)
+    {
+        before.Focus();
+        Press(scene, PhysicalKey.Tab);
+        return (scene.Window.FocusManager!.GetFocusedElement() as AvonicRadio)?.Value;
+    }
+
+    private static (Scene Scene, Button Before) ShowAfterAButton(AvonicRadioGroup group)
+    {
+        var before = new Button { Content = "Before" };
+        return (Show(new StackPanel { Children = { before, group, new Button { Content = "After" } } }), before);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(null, false, "a")]
+    [InlineData("b", false, "b")]
+    [InlineData(null, true, "a")]
+    [InlineData("b", true, "b")]
+    public void R7_Late_Radios_Are_In_The_Tab_Order(string? value, bool inItems, string expected)
+    {
+        var group = new AvonicRadioGroup { Value = value };
+        var (scene, before) = ShowAfterAButton(group);
+        using (scene)
+        {
+            foreach (var id in new[] { "a", "b", "c" })
+            {
+                group.Items.Add(inItems ? Item(Radio(id)) : Radio(id));
+            }
+
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(expected, Stops(group));
+            Assert.Equal(expected, TabInto(scene, before));
+        }
+    }
+
+    [AvaloniaFact]
+    public void R7_The_Tab_Stop_Follows_Late_Changes_Of_The_Radios()
+    {
+        var group = Group(Radio("a"), Radio("b"), Radio("c"));
+        group.Value = "b";
+        var (scene, before) = ShowAfterAButton(group);
+        using var _ = scene;
+
+        void Is(string expected)
+        {
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(expected, Stops(group));
+            Assert.Equal(expected, TabInto(scene, before));
+        }
+
+        AvonicRadio At(int index) => (AvonicRadio)group.Items[index]!;
+
+        // The checked one replaced by an equal, removed, and added again, last.
+        group.Items[1] = Radio("b");
+        Is("b");
+        group.Items.RemoveAt(1);
+        Is("a");
+        group.Items.Add(Radio("b"));
+        Is("b");
+
+        // Its own disabled, and back.
+        At(2).IsEnabled = false;
+        Is("a");
+        At(2).IsEnabled = true;
+        Is("b");
+
+        // A radio's value: away from the group's, and to it.
+        At(2).Value = "x";
+        Is("a");
+        At(1).Value = "b";
+        Is("b");
+
+        // With nothing checked, the first enabled one: one added before it, moved, disabled.
+        group.Value = null;
+        group.Items.Insert(0, Radio("z"));
+        Is("z");
+        var first = At(0);
+        group.Items.RemoveAt(0);
+        group.Items.Add(first);
+        Is("a");
+        At(0).IsEnabled = false;
+        Is("b");
+
+        // None enabled, so none to go to, then one.
+        foreach (var radio in group.Items.OfType<AvonicRadio>())
+        {
+            radio.IsEnabled = false;
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(TabInto(scene, before));
+        At(3).IsEnabled = true;
+        Is("z");
+    }
+
+    [AvaloniaFact]
+    public void R7_A_Late_Move_To_Another_Group_Gives_Each_Its_Tab_Stop()
+    {
+        var moved = Radio("a");
+        var from = Group(moved, Radio("b"));
+        var to = Group(Radio("c"));
+        to.Value = "a";
+        using var scene = Show(new StackPanel { Children = { from, to } });
+        Assert.Equal("a", Stops(from));
+        Assert.Equal("c", Stops(to));
+
+        from.Items.Remove(moved);
+        to.Items.Add(moved);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("b", Stops(from));
+        Assert.Equal("a", Stops(to));
+    }
+
+    // Focus isn't given to another radio, as a DOM's goes to the body; Tab finds the group again.
+    [AvaloniaFact]
+    public void R7_A_Focused_Radio_Removed_Late_Gives_The_Tab_Stop_But_Not_Focus_To_Another()
+    {
+        var group = Group(Radio("a"), Radio("b"));
+        group.Value = "a";
+        var (scene, before) = ShowAfterAButton(group);
+        using var _ = scene;
+        Assert.Equal("a", TabInto(scene, before));
+
+        group.Items.RemoveAt(0);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(group.IsKeyboardFocusWithin);
+        Assert.Equal("a", group.Value);
+        Assert.Equal("b", TabInto(scene, before));
+    }
+
+    [AvaloniaFact]
+    public void R7_An_Apps_Own_IsTabStop_Wins_On_Late_Radios()
+    {
+        var group = new AvonicRadioGroup { Value = "b" };
+        using var scene = Show(group);
+        var a = Radio("a");
+        a.IsTabStop = true;
+        var b = Radio("b");
+        b.IsTabStop = false;
+
+        group.Items.Add(a);
+        group.Items.Add(b);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("a", Stops(group));
+    }
+
+    /// <summary>A radio's value that counts how often it's compared with <see cref="Other"/>, the group's: once each time the tab stop is found.</summary>
+    private sealed class Counted
+    {
+        public static object? Other;
+
+        public int Passes { get; private set; }
+
+        public override bool Equals(object? other)
+        {
+            Passes += other is not null && ReferenceEquals(other, Other) ? 1 : 0;
+            return ReferenceEquals(this, other);
+        }
+
+        public override int GetHashCode() => 0;
+    }
+
+    [AvaloniaFact]
+    public void R7_Many_Late_Changes_Are_One_Pass_And_None_Is_None()
+    {
+        var value = new object();
+        Counted.Other = value;
+        var group = new AvonicRadioGroup { Value = value };
+        using var scene = Show(group);
+        var counted = Enumerable.Range(0, 5).Select(_ => new Counted()).ToList();
+
+        foreach (var radioValue in counted)
+        {
+            group.Items.Add(Item(Radio(radioValue)));
+        }
+
+        group.Items.RemoveAt(4);
+        ((AvonicRadio)((AvonicItem)group.Items[3]!).Content!).IsEnabled = false;
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal([1, 1, 1, 1, 0], counted.Select(each => each.Passes));
+
+        // A layout, a render and another property of a radio: nothing for the group to do.
+        scene.Window.Width = 300;
+        ((AvonicRadio)((AvonicItem)group.Items[0]!).Content!).Justify = RadioJustify.End;
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal([1, 1, 1, 1, 0], counted.Select(each => each.Passes));
+    }
+
+    [AvaloniaFact]
+    public void R7_The_Load_Is_One_Pass_For_The_Radios_There_By_Then()
+    {
+        var value = new object();
+        Counted.Other = value;
+        var counted = new[] { new Counted(), new Counted() };
+
+        using var scene = Show(new AvonicRadioGroup { Value = value, Items = { Item(Radio(counted[0])), Item(Radio(counted[1])) } });
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal([1, 1], counted.Select(each => each.Passes));
+    }
+
+    // The rows of a virtualizing list are used again for others as it scrolls, the tab stop's too.
+    [AvaloniaFact]
+    public void R7_In_A_Virtualizing_List_A_Shown_Radio_Is_The_Tab_Stop_As_It_Scrolls()
+    {
+        var list = new AvonicList
+        {
+            ItemsSource = Enumerable.Range(0, 200).Select(i => $"{i}").ToList(),
+            ItemsPanel = new Avalonia.Controls.Templates.FuncTemplate<Panel?>(() => new VirtualizingStackPanel()),
+            ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((_, _) =>
+            {
+                var radio = new AvonicRadio { Content = Box() };
+                radio.Bind(AvonicRadio.ValueProperty, new Avalonia.Data.Binding());
+                return Item(radio);
+            }),
+        };
+        var group = Group(list);
+        group.Value = "1";
+        var scroller = new ScrollViewer { Content = group, Height = 400 };
+        var before = new Button { Content = "Before" };
+        using var scene = Show(new StackPanel { Children = { before, scroller } });
+        Assert.Equal("1", TabInto(scene, before));
+        before.Focus();
+
+        foreach (var offset in new[] { 3000d, 3010, 9000, 60, 5000, 0 })
+        {
+            scroller.Offset = new Vector(0, offset);
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+
+            var stop = Assert.Single(group.GetVisualDescendants().OfType<AvonicRadio>(), radio => radio.IsTabStop && radio.IsEffectivelyVisible);
+            Assert.Equal(stop.Value, TabInto(scene, before));
+            Assert.True(offset != 0 || Equals(stop.Value, "1"), $"{stop.Value}");
+            before.Focus();
+        }
+    }
+
     [AvaloniaFact]
     public void R7_Tab_Goes_On_From_The_Checked_Radio_To_A_Button_In_The_Group()
     {

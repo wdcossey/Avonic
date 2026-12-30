@@ -60,7 +60,8 @@ checks a radio and nothing unchecks it. Alone it's not a tab stop, as `tabindex=
 | [ ] | `mode` | — | Not exposed (ADR 0001) |
 | [x] | `ionChange` | `IonChange` (`IonChangeEvent`, `RadioGroupChangeEventArgs.Value`) | A user's change only, never a value set in code |
 
-`core.json` lists no slot, so the children are `Items`, as an `ItemsControl`'s are. A radio belongs to the nearest group around it,
+`core.json` lists no slot, so the children are `Items`, as an `ItemsControl`'s are, or come from its `ItemsSource`
+([groups from data](../../infra/groups-from-data/README.md)). A radio belongs to the nearest group around it,
 however deep, in an item or a panel. The group's template has `PART_Top`, `PART_HelperText`, `PART_ErrorText` and `PART_ItemsPresenter`.
 
 ### Resource keys
@@ -83,7 +84,8 @@ The group has no variables: its helper text is `Avonic.TextColorStep300Brush` an
 - **A handler** of `IonFocus`, `IonBlur` or the group's `IonChange` **that throws** is logged (Avalonia's `Logger`, `Error`), and the click or the
   key goes on, as `emit()`'s `dispatchEvent` reports a listener's exception and returns (#373).
 - **The tab stop** is the first enabled radio whose value is the group's, or the first enabled radio, so Tab goes into the group at the
-  choice and out again.
+  choice and out again. It's found again when a radio comes, goes, or changes its value or `IsEnabled`, where Ionic's stays, and
+  leaves late radios out of the Tab order ([Ionic issues](../../infra/ionic-issues.md), #457). An app's own `IsTabStop` wins.
 - **In an item**, the radio fills the row, and the item is the cover: it ripples and shows focus, and a tap on its padding clicks the
   radio. In the start or end slot it's as wide as its content.
 - **Focus by keyboard** on a radio outside an item, or since Ionic 8.8.17 in a multi-input item, shows a 36 px circle of the primary

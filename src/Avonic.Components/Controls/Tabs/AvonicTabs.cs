@@ -75,6 +75,15 @@ public class AvonicTabs : TemplatedControl
         // contain: layout size style, with no paint, and no overflow rule: it doesn't clip, so a fullscreen content's parts that
         // run past it, as they do under a top bar, are drawn, as in Chromium. A TemplatedControl clips by default.
         ClipToBoundsProperty.OverrideDefaultValue<AvonicTabs>(false);
+
+        // The tab that shows got its id late, or another: the bar has the last one, so its button wouldn't be marked (#457).
+        AvonicTab.TabProperty.Changed.AddClassHandler<AvonicTab>((tab, _) =>
+        {
+            if (tab.FindLogicalAncestorOfType<AvonicTabs>() is { } tabs && tabs._selectedTab == tab)
+            {
+                tabs.UpdateTabBar();
+            }
+        });
     }
 
     /// <summary>Initializes a new instance of the <see cref="AvonicTabs"/> class.</summary>

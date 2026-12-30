@@ -47,7 +47,9 @@ An `ItemsControl` of rows, in a vertical `StackPanel`.
 
 ### `AvonicRow`
 
-An `ItemsControl` of columns. Its panel is `RowPanel`: `display: flex; flex-wrap: wrap`. No props.
+An `ItemsControl` of columns, which can come from its own `ItemsSource`, not a list's inside it
+([groups from data](../../infra/groups-from-data/README.md)). Its panel is `RowPanel`: `display: flex;
+flex-wrap: wrap`. No props.
 
 ### `AvonicCol`
 

@@ -47,7 +47,8 @@ the host is the focusable element, so there's nothing to move: `TabIndex` and `I
 | [x] | `ionChange` | `IonChange` (`SegmentChangeEventArgs.Value`) | A user's change only, after the release |
 | [x] | `--background` | `Avonic.Segment.Background` | transparent |
 
-Its buttons are its `Items`, as `core.json` lists no slot. Pseudoclasses: `:in-toolbar`, `:in-toolbar-color`, `:scrollable`,
+Its buttons are its `Items`, as `core.json` lists no slot, or come from its own `ItemsSource`, not a list's inside it
+([groups from data](../../infra/groups-from-data/README.md)). Pseudoclasses: `:in-toolbar`, `:in-toolbar-color`, `:scrollable`,
 `:segment-activated` (the indicator held).
 
 ### ion-segment-button: `AvonicSegmentButton`, an `ItemsControl`

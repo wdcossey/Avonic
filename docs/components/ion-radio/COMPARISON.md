@@ -80,7 +80,7 @@ First `/code-review` at high effort:
 | A fixed label shrank below 100 in a narrow line, where `flex: 0 0 100px` keeps it | Fixed: it keeps 100, and the line overflows. `V5_A_Fixed_Label_Keeps…` |
 | `Activatable` and `FocusVisible` were set as local values, over an app's own | Fixed: at style priority. `R8_An_Apps_Own_Activatable…` |
 | The item's role in a group should be in `AvonicItem`'s peer, which is ours, not a global style | Waived for this PR: the brief keeps another control's files out of a parallel PR, so it's the mapping's rule for a control that isn't this one's, and it's under "Proposed for shared files", which would take the budget back to 243 |
-| Radios added after the group has loaded don't get a tab stop until the value changes | Waived: it's what Ionic does, as `setRadioTabindex` only runs on load and on a change of value. Under "For you to decide" |
+| Radios added after the group has loaded don't get a tab stop until the value changes | Waived: it's what Ionic does, as `setRadioTabindex` only runs on load and on a change of value. Under "For you to decide". Decided since, in #457: Avonic doesn't copy it |
 | The group walks its visual tree for its radios on each key and change, and reads a property by reflection each time | Waived: a key press and a change are a person's pace, and a group holds a handful of radios |
 | `:slot-start` and `:slot-end` are only worked out in an item, where Ionic's `[slot]` rule applies in any host | Waived: the rule only undoes an item's `flex: 1` and `width: 100%`, which nothing else sets |
 
@@ -123,7 +123,7 @@ Second `/code-review` at high effort, on the fixed code:
 | R4 | A unique value when none is set | match: `ion-rb-N` | `R4_…` |
 | R5 | Disabled: no click, from a press or automation | match | `R5_…` |
 | R6 | `ionFocus` and `ionBlur` for the radio itself; a click focuses it | match | `R6_…` |
-| R7 | One tab stop in a group, following the value; none alone | match | `R7_…` |
+| R7 | One tab stop in a group, following the value; none alone | match; and following late changes of the radios, a deliberate difference (#457) | `R7_…` |
 | R8 | In an item: the item is the cover, a tap on its padding clicks the radio, 358 by 47; in the start slot 45.5 by 39 | match | `R8_…` |
 | R9 | Keyboard focus shows the 36 px circle, `rgb(26, 101, 235)` at 0.2; no outline. 8.8.17: in a multi-input item too | match | `R9_…` |
 | R10 | A radio button, named from its label, selected when checked, `Select()` is a click | match | `R10_…` |
@@ -174,6 +174,10 @@ Avonic's is `AvonicFocusIndicatorCaptureTests.Radio_Focus_Page`. Ionic left:
 
 - **A binding's validation error shows at once** (#379, an extension), as the input's does, where Ionic waits for `ion-touched`:
   [measured there](../ion-input/COMPARISON.md#deliberate-differences-and-gaps).
+- **The tab stop follows the radios** (#457), not only the group's value. In Ionic, seen in Chromium, radios that come after the load, or
+  the loss of the checked one, leave every radio at `tabindex="-1"`, and Tab goes past the group; a disabled one keeps its `0`. By
+  [ADR 0005](../../decisions/0005-dont-copy-an-ionic-bug.md) Avonic does what Ionic means:
+  [the measurements](../../infra/ionic-issues.md).
 - **`ionChange` has no `event`.** Ionic's detail carries the DOM event that caused the change. A click here comes through
   `NativeButton`, which has no single event to give, and the routed event's `Source` says where it came from.
 - **`name` isn't declared** on either control: it's for an HTML form.

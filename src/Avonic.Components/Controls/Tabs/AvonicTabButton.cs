@@ -63,6 +63,7 @@ public class AvonicTabButton : ItemsControl
         FocusableProperty.OverrideDefaultValue<AvonicTabButton>(false);
 
         LayoutProperty.Changed.AddClassHandler<AvonicTabButton>((button, _) => button.UpdateChildClasses());
+        TabProperty.Changed.AddClassHandler<AvonicTabButton>((button, _) => button.AskBar());
         SelectedProperty.Changed.AddClassHandler<AvonicTabButton>((button, e) => button.OnSelectedChanged(e));
     }
 
@@ -166,9 +167,13 @@ public class AvonicTabButton : ItemsControl
             _bar.StyleChanged += UpdateClasses;
         }
 
+        AskBar();
         UpdateChildClasses();
         UpdateClasses();
     }
+
+    /// <summary>The bar it's in, at any depth, as <c>onTabBarChanged</c> hears one, tells it whether it's selected, if it has loaded.</summary>
+    private void AskBar() => this.FindLogicalAncestorOfType<AvonicTabBar>()?.TellLate(this);
 
     /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

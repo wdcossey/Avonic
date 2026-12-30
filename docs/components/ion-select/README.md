@@ -204,6 +204,6 @@ From [COMPARISON.md](COMPARISON.md#known-gaps):
 - `aria-haspopup` and `aria-invalid` have no Avalonia counterpart.
 - A value reset from the view model can leave a validation error showing, as on Avalonia's `TextBox`, until the user changes it or the
   app calls `DataValidationErrors.ClearErrors`: [the case](../../infra/avalonia-issues.md#a-two-way-binding-can-keep-a-validation-error-its-model-has-cleared).
-- No `ItemsSource` for options: make one `AvonicSelectOption` per model.
+- No `ItemsSource` for options: make one `AvonicSelectOption` per model (#389; [groups from data](../../infra/groups-from-data/README.md)).
 - A held Enter is told from a new press without a repeat flag; the rich popover's width doesn't follow the window while it's open.
 - Not tried in a real window yet: `tools/real-window/drive.ps1` has an `ion-select` section.
