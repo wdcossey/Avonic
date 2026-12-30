@@ -55,9 +55,9 @@ In `App.axaml`, the base theme, in place of the `<FluentTheme />` Avalonia's tem
 </Application>
 ```
 
-`https://github.com/wdcossey/Avonic` is the one XAML namespace for the theme, the controls and what a style of your own uses. The
-.NET namespaces work too (`using:Avonic.Components.Controls`), and are what C# uses. An `AvonicApp`, Ionic's `ion-app`, goes around the whole view, once in each
-window:
+`https://github.com/wdcossey/Avonic` is the one XAML namespace for the theme, the controls and what a style of your own uses.
+The .NET namespaces work too (`using:Avonic.Components.Controls`), and are what C# uses. An `AvonicApp`, Ionic's `ion-app`,
+goes around the whole view, once in each window:
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
