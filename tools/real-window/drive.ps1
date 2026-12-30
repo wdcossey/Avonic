@@ -1342,7 +1342,8 @@ try {
         Start-Sleep -Milliseconds 500
         Check 'a click on the clear button clears it' (((Value $edit) -eq '') -and ((Log) -contains 'ionClear')) "'$(Value $edit)', $((Log) -join ' | ')"
         Check 'and keeps the focus' (IsFocused $edit) "$($AE::FocusedElement.Current.ClassName)"
-        Key 'de' 300
+        # Past the debounce, 300 ms: its line in the log can bring in the scroll bar too.
+        Key 'de' 700
         Tap (ClearX) $iy
         Start-Sleep -Milliseconds 300
         Check 'a touch tap on it clears too, keeping the focus' (((Value $edit) -eq '') -and (IsFocused $edit)) "'$(Value $edit)'"
